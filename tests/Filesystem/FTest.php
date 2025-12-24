@@ -1011,6 +1011,15 @@ class FTest extends TestCase
 		$this->assertTrue($called);
 	}
 
+	public function testUnzip(): void
+	{
+		F::write($file = static::TMP . '/a.txt', 'a');
+		(new Zip($zip = static::TMP . '/a.zip'))->add($file)->save();
+
+		$this->assertTrue(F::unzip($zip, static::TMP . '/extracted'));
+		$this->assertSame('a', F::read(static::TMP . '/extracted/a.txt'));
+	}
+
 	public function testUpdateAbortsWhenModifierReturnsNonString(): void
 	{
 		F::write($this->test, 'untouched');
@@ -1199,5 +1208,18 @@ class FTest extends TestCase
 		}
 
 		$this->assertSame('old content', F::read($this->test));
+	}
+
+	public function testZip(): void
+	{
+		F::write($a = static::TMP . '/a.txt', 'a');
+		F::write($b = static::TMP . '/b.txt', 'b');
+
+		$this->assertTrue(F::zip($a, $to = static::TMP . '/a.zip'));
+		$this->assertTrue(F::zip([$a, 'second.txt' => $b], $to, overwrite: true, compress: false));
+
+		$this->assertTrue(F::unzip($to, $dir = static::TMP . '/extracted'));
+		$this->assertSame('a', F::read($dir . '/a.txt'));
+		$this->assertSame('b', F::read($dir . '/second.txt'));
 	}
 }

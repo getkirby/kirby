@@ -7,6 +7,8 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\F;
+use Kirby\Filesystem\File as FilesystemFile;
+use Kirby\Filesystem\Zip;
 use Kirby\Uuid\HasUuids;
 use Throwable;
 
@@ -229,5 +231,34 @@ class Files extends Collection
 			is_array($template) ? 'in' : '==',
 			$template
 		);
+	}
+
+	/**
+	 * Creates a zip archive from the files in this collection.
+	 * They are stored uncompressed by default, as most uploads
+	 * (images, videos, PDFs) are compressed already.
+	 *
+	 * @throws InvalidArgumentException If two files share a filename
+	 * @throws Exception If the archive could not be created
+	 * @since 6.1.0
+	 */
+	public function zip(
+		string $to,
+		bool $overwrite = false,
+		bool $compress = false
+	): FilesystemFile {
+		$zip = new Zip($to);
+
+		foreach ($this->data as $file) {
+			$zip->add($file->root());
+		}
+
+		if ($zip->save($overwrite, $compress) !== true) {
+			throw new Exception(
+				message: 'The archive "' . $to . '" could not be created'
+			);
+		}
+
+		return new FilesystemFile(['root' => $to]);
 	}
 }

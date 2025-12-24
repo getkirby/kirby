@@ -5,8 +5,10 @@ namespace Kirby\Cms;
 use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
+use Kirby\Filesystem\File as FilesystemFile;
 use Kirby\Uuid\Uuids;
 use PHPUnit\Framework\Attributes\CoversClass;
+use ZipArchive;
 
 #[CoversClass(Files::class)]
 class FilesTest extends TestCase
@@ -418,5 +420,58 @@ class FilesTest extends TestCase
 
 		$this->assertSame('b.jpg', $files->first()->filename());
 		$this->assertSame('a.jpg', $files->last()->filename());
+	}
+
+	public function testZip(): void
+	{
+		F::write(static::TMP . '/content/a/a.jpg', 'a');
+		F::write(static::TMP . '/content/a/b.jpg', 'b');
+
+		$app  = new App(['roots' => ['index' => static::TMP]]);
+		$to   = static::TMP . '/a.zip';
+		$file = $app->page('a')->files()->zip($to);
+
+		$this->assertInstanceOf(FilesystemFile::class, $file);
+		$this->assertSame($to, $file->root());
+
+		$zip = new ZipArchive();
+		$zip->open($to);
+
+		$this->assertSame(2, $zip->numFiles);
+		$this->assertSame('a', $zip->getFromName('a.jpg'));
+		$this->assertSame('b', $zip->getFromName('b.jpg'));
+
+		// stored uncompressed by default
+		$this->assertSame(ZipArchive::CM_STORE, $zip->statName('a.jpg')['comp_method']);
+
+		$zip->close();
+	}
+
+	public function testZipDuplicateFilenames(): void
+	{
+		F::write(static::TMP . '/content/a/a.jpg', 'a');
+		F::write(static::TMP . '/content/b/a.jpg', 'b');
+
+		$app = new App(['roots' => ['index' => static::TMP]]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The archive entry "a.jpg" is invalid or used twice');
+
+		$app->site()->index()->files()->zip(static::TMP . '/a.zip');
+	}
+
+	public function testZipExistingTarget(): void
+	{
+		F::write(static::TMP . '/content/a/a.jpg', 'a');
+		F::write($to = static::TMP . '/a.zip', 'old');
+
+		$app = new App(['roots' => ['index' => static::TMP]]);
+
+		$this->assertTrue($app->page('a')->files()->zip($to, overwrite: true)->exists());
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The archive "' . $to . '" could not be created');
+
+		$app->page('a')->files()->zip($to);
 	}
 }
