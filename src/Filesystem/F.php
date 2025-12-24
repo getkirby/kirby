@@ -5,11 +5,13 @@ namespace Kirby\Filesystem;
 use Exception;
 use IntlDateFormatter;
 use Kirby\Cms\Helpers;
+use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\NotFoundException;
 use Kirby\Http\Response;
+use Kirby\Toolkit\A;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Str;
 use Throwable;
-use ZipArchive;
 
 /**
  * The `F` class provides methods for
@@ -1028,19 +1030,7 @@ class F
 	 */
 	public static function unzip(string $file, string $to): bool
 	{
-		if (class_exists('ZipArchive') === false) {
-			throw new Exception('The ZipArchive class is not available');
-		}
-
-		$zip = new ZipArchive();
-
-		if ($zip->open($file) === true) {
-			$zip->extractTo($to);
-			$zip->close();
-			return true;
-		}
-
-		return false;
+		return (new Zip($file))->extract($to);
 	}
 
 	/**
@@ -1215,5 +1205,29 @@ class F
 				@unlink($tmp);
 			}
 		}
+	}
+
+	/**
+	 * Creates a zip archive from a file, a folder or a list
+	 * of files and folders, see `Zip::add()` and `Zip::save()`
+	 *
+	 * @param $source Path or list of paths; string keys set the entry names
+	 * @throws NotFoundException If a source does not exist
+	 * @throws InvalidArgumentException If an entry name is invalid or used twice
+	 * @since 6.1.0
+	 */
+	public static function zip(
+		string|array $source,
+		string $to,
+		bool $overwrite = false,
+		bool $compress = true
+	): bool {
+		$zip = new Zip($to);
+
+		foreach (A::wrap($source) as $name => $path) {
+			$zip->add($path, is_int($name) === true ? null : $name);
+		}
+
+		return $zip->save($overwrite, $compress);
 	}
 }
