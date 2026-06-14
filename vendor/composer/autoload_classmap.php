@@ -651,6 +651,7 @@ return array(
     'Kirby\\Template\\Template' => $baseDir . '/src/Template/Template.php',
     'Kirby\\Text\\KirbyTag' => $baseDir . '/src/Text/KirbyTag.php',
     'Kirby\\Text\\KirbyTags' => $baseDir . '/src/Text/KirbyTags.php',
+    'Kirby\\Text\\LegacyKirbyTag' => $baseDir . '/src/Text/LegacyKirbyTag.php',
     'Kirby\\Text\\Markdown' => $baseDir . '/src/Text/Markdown.php',
     'Kirby\\Text\\SmartyPants' => $baseDir . '/src/Text/SmartyPants.php',
     'Kirby\\Toolkit\\A' => $baseDir . '/src/Toolkit/A.php',
