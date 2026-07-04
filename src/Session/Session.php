@@ -199,11 +199,8 @@ class Session
 			];
 		}
 
-		// encode the data and attach an HMAC
-		$data = serialize($data);
-		$data = hash_hmac('sha256', $data, $token->key) . "\n" . $data;
-
-		// store the data
+		// encode and store the data
+		$data = $this->encode($data, $token);
 		$this->sessions->store()->set($token->expiry, $token->id, $data);
 		$this->sessions->store()->unlock($token->expiry, $token->id);
 		$this->writeMode = false;
@@ -215,6 +212,36 @@ class Session
 	public function data(): Data
 	{
 		return $this->data;
+	}
+
+	/**
+	 * Decodes a raw session string read from the store:
+	 * verifies its HMAC and unserializes the payload
+	 *
+	 * @since 6.1.0
+	 */
+	protected function decode(string $data, Token $token): array
+	{
+		$hmac = Str::before($data, "\n");
+		$data = trim(Str::after($data, "\n"));
+
+		// verify HMAC
+		// skip if we don't have the key (only the case for moved sessions)
+		if (
+			$token->key !== null &&
+			hash_equals($this->hmac($data, $token), $hmac) !== true
+		) {
+			$this->throwInvalid();
+		}
+
+		// decode the serialized data
+		$data = @unserialize($data, ['allowed_classes' => false]);
+
+		if ($data === false) {
+			$this->throwInvalid();
+		}
+
+		return $data;
 	}
 
 	/**
@@ -282,6 +309,18 @@ class Session
 	}
 
 	/**
+	 * Serializes the session data and prepends its HMAC,
+	 * ready to be written to the store
+	 *
+	 * @since 6.1.0
+	 */
+	protected function encode(array $data, Token $token): string
+	{
+		$data = serialize($data);
+		return $this->hmac($data, $token) . "\n" . $data;
+	}
+
+	/**
 	 * Initially generates the token for new sessions
 	 * @internal
 	 */
@@ -336,6 +375,16 @@ class Session
 	}
 
 	/**
+	 * Computes the HMAC for the given serialized session data
+	 *
+	 * @since 6.1.0
+	 */
+	protected function hmac(string $data, Token $token): string
+	{
+		return hash_hmac('sha256', $data, $token->key);
+	}
+
+	/**
 	 * @see Data::increment()
 	 * @since 6.0.0
 	 */
@@ -375,30 +424,12 @@ class Session
 			);
 		}
 
-		// get the session data from the store
+		// get and decode the session data from the store
 		$data = $this->sessions->store()->get(
 			$token->expiry,
 			$token->id
 		);
-
-		// verify HMAC
-		// skip if we don't have the key (only the case for moved sessions)
-		$hmac = Str::before($data, "\n");
-		$data = trim(Str::after($data, "\n"));
-
-		if (
-			$token->key !== null &&
-			hash_equals(hash_hmac('sha256', $data, $token->key), $hmac) !== true
-		) {
-			$this->throwInvalid();
-		}
-
-		// decode the serialized data
-		$data = @unserialize($data, ['allowed_classes' => false]);
-
-		if ($data === false) {
-			$this->throwInvalid();
-		}
+		$data = $this->decode($data, $token);
 
 		// verify start and expiry time
 		$now = time();
