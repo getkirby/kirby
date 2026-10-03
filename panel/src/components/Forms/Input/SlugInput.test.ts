@@ -176,6 +176,16 @@ describe("k-slug-input", () => {
 		});
 	});
 
+	describe("onBlur()", () => {
+		it("trims the shown slug without emitting it again", async () => {
+			const wrapper = mount();
+			wrapper.vm.onInput("foo-");
+			await wrapper.trigger("blur");
+			expect(wrapper.element.value).toBe("foo");
+			expect(wrapper.emitted("input")).toStrictEqual([["foo"]]);
+		});
+	});
+
 	describe("onInput()", () => {
 		it("emits the slug of the value", async () => {
 			const wrapper = mount();
@@ -183,6 +193,39 @@ describe("k-slug-input", () => {
 			await wrapper.vm.$nextTick();
 			expect(wrapper.emitted("input")).toStrictEqual([["hello-world"]]);
 			expect(wrapper.element.value).toBe("hello-world");
+		});
+
+		it("shows the untrimmed slug but emits it trimmed", async () => {
+			const wrapper = mount();
+			wrapper.vm.onInput("Hello ");
+			await wrapper.vm.$nextTick();
+			expect(wrapper.element.value).toBe("hello-");
+			expect(wrapper.emitted("input")).toStrictEqual([["hello"]]);
+		});
+
+		it("keeps the caret in place", () => {
+			const wrapper = mount();
+			const input = wrapper.element as HTMLInputElement;
+
+			// "ß" was typed after "a" and becomes "ss"
+			input.value = "aßc";
+			input.setSelectionRange(2, 2);
+			wrapper.vm.onInput(input.value);
+
+			expect(input.value).toBe("assc");
+			expect(input.selectionStart).toBe(3);
+		});
+
+		it("keeps the caret in place for a repeated separator", () => {
+			const wrapper = mount({ value: "foo-bar" });
+			const input = wrapper.element as HTMLInputElement;
+
+			input.value = "foo- bar";
+			input.setSelectionRange(5, 5);
+			wrapper.vm.onInput(input.value);
+
+			expect(input.value).toBe("foo-bar");
+			expect(input.selectionStart).toBe(4);
 		});
 	});
 
@@ -210,6 +253,15 @@ describe("k-slug-input", () => {
 			const wrapper = mount();
 			await wrapper.find("input").setValue("Hello W");
 			expect(wrapper.emitted("input")).toStrictEqual([["hello-w"]]);
+		});
+
+		it("removes characters that don't change the slug", async () => {
+			const wrapper = bound();
+			await wrapper.find("input").setValue("hello");
+			await wrapper.find("input").setValue("hello!");
+			await wrapper.trigger("blur");
+			expect(wrapper.element.value).toBe("hello");
+			expect(wrapper.emitted("input")).toStrictEqual([["hello"], ["hello"]]);
 		});
 
 		it("keeps allowed characters typed at the end", async () => {

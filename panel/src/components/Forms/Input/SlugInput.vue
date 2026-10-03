@@ -85,7 +85,7 @@ export default {
 			newValue ??= "";
 
 			// ignore the input's own slug coming back as value
-			if (newValue === this.slug) {
+			if (newValue === this.sluggify(this.slug)) {
 				return;
 			}
 
@@ -104,21 +104,24 @@ export default {
 	},
 	methods: {
 		onBlur() {
-			// trim what was kept at the end while typing
-			const slug = this.sluggify(this.slug);
-
-			if (slug !== this.slug) {
-				this.update(slug);
-			}
+			// trim what was kept at the edges while typing
+			this.slug = this.sluggify(this.slug);
 		},
 		onInput(value) {
 			// don't trim while typing, otherwise separators and
 			// allowed characters could never be typed at the end
 			const slug = this.sluggify(value, false);
 
-			// Vue skips the DOM update when the slug didn't change,
-			// e.g. when a typed character was stripped entirely
-			this.$el.value = slug;
+			// update the DOM ourselves to keep the caret in place,
+			// Vue would move it to the end or skip unchanged slugs
+			if (this.$el.value !== slug) {
+				const before = this.$el.value.slice(0, this.$el.selectionEnd);
+				const caret = this.sluggify(before, false).length;
+
+				this.$el.value = slug;
+				this.$el.setSelectionRange(caret, caret);
+			}
+
 			this.update(slug);
 		},
 		sluggify(value, trim = true) {
@@ -132,7 +135,10 @@ export default {
 		},
 		update(slug) {
 			this.slug = slug;
-			this.$emit("input", slug);
+
+			// the input may show untrimmed edges while typing,
+			// but only ever emits the trimmed slug
+			this.$emit("input", this.sluggify(slug));
 		}
 	}
 };
