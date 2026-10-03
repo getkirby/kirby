@@ -12,6 +12,16 @@ function mount(props = {}, attrs = {}) {
 	});
 }
 
+// passes each emitted slug back as value, like a form does
+function bound(props = {}) {
+	const wrapper = mount({
+		...props,
+		onInput: (value: string) => wrapper.setProps({ value } as never)
+	});
+
+	return wrapper;
+}
+
 describe("k-slug-input", () => {
 	beforeEach(() => {
 		window.panel.system.set({ ascii: { ß: "ss" }, slugs: { ö: "oe" } });
@@ -58,8 +68,6 @@ describe("k-slug-input", () => {
 
 	// watch
 	describe("formData watcher", () => {
-		// a value that matches the synced field keeps the
-		// value watcher from undoing the sync on mount
 		function synced(props = {}) {
 			return mount({
 				formData: { title: "Hello" },
@@ -82,6 +90,18 @@ describe("k-slug-input", () => {
 				formData: { text: "Text", title: "Hello" }
 			} as never);
 			expect(wrapper.emitted("input")?.length).toBe(count);
+		});
+
+		it("keeps a custom slug on mount", () => {
+			const wrapper = synced({ value: "custom" });
+			expect(wrapper.emitted("input")).toBeUndefined();
+			expect(wrapper.element.value).toBe("custom");
+		});
+
+		it("keeps an empty slug on mount", () => {
+			const wrapper = synced({ value: "" });
+			expect(wrapper.emitted("input")).toBeUndefined();
+			expect(wrapper.element.value).toBe("");
 		});
 
 		it("ignores a missing synced field", () => {
@@ -109,15 +129,41 @@ describe("k-slug-input", () => {
 			expect(wrapper.element.value).toBe("hello-world");
 		});
 
-		it("emits nothing when the slug stays the same", async () => {
+		it("emits nothing for a new slug", async () => {
+			const wrapper = mount({ value: "hello" });
+			await wrapper.setProps({ value: "world" } as never);
+			expect(wrapper.emitted("input")).toBeUndefined();
+			expect(wrapper.element.value).toBe("world");
+		});
+
+		it("emits the slug when only the case changes", async () => {
 			const wrapper = mount({ value: "hello" });
 			await wrapper.setProps({ value: "Hello" } as never);
+			expect(wrapper.emitted("input")).toStrictEqual([["hello"]]);
+		});
+
+		it("emits the slug of the first value", async () => {
+			const wrapper = mount();
+			await wrapper.setProps({ value: "Hello World" } as never);
+			expect(wrapper.emitted("input")).toStrictEqual([["hello-world"]]);
+		});
+
+		it("clears the input without emitting", async () => {
+			const wrapper = mount({ value: "hello" });
+			await wrapper.setProps({ value: null } as never);
+			expect(wrapper.element.value).toBe("");
 			expect(wrapper.emitted("input")).toBeUndefined();
 		});
 
 		it("emits nothing for a slug on mount", () => {
 			const wrapper = mount({ value: "hello-world" });
 			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+
+		it("emits nothing for a value that isn't a slug on mount", () => {
+			const wrapper = mount({ value: "Hello World" });
+			expect(wrapper.emitted("input")).toBeUndefined();
+			expect(wrapper.element.value).toBe("hello-world");
 		});
 	});
 
@@ -160,11 +206,22 @@ describe("k-slug-input", () => {
 
 	// events
 	describe("input event", () => {
-		// the value watcher turns it into a slug once it comes back as value
-		it("emits the typed value as is", async () => {
+		it("emits the slug of the typed value", async () => {
 			const wrapper = mount();
 			await wrapper.find("input").setValue("Hello W");
-			expect(wrapper.emitted("input")).toStrictEqual([["Hello W"]]);
+			expect(wrapper.emitted("input")).toStrictEqual([["hello-w"]]);
+		});
+
+		it("keeps allowed characters typed at the end", async () => {
+			const wrapper = bound({ allow: "a-z0-9_" });
+			const input = wrapper.find("input");
+
+			await input.setValue("foo_");
+			expect(wrapper.element.value).toBe("foo_");
+
+			await input.setValue("foo_b");
+			expect(wrapper.element.value).toBe("foo_b");
+			expect(wrapper.emitted("input")?.at(-1)).toStrictEqual(["foo_b"]);
 		});
 	});
 });

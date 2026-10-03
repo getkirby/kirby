@@ -6,7 +6,8 @@
 		:style="$attrs.style"
 		:value="slug"
 		autocomplete="off"
-		@input="$emit('input', $event)"
+		@blur="onBlur"
+		@input="onInput"
 	/>
 </template>
 
@@ -53,7 +54,7 @@ export default {
 	emits: ["input"],
 	data() {
 		return {
-			slug: this.sluggify(this.value),
+			slug: "",
 			slugs: this.$helper.object.isEmpty(this.$panel.language.rules)
 				? this.$panel.system.slugs
 				: this.$panel.language.rules,
@@ -76,34 +77,62 @@ export default {
 				}
 
 				this.syncValue = newValue[this.sync];
-				this.onInput(this.sluggify(this.syncValue));
+				this.update(this.sluggify(this.syncValue));
 			},
-			deep: true,
-			immediate: true
+			deep: true
 		},
-		value: {
-			handler(newValue) {
-				newValue = this.sluggify(newValue);
+		value(newValue) {
+			newValue ??= "";
 
-				if (newValue !== this.slug) {
-					this.slug = newValue;
-					this.$emit("input", this.slug);
-				}
-			},
-			immediate: true
+			// ignore the input's own slug coming back as value
+			if (newValue === this.slug) {
+				return;
+			}
+
+			this.slug = this.sluggify(newValue);
+
+			if (this.slug !== newValue) {
+				this.$emit("input", this.slug);
+			}
 		}
 	},
+	created() {
+		// don't emit on mount, it would create unsaved changes
+		// and sync would replace a custom slug
+		this.slug = this.sluggify(this.value);
+		this.syncValue = this.formData[this.sync];
+	},
 	methods: {
-		sluggify(value) {
+		onBlur() {
+			// trim what was kept at the end while typing
+			const slug = this.sluggify(this.slug);
+
+			if (slug !== this.slug) {
+				this.update(slug);
+			}
+		},
+		onInput(value) {
+			// don't trim while typing, otherwise separators and
+			// allowed characters could never be typed at the end
+			const slug = this.sluggify(value, false);
+
+			// Vue skips the DOM update when the slug didn't change,
+			// e.g. when a typed character was stripped entirely
+			this.$el.value = slug;
+			this.update(slug);
+		},
+		sluggify(value, trim = true) {
 			return this.$helper.slug(
 				value,
 				[this.slugs, this.$panel.system.ascii],
-				this.allow
+				this.allow,
+				"-",
+				trim
 			);
 		},
-		onInput(value) {
-			this.slug = this.sluggify(value);
-			this.$emit("input", this.slug);
+		update(slug) {
+			this.slug = slug;
+			this.$emit("input", slug);
 		}
 	}
 };
