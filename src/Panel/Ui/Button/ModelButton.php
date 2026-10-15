@@ -69,10 +69,30 @@ class ModelButton extends Button
 			'drawer'  => $this->drawer(),
 			'icon'    => $this->icon(),
 			'link'    => $this->link(),
+			'request' => $this->request(),
 			'text'    => $this->text(),
 			'theme'   => $this->theme(),
 			'title'   => $this->title(),
 		];
+	}
+
+	/**
+	 * @since 6.1.0
+	 */
+	public function request(): array|string|null
+	{
+		if (is_array($this->request) === false) {
+			return $this->stringTemplate($this->request);
+		}
+
+		if (isset($this->request['url']) === true) {
+			return [
+				...$this->request,
+				'url' => $this->stringTemplate($this->request['url'])
+			];
+		}
+
+		return $this->request;
 	}
 
 	public function text(): string|null
