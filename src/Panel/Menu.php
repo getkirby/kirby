@@ -135,10 +135,11 @@ class Menu
 
 		$props = [...$area, ...$menu, ...$props];
 
-		// if neither link, dialog or drawer are set, use id as fallback
+		// if neither link, dialog, drawer or request are set, use id as fallback
 		if (
 			($props['dialog'] ?? null) === null &&
-			($props['drawer'] ?? null) === null
+			($props['drawer'] ?? null) === null &&
+			($props['request'] ?? null) === null
 		) {
 			$props['link'] ??= $id;
 		} else {
@@ -159,6 +160,7 @@ class Menu
 			dropdown: $props['dropdown'] ?? null,
 			icon: $props['icon'] ?? null,
 			link: $props['link'] ?? null,
+			request: $props['request'] ?? null,
 			responsive: $props['responsive'] ?? false,
 			size: $props['size'] ?? null,
 			style: $props['style'] ?? null,
