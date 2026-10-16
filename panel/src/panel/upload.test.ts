@@ -1,6 +1,11 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import Upload, { defaults, type UploadState } from "./upload";
 import Panel from "./panel";
+import JsonRequestError from "@/errors/JsonRequestError";
+import OfflineError from "@/errors/OfflineError";
+import RequestError from "@/errors/RequestError";
+import type { PanelResponse } from "./request";
+import { MockXHR } from "@test/unit/xhr";
 
 // URL.createObjectURL/.revokeObjectURL
 // are not implemented in happy-dom
@@ -8,12 +13,10 @@ URL.createObjectURL = vi.fn(() => "blob:mock-url");
 URL.revokeObjectURL = vi.fn();
 
 type FakeRequest = {
-	body: FormData | null;
+	body: FormData;
 	headers: Record<string, string>;
 	url: string;
 };
-
-type Listener = (event: object) => void;
 
 function flush(): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve));
@@ -30,67 +33,35 @@ function createPanel(): Panel {
 }
 
 /**
- * Replaces XMLHttpRequest with a fake that records each request
- * and answers it with the given response after some progress
+ * Replaces the Panel's requests with a fake that records each
+ * request and answers it with the given JSON after its progress
  */
 function fakeRequests(
+	panel: Panel,
 	respond: () => Record<string, unknown> = () => ({ status: "ok", data: {} })
 ): FakeRequest[] {
 	const requests: FakeRequest[] = [];
-	const original = globalThis.XMLHttpRequest;
 
-	class FakeXhr {
-		listeners: Record<string, Listener> = {};
-		progress: Listener = () => {};
-		request: FakeRequest = { body: null, headers: {}, url: "" };
-		response = "";
-		upload = {
-			addEventListener: (type: string, listener: Listener) => {
-				if (type === "progress") {
-					this.progress = listener;
-				}
-			}
-		};
+	vi.spyOn(panel, "request").mockImplementation(async (url, options = {}) => {
+		requests.push({
+			body: options.body as FormData,
+			headers: options.headers ?? {},
+			url: url.toString()
+		});
 
-		aborted = false;
+		await flush();
+		options.signal?.throwIfAborted();
+		options.progress?.(100);
 
-		abort(): void {
-			this.aborted = true;
-			this.listeners.abort?.({ target: this });
+		// the API answers errors with an error status
+		const json = respond();
+		const response = makeResponse(json, json.status === "error" ? 400 : 200);
+
+		if (response.ok === false) {
+			throw new RequestError("The request failed", { request: req, response });
 		}
 
-		addEventListener(type: string, listener: Listener): void {
-			this.listeners[type] = listener;
-		}
-
-		open(method: string, url: string): void {
-			this.request.url = url;
-		}
-
-		send(body: FormData): void {
-			this.request.body = body;
-			requests.push(this.request);
-
-			setTimeout(() => {
-				if (this.aborted === true) {
-					return;
-				}
-
-				this.progress({ lengthComputable: true, loaded: 1, total: 2 });
-				this.response = JSON.stringify(respond());
-				this.listeners.load({ target: this });
-			});
-		}
-
-		setRequestHeader(key: string, value: string): void {
-			this.request.headers[key] = value;
-		}
-	}
-
-	globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
-
-	onTestFinished(() => {
-		globalThis.XMLHttpRequest = original;
+		return { request: req, response };
 	});
 
 	return requests;
@@ -98,6 +69,23 @@ function fakeRequests(
 
 function makeFile(name = "test.jpg", type = "image/jpeg", size = 100): File {
 	return new File([new ArrayBuffer(size)], name, { type });
+}
+
+const req = new Request("https://example.com/api/pages/test/files");
+
+function makeResponse(
+	json: Record<string, unknown> = {},
+	status = 200
+): PanelResponse {
+	return {
+		headers: new Headers(),
+		json,
+		ok: status < 400,
+		status,
+		statusText: "",
+		text: JSON.stringify(json),
+		url: req.url
+	};
 }
 
 function makeFileList(...files: File[]): FileList {
@@ -400,7 +388,7 @@ describe("panel.upload", () => {
 			const panel = createPanel();
 			const upload = Upload(panel);
 			const loading: boolean[] = [];
-			const requests = fakeRequests(() => {
+			const requests = fakeRequests(panel, () => {
 				loading.push(panel.dialog.isLoading);
 				return { status: "ok", data: {} };
 			});
@@ -505,7 +493,7 @@ describe("panel.upload", () => {
 		it("should upload the chosen files immediately", async () => {
 			const panel = createPanel();
 			const upload = Upload(panel);
-			const requests = fakeRequests();
+			const requests = fakeRequests(panel);
 			const pick = picker();
 			const onDone = vi.fn();
 
@@ -800,38 +788,190 @@ describe("panel.upload", () => {
 			expect(upload.upload).toHaveBeenCalledTimes(8);
 			expect(max).toStrictEqual(2);
 		});
+
+		it("should not finish when the upload got cancelled", async () => {
+			const panel = Panel.create(app);
+			const upload = Upload(panel);
+
+			upload.url = "/api/pages/test/files";
+			upload.select(makeFileList(makeFile("a.jpg")));
+			upload.done = vi.fn();
+
+			upload.upload = vi.fn(async () => {
+				await upload.cancel();
+			});
+
+			await upload.submit();
+
+			expect(upload.done).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("upload()", () => {
+		function setup(size = 100) {
+			const panel = Panel.create(app);
+			panel.set({ config: { upload: 100 } });
+
+			const upload = Upload(panel);
+			upload.url = "/api/pages/test/files";
+			upload.abort = new AbortController();
+			upload.files = [upload.file(makeFile("a.jpg", "image/jpeg", size))];
+
+			const request = vi.spyOn(panel, "request").mockResolvedValue({
+				request: req,
+				response: makeResponse({ status: "ok", data: { id: "a" } })
+			});
+
+			return { panel, request, upload, file: upload.files[0] };
+		}
+
 		it("should upload the file with its name and attributes", async () => {
 			const panel = createPanel();
 			const upload = Upload(panel);
-			const requests = fakeRequests(() => ({
+			const requests = fakeRequests(panel, () => ({
 				status: "ok",
 				data: { id: "a" }
 			}));
 			const onUpload = vi.fn();
 			const file = upload.file(makeFile("a.jpg"));
 
-			panel.set({ system: { csrf: "token" } });
 			panel.events.on("file.upload", onUpload);
 			upload.abort = new AbortController();
 			upload.url = "/api/pages/test/files";
 			file.name = "renamed";
 
-			await upload.upload(file, { sort: 2 });
+			await upload.upload(file, { sort: 2, template: "image" });
 
+			expect(panel.request).toHaveBeenCalledWith(
+				expect.any(String),
+				expect.objectContaining({
+					method: "POST",
+					signal: upload.abort.signal
+				})
+			);
 			expect(requests).toHaveLength(1);
 			expect(requests[0].url).toStrictEqual("/api/pages/test/files");
-			expect(requests[0].headers).toStrictEqual({ "x-csrf": "token" });
-			expect((requests[0].body?.get("file") as File).name).toStrictEqual(
+			expect(requests[0].headers).toStrictEqual({});
+			expect((requests[0].body.get("file") as File).name).toStrictEqual(
 				"renamed.jpg"
 			);
-			expect(requests[0].body?.get("sort")).toStrictEqual("2");
+			expect(requests[0].body.get("sort")).toStrictEqual("2");
+			expect(requests[0].body.get("template")).toStrictEqual("image");
 			expect(file.completed).toStrictEqual(true);
 			expect(file.model).toStrictEqual({ id: "a" });
 			expect(file.progress).toStrictEqual(100);
 			expect(onUpload).toHaveBeenCalledWith(file);
+		});
+
+		it("should send the file with the CSRF token", async () => {
+			const panel = createPanel();
+			const upload = Upload(panel);
+			const file = upload.file(makeFile("a.jpg"));
+
+			MockXHR.instances = [];
+			vi.stubGlobal("XMLHttpRequest", MockXHR);
+			panel.set({ system: { csrf: "token" } });
+			upload.abort = new AbortController();
+			upload.url = "/api/pages/test/files";
+
+			const uploading = upload.upload(file, {});
+			await vi.waitFor(() => expect(MockXHR.instances[0]?.body).toBeTruthy());
+
+			const xhr = MockXHR.instances[0];
+			expect(xhr.method).toStrictEqual("POST");
+			expect(xhr.headers["x-csrf"]).toStrictEqual("token");
+			expect(xhr.headers["content-type"]).toMatch(/^multipart\/form-data/);
+
+			xhr.emitProgress(1, 1);
+			xhr.emitLoad(
+				JSON.stringify({ status: "ok", data: { id: "a" } }),
+				200,
+				"Content-Type: application/json\r\n"
+			);
+			await uploading;
+
+			expect(file.completed).toStrictEqual(true);
+			expect(file.model).toStrictEqual({ id: "a" });
+			expect(file.progress).toStrictEqual(100);
+		});
+
+		it("should skip empty attributes", async () => {
+			const { request, upload, file } = setup();
+
+			await upload.upload(file, {
+				sort: null as unknown as number,
+				template: undefined as unknown as string
+			});
+
+			const body = request.mock.calls[0][1]?.body as FormData;
+			expect(body.has("sort")).toStrictEqual(false);
+			expect(body.has("template")).toStrictEqual(false);
+		});
+
+		it("should upload a large file in chunks", async () => {
+			const { request, upload, file } = setup(250);
+
+			await upload.upload(file, {});
+
+			expect(request).toHaveBeenCalledTimes(3);
+
+			const calls = request.mock.calls.map(([, options]) => ({
+				headers: options?.headers,
+				size: ((options?.body as FormData).get("file") as File).size
+			}));
+
+			const id = calls[0].headers?.["upload-id"];
+			expect(id).toHaveLength(16);
+			expect(calls).toStrictEqual([
+				{
+					headers: {
+						"upload-id": id,
+						"upload-length": "250",
+						"upload-offset": "0"
+					},
+					size: 100
+				},
+				{
+					headers: {
+						"upload-id": id,
+						"upload-length": "250",
+						"upload-offset": "100"
+					},
+					size: 100
+				},
+				{
+					headers: {
+						"upload-id": id,
+						"upload-length": "250",
+						"upload-offset": "200"
+					},
+					size: 50
+				}
+			]);
+		});
+
+		it("should upload an empty file in one request", async () => {
+			const { request, upload, file } = setup(0);
+
+			await upload.upload(file, {});
+
+			expect(request).toHaveBeenCalledOnce();
+			expect(file.completed).toStrictEqual(true);
+		});
+
+		it("should combine the progress of all chunks", async () => {
+			const { request, upload, file } = setup(250);
+			const progress: number[] = [];
+
+			request.mockImplementation(async (url, options) => {
+				options?.progress?.(50);
+				progress.push(file.progress);
+				return { request: req, response: makeResponse() };
+			});
+
+			await upload.upload(file, {});
+
+			expect(progress).toStrictEqual([20, 60, 90]);
 		});
 
 		it("should reset the file when the upload fails", async () => {
@@ -840,7 +980,10 @@ describe("panel.upload", () => {
 			const onError = vi.fn();
 			const file = upload.file(makeFile("a.jpg"));
 
-			fakeRequests(() => ({ status: "error", message: "Not allowed" }));
+			fakeRequests(panel, () => ({
+				status: "error",
+				message: 'A file with the name "a.jpg" already exists'
+			}));
 			panel.events.on("file.upload.error", onError);
 			upload.abort = new AbortController();
 			upload.url = "/api/pages/test/files";
@@ -848,9 +991,29 @@ describe("panel.upload", () => {
 			await upload.upload(file, {});
 
 			expect(file.completed).toStrictEqual(false);
-			expect(file.error).toStrictEqual("Not allowed");
+			expect(file.error).toStrictEqual(
+				'A file with the name "a.jpg" already exists'
+			);
 			expect(file.progress).toStrictEqual(0);
 			expect(onError).toHaveBeenCalledWith(file);
+		});
+
+		it("should store a generic error message for other errors", async () => {
+			const { panel, request, upload, file } = setup();
+			const errors = [
+				new JsonRequestError("Invalid JSON response", {
+					request: req,
+					response: makeResponse({}, 413)
+				}),
+				new OfflineError("Panel is offline", { request: req }),
+				new TypeError("Something broke")
+			];
+
+			for (const error of errors) {
+				request.mockRejectedValueOnce(error);
+				await upload.upload(file, {});
+				expect(file.error).toStrictEqual(panel.t("upload.error.default"));
+			}
 		});
 
 		it("should not treat an aborted upload as an error", async () => {
@@ -859,7 +1022,7 @@ describe("panel.upload", () => {
 			const onError = vi.fn();
 			const file = upload.file(makeFile("a.jpg"));
 
-			fakeRequests();
+			fakeRequests(panel);
 			panel.events.on("file.upload.error", onError);
 			upload.abort = new AbortController();
 			upload.url = "/api/pages/test/files";
@@ -878,7 +1041,7 @@ describe("panel.upload", () => {
 		it("should start no further uploads after a cancel", async () => {
 			const panel = createPanel();
 			const upload = Upload(panel);
-			const requests = fakeRequests();
+			const requests = fakeRequests(panel);
 			const onError = vi.fn();
 
 			panel.config.uploads = 1;
