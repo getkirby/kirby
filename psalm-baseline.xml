@@ -191,11 +191,6 @@
       <code><![CDATA[$props['headers'] ?? []]]></code>
     </InvalidOperand>
   </file>
-  <file src="src/Image/Darkroom/Imagick.php">
-    <UnusedVariable>
-      <code><![CDATA[$frame]]></code>
-    </UnusedVariable>
-  </file>
   <file src="src/Panel/Area.php">
     <InvalidNullableReturnType>
       <code><![CDATA[string]]></code>
