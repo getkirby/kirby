@@ -6,7 +6,6 @@ use Kirby\Cms\App;
 use Kirby\Filesystem\F;
 use Kirby\Http\Response;
 use Kirby\Plugin\Plugin;
-use Kirby\Toolkit\A;
 
 /**
  * The Plugins class collects the Panel files of all
@@ -35,7 +34,7 @@ class Plugins
 	public function isDev(Plugin|null $plugin = null): bool
 	{
 		if ($plugin === null) {
-			return A::some(
+			return array_any(
 				App::instance()->plugins(),
 				fn (Plugin $plugin) => $this->isDev($plugin)
 			);

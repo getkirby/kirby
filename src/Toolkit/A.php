@@ -88,17 +88,12 @@ class A
 	 * ```
 	 *
 	 * @since 3.9.8
+	 * @deprecated 7.0.0 Use `array_all()` instead
 	 * @param callable(mixed $value, int|string $key, array $array):bool $test
 	 */
 	public static function every(array $array, callable $test): bool
 	{
-		foreach ($array as $key => $value) {
-			if (!$test($value, $key, $array)) {
-				return false;
-			}
-		}
-
-		return true;
+		return array_all($array, fn ($value, $key) => $test($value, $key, $array));
 	}
 
 	/**
@@ -167,6 +162,7 @@ class A
 	/**
 	 * Finds the first element matching the given callback
 	 * @since 3.9.8
+	 * @deprecated 7.0.0 Use `array_find()` instead
 	 *
 	 * ```php
 	 * $array = [1, 30, 39, 29, 10, 13];
@@ -194,13 +190,7 @@ class A
 	 */
 	public static function find(array $array, callable $callback): mixed
 	{
-		foreach ($array as $key => $value) {
-			if ($callback($value, $key, $array)) {
-				return $value;
-			}
-		}
-
-		return null;
+		return array_find($array, fn ($value, $key) => $callback($value, $key, $array));
 	}
 
 	/**
@@ -885,17 +875,12 @@ class A
 	 * ```
 	 *
 	 * @since 3.9.8
+	 * @deprecated 7.0.0 Use `array_any()` instead
 	 * @param callable(mixed $value, int|string $key, array $array):bool $test
 	 */
 	public static function some(array $array, callable $test): bool
 	{
-		foreach ($array as $key => $value) {
-			if ($test($value, $key, $array)) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_any($array, fn ($value, $key) => $test($value, $key, $array));
 	}
 
 	/**

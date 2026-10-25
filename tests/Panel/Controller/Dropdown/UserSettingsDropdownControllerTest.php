@@ -4,7 +4,6 @@ namespace Kirby\Panel\Controller\Dropdown;
 
 use Kirby\Cms\User;
 use Kirby\Panel\TestCase;
-use Kirby\Toolkit\A;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(UserSettingsDropdownController::class)]
@@ -95,7 +94,7 @@ class UserSettingsDropdownControllerTest extends TestCase
 
 		$this->app->impersonate('editor@getkirby.com');
 
-		$option = fn (string $id) => A::find(
+		$option = fn (string $id) => array_find(
 			new UserSettingsDropdownController($this->app->user($id))->load(),
 			fn ($option) => ($option['dialog'] ?? null) === '/users/' . $id . '/changePassword'
 		);
