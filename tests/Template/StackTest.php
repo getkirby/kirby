@@ -2,6 +2,7 @@
 
 namespace Kirby\Template;
 
+use Kirby\Cms\App;
 use Kirby\Exception\LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -41,6 +42,36 @@ class StackTest extends TestCase
 
 		$output = Stack::render('footer');
 		$this->assertSame('Hello', $output);
+	}
+
+	public function testCheck(): void
+	{
+		$level = ob_get_level();
+
+		try {
+			$this->expectException(LogicException::class);
+			$this->expectExceptionMessage('The "head" stack has not been closed with `endpush()`');
+
+			Snippet::load(static::FIXTURES . '/unclosed-push.php');
+		} finally {
+			// no output buffers must be left over
+			$this->assertSame($level, ob_get_level());
+		}
+	}
+
+	public function testCheckWithOuterCapture(): void
+	{
+		// creating the app resets all stacks
+		new App(['roots' => ['index' => '/dev/null']]);
+
+		// only captures of the current render cycle count
+		Stack::begin('outer');
+		echo 'Outer';
+		$output = Snippet::load(static::FIXTURES . '/plain.php');
+		Stack::end();
+
+		$this->assertSame('Outer', Stack::render('outer'));
+		$this->assertSame('Simple output', trim($output));
 	}
 
 	public function testDeferredRendering(): void
