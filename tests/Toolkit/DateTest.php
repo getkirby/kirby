@@ -3,6 +3,7 @@
 namespace Kirby\Toolkit;
 
 use DateTime;
+use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
 use Kirby\Cms\App;
@@ -25,10 +26,41 @@ class DateTest extends TestCase
 		$this->assertSame('2021-12-12', $date->format('Y-m-d'));
 	}
 
+	public function test__constructWithDateKeepsTimezoneAndMicroseconds(): void
+	{
+		$source = new DateTimeImmutable('2026-03-28 12:00:00.123456', new DateTimeZone('Europe/Berlin'));
+		$date   = new Date($source);
+
+		$this->assertSame('Europe/Berlin', $date->getTimezone()->getName());
+		$this->assertSame('123456', $date->format('u'));
+		$this->assertSame('2026-03-29T12:00:00+02:00', $date->modify('+1 day')->format('c'));
+
+		// the repeated hour at the end of DST stays the same moment
+		$source = new DateTimeImmutable('2026-10-25 01:30:00', new DateTimeZone('UTC'));
+		$date   = new Date($source->setTimezone(new DateTimeZone('Europe/Berlin')));
+
+		$this->assertSame($source->getTimestamp(), $date->getTimestamp());
+		$this->assertSame('2026-10-25T02:30:00+01:00', $date->format('c'));
+	}
+
 	public function test__constructWithInt(): void
 	{
 		$date = new Date(strtotime('2021-12-12'));
 		$this->assertSame('2021-12-12', $date->format('Y-m-d'));
+	}
+
+	public function test__constructWithIntKeepsDefaultTimezone(): void
+	{
+		$timezone = date_default_timezone_get();
+		date_default_timezone_set('Europe/Berlin');
+
+		try {
+			$date = new Date(strtotime('2026-03-28 12:00:00'));
+			$this->assertSame('Europe/Berlin', $date->getTimezone()->getName());
+			$this->assertSame('2026-03-29T12:00:00+02:00', $date->modify('+1 day')->format('c'));
+		} finally {
+			date_default_timezone_set($timezone);
+		}
 	}
 
 	public function test__constructWithString(): void
