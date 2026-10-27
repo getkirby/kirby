@@ -150,12 +150,13 @@ class Remote
 			CURLOPT_PROTOCOLS        => $this->options['protocols'],
 			CURLOPT_REDIR_PROTOCOLS  => $this->options['protocols'],
 			CURLOPT_HEADER           => false,
-			CURLOPT_HEADERFUNCTION   => static function ($curl, $header) use ($remote): int {
-				$parts = Str::split($header, ':');
+			CURLOPT_HEADERFUNCTION   => static function ($curl, string $header) use ($remote): int {
+				$parts = explode(':', $header, 2);
+				$key   = trim($parts[0]);
+				$value = trim($parts[1] ?? '');
 
-				if (empty($parts[0]) === false && empty($parts[1]) === false) {
-					$key = array_shift($parts);
-					$remote->get()->headers[$key] = implode(':', $parts);
+				if ($key !== '' && $value !== '') {
+					$remote->get()->headers[$key] = $value;
 				}
 
 				return strlen($header);
