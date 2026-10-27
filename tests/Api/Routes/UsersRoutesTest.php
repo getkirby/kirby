@@ -10,7 +10,9 @@ use Kirby\Filesystem\Dir;
 use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/routes/users.php')]
 class UsersRoutesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';

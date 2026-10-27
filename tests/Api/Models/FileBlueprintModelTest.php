@@ -5,7 +5,9 @@ namespace Kirby\Api;
 use Kirby\Cms\File;
 use Kirby\Cms\FileBlueprint;
 use Kirby\Cms\Page;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/models/FileBlueprint.php')]
 class FileBlueprintModelTest extends ModelTestCase
 {
 	protected File $file;

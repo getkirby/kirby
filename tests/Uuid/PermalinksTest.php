@@ -2,6 +2,9 @@
 
 namespace Kirby\Uuid;
 
+use PHPUnit\Framework\Attributes\CoversFile;
+
+#[CoversFile(KIRBY_DIR . '/config/routes.php')]
 class PermalinksTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Uuid.Permalinks';

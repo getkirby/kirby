@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\User;
 use Kirby\Cms\UserBlueprint;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/models/UserBlueprint.php')]
 class UserBlueprintModelTest extends ModelTestCase
 {
 	protected User $user;

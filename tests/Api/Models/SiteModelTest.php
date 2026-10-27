@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Site;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/models/Site.php')]
 class SiteModelTest extends ModelTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.SiteModel';

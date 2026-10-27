@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 use Kirby\TestCase;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/routes/roles.php')]
 class RolesRoutesTest extends TestCase
 {
 	protected function setUp(): void
