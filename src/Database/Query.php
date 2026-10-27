@@ -824,9 +824,8 @@ class Query
 	 * Automatically adds pagination to a query
 	 *
 	 * @param $limit The number of rows, which should be returned for each page
-	 * @return object Collection iterator with attached pagination object
 	 */
-	public function page(int $page, int $limit): object
+	public function page(int $page, int $limit): object|array
 	{
 		// clone this to create a counter query
 		$counter = clone $this;
