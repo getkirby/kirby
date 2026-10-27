@@ -353,7 +353,7 @@ class Query
 	 *
 	 * @param $where You can pass a where clause here or set it with ->where() before
 	 */
-	public function delete($where = null): bool
+	public function delete($where = null): bool|array
 	{
 		return $this->execute(
 			$this->where($where)->build('delete')
@@ -1001,7 +1001,7 @@ class Query
 	 * @param $values You can pass values here or set them with ->values() before
 	 * @param $where You can pass a where clause here or set it with ->where() before
 	 */
-	public function update($values = null, $where = null): bool
+	public function update($values = null, $where = null): bool|array
 	{
 		return $this->execute(
 			$this->values($values)->where($where)->build('update')
