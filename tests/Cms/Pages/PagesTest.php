@@ -1529,6 +1529,29 @@ class PagesTest extends TestCase
 		$this->assertSame(['a', 'b', 'c'], $merged->keys());
 	}
 
+	public function testMergeWithMissingId(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'a'],
+					['slug' => 'b']
+				]
+			]
+		]);
+
+		$pages = new Pages([$app->page('a')]);
+
+		$result = $pages->merge('b', 'does-not-exist');
+		$this->assertSame(['a', 'b'], $result->keys());
+
+		$result = $pages->merge(['does-not-exist', 'b']);
+		$this->assertSame(['a', 'b'], $result->keys());
+	}
+
 	public function testNotTemplate(): void
 	{
 		$pages = Pages::factory([

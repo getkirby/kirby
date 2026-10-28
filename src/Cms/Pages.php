@@ -469,7 +469,11 @@ class Pages extends Collection
 			return $collection;
 		}
 
-		return $this->merge(App::instance()->site()->find($args[0]));
+		if ($page = App::instance()->site()->find($args[0])) {
+			return $this->merge($page);
+		}
+
+		return $this;
 	}
 
 	/**
