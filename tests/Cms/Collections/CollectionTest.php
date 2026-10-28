@@ -465,6 +465,21 @@ class CollectionTest extends TestCase
 		$this->assertSame('c', $result->first()->id());
 	}
 
+	public function testNotWithMixedArguments(): void
+	{
+		$collection = new Collection([
+			new MockObject(['id' => 'a']),
+			new MockObject(['id' => 'b']),
+			new MockObject(['id' => 'c']),
+			$d = new MockObject(['id' => 'd'])
+		]);
+
+		$result = $collection->not('a', ['b'], $collection->find('c'));
+
+		$this->assertCount(1, $result);
+		$this->assertSame($d, $result->first());
+	}
+
 	public function testNotWithObjects(): void
 	{
 		$collection = new Collection([
