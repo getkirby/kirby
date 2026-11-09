@@ -55,7 +55,6 @@ function mountWithEditor(props = {}) {
 		props: { content: { level: "h2", text: "Hello" }, fieldset, ...props },
 		attachTo: document.body,
 		global: {
-			directives: { direction: {} },
 			mocks: {
 				$panel: { events: { off: vi.fn(), on: vi.fn() } }
 			},
