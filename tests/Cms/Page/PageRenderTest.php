@@ -769,6 +769,22 @@ class PageRenderTest extends ModelTestCase
 		$this->assertNull($draftChild->renderVersionFromRequest());
 	}
 
+	public function testRenderVersionFromRequestInvalidType(): void
+	{
+		$page = $this->app->page('default');
+
+		$this->app->clone([
+			'request' => [
+				'query' => [
+					'_token'   => [$page->version('changes')->previewToken()],
+					'_version' => ['changes']
+				]
+			]
+		]);
+
+		$this->assertSame('latest', $page->renderVersionFromRequest()->value());
+	}
+
 	public function testRenderVersionFromRequestMismatch(): void
 	{
 		$page = $this->app->page('default');
