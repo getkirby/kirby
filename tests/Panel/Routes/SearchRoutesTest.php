@@ -45,4 +45,25 @@ class SearchRoutesTest extends TestCase
 		$this->assertSame(['test'], $routes[0]['action']());
 		$this->assertSame('GET', $routes[0]['method']);
 	}
+
+	public function testToArrayWithQueryValuesBelowOne(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'limit' => '0',
+					'page'  => '-1'
+				]
+			]
+		]);
+
+		$routes = new SearchRoutes($this->area, [
+			'foo' => [
+				'query' => fn (string $query, int $limit, int $page) => [$limit, $page]
+			]
+		]);
+
+		$routes = $routes->toArray();
+		$this->assertSame([10, 1], $routes[0]['action']());
+	}
 }
