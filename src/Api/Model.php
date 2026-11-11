@@ -196,12 +196,18 @@ class Model
 	public function toResponse(): array
 	{
 		$model = $this;
+		$query = $this->api->request()->query();
 
-		if ($select = $this->api->requestQuery('select')) {
+		// a comma-separated string or an array of keys
+		$select = $query->array('select') ?? Str::split($query->string('select', ''));
+
+		if ($select !== []) {
 			$model = $model->select($select);
 		}
 
-		if ($view = $this->api->requestQuery('view')) {
+		$view = $query->string('view', '');
+
+		if ($view !== '') {
 			$model = $model->view($view);
 		}
 
