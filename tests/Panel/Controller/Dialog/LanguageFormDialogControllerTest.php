@@ -2,6 +2,7 @@
 
 namespace Kirby\Panel\Controller\Dialog;
 
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Panel\TestCase;
 use Kirby\Panel\Ui\Dialog\FormDialog;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -159,6 +160,27 @@ class LanguageFormDialogControllerTest extends TestCase
 
 		$this->assertSame(['event' => 'language.create'], $result);
 		$this->assertCount(2, $this->app->languages());
+	}
+
+	public function testSubmitForCreateWithInvalidInput(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query'  => [
+					'code' => ['de'],
+					'name' => 'Deutsch'
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		// non-string input is dropped and fails validation
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode('error.language.code');
+
+		$dialog = new LanguageFormDialogController();
+		$dialog->submit();
 	}
 
 	public function testSubmitForUpdate(): void

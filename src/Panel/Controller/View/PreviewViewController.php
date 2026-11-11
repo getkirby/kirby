@@ -201,7 +201,9 @@ class PreviewViewController extends ViewController
 	public function redirect(): string|null
 	{
 		// Get redirect URL path
-		if ($redirect = $this->request->get('view')) {
+		$redirect = $this->request->string('view', '');
+
+		if ($redirect !== '') {
 			$redirect = new Uri($redirect);
 
 			// Look up new model and redirect to its preview
@@ -269,7 +271,9 @@ class PreviewViewController extends ViewController
 			// if view is reloaded with a different browser URL,
 			// find corresponding model for this URL
 			// and use it for the preview URLs
-			if ($browser = $this->request->get('browser')) {
+			$browser = $this->request->string('browser');
+
+			if ($browser !== null && $browser !== '') {
 				$browser = new Uri($browser);
 				$model   = $this->modelFromUri($browser);
 			}

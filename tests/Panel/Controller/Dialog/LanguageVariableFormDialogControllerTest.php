@@ -226,4 +226,25 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 		$this->assertTrue($result);
 		$this->assertSame('new', $controller->variable->value());
 	}
+
+	public function testSubmitForUpdateWithMultipleValues(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query'  => [
+					'entries'  => ['four', 'five'],
+					'multiple' => 'true'
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$variable   = $this->language->variable('variable');
+		$controller = new LanguageVariableFormDialogController($this->language, $variable);
+
+		$result = $controller->submit();
+		$this->assertTrue($result);
+		$this->assertSame(['four', 'five'], $controller->variable->value());
+	}
 }

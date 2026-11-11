@@ -24,11 +24,17 @@ class SearchRoutes extends Routes
 		return function () use ($action) {
 			$kirby   = App::instance();
 			$request = $kirby->request();
-			$query   = $request->get('query', '');
-			$limit   = (int)$request->get('limit', $kirby->option('panel.search.limit', 10));
-			$page    = (int)$request->get('page', 1);
+			$query   = $request->string('query', '');
+			$default = $kirby->option('panel.search.limit', 10);
+			$limit   = $request->int('limit', $default);
+			$page    = $request->int('page', 1);
 
-			return $action($query, $limit, $page);
+			// values below 1 fall back to the defaults as well
+			return $action(
+				$query,
+				$limit > 0 ? $limit : $default,
+				$page > 0 ? $page : 1
+			);
 		};
 	}
 

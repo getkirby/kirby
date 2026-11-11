@@ -25,12 +25,15 @@ abstract class SearchController extends Controller
 	{
 		$kirby   = App::instance();
 		$request = $kirby->request();
-		$limit   = $kirby->option('panel.search.limit', 10);
+		$default = $kirby->option('panel.search.limit', 10);
+		$limit   = $request->int('limit', $default);
+		$page    = $request->int('page', 1);
 
+		// values below 1 fall back to the defaults as well
 		return new static(
-			query: $request->get('query', ''),
-			limit: (int)$request->get('limit', $limit),
-			page:  (int)$request->get('page', 1)
+			query: $request->string('query', ''),
+			limit: $limit > 0 ? $limit : $default,
+			page:  $page > 0 ? $page : 1
 		);
 	}
 }
