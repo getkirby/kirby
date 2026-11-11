@@ -6,6 +6,7 @@ use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversFile(KIRBY_DIR . '/config/api/routes/site.php')]
 class SiteRoutesTest extends TestCase
@@ -408,6 +409,23 @@ class SiteRoutesTest extends TestCase
 		$response = $this->app->api()->call('site', 'GET');
 
 		$this->assertSame('Test Site', $response['data']['title']);
+	}
+
+	public static function malformedInputProvider(): array
+	{
+		return [
+			'title'  => ['site/title', 'PATCH', ['title' => []], 400],
+			'search' => ['site/search', 'POST', ['limit' => [], 'offset' => 'abc'], 200],
+		];
+	}
+
+	#[DataProvider('malformedInputProvider')]
+	public function testMalformedInput(string $path, string $method, array $body, int $code): void
+	{
+		$app = $this->app;
+
+		$response = $app->api()->render($path, $method, ['body' => $body]);
+		$this->assertSame($code, $response->code());
 	}
 
 	public function testSearchWithGetRequest(): void
