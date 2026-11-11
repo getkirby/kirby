@@ -186,6 +186,12 @@ class PanelTest extends TestCase
 		$this->assertFalse($result);
 	}
 
+	public function testIsStateRequestWithFalseFlag(): void
+	{
+		$this->setRequest(['_json' => 'false']);
+		$this->assertFalse($this->app->panel()->isStateRequest());
+	}
+
 	public function testJson(): void
 	{
 		$response = Panel::json($data = ['foo' => 'bar']);

@@ -169,4 +169,22 @@ class PageTreeParentsRequestControllerTest extends TestCase
 			'articles/article'
 		], $data['data']);
 	}
+
+	public function testLoadWithRootFlag(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'page' => 'articles/article/subarticle',
+					'root' => '1'
+				],
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$controller = new PageTreeParentsRequestController();
+		$data       = $controller->load();
+		$this->assertSame('site://', $data['data'][0]);
+	}
 }
