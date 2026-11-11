@@ -5,6 +5,7 @@ namespace Kirby\Api;
 use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\PermissionException;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
 
@@ -24,6 +25,28 @@ class AuthRoutesTest extends TestCase
 					'role'     => 'admin',
 					'password' => User::hashPassword('secret123')
 				]
+			]
+		]);
+	}
+
+	public function testCodeWithoutChallenge(): void
+	{
+		$this->app = $this->app->clone([
+			// throws the fallback without writing to the error log
+			'options' => [
+				'auth.debug' => false
+			],
+			'request' => [
+				'query' => ['csrf' => 'test-csrf']
+			]
+		]);
+
+		$this->expectException(PermissionException::class);
+		$this->expectExceptionCode('error.access.code');
+
+		$this->app->api()->call('auth/code', 'POST', [
+			'body' => [
+				'code' => '123456'
 			]
 		]);
 	}
