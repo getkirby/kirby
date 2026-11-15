@@ -82,6 +82,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'getkirby/darkroom' => array(
+            'pretty_version' => '0.4.0',
+            'version' => '0.4.0.0',
+            'reference' => 'bd8cf0a90136ee46788646be07edbc1bd5d26d4b',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../getkirby/darkroom',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'laminas/laminas-escaper' => array(
             'pretty_version' => '2.19.0',
             'version' => '2.19.0.0',
