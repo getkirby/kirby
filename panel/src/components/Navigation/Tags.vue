@@ -176,9 +176,6 @@ export default {
 		focus(index = "last") {
 			this.$refs.navigate.move(index);
 		},
-		index(tag) {
-			return this.tags.findIndex((item) => item.value === tag.value);
-		},
 		input() {
 			/**
 			 * Tags list was updated
