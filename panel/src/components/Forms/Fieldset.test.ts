@@ -136,6 +136,11 @@ describe("k-fieldset", () => {
 			const wrapper = mount();
 			expect(() => wrapper.vm.focus("unknown")).not.toThrow();
 		});
+
+		it("ignores a fieldset without fields", () => {
+			const wrapper = mount({ fields: {} });
+			expect(() => wrapper.vm.focus()).not.toThrow();
+		});
 	});
 
 	describe("hasField()", () => {
