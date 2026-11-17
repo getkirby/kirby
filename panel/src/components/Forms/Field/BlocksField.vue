@@ -30,13 +30,7 @@
 		</template>
 
 		<k-validator v-bind="{ min, max, required }" :count="value.length">
-			<k-blocks
-				ref="blocks"
-				v-bind="$props"
-				@close="opened = $event"
-				@open="opened = $event"
-				@input="$emit('input', $event)"
-			/>
+			<k-blocks ref="blocks" v-bind="$props" @input="$emit('input', $event)" />
 		</k-validator>
 
 		<footer v-if="!disabled && !isEmpty && !isFull && hasFieldsets">
@@ -63,11 +57,6 @@ export default {
 	mixins: [FieldProps, BlocksProps],
 	inheritAttrs: false,
 	emits: ["input"],
-	data() {
-		return {
-			opened: []
-		};
-	},
 	computed: {
 		hasFieldsets() {
 			return this.$helper.object.length(this.fieldsets) > 0;
