@@ -77,7 +77,6 @@ export default {
 	emits: ["input"],
 	data() {
 		return {
-			current: null,
 			nextIndex: null,
 			rows: this.value,
 			selected: null
