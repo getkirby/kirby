@@ -161,9 +161,6 @@ export default {
 				minimumFractionDigits: digits
 			});
 		},
-		onInput(value) {
-			this.$emit("input", value);
-		},
 		validate() {
 			const errors = [];
 
