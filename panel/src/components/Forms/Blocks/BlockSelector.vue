@@ -70,11 +70,6 @@ export default {
 		}
 	},
 	emits: ["cancel", "close", "input", "paste", "submit"],
-	data() {
-		return {
-			selected: null
-		};
-	},
 	computed: {
 		groups() {
 			const groups = {};
