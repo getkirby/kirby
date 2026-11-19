@@ -134,6 +134,16 @@ describe("k-collection", () => {
 			expect(wrapper.findComponent(Pagination).exists()).toBe(false);
 		});
 
+		it("hides the pagination for a single page by the default limit", () => {
+			const wrapper = mount({ pagination: { total: 5 } });
+			expect(wrapper.findComponent(Pagination).exists()).toBe(false);
+		});
+
+		it("shows the pagination for more items than the default limit", () => {
+			const wrapper = mount({ pagination: { total: 11 } });
+			expect(wrapper.findComponent(Pagination).props("limit")).toBe(10);
+		});
+
 		it("hides the pagination on request", () => {
 			const wrapper = mount({
 				pagination: { hide: true, limit: 2, total: 5 }
