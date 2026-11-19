@@ -20,7 +20,6 @@
 		<!-- details -->
 		<template v-if="details">
 			<k-button
-				:disabled="total <= limit"
 				:text="total > 1 ? `${detailsText} / ${total}` : total"
 				size="xs"
 				variant="filled"
@@ -125,9 +124,6 @@ export default {
 		},
 		end() {
 			return Math.min(this.start - 1 + this.limit, this.total);
-		},
-		offset() {
-			return this.start - 1;
 		},
 		pages() {
 			return Math.ceil(this.total / this.limit);
