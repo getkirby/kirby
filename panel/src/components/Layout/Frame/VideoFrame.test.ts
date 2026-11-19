@@ -37,10 +37,14 @@ describe("k-video-frame", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE", "k-frame");
+		it.rendersAs(mount, "FIGURE", "k-video-frame");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
+
+		it("keeps the class of the frame", () => {
+			expect(mount().classes()).toContain("k-frame");
+		});
 
 		it("keeps the ratio of a video", () => {
 			expect(mount().attributes("data-ratio")).toBe("16/9");
