@@ -149,26 +149,48 @@ describe("k-draggable", () => {
 			);
 		});
 
-		it("asks the move callback with the data of both lists", async () => {
+		it("asks the move callback with the dragged item and the data of both lists", async () => {
 			const move = vi.fn(() => false);
-			const source = mount({ data: { name: "source" }, list: [] });
-			const target = mount({ data: { name: "target" }, list: [], move });
-			const instance = await sortable(target);
+			const list = [{ type: "text" }, { type: "image" }];
+			const source = mount({ data: { name: "source" }, list, move });
+			const target = mount({ data: { name: "target" }, list: [] });
+			const instance = await sortable(source);
 
-			// the dragged element belongs to a component with props
-			const dragged = source.element.firstElementChild!;
-			Object.assign(dragged, { __vue__: { $props: { type: "text" } } });
+			// Sortable.js calls the list the item is dragged from
+			const item = source.element.children[1];
+			instance.options.onStart?.({ item, oldIndex: 1 } as never);
 
-			const event = { dragged, from: source.element, to: target.element };
+			const event = {
+				dragged: item,
+				from: source.element,
+				to: target.element
+			};
 			expect(instance.options.onMove?.(event as never, {} as never)).toBe(
 				false
 			);
 			expect(move).toHaveBeenCalledWith({
 				...event,
-				draggedData: { type: "text" },
+				draggedData: { type: "image" },
 				fromData: { name: "source" },
 				toData: { name: "target" }
 			});
+		});
+
+		it("forgets the dragged item when the drag ends", async () => {
+			const move = vi.fn(() => true);
+			const source = mount({ list: [{ type: "text" }], move });
+			const instance = await sortable(source);
+			const dragged = source.element.children[0];
+			instance.options.onStart?.({ item: dragged, oldIndex: 0 } as never);
+			instance.options.onEnd?.({} as never);
+
+			instance.options.onMove?.(
+				{ dragged, from: source.element, to: source.element } as never,
+				{} as never
+			);
+			expect(move).toHaveBeenCalledWith(
+				expect.objectContaining({ draggedData: null })
+			);
 		});
 	});
 
