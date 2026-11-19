@@ -1,15 +1,14 @@
 <template>
 	<div class="k-file-browser" :data-view="view">
 		<div class="k-file-browser-layout">
-			<aside ref="tree" class="k-file-browser-tree">
+			<aside class="k-file-browser-tree">
 				<k-page-tree
 					:current="page?.value ?? opened"
 					:scrollable="true"
 					@select="selectPage"
-					@toggle-branch="togglePage"
 				/>
 			</aside>
-			<div ref="items" class="k-file-browser-items">
+			<div class="k-file-browser-items">
 				<k-button
 					class="k-file-browser-back-button"
 					icon="angle-left"
@@ -105,14 +104,6 @@ export default {
 			});
 
 			this.view = "files";
-		},
-		async togglePage() {
-			await this.$nextTick();
-			this.$refs.tree.scrollIntoView({
-				behaviour: "smooth",
-				block: "nearest",
-				inline: "nearest"
-			});
 		}
 	}
 };
