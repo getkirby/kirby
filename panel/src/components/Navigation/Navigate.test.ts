@@ -151,6 +151,13 @@ describe("k-navigate", () => {
 	});
 
 	describe("move()", () => {
+		it("moves to the first element from an element it doesn't count", async () => {
+			const wrapper = mount();
+			(wrapper.find("input").element as HTMLInputElement).focus();
+			await press(wrapper, "ArrowDown");
+			expect(focused(wrapper)).toBe("A");
+		});
+
 		it("counts an element with focus inside", async () => {
 			const wrapper = mount({
 				select: ":where(button, a, label):not(:disabled)"

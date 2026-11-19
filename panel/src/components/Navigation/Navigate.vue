@@ -79,16 +79,13 @@ export default {
 			// get all focusable elements
 			const elements = [...this.$el.querySelectorAll(this.select)];
 
-			// find the currently focused element
-			let index = elements.findIndex(
+			// find the currently focused element,
+			// -1 counts as before the first one
+			const index = elements.findIndex(
 				(element) =>
 					element === document.activeElement ||
 					element.contains(document.activeElement)
 			);
-
-			if (index === -1) {
-				index = 0;
-			}
 
 			switch (next) {
 				case "first":
