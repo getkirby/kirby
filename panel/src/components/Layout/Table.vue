@@ -368,18 +368,6 @@ export default {
 				(selected) => selected === (row._id ?? row.id)
 			);
 		},
-		/**
-		 * Checks if specific column is fully empty
-		 * @param {number} columnIndex
-		 * @returns {bool}
-		 */
-		isColumnEmpty(columnIndex) {
-			return (
-				this.rows.filter(
-					(row) => this.$helper.object.isEmpty(row[columnIndex]) === false
-				).length === 0
-			);
-		},
 		isSelected(row) {
 			return this.findSelectedIndex(row) !== -1;
 		},
