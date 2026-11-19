@@ -28,18 +28,7 @@ const registry = Object.entries(components);
  * mixins (see `src/index.ts`) and a fresh Panel for each test.
  * Stubs keep the props and events of the real component.
  */
-config.global.mixins = [
-	preserveDataAttrs,
-	preserveListeners,
-	{
-		mounted() {
-			// VTU's root shares its element with the mounted component
-			if (this.$options.name !== "VTU_ROOT") {
-				this.$el.__vue__ = this;
-			}
-		}
-	}
-];
+config.global.mixins = [preserveDataAttrs, preserveListeners];
 config.global.plugins = [
 	{
 		// like `@/config/components`, which can't be installed

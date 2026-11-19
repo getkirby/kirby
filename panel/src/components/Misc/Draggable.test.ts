@@ -382,24 +382,6 @@ describe("k-draggable", () => {
 			]);
 		});
 
-		it("adds an item from a list that is the root of another component", async () => {
-			const source = mount({ list: ["x", "y"] });
-			// the Panel's global mixin links the element to the outer component
-			Object.assign(source.element, { __vue__: { $props: {} } });
-			const list = ["a"];
-			const wrapper = mount({ list });
-			const instance = await sortable(wrapper);
-			const item = source.element.children[1];
-			wrapper.element.append(item);
-			instance.options.onAdd?.({
-				from: source.element,
-				item,
-				newIndex: 1,
-				oldIndex: 1
-			} as never);
-			expect(list).toStrictEqual(["a", "y"]);
-		});
-
 		it("leaves a list it doesn't sync alone", async () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);

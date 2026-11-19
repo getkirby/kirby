@@ -63,13 +63,6 @@ function mount(): void {
 	app.use(SafeHtml);
 	app.use(Legacy);
 
-	// restore some Vue 2 functionality
-	app.mixin({
-		mounted() {
-			this.$el.__vue__ = this;
-		}
-	});
-
 	app.mount("#app");
 }
 
