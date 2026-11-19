@@ -68,7 +68,10 @@ export default {
 		 */
 		list: Array,
 		/**
-		 * Callback to determine if an item can be moved
+		 * Callback to determine if an item can be moved,
+		 * gets the Sortable.js move event with the dragged item
+		 * of the list as `draggedData` and the `data` of the source
+		 * and target list as `fromData` and `toData`
 		 */
 		move: Function,
 		/**
@@ -82,6 +85,8 @@ export default {
 	emits: ["change", "end", "sort", "start"],
 	data() {
 		return {
+			// the item of the list that is being dragged
+			dragged: null,
 			sortable: null
 		};
 	},
@@ -143,11 +148,13 @@ export default {
 					// Item dragging started
 					onStart: (event) => {
 						next = event.item.nextSibling;
+						this.dragged = this.list?.[event.oldIndex];
 						this.$panel.drag.start("data", {});
 						this.$emit("start", event);
 					},
 					// Item dragging ended
 					onEnd: (event) => {
+						this.dragged = null;
 						this.$panel.drag.stop();
 						this.$emit("end", event);
 					},
@@ -197,10 +204,9 @@ export default {
 					// Event when you move an item in the list or between lists
 					onMove: (event) => {
 						if (this.move) {
-							// bind data props for the element, source and target
-							// component to the event object
-							const element = event.dragged.__vue__;
-							event.draggedData = element.$props;
+							// Sortable.js asks the list the item comes from,
+							// which knows the item since the drag started
+							event.draggedData = this.dragged;
 							event.fromData = lists.get(event.from)?.data;
 							event.toData = lists.get(event.to)?.data;
 
