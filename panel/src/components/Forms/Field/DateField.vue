@@ -220,7 +220,7 @@ export default {
 		/**
 		 * Returns the time of a boundary, but only for its own day:
 		 * the date input already keeps the date within the boundaries
-		 * @param {string} boundary ISO string
+		 * @param {string|undefined} boundary ISO string
 		 * @returns {string|undefined}
 		 */
 		timeBoundary(boundary) {
