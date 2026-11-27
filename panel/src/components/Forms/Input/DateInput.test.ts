@@ -122,6 +122,35 @@ describe("k-date-input", () => {
 		});
 	});
 
+	// watch
+	describe("max watcher", () => {
+		it("validates against the new boundary", async () => {
+			const wrapper = mount({ value: "2021-03-05" });
+			const input = wrapper.find("input").element as HTMLInputElement;
+			expect(input.validationMessage).toBe("");
+
+			await wrapper.setProps({ max: "2020-01-01" } as never);
+			expect(input.validationMessage).toBe("error.validation.date.before");
+
+			await wrapper.setProps({ max: undefined } as never);
+			expect(input.validationMessage).toBe("");
+		});
+	});
+
+	describe("min watcher", () => {
+		it("validates against the new boundary", async () => {
+			const wrapper = mount({ value: "2021-03-05" });
+			const input = wrapper.find("input").element as HTMLInputElement;
+			expect(input.validationMessage).toBe("");
+
+			await wrapper.setProps({ min: "2024-01-01" } as never);
+			expect(input.validationMessage).toBe("error.validation.date.after");
+
+			await wrapper.setProps({ min: undefined } as never);
+			expect(input.validationMessage).toBe("");
+		});
+	});
+
 	// lifecycle
 	describe("mounted hook", () => {
 		it("flags an initial value outside of the boundaries", () => {
@@ -190,6 +219,28 @@ describe("k-date-input", () => {
 
 			expect((input.element as HTMLInputElement).value).toBe("not a date");
 			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+	});
+
+	describe("boundary()", () => {
+		it("cuts the time from a boundary", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.boundary("2024-09-19 14:16:10")).toBe("2024-09-19");
+		});
+
+		it("keeps a date boundary", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.boundary("2024-09-19")).toBe("2024-09-19");
+		});
+
+		it("keeps a boundary it cannot read", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.boundary("tomorrow")).toBe("tomorrow");
+		});
+
+		it("returns nothing without a boundary", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.boundary(undefined)).toBeUndefined();
 		});
 	});
 
@@ -559,18 +610,6 @@ describe("k-date-input", () => {
 				value: "2024-09-20"
 			});
 			const input = wrapper.find("input").element as HTMLInputElement;
-			expect(input.validationMessage).toBe("error.validation.date.before");
-		});
-
-		it("validates again when the boundaries change", async () => {
-			const wrapper = mount({ value: "2021-03-05" });
-			const input = wrapper.find("input").element as HTMLInputElement;
-			expect(input.validationMessage).toBe("");
-
-			await wrapper.setProps({ min: "2024-01-01" } as never);
-			expect(input.validationMessage).toBe("error.validation.date.after");
-
-			await wrapper.setProps({ min: undefined, max: "2020-01-01" } as never);
 			expect(input.validationMessage).toBe("error.validation.date.before");
 		});
 
