@@ -131,6 +131,11 @@ describe("k-date-field", () => {
 			expect(wrapper.findComponent(Times).props("display")).toBe("HH:mm");
 		});
 
+		it("passes the time to the time options", () => {
+			const wrapper = mount({ value: "2022-03-04 15:00:00" });
+			expect(wrapper.findComponent(Times).props("value")).toBe("15:00:00");
+		});
+
 		it("offers no time options when turned off", () => {
 			const wrapper = mount({ time: { times: false } });
 			expect(wrapper.findComponent(Times).exists()).toBe(false);
