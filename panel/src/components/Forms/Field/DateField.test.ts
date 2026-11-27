@@ -123,6 +123,15 @@ describe("k-date-field", () => {
 			});
 			expect(inputs(wrapper)[1].props("max")).toBeUndefined();
 		});
+
+		it("passes no time to the time input for a date without a time", () => {
+			const wrapper = mount({
+				max: "2024-09-19",
+				value: "2024-09-19 15:00:00"
+			});
+			expect(inputs(wrapper)[0].props("max")).toBe("2024-09-19");
+			expect(inputs(wrapper)[1].props("max")).toBeUndefined();
+		});
 	});
 
 	describe("min prop", () => {
@@ -313,6 +322,11 @@ describe("k-date-field", () => {
 		it("returns nothing for a boundary on another day", () => {
 			const wrapper = mount({ value: "2024-09-20 15:00:00" });
 			expect(wrapper.vm.timeBoundary("2024-09-19 14:16:10")).toBeUndefined();
+		});
+
+		it("returns nothing for a boundary without a time", () => {
+			const wrapper = mount({ value: "2024-09-19 15:00:00" });
+			expect(wrapper.vm.timeBoundary("2024-09-19")).toBeUndefined();
 		});
 
 		it("returns nothing without a date", () => {

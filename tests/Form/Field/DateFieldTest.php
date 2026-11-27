@@ -64,6 +64,30 @@ class DateFieldTest extends TestCase
 
 		$this->assertSame('2020-10-31 08:15:00', $field->max());
 
+		// with a time part, a date without a time includes all of its day
+		$field = $this->field('date', [
+			'time' => true,
+			'max'  => '2020-10-31'
+		]);
+
+		$this->assertSame('2020-10-31 23:59:59', $field->max());
+
+		// an explicit midnight stays exact
+		$field = $this->field('date', [
+			'time' => true,
+			'max'  => '2020-10-31 00:00:00'
+		]);
+
+		$this->assertSame('2020-10-31 00:00:00', $field->max());
+
+		// a relative date stays the moment it resolves to
+		$field = $this->field('date', [
+			'time' => true,
+			'max'  => 'today'
+		]);
+
+		$this->assertSame(date('Y-m-d') . ' 00:00:00', $field->max());
+
 		// without a boundary
 		$field = $this->field('date');
 
@@ -181,6 +205,26 @@ class DateFieldTest extends TestCase
 		$this->assertTrue($field->isInvalid());
 		$this->assertSame([
 			'minMax' => 'Please enter a date before 2020-10-31',
+		], $field->errors());
+
+		// max without a time valid all day (with time)
+		$field = $this->field('date', [
+			'time'  => true,
+			'max'   => '2020-10-31',
+			'value' => '2020-10-31 18:00'
+		]);
+
+		$this->assertTrue($field->isValid());
+
+		// max without a time failed on the next day (with time)
+		$field = $this->field('date', [
+			'time'  => true,
+			'max'   => '2020-10-31',
+			'value' => '2020-11-01 00:00'
+		]);
+
+		$this->assertSame([
+			'minMax' => 'Please enter a date before 2020-10-31 23:59:59',
 		], $field->errors());
 	}
 
