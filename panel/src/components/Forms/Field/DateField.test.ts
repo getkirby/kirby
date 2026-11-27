@@ -106,6 +106,54 @@ describe("k-date-field", () => {
 		});
 	});
 
+	describe("max prop", () => {
+		it("passes its time to the time input on its day", () => {
+			const wrapper = mount({
+				max: "2024-09-19 18:00:00",
+				value: "2024-09-19 15:00:00"
+			});
+			expect(inputs(wrapper)[0].props("max")).toBe("2024-09-19 18:00:00");
+			expect(inputs(wrapper)[1].props("max")).toBe("18:00:00");
+		});
+
+		it("passes no time to the time input on another day", () => {
+			const wrapper = mount({
+				max: "2024-09-30 18:00:00",
+				value: "2024-09-20 15:00:00"
+			});
+			expect(inputs(wrapper)[1].props("max")).toBeUndefined();
+		});
+	});
+
+	describe("min prop", () => {
+		it("passes its time to the time input on its day", () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-19 15:00:00"
+			});
+			expect(inputs(wrapper)[0].props("min")).toBe("2024-09-19 14:16:10");
+			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
+		});
+
+		it("passes no time to the time input on another day", () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-20 15:00:00"
+			});
+			expect(inputs(wrapper)[1].props("min")).toBeUndefined();
+		});
+
+		it("passes its time once the date moves onto its day", async () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-20 15:00:00"
+			});
+			inputs(wrapper)[0].vm.$emit("input", "2024-09-19");
+			await wrapper.vm.$nextTick();
+			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
+		});
+	});
+
 	describe("time prop", () => {
 		it("adds a time input by default", () => {
 			const wrapper = mount();
@@ -149,40 +197,6 @@ describe("k-date-field", () => {
 		it("offers no time options when turned off", () => {
 			const wrapper = mount({ time: { times: false } });
 			expect(wrapper.findComponent(Times).exists()).toBe(false);
-		});
-	});
-
-	describe("min & max props", () => {
-		it("pass the time to the time input on the boundary day", () => {
-			const wrapper = mount({
-				max: "2024-09-19 18:00:00",
-				min: "2024-09-19 14:16:10",
-				value: "2024-09-19 15:00:00"
-			});
-			const time = inputs(wrapper)[1];
-			expect(time.props("min")).toBe("14:16:10");
-			expect(time.props("max")).toBe("18:00:00");
-		});
-
-		it("pass no time to the time input on another day", () => {
-			const wrapper = mount({
-				max: "2024-09-30 18:00:00",
-				min: "2024-09-19 14:16:10",
-				value: "2024-09-20 15:00:00"
-			});
-			const time = inputs(wrapper)[1];
-			expect(time.props("min")).toBeUndefined();
-			expect(time.props("max")).toBeUndefined();
-		});
-
-		it("pass the time once the date moves onto the boundary day", async () => {
-			const wrapper = mount({
-				min: "2024-09-19 14:16:10",
-				value: "2024-09-20 15:00:00"
-			});
-			inputs(wrapper)[0].vm.$emit("input", "2024-09-19");
-			await wrapper.vm.$nextTick();
-			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
 		});
 	});
 
