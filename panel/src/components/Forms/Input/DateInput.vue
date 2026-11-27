@@ -259,8 +259,8 @@ export default {
 		/**
 		 * Cuts a boundary down to the precision of the input, e.g.
 		 * a date input compares by day as it cannot produce a time
-		 * @param {string} boundary ISO string
-		 * @returns {string}
+		 * @param {string|undefined} boundary ISO string
+		 * @returns {string|undefined}
 		 */
 		boundary(boundary) {
 			return (
@@ -569,8 +569,8 @@ export default {
 				errors.push(this.$t("error.validation.required"));
 			}
 
-			const min = this.min ? this.boundary(this.min) : null;
-			const max = this.max ? this.boundary(this.max) : null;
+			const min = this.boundary(this.min);
+			const max = this.boundary(this.max);
 
 			if (min && this.dt?.validate(min, "min") === false) {
 				errors.push(
