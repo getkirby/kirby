@@ -309,7 +309,7 @@ class Str
 	 */
 	public static function camel(string|null $value): string
 	{
-		return lcfirst(static::studly($value));
+		return mb_lcfirst(static::studly($value));
 	}
 
 	/**

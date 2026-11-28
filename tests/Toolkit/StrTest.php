@@ -249,6 +249,9 @@ class StrTest extends TestCase
 		$string = 'fòô_bàř';
 		$this->assertSame('fòôBàř', Str::camel($string));
 
+		$string = 'Öl-fass';
+		$this->assertSame('ölFass', Str::camel($string));
+
 		$this->assertSame('', Str::camel(null));
 	}
 
