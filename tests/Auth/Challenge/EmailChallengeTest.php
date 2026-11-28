@@ -6,6 +6,7 @@ use Kirby\Auth\Challenge;
 use Kirby\Auth\Pending;
 use Kirby\Auth\TestCase;
 use Kirby\Cms\User;
+use Kirby\Email\Address;
 use Kirby\Email\Email;
 use Kirby\Panel\Ui\Component;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,9 +61,8 @@ class EmailChallengeTest extends TestCase
 
 		$email = Email::$emails[0];
 
-		$this->assertSame('noreply@getkirby.com', $email->from());
-		$this->assertSame('Test Site', $email->fromName());
-		$this->assertSame(['marge@simpsons.com' => null], $email->to());
+		$this->assertEquals(new Address('noreply@getkirby.com', 'Test Site'), $email->from());
+		$this->assertEquals([new Address('marge@simpsons.com')], $email->to());
 		$this->assertSame('Your login code', $email->subject());
 
 		$body  = $email->body()->text();
@@ -118,8 +118,7 @@ class EmailChallengeTest extends TestCase
 
 		$email = Email::$emails[0];
 
-		$this->assertSame('test@example.com', $email->from());
-		$this->assertSame('Test', $email->fromName());
+		$this->assertEquals(new Address('test@example.com', 'Test'), $email->from());
 		$this->assertSame('Custom subject', $email->subject());
 		$this->assertStringContainsString(
 			"bart@simpsons.com\nTest Site\n7\n",
@@ -142,8 +141,7 @@ class EmailChallengeTest extends TestCase
 
 		$email = Email::$emails[0];
 
-		$this->assertSame('noreply@getkirby.com', $email->from());
-		$this->assertSame('Test Site', $email->fromName());
+		$this->assertEquals(new Address('noreply@getkirby.com', 'Test Site'), $email->from());
 		$this->assertSame('Your login code', $email->subject());
 		$this->assertStringContainsString(
 			"marge@simpsons.com\nTest Site\n7\n",

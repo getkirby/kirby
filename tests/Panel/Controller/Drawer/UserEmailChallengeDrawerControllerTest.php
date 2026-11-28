@@ -4,6 +4,7 @@ namespace Kirby\Panel\Controller\Drawer;
 
 use Kirby\Auth\Exception\RateLimitException;
 use Kirby\Cms\User;
+use Kirby\Email\Address;
 use Kirby\Email\Email;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
@@ -132,8 +133,8 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 
 		$this->assertTrue($result);
 		$this->assertCount(1, Email::$emails);
-		$this->assertSame(
-			['test@getkirby.com' => 'Test User'],
+		$this->assertEquals(
+			[new Address('test@getkirby.com', 'Test User')],
 			Email::$emails[0]->to()
 		);
 
