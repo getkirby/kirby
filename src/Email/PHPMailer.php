@@ -15,11 +15,12 @@ use PHPMailer\PHPMailer\PHPMailer as Mailer;
 class PHPMailer extends Email
 {
 	/**
-	 * Sends email via PHPMailer library
+	 * Composes the email in a PHPMailer instance
+	 * @since 7.0.0
 	 *
-	 * @throws InvalidArgumentException
+	 * @throws InvalidArgumentException If the SMTP security can't be detected or `beforeSend` doesn't return a PHPMailer instance
 	 */
-	public function send(bool $debug = false): bool
+	protected function compose(): Mailer
 	{
 		$mailer = new Mailer(true);
 
@@ -89,6 +90,11 @@ class PHPMailer extends Email
 						);
 				}
 			}
+
+			// PHPMailer falls back to port 25, where implicit TLS fails
+			if ($mailer->SMTPSecure === 'ssl') {
+				$mailer->Port ??= 465;
+			}
 		}
 
 		// accessible PHPMailer instance
@@ -104,10 +110,16 @@ class PHPMailer extends Email
 			}
 		}
 
-		if ($debug === true) {
-			return $this->isSent = true;
-		}
+		return $mailer;
+	}
 
-		return $this->isSent = $mailer->send(); // @codeCoverageIgnore
+	/**
+	 * Sends the email via PHPMailer
+	 *
+	 * @throws InvalidArgumentException If the SMTP security can't be detected or `beforeSend` doesn't return a PHPMailer instance
+	 */
+	public function send(): bool
+	{
+		return $this->isSent = $this->compose()->send(); // @codeCoverageIgnore
 	}
 }
