@@ -177,4 +177,14 @@ class AddressTest extends TestCase
 		$address = new Address('homer@simpson.com', 'Homer');
 		$this->assertSame('Homer', $address->name());
 	}
+
+	public function testToArray(): void
+	{
+		$address = new Address('homer@simpson.com', 'Homer');
+
+		$this->assertSame([
+			'email' => 'homer@simpson.com',
+			'name'  => 'Homer'
+		], $address->toArray());
+	}
 }
