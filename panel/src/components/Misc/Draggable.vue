@@ -14,6 +14,7 @@
 
 <script>
 /* eslint-disable vue/no-mutating-props */
+import { markRaw } from "vue";
 
 // the mounted lists by their element, to find
 // the lists an item is dragged between
@@ -101,19 +102,16 @@ export default {
 		}
 	},
 	watch: {
-		dragOptions: {
-			handler(newOptions, oldOptions) {
-				if (this.sortable === null) {
-					return;
-				}
+		dragOptions(newOptions, oldOptions) {
+			if (this.sortable === null) {
+				return;
+			}
 
-				for (const option in newOptions) {
-					if (newOptions[option] !== oldOptions[option]) {
-						this.sortable.option(option, newOptions[option]);
-					}
+			for (const option in newOptions) {
+				if (newOptions[option] !== oldOptions[option]) {
+					this.sortable.option(option, newOptions[option]);
 				}
-			},
-			deep: true
+			}
 		}
 	},
 	mounted() {
@@ -137,81 +135,84 @@ export default {
 				return;
 			}
 
-			this.sortable = Sortable.create(this.$el, {
-				...this.dragOptions,
+			// Sortable works on its own, so Vue doesn't need to watch it
+			this.sortable = markRaw(
+				Sortable.create(this.$el, {
+					...this.dragOptions,
 
-				// Item dragging started
-				onStart: (event) => {
-					next = event.item.nextSibling;
-					this.$panel.drag.start("data", {});
-					this.$emit("start", event);
-				},
-				// Item dragging ended
-				onEnd: (event) => {
-					this.$panel.drag.stop();
-					this.$emit("end", event);
-				},
-				// Item is dropped into the list from another list
-				// (uses `oldIndex` and `newIndex` instead of the draggable
-				// indexes, as those skip children that are not draggable,
-				// e.g. unsortable items, but still are part of `list`)
-				onAdd: (evt) => {
-					if (this.list) {
-						evt.item.remove();
-						const oldIndex = evt.oldIndex;
-						const newIndex = evt.newIndex;
-						const element = lists.get(evt.from).list[oldIndex];
-						this.list.splice(newIndex, 0, element);
-						this.$emit("change", { added: { element, newIndex } });
+					// Item dragging started
+					onStart: (event) => {
+						next = event.item.nextSibling;
+						this.$panel.drag.start("data", {});
+						this.$emit("start", event);
+					},
+					// Item dragging ended
+					onEnd: (event) => {
+						this.$panel.drag.stop();
+						this.$emit("end", event);
+					},
+					// Item is dropped into the list from another list
+					// (uses `oldIndex` and `newIndex` instead of the draggable
+					// indexes, as those skip children that are not draggable,
+					// e.g. unsortable items, but still are part of `list`)
+					onAdd: (evt) => {
+						if (this.list) {
+							evt.item.remove();
+							const oldIndex = evt.oldIndex;
+							const newIndex = evt.newIndex;
+							const element = lists.get(evt.from).list[oldIndex];
+							this.list.splice(newIndex, 0, element);
+							this.$emit("change", { added: { element, newIndex } });
+						}
+					},
+					// Changed sorting within list
+					onUpdate: (evt) => {
+						if (this.list) {
+							// Vue moves the element when it renders `list`, which
+							// it can only do right if the element is where it left it
+							evt.from.insertBefore(evt.item, next);
+							const oldIndex = evt.oldIndex;
+							const newIndex = evt.newIndex;
+							const element = this.list[oldIndex];
+							this.list.splice(oldIndex, 1);
+							this.list.splice(newIndex, 0, element);
+							this.$emit("change", { moved: { element, newIndex, oldIndex } });
+						}
+					},
+					// Item is removed from the list into another list
+					onRemove: (evt) => {
+						if (this.list) {
+							const oldIndex = evt.oldIndex;
+							const element = this.list[oldIndex];
+							this.list.splice(oldIndex, 1);
+							this.$emit("change", { removed: { element, oldIndex } });
+						}
+					},
+
+					// Called by any change to the list
+					onSort: (event) => {
+						this.$emit("sort", event);
+					},
+
+					// Event when you move an item in the list or between lists
+					onMove: (event) => {
+						if (this.move) {
+							// bind data props for the element, source and target
+							// component to the event object
+							const element = event.dragged.__vue__;
+							event.draggedData = element.$props;
+							event.fromData = lists.get(event.from)?.data;
+							event.toData = lists.get(event.to)?.data;
+
+							// call the provided move callback
+							// to determine if the move is allowed
+							return this.move(event);
+						}
+
+						return true;
 					}
-				},
-				// Changed sorting within list
-				onUpdate: (evt) => {
-					if (this.list) {
-						// Vue moves the element when it renders `list`, which
-						// it can only do right if the element is where it left it
-						evt.from.insertBefore(evt.item, next);
-						const oldIndex = evt.oldIndex;
-						const newIndex = evt.newIndex;
-						const element = this.list[oldIndex];
-						this.list.splice(oldIndex, 1);
-						this.list.splice(newIndex, 0, element);
-						this.$emit("change", { moved: { element, newIndex, oldIndex } });
-					}
-				},
-				// Item is removed from the list into another list
-				onRemove: (evt) => {
-					if (this.list) {
-						const oldIndex = evt.oldIndex;
-						const element = this.list[oldIndex];
-						this.list.splice(oldIndex, 1);
-						this.$emit("change", { removed: { element, oldIndex } });
-					}
-				},
-
-				// Called by any change to the list
-				onSort: (event) => {
-					this.$emit("sort", event);
-				},
-
-				// Event when you move an item in the list or between lists
-				onMove: (event) => {
-					if (this.move) {
-						// bind data props for the element, source and target
-						// component to the event object
-						const element = event.dragged.__vue__;
-						event.draggedData = element.$props;
-						event.fromData = lists.get(event.from)?.data;
-						event.toData = lists.get(event.to)?.data;
-
-						// call the provided move callback
-						// to determine if the move is allowed
-						return this.move(event);
-					}
-
-					return true;
-				}
-			});
+				})
+			);
 		},
 		/**
 		 * @deprecated 6.1.0 `k-draggable` finds the lists of a drag itself
