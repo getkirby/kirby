@@ -64,10 +64,15 @@ export default {
 			const contents = this.input().getSplitContent?.();
 
 			if (contents) {
+				// drop the empty items at the cut,
+				// the second list starts counting at 1 again
 				this.$emit("split", [
 					{ text: contents[0].replace(/<li><p><\/p><\/li>(<\/[ou]l>)$/, "$1") },
 					{
-						text: contents[1].replace(/^(<[ou]l[^>]*>)<li><p><\/p><\/li>/, "$1")
+						text: contents[1].replace(
+							/^<([ou]l)[^>]*>(<li><p><\/p><\/li>)?/,
+							"<$1>"
+						)
 					}
 				]);
 			}

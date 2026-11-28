@@ -206,7 +206,7 @@ describe("k-block-type-list", () => {
 			]);
 		});
 
-		it("splits an ordered list and keeps its start", () => {
+		it("splits an ordered list and restarts the second list", () => {
 			const wrapper = mount();
 			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce([
 				`<ol start="2"><li><p>A</p></li><li><p></p></li></ol>`,
@@ -217,7 +217,24 @@ describe("k-block-type-list", () => {
 				[
 					[
 						{ text: `<ol start="2"><li><p>A</p></li></ol>` },
-						{ text: `<ol start="2"><li><p>B</p></li></ol>` }
+						{ text: "<ol><li><p>B</p></li></ol>" }
+					]
+				]
+			]);
+		});
+
+		it("restarts the second list when splitting inside an item", () => {
+			const wrapper = mount();
+			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce([
+				`<ol start="2"><li><p>A</p></li></ol>`,
+				`<ol start="2"><li><p>B</p></li></ol>`
+			] as never);
+			wrapper.vm.split();
+			expect(wrapper.emitted("split")).toStrictEqual([
+				[
+					[
+						{ text: `<ol start="2"><li><p>A</p></li></ol>` },
+						{ text: "<ol><li><p>B</p></li></ol>" }
 					]
 				]
 			]);
