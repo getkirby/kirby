@@ -1,6 +1,6 @@
 <template>
-	<k-section :headline="upgrade.headline" :link="upgrade.link">
-		<issues :issues="upgrade.issues" />
+	<k-section :headline="headline" :link="link">
+		<issues :issues="issues" />
 	</k-section>
 </template>
 
@@ -16,7 +16,9 @@ export default {
 		Issues
 	},
 	props: {
-		upgrade: Object
+		headline: String,
+		issues: Array,
+		link: String
 	}
 };
 </script>

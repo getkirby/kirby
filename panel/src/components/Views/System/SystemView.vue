@@ -23,7 +23,7 @@
 		</k-section>
 
 		<security :security="security" :urls="urls" />
-		<upgrade v-if="upgrade" :upgrade="upgrade" />
+		<upgrade v-if="upgrade" v-bind="upgrade" />
 		<plugins :plugins="plugins" />
 	</k-panel-inside>
 </template>
