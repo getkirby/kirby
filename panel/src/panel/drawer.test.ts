@@ -66,8 +66,7 @@ describe("panel.drawer", () => {
 				path: null,
 				props: {},
 				query: {},
-				referrer: null,
-				timestamp: null
+				referrer: null
 			};
 
 			expect(drawer.key()).toStrictEqual("drawer");

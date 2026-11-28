@@ -63,8 +63,7 @@ describe("panel.dialog", () => {
 				path: null,
 				props: {},
 				query: {},
-				referrer: null,
-				timestamp: null
+				referrer: null
 			};
 
 			expect(dialog.key()).toStrictEqual("dialog");

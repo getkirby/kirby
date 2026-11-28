@@ -16,8 +16,7 @@ describe("panel.modal", () => {
 				path: null,
 				props: {},
 				query: {},
-				referrer: null,
-				timestamp: null
+				referrer: null
 			};
 
 			expect(modal.key()).toStrictEqual("test");

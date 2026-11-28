@@ -18,8 +18,6 @@ export type FeatureState = {
 	query: Record<string, unknown>;
 	// referrer can be used to redirect properly in handlers
 	referrer: string | null;
-	// timestamp from the backend to force refresh the reactive state
-	timestamp: number | null;
 };
 
 /**
@@ -33,8 +31,7 @@ export function defaults(): FeatureState {
 		path: null,
 		props: {},
 		query: {},
-		referrer: null,
-		timestamp: null
+		referrer: null
 	};
 }
 
