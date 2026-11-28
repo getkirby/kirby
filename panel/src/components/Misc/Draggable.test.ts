@@ -495,17 +495,44 @@ describe("k-draggable", () => {
 			expect(list).toStrictEqual(["a", "b"]);
 		});
 
-		it("ignores arrow keys with modifiers", async () => {
+		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
+			"ignores arrow keys with %s",
+			async (modifier) => {
+				const list = ["a", "b"];
+				const wrapper = mount(
+					{ handle: true, list },
+					{},
+					{ default: items(list) }
+				);
+				const event = await press(wrapper, "a", "ArrowDown", {
+					[modifier]: true
+				});
+				expect(event.defaultPrevented).toBe(false);
+				expect(list).toStrictEqual(["a", "b"]);
+			}
+		);
+
+		it("ignores keys outside of a handle", async () => {
 			const list = ["a", "b"];
 			const wrapper = mount(
 				{ handle: true, list },
 				{},
-				{ default: items(list) }
+				{ default: items(list, (item) => [h("input", { title: item + "1" })]) }
 			);
-			const event = await press(wrapper, "a", "ArrowDown", { shiftKey: true });
-			await press(wrapper, "a", "ArrowDown", { ctrlKey: true });
+			const event = await press(wrapper, "a1", "ArrowDown");
 			expect(event.defaultPrevented).toBe(false);
 			expect(list).toStrictEqual(["a", "b"]);
+		});
+
+		it("does nothing without a list", async () => {
+			const wrapper = mount(
+				{ handle: true },
+				{},
+				{ default: items(["a", "b"]) }
+			);
+			const event = await press(wrapper, "a", "ArrowDown");
+			expect(event.defaultPrevented).toBe(true);
+			expect(wrapper.emitted("change")).toBeUndefined();
 		});
 
 		it("does nothing when disabled", async () => {
