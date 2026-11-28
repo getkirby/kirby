@@ -1037,7 +1037,23 @@ class Str
 		string $string,
 		string $trim = ' '
 	): string {
-		return preg_replace('!(' . preg_quote($trim) . ')+$!', '', $string);
+		if ($trim === '') {
+			return $string;
+		}
+
+		$length = strlen($trim);
+		$end    = strlen($string);
+
+		// no regex, as long runs of the trim string
+		// would exceed the PCRE backtrack limit
+		while (
+			$end >= $length &&
+			substr($string, $end - $length, $length) === $trim
+		) {
+			$end -= $length;
+		}
+
+		return substr($string, 0, $end);
 	}
 
 	/**

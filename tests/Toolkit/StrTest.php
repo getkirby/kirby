@@ -989,6 +989,16 @@ class StrTest extends TestCase
 		$this->assertSame('test', Str::rtrim('test '));
 		$this->assertSame('test', Str::rtrim('test  '));
 		$this->assertSame('test', Str::rtrim('test.jpg', '.jpg'));
+		$this->assertSame('test', Str::rtrim('test', ''));
+	}
+
+	public function testRtrimWithManyRepetitions(): void
+	{
+		$this->assertSame('test', Str::rtrim('test' . str_repeat(' ', 1000000)));
+		$this->assertSame('test', Str::rtrim('test' . str_repeat('ab', 1000000), 'ab'));
+
+		$string = 'test' . str_repeat(' ', 100000) . 'test';
+		$this->assertSame($string, Str::rtrim($string));
 	}
 
 	public function testSafeTemplate(): void
