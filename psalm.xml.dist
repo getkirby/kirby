@@ -53,6 +53,8 @@
 			</errorLevel>
 		</InvalidScope>
 
+		<InvalidStringClass errorLevel="error" />
+
 		<MissingExtensionRequirement errorLevel="error" />
 
 		<!-- Don't warn about missing overrides attributes - we do not want to use them so far -->

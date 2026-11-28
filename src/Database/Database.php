@@ -510,7 +510,7 @@ class Database
 	 */
 	public function sql(): Sql
 	{
-		$className = static::$types[$this->type]['sql'] ?? 'Sql';
+		$className = static::$types[$this->type]['sql'];
 		return new $className($this);
 	}
 

@@ -43,6 +43,8 @@ abstract class Routes
 
 	/**
 	 * Creates a controller closure from a Controller class name
+	 *
+	 * @param class-string $class
 	 */
 	protected function controllerFromClass(string $class): Closure
 	{

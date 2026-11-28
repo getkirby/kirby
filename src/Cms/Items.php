@@ -18,6 +18,9 @@ use Kirby\Exception\InvalidArgumentException;
  */
 class Items extends Collection
 {
+	/**
+	 * @var class-string<Item>
+	 */
 	public const string ITEM_CLASS = Item::class;
 
 	/**
