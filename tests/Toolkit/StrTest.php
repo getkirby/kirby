@@ -1393,6 +1393,9 @@ class StrTest extends TestCase
 
 		$string = 'fòô_bàř';
 		$this->assertSame('FòôBàř', Str::studly($string));
+
+		$string = 'öl-ärger_über';
+		$this->assertSame('ÖlÄrgerÜber', Str::studly($string));
 	}
 
 	public function testSubstr(): void

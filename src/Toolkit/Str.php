@@ -1379,8 +1379,8 @@ class Str
 	public static function studly(string|null $value): string
 	{
 		$value = str_replace(['-', '_'], ' ', $value ?? '');
-		$value = ucwords($value);
-		return str_replace(' ', '', $value);
+		$words = array_map(mb_ucfirst(...), explode(' ', $value));
+		return implode('', $words);
 	}
 
 	/**
