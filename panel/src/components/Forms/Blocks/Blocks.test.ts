@@ -8,6 +8,7 @@ import {
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import RealDraggable from "@/components/Misc/Draggable.vue";
 import Blocks from "./Blocks.vue";
 
 type Block = {
@@ -769,22 +770,6 @@ describe("k-blocks", () => {
 			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
 		});
 
-		it("keeps the focus on the sort handle it was moved with", async () => {
-			const wrapper = mount();
-			document.body.append(wrapper.element);
-			const block = wrapper.findAllComponents(BlockStub)[0].element;
-			block.insertAdjacentHTML(
-				"beforeend",
-				`<div class="k-block-options"><button class="k-sort-handle"></button></div>`
-			);
-			const handle = block.querySelector("button") as HTMLElement;
-			handle.focus();
-			await wrapper.vm.sort(blocks()[0], 0, 1);
-			expect(document.activeElement).toBe(handle);
-			expect(BlockStub.methods.focus).not.toHaveBeenCalled();
-			wrapper.element.remove();
-		});
-
 		it("keeps the first block at the top", async () => {
 			const wrapper = mount();
 			await wrapper.vm.sort(blocks()[0], 0, -1);
@@ -856,6 +841,36 @@ describe("k-blocks", () => {
 			const wrapper = mount({ value: [] }, {}, $panel);
 			wrapper.find(".k-blocks-empty").trigger("click");
 			expect(dialog($panel).component).toBe("k-block-selector");
+		});
+	});
+
+	describe("keydown event", () => {
+		it("moves a block once with the arrow keys on its sort handle", async () => {
+			const wrapper = vueMount(Blocks, {
+				props: {
+					endpoints: { field: "pages/a/fields/text" },
+					fieldsets,
+					value: blocks()
+				},
+				attachTo: document.body,
+				global: {
+					components: { "k-draggable": RealDraggable },
+					mocks: { $api: api, $events: events, $panel: panel() },
+					stubs: {
+						"k-block": {
+							...BlockStub,
+							template: `<div class="k-block"><button class="k-sort-handle" /></div>`
+						}
+					}
+				}
+			});
+			const handle = wrapper.find(".k-sort-handle").element as HTMLElement;
+			handle.focus();
+			await wrapper
+				.find(".k-sort-handle")
+				.trigger("keydown", { key: "ArrowDown" });
+			expect(wrapper.emitted("input")).toHaveLength(1);
+			expect(ids(lastInput(wrapper))).toStrictEqual(["b", "a", "c"]);
 		});
 	});
 

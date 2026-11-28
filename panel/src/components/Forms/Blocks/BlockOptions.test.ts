@@ -179,12 +179,11 @@ describe("k-block-options", () => {
 			expect(wrapper.emitted(event)).toHaveLength(1);
 		});
 
-		it("sorts with the sort handle", () => {
+		it("leaves the keys of the sort handle to k-draggable", () => {
 			const wrapper = mount();
 			const handle = find(buttons(wrapper), "sort");
 			expect(handle).toMatchObject({ class: "k-sort-handle" });
-			handle.key?.(new KeyboardEvent("keydown", { key: "ArrowUp" }));
-			expect(wrapper.emitted("sortUp")).toHaveLength(1);
+			expect(handle.key).toBeUndefined();
 		});
 	});
 
