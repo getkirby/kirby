@@ -1,6 +1,6 @@
 <?php
 
-namespace Kirby\Cms\System;
+namespace Kirby\Cms\Updates;
 
 use Kirby\Cms\App;
 

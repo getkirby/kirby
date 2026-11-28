@@ -7,8 +7,7 @@
 		">=77777.5.5": {
 			"status": "no-vulnerabilities"
 		},
-		"77777.*": {
-			"latest": "77777.7.7",
+		"*": {
 			"status": "active-support"
 		}
 	},
@@ -22,8 +21,9 @@
 	"php": {},
 	"incidents": [
 		{
+			"affected": "<=77777.5.4",
 			"description": "Some incident",
-			"fixed": "66666.5.5, 77777.5.5",
+			"fixed": "77777.5.5",
 			"link": "https://getkirby.com/security/some-incident",
 			"severity": "high"
 		}

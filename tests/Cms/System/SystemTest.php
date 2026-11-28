@@ -3,6 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates\Feed;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
@@ -16,19 +17,19 @@ class SystemTest extends TestCase
 	public const string FIXTURES = __DIR__ . '/fixtures/SystemTest';
 	public const string TMP      = KIRBY_TMP_DIR . '/Cms.System';
 
-	protected static string $updateStatusHost;
+	protected static string $updatesHost;
 
 	protected string|null $subTmp = null;
 
 	public static function setUpBeforeClass(): void
 	{
-		static::$updateStatusHost = UpdateStatus::$host;
-		UpdateStatus::$host = 'file://' . static::FIXTURES;
+		static::$updatesHost = Feed::$host;
+		Feed::$host = 'file://' . static::FIXTURES;
 	}
 
 	public static function tearDownAfterClass(): void
 	{
-		UpdateStatus::$host = static::$updateStatusHost;
+		Feed::$host = static::$updatesHost;
 	}
 
 	protected function setUp(): void
