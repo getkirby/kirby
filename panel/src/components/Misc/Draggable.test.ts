@@ -485,7 +485,8 @@ describe("k-draggable", () => {
 					])
 				}
 			);
-			await press(wrapper, "a1", "ArrowDown");
+			const event = await press(wrapper, "a1", "ArrowDown");
+			expect(event.defaultPrevented).toBe(true);
 			expect(list).toStrictEqual(["a", "b"]);
 			await press(wrapper, "a", "ArrowDown");
 			expect(list).toStrictEqual(["b", "a"]);
