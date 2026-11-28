@@ -3,6 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
+use Kirby\Email\Address;
 use Kirby\Email\Email;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
@@ -458,8 +459,8 @@ class AppTest extends TestCase
 		// debug mode only creates the email
 		$email = $app->email($props, ['debug' => true]);
 
-		$this->assertSame('no-reply@supercompany.com', $email->from());
-		$this->assertSame(['someone@gmail.com' => null], $email->to());
+		$this->assertEquals(new Address('no-reply@supercompany.com'), $email->from());
+		$this->assertEquals([new Address('someone@gmail.com')], $email->to());
 		$this->assertSame('Thank you for your contact request', $email->subject());
 		$this->assertSame('We will never reply', $email->body()->text());
 		$this->assertFalse($email->isSent());
@@ -497,10 +498,10 @@ class AppTest extends TestCase
 			'debug'   => true
 		]);
 
-		$this->assertSame('no-reply@supercompany.com', $email->from());
+		$this->assertEquals(new Address('no-reply@supercompany.com'), $email->from());
 		$this->assertSame('Custom subject', $email->subject());
-		$this->assertSame(['nobody@web.de' => null], $email->to());
-		$this->assertSame(['marketing@supercompany.com' => null], $email->cc());
+		$this->assertEquals([new Address('nobody@web.de')], $email->to());
+		$this->assertEquals([new Address('marketing@supercompany.com')], $email->cc());
 		$this->assertFalse($email->isSent());
 	}
 
