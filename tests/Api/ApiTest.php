@@ -156,7 +156,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'testScalar',
 					'method'  => 'POST',
-					'action'  => fn () => $this->requestQuery('foo')
+					'action'  => fn () => $this->request()->query()->get('foo')
 				],
 				[
 					'pattern' => 'testModel',
@@ -466,7 +466,7 @@ class ApiTest extends TestCase
 		$this->assertSame($authentication, $clone->authentication());
 		$this->assertSame(['foo' => 'baz'], $clone->data());
 		$this->assertTrue($clone->debug());
-		$this->assertSame('POST', $clone->requestMethod());
+		$this->assertSame('POST', $clone->request()->method());
 	}
 
 	public function testCollections(): void
@@ -519,7 +519,7 @@ class ApiTest extends TestCase
 		$this->assertFalse($api->debug());
 		$this->assertSame([], $api->models());
 		$this->assertSame(['query' => [], 'body' => [], 'files' => []], $api->requestData());
-		$this->assertSame('GET', $api->requestMethod());
+		$this->assertSame('GET', $api->request()->method());
 		$this->assertSame([], $api->routes());
 	}
 

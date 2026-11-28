@@ -75,6 +75,24 @@ class BlocksFieldTest extends TestCase
 		$this->assertSame('text', $response['type']);
 	}
 
+	public function testApiFieldsetField(): void
+	{
+		$field    = $this->field('blocks');
+		$api      = $field->api()[3];
+		$response = $api['action']->call(new Api([
+			'requestMethod' => 'GET',
+			'requestData'   => [
+				'query' => [
+					'items' => 'missing.jpg'
+				]
+			]
+		]), 'image', 'image', 'items');
+
+		// the request data reaches the route of the nested field
+		$this->assertCount(1, $response);
+		$this->assertSame('missing.jpg', $response[0]['id']);
+	}
+
 	public function testApiPaste(): void
 	{
 		$field    = $this->field('blocks');
