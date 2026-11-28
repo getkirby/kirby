@@ -44,7 +44,7 @@ abstract class Routes
 	/**
 	 * Creates a controller closure from a Controller class name
 	 *
-	 * @param class-string $class
+	 * @param class-string<Controller> $class
 	 */
 	protected function controllerFromClass(string $class): Closure
 	{
@@ -61,8 +61,10 @@ abstract class Routes
 			}
 
 			// Use factory method if available
-			if (method_exists($class, 'factory') === true) {
-				return $class::factory(...$args);
+			$factory = [$class, 'factory'];
+
+			if (is_callable($factory) === true) {
+				return $factory(...$args);
 			}
 
 			return new $class(...$args);
