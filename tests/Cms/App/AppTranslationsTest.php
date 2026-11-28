@@ -331,6 +331,20 @@ class AppTranslationsTest extends TestCase
 		]);
 
 		$this->assertSame('en', $app->panelLanguage());
+
+		// ignore a translation query parameter that is not a string
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'request' => [
+				'query' => [
+					'translation' => ['it']
+				]
+			]
+		]);
+
+		$this->assertSame('en', $app->panelLanguage());
 	}
 
 	public function testSetCurrentTranslation(): void
