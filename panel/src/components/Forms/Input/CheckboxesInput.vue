@@ -110,13 +110,11 @@ export default {
 		},
 		input(key, value) {
 			if (value === true) {
-				this.selected.push(key);
+				this.selected = [...this.selected, key];
 			} else {
-				const index = this.selected.indexOf(key);
-				if (index !== -1) {
-					this.selected.splice(index, 1);
-				}
+				this.selected = this.selected.filter((option) => option !== key);
 			}
+
 			this.$emit("input", this.selected);
 		},
 		select() {
