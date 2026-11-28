@@ -3,10 +3,17 @@
 namespace Kirby\Email;
 
 use Closure;
+use Kirby\Cms\App;
+use Kirby\Cms\File;
+use Kirby\Cms\Files;
+use Kirby\Cms\User;
+use Kirby\Cms\Users;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\NotFoundException;
+use SensitiveParameter;
 
 /**
- * Wrapper for email libraries
+ * Email with its sender, recipients, content and attachments
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
@@ -27,7 +34,10 @@ class Email
 	 */
 	public static array $emails = [];
 
-	protected array $attachments;
+	/**
+	 * @var list<string>
+	 */
+	protected array $attachments = [];
 
 	/**
 	 * @var list<Address>
@@ -43,48 +53,81 @@ class Email
 	protected Address $from;
 	protected bool $isSent = false;
 	protected Address|null $replyTo = null;
-	protected string $subject;
 
 	/**
 	 * @var list<Address>
 	 */
 	protected array $to;
-	protected array|null $transport;
 
 	/**
-	 * @throws InvalidArgumentException If a required property is missing
+	 * @param $attachments Absolute file paths or file objects
+	 * @param $beforeSend Defaults to the `email.beforeSend` option
+	 * @param $data Data for the template
+	 * @param $fromName Overrides the name of the `$from` address
+	 * @param $replyToName Overrides the name of the `$replyTo` address
+	 * @param $template Name of the `emails/*` templates that render the body
+	 *
+	 * @throws InvalidArgumentException If an address or attachment is invalid or neither body nor template are passed
+	 * @throws NotFoundException If the template does not exist
 	 */
-	public function __construct(array $props = [])
-	{
-		foreach (['body', 'from', 'to', 'subject'] as $required) {
-			if (isset($props[$required]) === false) {
-				throw new InvalidArgumentException(
-					message: 'The property "' . $required . '" is required'
-				);
-			}
+	public function __construct(
+		Address|User|Users|array|string $from,
+		Address|User|Users|array|string $to,
+		protected string $subject,
+		File|Files|array|string|null $attachments = null,
+		Address|User|Users|array|string|null $bcc = null,
+		Closure|null $beforeSend = null,
+		Body|array|string|null $body = null,
+		Address|User|Users|array|string|null $cc = null,
+		array|null $data = null,
+		string|null $fromName = null,
+		Address|User|Users|array|string|null $replyTo = null,
+		string|null $replyToName = null,
+		string|null $template = null,
+		#[SensitiveParameter]
+		protected array $transport = []
+	) {
+		if (is_iterable($attachments) === false) {
+			$attachments = $attachments === null ? [] : [$attachments];
 		}
 
-		if (is_string($props['body']) === true) {
-			$props['body'] = ['text' => $props['body']];
+		foreach ($attachments as $file) {
+			$this->attachments[] = match (true) {
+				$file instanceof File => $file->root() ?? '',
+				is_string($file)      => $file,
+				default               => throw new InvalidArgumentException(
+					message: 'Attachments must be file paths or file objects'
+				)
+			};
 		}
 
-		$this->attachments = $props['attachments'] ?? [];
-		$this->bcc         = Address::list($props['bcc'] ?? null);
-		$this->beforeSend  = $props['beforeSend'] ?? null;
-		$this->body        = new Body(...$props['body']);
-		$this->cc          = Address::list($props['cc'] ?? null);
-		$this->from        = Address::factory($props['from'], $props['fromName'] ?? null);
-		$this->subject     = $props['subject'];
-		$this->to          = Address::list($props['to']);
-		$this->transport   = $props['transport'] ?? null;
+		$this->bcc        = Address::list($bcc);
+		$this->beforeSend = $beforeSend ?? App::instance(lazy: true)?->option('email.beforeSend');
+		$this->cc         = Address::list($cc);
+		$this->from       = Address::factory($from, $fromName);
+		$this->to         = Address::list($to);
 
-		if (isset($props['replyTo']) === true) {
-			$this->replyTo = Address::factory($props['replyTo'], $props['replyToName'] ?? null);
+		$replyTo = Address::list($replyTo)[0] ?? null;
+
+		if ($replyTo !== null) {
+			$this->replyTo = Address::factory($replyTo, $replyToName);
 		}
+
+		$this->body = match (true) {
+			$template !== null    => Body::template($template, $data ?? []),
+			$body instanceof Body => $body,
+			is_string($body)      => new Body(text: $body),
+			is_array($body)       => new Body(...$body),
+			default               => throw new InvalidArgumentException(
+				message: 'Either "body" or "template" is required'
+			)
+		};
 	}
 
 	/**
 	 * Returns the email attachments
+	 *
+	 * @return list<string>
 	 */
 	public function attachments(): array
 	{
@@ -126,18 +169,6 @@ class Email
 	public function cc(): array
 	{
 		return $this->pairs($this->cc);
-	}
-
-	/**
-	 * Returns default transport settings
-	 *
-	 * @return array{type: 'mail'}
-	 */
-	protected function defaultTransport(): array
-	{
-		return [
-			'type' => 'mail'
-		];
 	}
 
 	/**
@@ -258,6 +289,6 @@ class Email
 	 */
 	public function transport(): array
 	{
-		return $this->transport ?? $this->defaultTransport();
+		return $this->transport;
 	}
 }

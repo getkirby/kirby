@@ -11,7 +11,7 @@ use Kirby\Cms\App\Resolver;
 use Kirby\Content\Storage;
 use Kirby\Content\VersionCache;
 use Kirby\Data\Data;
-use Kirby\Email\Email as BaseEmail;
+use Kirby\Email\Email;
 use Kirby\Exception\ErrorPageException;
 use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
@@ -645,15 +645,37 @@ class App
 	/**
 	 * Creates a new email from a preset and/or props
 	 * and sends it (unless in debug mode)
+	 *
+	 * @param $preset Name of an `email.presets` option or props
+	 * @param $props Props that override the preset
+	 * @throws InvalidArgumentException If an address or attachment is invalid or neither body nor template are passed
+	 * @throws NotFoundException If the preset or template does not exist
 	 */
-	public function email(mixed $preset = [], array $props = []): BaseEmail
+	public function email(string|array $preset = [], array $props = []): Email
 	{
+		$options = $this->option('email', []);
+
+		if (is_string($preset) === true) {
+			/** @var array<string, mixed> $preset */
+			$preset = $options['presets'][$preset] ?? throw new NotFoundException(
+				key: 'email.preset.notFound',
+				data: ['name' => $preset]
+			);
+		}
+
+		$props = [
+			'transport' => $options['transport'] ?? [],
+			...$preset,
+			...$props
+		];
+
 		$debug = $props['debug'] ?? false;
-		$props = new Email($preset, $props)->toArray();
+		unset($props['debug']);
+
 		$email = ($this->component('email'))($this, $props);
 
-		if (BaseEmail::$debug === true) {
-			BaseEmail::$emails[] = $email;
+		if (Email::$debug === true) {
+			Email::$emails[] = $email;
 		} elseif ($debug === false) {
 			$email->send();
 		}
