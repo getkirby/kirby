@@ -105,6 +105,16 @@ class UpdateStatus
 			return ['status' => 'unknown', 'version' => null];
 		}
 
+		// the data doesn't cover releases after its latest one yet
+		$latest = $this->data['latest'] ?? null;
+
+		if (
+			is_string($latest) === true &&
+			version_compare($this->currentVersion, $latest, '>') === true
+		) {
+			return ['status' => 'unknown', 'version' => null];
+		}
+
 		// smallest newer release that supports the Kirby version
 		$updates = array_filter(
 			array_column($entries, 'latest'),

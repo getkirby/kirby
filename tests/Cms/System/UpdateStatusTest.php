@@ -92,6 +92,22 @@ class UpdateStatusTest extends TestCase
 				],
 				['status' => 'compatible', 'version' => null]
 			],
+			'installed version newer than the data' => [
+				'3.1.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^5.0', 'latest' => '3.0.1']
+				],
+				['status' => 'unknown', 'version' => null],
+				'3.0.1'
+			],
+			'installed version newer than the data is compatible' => [
+				'3.1.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+				],
+				['status' => 'compatible', 'version' => null],
+				'3.0.1'
+			],
 			'no compatibility data' => [
 				'2.1.0',
 				[],
@@ -111,12 +127,13 @@ class UpdateStatusTest extends TestCase
 	public function testCompatibility(
 		string|null $version,
 		array $entries,
-		array $expected
+		array $expected,
+		string|null $latest = null
 	): void {
 		$updateStatus = new UpdateStatus(
 			$this->plugin($version),
 			false,
-			['compatibility' => $entries]
+			['compatibility' => $entries, 'latest' => $latest]
 		);
 
 		$this->assertSame($expected, $updateStatus->compatibility('6.0.0'));
