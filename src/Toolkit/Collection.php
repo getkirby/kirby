@@ -355,7 +355,8 @@ class Collection extends Iterator implements Stringable
 	 * Find one or multiple elements by id
 	 *
 	 * @param string|list<string> ...$keys One or more keys, or a single array of keys
-	 * @return TValue|static
+	 * @return TValue|static|null
+	 * @psalm-return (func_num_args() is 1 ? ($keys is string ? TValue|null : static) : static)
 	 */
 	public function find(...$keys)
 	{
@@ -985,9 +986,8 @@ class Collection extends Iterator implements Stringable
 	 * $collection->sort(fn ($a) => ...);
 	 * ```
 	 *
-	 * @param string|callable $field Field name or value callback to sort by
-	 * @param string|null $direction asc or desc
-	 * @param int|null $method The sort flag, SORT_REGULAR, SORT_NUMERIC etc.
+	 * @param string|callable|int ...$args Field names or value callbacks to sort by, each
+	 *                                     optionally followed by asc/desc and a sort flag (SORT_REGULAR etc.)
 	 * @return $this|static
 	 */
 	public function sort(...$args): static
@@ -1135,9 +1135,8 @@ class Collection extends Iterator implements Stringable
 	/**
 	 * @see self::sort()
 	 *
-	 * @param string|callable $field Field name or value callback to sort by
-	 * @param string|null $direction asc or desc
-	 * @param int|null $method The sort flag, SORT_REGULAR, SORT_NUMERIC etc.
+	 * @param string|callable|int ...$args Field names or value callbacks to sort by, each
+	 *                                     optionally followed by asc/desc and a sort flag (SORT_REGULAR etc.)
 	 * @return $this|static
 	 */
 	public function sortBy(...$args): static

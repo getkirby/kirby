@@ -167,9 +167,9 @@
             'dev_requirement' => false,
         ),
         'symfony/yaml' => array(
-            'pretty_version' => 'v8.1.11',
-            'version' => '8.1.11.0',
-            'reference' => 'e8266f55160f674f290a5f567cb55e11e21f921b',
+            'pretty_version' => 'v8.1.13',
+            'version' => '8.1.13.0',
+            'reference' => '644371830ee15c591d6ee184738723cc58ca3de6',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/yaml',
             'aliases' => array(),

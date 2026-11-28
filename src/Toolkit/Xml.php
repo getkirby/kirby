@@ -308,7 +308,6 @@ class Xml
 			}
 		}
 
-		/** @psalm-suppress RedundantCondition */
 		if ($attributes !== []) {
 			$array['@attributes'] = $attributes;
 		}
@@ -329,7 +328,6 @@ class Xml
 			}
 		}
 
-		/** @psalm-suppress RedundantCondition */
 		if ($children !== []) {
 			// reduce elements where there is only
 			// one item of the respective type

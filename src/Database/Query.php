@@ -60,6 +60,8 @@ class Query
 
 	/**
 	 * The iterator class, which should be used for result sets
+	 *
+	 * @var class-string<Collection>|'array'
 	 */
 	protected string $iterator = Collection::class;
 
@@ -701,6 +703,7 @@ class Query
 	 * Sets the iterator class, which should be used for multiple results
 	 * Set this to array to get a simple array instead of an iterator object
 	 *
+	 * @param class-string<Collection>|'array' $iterator
 	 * @return $this
 	 */
 	public function iterator(string $iterator): static

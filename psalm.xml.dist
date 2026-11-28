@@ -4,6 +4,7 @@
 	errorLevel="4"
 	findUnusedPsalmSuppress="true"
 	resolveFromConfigFile="true"
+	runTaintAnalysis="false"
 	strictBinaryOperands="false"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns="https://getpsalm.org/schema/config"
@@ -43,12 +44,18 @@
 		<InternalMethod errorLevel="suppress" />
 		<InternalProperty errorLevel="suppress" />
 
+		<InvalidDocblockParamName errorLevel="error" />
+
 		<!-- Don't warn about "$this in a non-class context" in the config dir -->
 		<InvalidScope>
 			<errorLevel type="suppress">
 				<directory name="config" />
 			</errorLevel>
 		</InvalidScope>
+
+		<InvalidStringClass errorLevel="error" />
+
+		<MissingExtensionRequirement errorLevel="error" />
 
 		<!-- Don't warn about missing overrides attributes - we do not want to use them so far -->
 		<MissingOverrideAttribute errorLevel="suppress" />
@@ -65,7 +72,6 @@
 		<UnusedClosureParam errorLevel="suppress" />
 		<UnusedForeachValue errorLevel="suppress" />
 		<UnusedFunctionCall errorLevel="suppress" />
-		<UnusedVariable errorLevel="suppress" />
 
 		<!-- Don't warn about undefined magic methods/properties as Kirby resolves much of its API dynamically through __call/__callStatic/__get/__set, which Psalm cannot follow statically -->
 		<UndefinedMagicMethod errorLevel="suppress" />
@@ -76,6 +82,8 @@
 	<!-- Load Psalm's bundled stubs for optional extensions Kirby uses, so that analysis does not depend on which extensions the local PHP happens to have -->
 	<enableExtensions>
 		<extension name="apcu" />
+		<extension name="imagick" />
+		<extension name="memcached" />
 		<extension name="pdo" />
 		<extension name="redis" />
 	</enableExtensions>

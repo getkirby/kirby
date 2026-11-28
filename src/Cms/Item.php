@@ -25,6 +25,9 @@ class Item
 {
 	use HasSiblings;
 
+	/**
+	 * @var class-string<Items>
+	 */
 	public const string ITEMS_CLASS = Items::class;
 
 	protected Field|null $field;

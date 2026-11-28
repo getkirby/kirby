@@ -46,6 +46,19 @@ class TestControllerWithFactory extends Controller
 	}
 }
 
+class TestControllerWithInstanceFactory extends Controller
+{
+	public function factory(): string
+	{
+		return 'instance';
+	}
+
+	public function load(): array
+	{
+		return ['constructor'];
+	}
+}
+
 #[CoversClass(Routes::class)]
 class RoutesTest extends TestCase
 {
@@ -104,6 +117,16 @@ class RoutesTest extends TestCase
 
 		$this->assertSame(['factory'], $params['load']());
 		$this->assertTrue($params['submit']());
+	}
+
+	public function testControllerWithClassnameInstanceFactory(): void
+	{
+		$routes = new TestRoutes($this->area, []);
+		$params = $routes->controller([
+			'action' => TestControllerWithInstanceFactory::class,
+		]);
+
+		$this->assertSame(['constructor'], $params['load']());
 	}
 
 	public function testControllerWithControllerObject(): void

@@ -79,7 +79,11 @@ class Doc
 			return null;
 		}
 
-		// helper function for gathering parts
+		/**
+		 * Helper function for gathering parts
+		 *
+		 * @param class-string<Event|Method|Prop|Slot> $class
+		 */
 		$gather = function (string $part, string $class) use ($data) {
 			$parts = A::map(
 				$data[$part] ?? [],

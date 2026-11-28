@@ -48,7 +48,7 @@
 		"michelf/php-smartypants": "^1.8.1",
 		"phpmailer/phpmailer": "^7.2.0",
 		"symfony/polyfill-intl-idn": "^1.43.0",
-		"symfony/yaml": "^8.1.11"
+		"symfony/yaml": "^8.1.13"
 	},
 	"replace": {
 		"symfony/polyfill-ctype": "*"
@@ -57,6 +57,7 @@
 		"ext-apcu": "Support for the Apcu cache driver",
 		"ext-exif": "Support for exif information from images",
 		"ext-fileinfo": "Improved mime type detection for files",
+		"ext-gd": "Support for the GD thumbnail driver and QR code images",
 		"ext-imagick": "Improved thumbnail generation",
 		"ext-intl": "Improved i18n number formatting",
 		"ext-memcached": "Support for the Memcached cache driver",
@@ -92,19 +93,20 @@
 		"post-update-cmd": "curl -o cacert.pem https://curl.se/ca/cacert.pem",
 		"analyze": [
 			"@analyze:composer",
-			"@analyze:composer:unused",
 			"@analyze:psalm"
 		],
-		"analyze:composer": "composer validate --strict --no-check-version --no-check-all",
-		"analyze:composer:unused": "cpx icanhazstring/composer-unused:0.9.7 --no-progress",
-		"analyze:psalm": "cpx vimeo/psalm:6.20.2",
+		"analyze:composer": [
+			"composer validate --strict --no-check-version --no-check-all",
+			"cpx icanhazstring/composer-unused:0.9.9 --no-progress"
+		],
+		"analyze:psalm": "cpx vimeo/psalm:7.23.0",
 		"ci": [
 			"@fix",
 			"@analyze",
 			"@test"
 		],
 		"fix": "cpx getkirby/php-cs:0.3.0 fix",
-		"test": "cpx brianium/paratest:7.27.5 --passthru-php=\"-dopcache.enable_cli=1 -dopcache.optimization_level=0 -dopcache.jit_buffer_size=0\"",
+		"test": "cpx brianium/paratest:7.30.0 --passthru-php=\"-dopcache.enable_cli=1 -dopcache.optimization_level=0 -dopcache.jit_buffer_size=0\"",
 		"test:coverage": [
 			"@putenv XDEBUG_MODE=coverage",
 			"@test --coverage-html=tests/coverage"
