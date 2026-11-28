@@ -528,6 +528,34 @@ class SystemTest extends AreaTestCase
 		], $view['props']['upgrade']['issues']);
 	}
 
+	public function testViewWithUnsupportedPhpDebug(): void
+	{
+		$this->app([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		$this->login();
+
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => '99999.9.9',
+			'versions' => [
+				'99999.*' => [
+					'php' => 'invalid'
+				]
+			]
+		]);
+
+		$view = $this->view('system');
+
+		$this->assertContains(
+			'Error comparing version constraint for Kirby while checking PHP support: Could not parse version constraint invalid: Invalid version string "invalid"',
+			$view['props']['exceptions']
+		);
+	}
+
 	public function testViewWithPluginsDebug(): void
 	{
 		App::plugin('getkirby/private', [

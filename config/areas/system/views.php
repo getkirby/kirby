@@ -44,8 +44,6 @@ return [
 				]
 			];
 
-			$exceptions = $updateStatus?->exceptionMessages() ?? [];
-
 			$latestVersion = $updateStatus?->latestVersion();
 			$nextMajor     = (int)$latestVersion > (int)$kirby->version() ? (int)$latestVersion : null;
 
@@ -106,6 +104,8 @@ return [
 					'link'     => 'https://getkirby.com/releases/' . $nextMajor
 				];
 			}
+
+			$exceptions = $updateStatus?->exceptionMessages() ?? [];
 
 			$plugins = $system->plugins()->values(function ($plugin) use (&$exceptions) {
 				$authors      = $plugin->authorsNames();
