@@ -259,10 +259,12 @@ export default {
 						element.matches(filter) === false
 				);
 			const before = items();
-			const oldIndex = before.findIndex((item) => item.contains(event.target));
-			const newIndex = oldIndex + step;
+			const oldDraggableIndex = before.findIndex((item) =>
+				item.contains(event.target)
+			);
+			const newDraggableIndex = oldDraggableIndex + step;
 
-			if (oldIndex === -1) {
+			if (oldDraggableIndex === -1) {
 				return;
 			}
 
@@ -274,21 +276,25 @@ export default {
 
 			event.preventDefault();
 
-			if (newIndex < 0 || newIndex >= before.length) {
+			if (newDraggableIndex < 0 || newDraggableIndex >= before.length) {
 				return;
 			}
 
+			// like Sortable's `oldIndex` and `newIndex`, these also count
+			// the items that can't be sorted, which `list` contains as well
+			const oldIndex = children().indexOf(before[oldDraggableIndex]);
+			const newIndex = children().indexOf(before[newDraggableIndex]);
+			const element = this.list[oldIndex];
 			const sortEvent = {
-				item: before[oldIndex],
+				item: before[oldDraggableIndex],
 				from: this.$el,
 				to: this.$el,
-				oldIndex: children().indexOf(before[oldIndex]),
-				newIndex: children().indexOf(before[newIndex]),
-				oldDraggableIndex: oldIndex,
-				newDraggableIndex: newIndex
+				oldIndex,
+				newIndex,
+				oldDraggableIndex,
+				newDraggableIndex
 			};
 
-			const element = this.list[oldIndex];
 			this.list.splice(oldIndex, 1);
 			this.list.splice(newIndex, 0, element);
 			this.$emit("change", { moved: { element, newIndex, oldIndex } });
@@ -296,7 +302,7 @@ export default {
 			this.$emit("end", sortEvent);
 
 			await this.$nextTick();
-			items()[newIndex]?.querySelector(handle)?.focus();
+			items()[newDraggableIndex]?.querySelector(handle)?.focus();
 		}
 	}
 };

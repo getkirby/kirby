@@ -329,6 +329,36 @@ describe("k-draggable", () => {
 			expect(wrapper.emitted("end")).toStrictEqual([[payload]]);
 		});
 
+		it("moves the item across items that cannot be sorted", async () => {
+			// e.g. a page whose blueprint doesn't allow sorting
+			const list = ["a", "locked", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { draggable: ".item" } },
+				{},
+				{
+					default: () =>
+						list.map((item) =>
+							item === "locked"
+								? h("div", { key: item })
+								: h("div", { key: item, class: "item" }, [
+										h("button", { class: "k-sort-handle", title: item })
+									])
+						)
+				}
+			);
+			await press(wrapper, "b", "ArrowUp");
+			expect(list).toStrictEqual(["b", "a", "locked"]);
+			expect(wrapper.emitted("change")).toStrictEqual([
+				[{ moved: { element: "b", newIndex: 0, oldIndex: 2 } }]
+			]);
+			expect(wrapper.emitted("sort")?.[0][0]).toMatchObject({
+				oldIndex: 2,
+				newIndex: 0,
+				oldDraggableIndex: 1,
+				newDraggableIndex: 0
+			});
+		});
+
 		it("stops at the ends of the list", async () => {
 			const list = ["a", "b"];
 			const wrapper = mount(
