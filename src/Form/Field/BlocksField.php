@@ -137,7 +137,7 @@ class BlocksField extends InputField implements ProvidesAcceptedFileBlueprints
 
 					return $fieldApi->call(
 						$path,
-						$api->requestMethod(),
+						$api->request()->method(),
 						$api->requestData()
 					);
 				}
