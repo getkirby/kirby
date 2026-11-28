@@ -421,6 +421,30 @@ class PageCreateDialogControllerTest extends TestCase
 		$this->assertSame($uuid, $page->test()->value());
 	}
 
+	public function testLoadWithCreateStatusMissingInBlueprint(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/default' => [
+					'create' => [
+						'status' => 'unlisted'
+					],
+					'status' => [
+						'draft'  => true,
+						'listed' => true
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$controller = new PageCreateDialogController();
+		$props      = $controller->load()->props();
+
+		$this->assertSame('Create as Unlisted', $props['submitButton']);
+	}
+
 	public function testLoadWithCustomFields(): void
 	{
 		$this->app = $this->app->clone([
