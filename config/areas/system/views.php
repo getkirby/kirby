@@ -92,16 +92,18 @@ return [
 					];
 				}
 
+				if ($issues === []) {
+					$issues[] = [
+						'id'    => 'ready',
+						'icon'  => 'check',
+						'text'  => I18n::translate('system.upgrade.ready'),
+						'theme' => 'positive'
+					];
+				}
+
 				$upgrade = [
 					'headline' => I18n::template('system.upgrade', null, ['kirby' => $major]),
-					'issues'   => $issues ?: [
-						[
-							'id'    => 'ready',
-							'icon'  => 'check',
-							'text'  => I18n::translate('system.upgrade.ready'),
-							'theme' => 'positive'
-						]
-					],
+					'issues'   => $issues,
 					'link'     => 'https://getkirby.com/releases/' . $major
 				];
 			}
