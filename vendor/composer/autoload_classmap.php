@@ -83,7 +83,6 @@ return array(
     'Kirby\\Cms\\Collections' => $baseDir . '/src/Cms/Collections.php',
     'Kirby\\Cms\\Core' => $baseDir . '/src/Cms/Core.php',
     'Kirby\\Cms\\Cors' => $baseDir . '/src/Cms/Cors.php',
-    'Kirby\\Cms\\Email' => $baseDir . '/src/Cms/Email.php',
     'Kirby\\Cms\\Event' => $baseDir . '/src/Cms/Event.php',
     'Kirby\\Cms\\Events' => $baseDir . '/src/Cms/Events.php',
     'Kirby\\Cms\\Fieldset' => $baseDir . '/src/Cms/Fieldset.php',

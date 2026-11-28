@@ -155,6 +155,14 @@ class AddressTest extends TestCase
 		]);
 	}
 
+	public function testListNull(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageIs('Email addresses must be strings, users or addresses');
+
+		Address::list([null]);
+	}
+
 	public function testListUsers(): void
 	{
 		$list = Address::list(new Users([
