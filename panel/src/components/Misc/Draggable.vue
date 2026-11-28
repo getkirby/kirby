@@ -17,8 +17,6 @@
 <script>
 /* eslint-disable vue/no-mutating-props */
 
-const ownedKeydowns = new WeakSet();
-
 /**
  * The Draggable component implements the widespread
  * [Sortable.js](https://github.com/RubaXa/Sortable) library.
@@ -243,9 +241,8 @@ export default {
 				event.ctrlKey ||
 				event.metaKey ||
 				event.shiftKey ||
-				!handle ||
-				event.target.matches(handle) === false ||
-				ownedKeydowns.has(event)
+				typeof handle !== "string" ||
+				event.target.matches(handle) === false
 			) {
 				return;
 			}
@@ -268,13 +265,13 @@ export default {
 				return;
 			}
 
-			ownedKeydowns.add(event);
+			// the key is this list's, even if it can't sort,
+			// so outer lists leave the handle alone
+			event.preventDefault();
 
-			if (this.dragOptions.disabled || !this.list) {
+			if (this.dragOptions.disabled || Array.isArray(this.list) === false) {
 				return;
 			}
-
-			event.preventDefault();
 
 			if (newDraggableIndex < 0 || newDraggableIndex >= before.length) {
 				return;
