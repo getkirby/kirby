@@ -154,7 +154,7 @@ class EmailTest extends TestCase
 	public function testInvalidAddressNull(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('"" is not a valid email address');
+		$this->expectExceptionMessageIs('Email addresses must be strings, users or addresses');
 
 		$this->createEmail(['to' => [null]]);
 	}
