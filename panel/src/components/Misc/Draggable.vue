@@ -240,11 +240,11 @@ export default {
 
 			if (
 				step === undefined ||
-				event.defaultPrevented ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
+				event.defaultPrevented === true ||
+				event.altKey === true ||
+				event.ctrlKey === true ||
+				event.metaKey === true ||
+				event.shiftKey === true ||
 				typeof handle !== "string" ||
 				event.target.matches(handle) === false
 			) {
@@ -252,14 +252,21 @@ export default {
 			}
 
 			const { draggable, filter } = this.dragOptions;
-			const children = () => [...this.$el.children];
+			const root = this.$el;
+
+			function children() {
+				return [...root.children];
+			}
+
 			// like Sortable, which drops the `>` of a selector for children
-			const items = () =>
-				children().filter(
+			function items() {
+				return children().filter(
 					(element) =>
 						element.matches(draggable.replace(/^>/, "")) &&
 						element.matches(filter) === false
 				);
+			}
+
 			const before = items();
 			const oldDraggableIndex = before.findIndex((item) =>
 				item.contains(event.target)
@@ -275,7 +282,7 @@ export default {
 			event.preventDefault();
 
 			if (
-				this.dragOptions.disabled ||
+				this.dragOptions.disabled === true ||
 				this.dragOptions.sort === false ||
 				Array.isArray(this.list) === false
 			) {
@@ -291,10 +298,10 @@ export default {
 			const oldIndex = children().indexOf(before[oldDraggableIndex]);
 			const newIndex = children().indexOf(before[newDraggableIndex]);
 			const element = this.list[oldIndex];
-			const sortEvent = {
+			const payload = {
 				item: before[oldDraggableIndex],
-				from: this.$el,
-				to: this.$el,
+				from: root,
+				to: root,
 				oldIndex,
 				newIndex,
 				oldDraggableIndex,
@@ -304,8 +311,8 @@ export default {
 			this.list.splice(oldIndex, 1);
 			this.list.splice(newIndex, 0, element);
 			this.$emit("change", { moved: { element, newIndex, oldIndex } });
-			this.$emit("sort", sortEvent);
-			this.$emit("end", sortEvent);
+			this.$emit("sort", payload);
+			this.$emit("end", payload);
 
 			await this.$nextTick();
 
