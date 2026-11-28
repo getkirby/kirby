@@ -11,16 +11,10 @@ namespace Kirby\Email;
  */
 class Body
 {
-	protected string|null $html;
-	protected string|null $text;
-
-	/**
-	 * @param array{html?: string|null, text?: string|null} $props
-	 */
-	public function __construct(array $props = [])
-	{
-		$this->html = $props['html'] ?? null;
-		$this->text = $props['text'] ?? null;
+	public function __construct(
+		protected string|null $html = null,
+		protected string|null $text = null
+	) {
 	}
 
 	/**
@@ -29,6 +23,15 @@ class Body
 	public function html(): string
 	{
 		return $this->html ?? '';
+	}
+
+	/**
+	 * Checks if the body has an HTML version
+	 * @since 7.0.0
+	 */
+	public function isHtml(): bool
+	{
+		return $this->html() !== '';
 	}
 
 	/**
