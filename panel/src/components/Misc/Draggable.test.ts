@@ -39,13 +39,6 @@ function items(list: string[], content: (item: string) => VNode[] = () => []) {
 		);
 }
 
-// like the Panel's global mixin, which links each
-// element to the component it is the root of
-function link(wrapper: ReturnType<typeof mount>) {
-	Object.assign(wrapper.element, { __vue__: wrapper.vm });
-	return wrapper;
-}
-
 // focuses the sort handle named after the item and presses the key
 async function press(
 	wrapper: ReturnType<typeof mount>,
@@ -130,8 +123,8 @@ describe("k-draggable", () => {
 
 		it("asks the move callback with the data of both lists", async () => {
 			const move = vi.fn(() => false);
-			const source = link(mount({ data: { name: "source" }, list: [] }));
-			const target = link(mount({ data: { name: "target" }, list: [], move }));
+			const source = mount({ data: { name: "source" }, list: [] });
+			const target = mount({ data: { name: "target" }, list: [], move });
 			const instance = await sortable(target);
 
 			// the dragged element belongs to a component with props
@@ -211,8 +204,8 @@ describe("k-draggable", () => {
 
 	// methods
 	describe("getInstance()", () => {
-		it("finds the draggable of an element", () => {
-			const wrapper = link(mount({ list: [] }));
+		it("finds the list of an element", () => {
+			const wrapper = mount({ list: [] });
 			expect(wrapper.vm.getInstance(wrapper.element)).toBe(wrapper.vm);
 		});
 	});
@@ -263,7 +256,7 @@ describe("k-draggable", () => {
 		});
 
 		it("adds an item from another list", async () => {
-			const source = link(mount({ list: ["x", "y"] }));
+			const source = mount({ list: ["x", "y"] });
 			const list = ["a", "b"];
 			const wrapper = mount({ list });
 			const instance = await sortable(wrapper);
@@ -280,6 +273,24 @@ describe("k-draggable", () => {
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ added: { element: "y", newIndex: 1 } }]
 			]);
+		});
+
+		it("adds an item from a list that is the root of another component", async () => {
+			const source = mount({ list: ["x", "y"] });
+			// the Panel's global mixin links the element to the outer component
+			Object.assign(source.element, { __vue__: { $props: {} } });
+			const list = ["a"];
+			const wrapper = mount({ list });
+			const instance = await sortable(wrapper);
+			const item = source.element.children[1];
+			wrapper.element.append(item);
+			instance.options.onAdd?.({
+				from: source.element,
+				item,
+				newIndex: 1,
+				oldIndex: 1
+			} as never);
+			expect(list).toStrictEqual(["a", "y"]);
 		});
 
 		it("leaves a list it doesn't sync alone", async () => {
