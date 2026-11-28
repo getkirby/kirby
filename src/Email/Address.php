@@ -105,4 +105,15 @@ class Address
 	{
 		return $this->name;
 	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function toArray(): array
+	{
+		return [
+			'email' => $this->email,
+			'name'  => $this->name
+		];
+	}
 }

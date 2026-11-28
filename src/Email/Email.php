@@ -10,6 +10,7 @@ use Kirby\Cms\User;
 use Kirby\Cms\Users;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
+use Kirby\Toolkit\A;
 
 /**
  * Email with its sender, recipients, content and attachments
@@ -134,11 +135,11 @@ class Email
 	/**
 	 * Returns "bcc" recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function bcc(): array
 	{
-		return $this->pairs($this->bcc);
+		return $this->bcc;
 	}
 
 	/**
@@ -161,27 +162,19 @@ class Email
 	/**
 	 * Returns "cc" recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function cc(): array
 	{
-		return $this->pairs($this->cc);
+		return $this->cc;
 	}
 
 	/**
 	 * Returns the "from" email address
 	 */
-	public function from(): string
+	public function from(): Address
 	{
-		return $this->from->email();
-	}
-
-	/**
-	 * Returns the "from" name
-	 */
-	public function fromName(): string|null
-	{
-		return $this->from->name();
+		return $this->from;
 	}
 
 	/**
@@ -201,36 +194,11 @@ class Email
 	}
 
 	/**
-	 * Converts addresses to `email => name` pairs
-	 *
-	 * @param list<Address> $addresses
-	 * @return array<string, string|null>
-	 */
-	protected function pairs(array $addresses): array
-	{
-		$pairs = [];
-
-		foreach ($addresses as $address) {
-			$pairs[$address->email()] = $address->name();
-		}
-
-		return $pairs;
-	}
-
-	/**
 	 * Returns the "reply to" email address
 	 */
-	public function replyTo(): string
+	public function replyTo(): Address|null
 	{
-		return $this->replyTo?->email() ?? '';
-	}
-
-	/**
-	 * Returns the "reply to" name
-	 */
-	public function replyToName(): string|null
-	{
-		return $this->replyTo?->name();
+		return $this->replyTo;
 	}
 
 	/**
@@ -260,29 +228,34 @@ class Email
 	/**
 	 * Returns the email recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function to(): array
 	{
-		return $this->pairs($this->to);
+		return $this->to;
 	}
 
 	/**
 	 * @since 4.0.0
+	 *
+	 * @return array<string, mixed>
 	 */
 	public function toArray(): array
 	{
+		$addresses = fn (array $addresses) => A::map(
+			$addresses,
+			fn (Address $address) => $address->toArray()
+		);
+
 		return [
-			'attachments' => $this->attachments(),
-			'bcc'         => $this->bcc(),
-			'body'        => $this->body()->toArray(),
-			'cc'          => $this->cc(),
-			'from'        => $this->from(),
-			'fromName'    => $this->fromName(),
-			'replyTo'     => $this->replyTo(),
-			'replyToName' => $this->replyToName(),
-			'subject'     => $this->subject(),
-			'to'          => $this->to()
+			'attachments' => $this->attachments,
+			'bcc'         => $addresses($this->bcc),
+			'body'        => $this->body->toArray(),
+			'cc'          => $addresses($this->cc),
+			'from'        => $this->from->toArray(),
+			'replyTo'     => $this->replyTo?->toArray(),
+			'subject'     => $this->subject,
+			'to'          => $addresses($this->to)
 		];
 	}
 }

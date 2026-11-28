@@ -161,7 +161,7 @@ class EmailTest extends TestCase
 			'data'     => ['user' => $user]
 		]);
 
-		$this->assertSame(['ceo@company.com' => 'Mario'], $email->to());
+		$this->assertEquals([new Address('ceo@company.com', 'Mario')], $email->to());
 		$this->assertSame('Welcome, Mario!', trim($email->body()->text()));
 	}
 
@@ -199,18 +199,16 @@ class EmailTest extends TestCase
 		]);
 
 		$expectedCc = [
-			'marketing@supercompany.com' => null,
-			'sales@supercompany.com'     => 'Super Company Sales'
+			new Address('marketing@supercompany.com'),
+			new Address('sales@supercompany.com', 'Super Company Sales')
 		];
 
-		$this->assertSame($from, $email->from());
-		$this->assertSame($fromName, $email->fromName());
-		$this->assertSame([$to => null], $email->to());
-		$this->assertSame($replyTo, $email->replyTo());
-		$this->assertSame($replyToName, $email->replyToName());
+		$this->assertEquals(new Address($from, $fromName), $email->from());
+		$this->assertEquals([new Address($to)], $email->to());
+		$this->assertEquals(new Address($replyTo, $replyToName), $email->replyTo());
 		$this->assertSame($subject, $email->subject());
-		$this->assertSame($expectedCc, $email->cc());
-		$this->assertSame($expectedCc, $email->bcc());
+		$this->assertEquals($expectedCc, $email->cc());
+		$this->assertEquals($expectedCc, $email->bcc());
 
 		$this->assertSame($body, $email->body()->text());
 		$this->assertSame('', $email->body()->html());
@@ -229,12 +227,11 @@ class EmailTest extends TestCase
 		$this->assertSame([], $email->attachments());
 		$this->assertSame([], $email->bcc());
 		$this->assertSame([], $email->cc());
-		$this->assertSame('', $email->replyTo());
-		$this->assertNull($email->replyToName());
+		$this->assertNull($email->replyTo());
 
 		// empty lists mean no reply-to address
-		$this->assertSame('', $this->createEmail(['replyTo' => []])->replyTo());
-		$this->assertSame('', $this->createEmail(['replyTo' => new Users()])->replyTo());
+		$this->assertNull($this->createEmail(['replyTo' => []])->replyTo());
+		$this->assertNull($this->createEmail(['replyTo' => new Users()])->replyTo());
 	}
 
 	public function testConstructUnknownProperty(): void
@@ -308,7 +305,11 @@ class EmailTest extends TestCase
 
 	public function testToArray(): void
 	{
-		$email = $this->createEmail();
+		$email = $this->createEmail([
+			'fromName' => 'Super Company',
+			'cc'       => 'marketing@supercompany.com',
+			'replyTo'  => 'reply@supercompany.com'
+		]);
 
 		$this->assertSame([
 			'attachments' => [],
@@ -317,13 +318,21 @@ class EmailTest extends TestCase
 				'html' => '',
 				'text' => 'We will never reply'
 			],
-			'cc'          => [],
-			'from'        => 'no-reply@supercompany.com',
-			'fromName'    => null,
-			'replyTo'     => '',
-			'replyToName' => null,
+			'cc'          => [
+				['email' => 'marketing@supercompany.com', 'name' => null]
+			],
+			'from'        => [
+				'email' => 'no-reply@supercompany.com',
+				'name'  => 'Super Company'
+			],
+			'replyTo'     => [
+				'email' => 'reply@supercompany.com',
+				'name'  => null
+			],
 			'subject'     => 'Thank you for your contact request',
-			'to'          => ['someone@gmail.com' => null]
+			'to'          => [
+				['email' => 'someone@gmail.com', 'name' => null]
+			]
 		], $email->toArray());
 	}
 }

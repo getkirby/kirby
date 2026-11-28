@@ -44,24 +44,27 @@ class PHPMailer
 		$mailer = new Mailer(true);
 
 		// set sender's address
-		$mailer->setFrom($email->from(), $email->fromName() ?? '');
+		$from = $email->from();
+		$mailer->setFrom($from->email(), $from->name() ?? '');
 
 		// optional reply-to address
-		if ($email->replyTo() !== '') {
-			$mailer->addReplyTo($email->replyTo(), $email->replyToName() ?? '');
+		$replyTo = $email->replyTo();
+
+		if ($replyTo !== null) {
+			$mailer->addReplyTo($replyTo->email(), $replyTo->name() ?? '');
 		}
 
 		// add (multiple) recipient, CC & BCC addresses
-		foreach ($email->to() as $address => $name) {
-			$mailer->addAddress($address, $name ?? '');
+		foreach ($email->to() as $address) {
+			$mailer->addAddress($address->email(), $address->name() ?? '');
 		}
 
-		foreach ($email->cc() as $address => $name) {
-			$mailer->addCC($address, $name ?? '');
+		foreach ($email->cc() as $address) {
+			$mailer->addCC($address->email(), $address->name() ?? '');
 		}
 
-		foreach ($email->bcc() as $address => $name) {
-			$mailer->addBCC($address, $name ?? '');
+		foreach ($email->bcc() as $address) {
+			$mailer->addBCC($address->email(), $address->name() ?? '');
 		}
 
 		$mailer->Subject = $email->subject();
