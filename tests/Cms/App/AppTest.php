@@ -425,6 +425,7 @@ class AppTest extends TestCase
 		);
 
 		$this->assertInstanceOf(PHPMailer::class, $email);
+		$this->assertFalse($email->isSent());
 	}
 
 	public function testEnvironment(): void

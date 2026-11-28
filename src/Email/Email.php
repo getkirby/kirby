@@ -54,7 +54,7 @@ class Email
 	/**
 	 * @throws InvalidArgumentException If a required property is missing
 	 */
-	public function __construct(array $props = [], bool $debug = false)
+	public function __construct(array $props = [])
 	{
 		foreach (['body', 'from', 'to', 'subject'] as $required) {
 			if (isset($props[$required]) === false) {
@@ -81,14 +81,6 @@ class Email
 		if (isset($props['replyTo']) === true) {
 			$this->replyTo = Address::factory($props['replyTo'], $props['replyToName'] ?? null);
 		}
-
-		// @codeCoverageIgnoreStart
-		if (static::$debug === false && $debug === false) {
-			$this->send();
-		} elseif (static::$debug === true) {
-			static::$emails[] = $this;
-		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
