@@ -14,6 +14,6 @@ abstract class TestCase extends BaseTestCase
 			'subject' => 'Thank you for your contact request',
 			'body'    => 'We will never reply',
 			...$props
-		], true);
+		]);
 	}
 }

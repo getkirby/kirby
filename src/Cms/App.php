@@ -650,8 +650,15 @@ class App
 	{
 		$debug = $props['debug'] ?? false;
 		$props = new Email($preset, $props)->toArray();
+		$email = ($this->component('email'))($this, $props);
 
-		return ($this->component('email'))($this, $props, $debug);
+		if (BaseEmail::$debug === true) {
+			BaseEmail::$emails[] = $email;
+		} elseif ($debug === false) {
+			$email->send();
+		}
+
+		return $email;
 	}
 
 	/**

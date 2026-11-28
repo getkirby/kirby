@@ -15,15 +15,10 @@ class CustomEmailProvider extends Email
 {
 	public static string|null $apiKey = null;
 
-	public function __construct(array $props = [], bool $debug = false)
-	{
-		parent::__construct($props, $debug);
-	}
-
-	public function send(bool $debug = false): bool
+	public function send(): bool
 	{
 		static::$apiKey = 'KIRBY';
-		return true;
+		return $this->isSent = true;
 	}
 }
 
@@ -38,6 +33,15 @@ class AppComponentsTest extends TestCase
 				'index' => '/dev/null'
 			]
 		]);
+	}
+
+	protected function tearDown(): void
+	{
+		parent::tearDown();
+
+		CustomEmailProvider::$apiKey = null;
+		Email::$debug  = false;
+		Email::$emails = [];
 	}
 
 	public function testCssPlugin(): void
@@ -56,29 +60,54 @@ class AppComponentsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'components' => [
-				'email' => function ($kirby, $props, $debug) {
-					return new CustomEmailProvider($props, $debug);
-				}
+				'email' => fn ($kirby, $props) => new CustomEmailProvider($props)
 			]
 		]);
 
-		$email = $app->email([
-			'from' => 'no-reply@supercompany.com',
-			'to' => 'someone@gmail.com',
+		$props = [
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'body' => 'We will never reply'
-		], ['debug' => true]);
+			'body'    => 'We will never reply'
+		];
+
+		// debug mode only creates the email
+		$email = $app->email($props, ['debug' => true]);
 
 		$this->assertInstanceOf(CustomEmailProvider::class, $email);
-		$this->assertTrue(property_exists($email, 'apiKey'));
 		$this->assertSame('no-reply@supercompany.com', $email->from());
 		$this->assertSame(['someone@gmail.com' => null], $email->to());
 		$this->assertSame('Thank you for your contact request', $email->subject());
 		$this->assertSame('We will never reply', $email->body()->text());
-
+		$this->assertFalse($email->isSent());
 		$this->assertNull($email::$apiKey);
-		$email->send();
+
+		$email = $app->email($props);
+
+		$this->assertTrue($email->isSent());
 		$this->assertSame('KIRBY', $email::$apiKey);
+	}
+
+	public function testEmailDebug(): void
+	{
+		Email::$debug = true;
+
+		$app = $this->app->clone([
+			'components' => [
+				'email' => fn ($kirby, $props) => new CustomEmailProvider($props)
+			]
+		]);
+
+		$email = $app->email([
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
+			'subject' => 'Thank you for your contact request',
+			'body'    => 'We will never reply'
+		]);
+
+		$this->assertSame([$email], Email::$emails);
+		$this->assertFalse($email->isSent());
+		$this->assertNull($email::$apiKey);
 	}
 
 	public function testJsPlugin(): void
