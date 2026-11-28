@@ -148,33 +148,6 @@ class UpdateStatusTest extends TestCase
 		], $updateStatus->exceptionMessages());
 	}
 
-	public function testSupportsPhp(): void
-	{
-		$updateStatus = new UpdateStatus($this->app('5.6.4'), false, [
-			'versions' => [
-				'6.0.0' => ['status' => 'latest'],
-				'6.*'   => ['status' => 'active-support', 'php' => '~8.3.0 || ~8.4.0'],
-				'5.*'   => ['status' => 'security-support', 'php' => '~8.2.0 || ~8.3.0']
-			]
-		]);
-
-		$this->assertTrue($updateStatus->supportsPhp('6.0.0', '8.3.10'));
-		$this->assertFalse($updateStatus->supportsPhp('6.0.0', '8.2.29'));
-		$this->assertTrue($updateStatus->supportsPhp('5.6.4', '8.2.29'));
-		$this->assertNull($updateStatus->supportsPhp('4.9.8', '8.2.29'));
-	}
-
-	public function testSupportsPhpWithoutData(): void
-	{
-		$updateStatus = new UpdateStatus($this->app('5.6.4'), false, [
-			'versions' => [
-				'6.*' => ['status' => 'active-support']
-			]
-		]);
-
-		$this->assertNull($updateStatus->supportsPhp('6.0.0', '8.3.10'));
-	}
-
 	public function testLoadData(): void
 	{
 		$app = $this->app('88888.8.5');
@@ -1808,6 +1781,33 @@ class UpdateStatusTest extends TestCase
 
 		// cached result should be the same
 		$this->assertSame($expected, $updateStatus->messages());
+	}
+
+	public function testSupportsPhp(): void
+	{
+		$updateStatus = new UpdateStatus($this->app('5.6.4'), false, [
+			'versions' => [
+				'6.0.0' => ['status' => 'latest'],
+				'6.*'   => ['status' => 'active-support', 'php' => '~8.3.0 || ~8.4.0'],
+				'5.*'   => ['status' => 'security-support', 'php' => '~8.2.0 || ~8.3.0']
+			]
+		]);
+
+		$this->assertTrue($updateStatus->supportsPhp('6.0.0', '8.3.10'));
+		$this->assertFalse($updateStatus->supportsPhp('6.0.0', '8.2.29'));
+		$this->assertTrue($updateStatus->supportsPhp('5.6.4', '8.2.29'));
+		$this->assertNull($updateStatus->supportsPhp('4.9.8', '8.2.29'));
+	}
+
+	public function testSupportsPhpWithoutData(): void
+	{
+		$updateStatus = new UpdateStatus($this->app('5.6.4'), false, [
+			'versions' => [
+				'6.*' => ['status' => 'active-support']
+			]
+		]);
+
+		$this->assertNull($updateStatus->supportsPhp('6.0.0', '8.3.10'));
 	}
 
 	protected function app(string $version, string|null $activation = null): MockApp
