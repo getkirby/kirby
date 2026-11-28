@@ -653,30 +653,21 @@ class App
 	 */
 	public function email(string|array $preset = [], array $props = []): Email
 	{
-		$options = $this->option('email', []);
-
 		if (is_string($preset) === true) {
 			/** @var array<string, mixed> $preset */
-			$preset = $options['presets'][$preset] ?? throw new NotFoundException(
+			$preset = $this->option('email.presets', [])[$preset] ?? throw new NotFoundException(
 				key: 'email.preset.notFound',
 				data: ['name' => $preset]
 			);
 		}
 
-		$props = [
-			'transport' => $options['transport'] ?? [],
-			...$preset,
-			...$props
-		];
-
-		$debug = $props['debug'] ?? false;
+		$props = [...$preset, ...$props];
+		$debug = ($props['debug'] ?? false) === true;
 		unset($props['debug']);
 
-		$email = ($this->component('email'))($this, $props);
+		$email = new Email(...$props);
 
-		if (Email::$debug === true) {
-			Email::$emails[] = $email;
-		} elseif ($debug === false) {
+		if ($debug === false) {
 			$email->send();
 		}
 

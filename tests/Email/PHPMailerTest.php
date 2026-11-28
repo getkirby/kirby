@@ -5,19 +5,15 @@ namespace Kirby\Email;
 use Kirby\Exception\InvalidArgumentException;
 use PHPMailer\PHPMailer\PHPMailer as Mailer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 #[CoversClass(PHPMailer::class)]
 class PHPMailerTest extends TestCase
 {
-	protected function _email($props = [], $mailer = PHPMailer::class)
+	protected function compose(PHPMailer $sender, Email $email): Mailer
 	{
-		return parent::_email($props, $mailer);
-	}
-
-	protected function compose(PHPMailer $email): Mailer
-	{
-		return new ReflectionMethod(PHPMailer::class, 'compose')->invoke($email);
+		return new ReflectionMethod(PHPMailer::class, 'compose')->invoke($sender, $email);
 	}
 
 	public function testCompose(): void
@@ -45,7 +41,7 @@ class PHPMailerTest extends TestCase
 			]
 		]);
 
-		$mailer = $this->compose($email);
+		$mailer = $this->compose(new PHPMailer(), $email);
 
 		$this->assertSame('mail', $mailer->Mailer);
 		$this->assertSame('no-reply@supercompany.com', $mailer->From);
@@ -89,7 +85,7 @@ class PHPMailerTest extends TestCase
 			}
 		]);
 
-		$this->assertSame('Changed', $this->compose($email)->Subject);
+		$this->assertSame('Changed', $this->compose(new PHPMailer(), $email)->Subject);
 
 		// without returning the instance
 		$email = $this->_email([
@@ -98,34 +94,53 @@ class PHPMailerTest extends TestCase
 			}
 		]);
 
-		$this->assertSame('Changed', $this->compose($email)->Subject);
+		$this->assertSame('Changed', $this->compose(new PHPMailer(), $email)->Subject);
 	}
 
 	public function testComposeBeforeSendInvalid(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('"beforeSend" option return should be instance of PHPMailer\PHPMailer\PHPMailer class');
+		$this->expectExceptionMessageIs('The "beforeSend" callback must return a PHPMailer\PHPMailer\PHPMailer instance or null');
 
 		$email = $this->_email([
 			'beforeSend' => fn (Mailer $mailer) => 'yay'
 		]);
 
-		$this->compose($email);
+		$this->compose(new PHPMailer(), $email);
+	}
+
+	public function testComposeBeforeSendScope(): void
+	{
+		$email = $this->_email([
+			'beforeSend' => function (Mailer $mailer) use (&$scope, &$host) {
+				$scope = $this;
+				$host  = $mailer->Host;
+
+				$mailer->Host = 'override.getkirby.com';
+			}
+		]);
+
+		$mailer = $this->compose(new PHPMailer(type: 'smtp', host: 'mail.getkirby.com'), $email);
+
+		// bound to the email and called with the configured instance
+		$this->assertSame($email, $scope);
+		$this->assertSame('mail.getkirby.com', $host);
+		$this->assertSame('override.getkirby.com', $mailer->Host);
 	}
 
 	public function testComposeSmtp(): void
 	{
-		$mailer = $this->compose($this->_email([
-			'transport' => [
-				'type'     => 'smtp',
-				'host'     => 'mail.getkirby.com',
-				'port'     => 465,
-				'security' => 'ssl',
-				'auth'     => true,
-				'username' => 'test@test.com',
-				'password' => 'randomString',
-			]
-		]));
+		$sender = new PHPMailer(
+			type: 'smtp',
+			host: 'mail.getkirby.com',
+			port: 465,
+			security: 'ssl',
+			auth: true,
+			username: 'test@test.com',
+			password: 'randomString'
+		);
+
+		$mailer = $this->compose($sender, $this->_email());
 
 		$this->assertSame('smtp', $mailer->Mailer);
 		$this->assertSame('mail.getkirby.com', $mailer->Host);
@@ -138,11 +153,7 @@ class PHPMailerTest extends TestCase
 
 	public function testComposeSmtpDefaults(): void
 	{
-		$mailer = $this->compose($this->_email([
-			'transport' => [
-				'type' => 'smtp'
-			]
-		]));
+		$mailer = $this->compose(new PHPMailer(type: 'smtp'), $this->_email());
 
 		$this->assertSame('smtp', $mailer->Mailer);
 		$this->assertNull($mailer->Host);
@@ -153,40 +164,37 @@ class PHPMailerTest extends TestCase
 		$this->assertSame(465, $mailer->Port);
 	}
 
-	public function testComposeSmtpSecurity(): void
+	public static function securityProvider(): array
 	{
-		// no port: STARTTLS on its default port
-		$mailer = $this->compose($this->_email([
-			'transport' => [
-				'type'     => 'smtp',
-				'security' => true
-			]
-		]));
+		return [
+			'ssl'             => ['ssl', null, 'ssl', 465],
+			'ssl with port'   => ['ssl', 2465, 'ssl', 2465],
+			'tls'             => ['tls', null, 'tls', 587],
+			'tls with port'   => ['tls', 2525, 'tls', 2525],
+			'none'            => [false, null, '', null],
+			'detect'          => [true, null, 'tls', 587],
+			'detect from 587' => [true, 587, 'tls', 587],
+			'detect from 465' => [true, 465, 'ssl', 465],
+		];
+	}
 
-		$this->assertSame('tls', $mailer->SMTPSecure);
-		$this->assertSame(587, $mailer->Port);
+	#[DataProvider('securityProvider')]
+	public function testComposeSmtpSecurity(
+		string|bool $security,
+		int|null $port,
+		string $expectedSecurity,
+		int|null $expectedPort
+	): void {
+		$sender = new PHPMailer(
+			type: 'smtp',
+			port: $port,
+			security: $security
+		);
 
-		$mailer = $this->compose($this->_email([
-			'transport' => [
-				'type'     => 'smtp',
-				'security' => true,
-				'port'     => 587
-			]
-		]));
+		$mailer = $this->compose($sender, $this->_email());
 
-		$this->assertSame('tls', $mailer->SMTPSecure);
-		$this->assertSame(587, $mailer->Port);
-
-		$mailer = $this->compose($this->_email([
-			'transport' => [
-				'type'     => 'smtp',
-				'security' => true,
-				'port'     => 465
-			]
-		]));
-
-		$this->assertSame('ssl', $mailer->SMTPSecure);
-		$this->assertSame(465, $mailer->Port);
+		$this->assertSame($expectedSecurity, $mailer->SMTPSecure);
+		$this->assertSame($expectedPort, $mailer->Port);
 	}
 
 	public function testComposeSmtpSecurityInvalid(): void
@@ -194,18 +202,18 @@ class PHPMailerTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('Could not automatically detect the "security" protocol from the "port" option, please set it explicitly to "tls" or "ssl".');
 
-		$this->compose($this->_email([
-			'transport' => [
-				'type'     => 'smtp',
-				'security' => true,
-				'port'     => 1234
-			]
-		]));
+		$sender = new PHPMailer(
+			type: 'smtp',
+			security: true,
+			port: 1234
+		);
+
+		$this->compose($sender, $this->_email());
 	}
 
 	public function testComposeText(): void
 	{
-		$mailer = $this->compose($this->_email());
+		$mailer = $this->compose(new PHPMailer(), $this->_email());
 
 		$this->assertSame('text/plain', $mailer->ContentType);
 		$this->assertSame('We will never reply', $mailer->Body);

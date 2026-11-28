@@ -3,6 +3,7 @@
 namespace Kirby\Email;
 
 use Error;
+use Exception;
 use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\Files;
@@ -14,9 +15,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Email::class)]
 class EmailTest extends TestCase
 {
-	protected function _email($props = [], $mailer = Email::class)
+	protected function tearDown(): void
 	{
-		return parent::_email($props, $mailer);
+		parent::tearDown();
+
+		Email::$debug  = false;
+		Email::$emails = [];
 	}
 
 	public function testAttachments(): void
@@ -229,8 +233,6 @@ class EmailTest extends TestCase
 		$this->assertSame($body, $email->body()->text());
 		$this->assertSame('', $email->body()->html());
 		$this->assertFalse($email->isHtml());
-
-		$this->assertSame([], $email->transport());
 	}
 
 	public function testConstructOptional(): void
@@ -261,19 +263,82 @@ class EmailTest extends TestCase
 		$this->_email(['fromNam' => 'Super Company']);
 	}
 
-	public function testIsSent(): void
+	public function testSend(): void
 	{
+		$sent = [];
+
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'components' => [
+				'email' => function (App $kirby, Email $email) use (&$sent): bool {
+					$sent[] = $email;
+					return true;
+				}
+			]
+		]);
+
 		$email = $this->_email();
 		$this->assertFalse($email->isSent());
-		$email->send();
+		$this->assertTrue($email->send());
 		$this->assertTrue($email->isSent());
+		$this->assertSame([$email], $sent);
+	}
+
+	public function testSendDebug(): void
+	{
+		Email::$debug = true;
+
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'components' => [
+				'email' => fn () => throw new Exception('Should not be called')
+			]
+		]);
+
+		$email = $this->_email();
+		$this->assertTrue($email->send());
+		$this->assertTrue($email->isSent());
+		$this->assertSame([$email], Email::$emails);
+	}
+
+	public function testSendFailed(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'components' => [
+				'email' => fn () => false
+			]
+		]);
+
+		$email = $this->_email();
+		$this->assertFalse($email->send());
+		$this->assertFalse($email->isSent());
+
+		// a component without return value
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'components' => [
+				'email' => function () {
+				}
+			]
+		]);
+
+		$email = $this->_email();
+		$this->assertFalse($email->send());
+		$this->assertFalse($email->isSent());
 	}
 
 	public function testToArray(): void
 	{
-		$email = $this->_email([
-			'transport' => ['type' => 'smtp']
-		]);
+		$email = $this->_email();
 
 		$this->assertSame([
 			'attachments' => [],
@@ -288,8 +353,7 @@ class EmailTest extends TestCase
 			'replyTo'     => '',
 			'replyToName' => null,
 			'subject'     => 'Thank you for your contact request',
-			'to'          => ['someone@gmail.com' => null],
-			'transport'   => ['type' => 'smtp']
+			'to'          => ['someone@gmail.com' => null]
 		], $email->toArray());
 	}
 }
