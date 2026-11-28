@@ -213,6 +213,25 @@ export default {
 				}
 			}
 		},
+		getInstance(element) {
+			// get the Vue instance from HTMLElement
+			element = element.__vue__;
+
+			// if the element is already the draggable component
+			if ("list" in element) {
+				return element;
+			}
+
+			// check if only child is the draggable component
+			if (element.$children.length === 1 && "list" in element.$children[0]) {
+				return element.$children[0];
+			}
+
+			// check if parent is the draggable component
+			if (element.$parent.$options._componentTag === "k-draggable") {
+				return element.$parent;
+			}
+		},
 		async onKeydown(event) {
 			const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
 			const handle = this.dragOptions.handle;
@@ -278,25 +297,6 @@ export default {
 
 			await this.$nextTick();
 			items()[newIndex]?.querySelector(handle)?.focus();
-		},
-		getInstance(element) {
-			// get the Vue instance from HTMLElement
-			element = element.__vue__;
-
-			// if the element is already the draggable component
-			if ("list" in element) {
-				return element;
-			}
-
-			// check if only child is the draggable component
-			if (element.$children.length === 1 && "list" in element.$children[0]) {
-				return element.$children[0];
-			}
-
-			// check if parent is the draggable component
-			if (element.$parent.$options._componentTag === "k-draggable") {
-				return element.$parent;
-			}
 		}
 	}
 };
