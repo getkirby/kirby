@@ -67,6 +67,21 @@ class UpdateStatusTest extends TestCase
 		]);
 	}
 
+	public function testCompatibility(): void
+	{
+		$status = $this->updateStatus([
+			...static::DATA,
+			'compatibility' => [
+				['plugin' => '^77777.7', 'kirby' => '^88888.0', 'latest' => '77777.7.7']
+			]
+		]);
+
+		$this->assertSame(
+			['status' => 'update', 'version' => '77777.7.7'],
+			$status->compatibility('88888.0.0')
+		);
+	}
+
 	public function testConstruct(): void
 	{
 		$status = new UpdateStatus($this->app(), false, static::DATA);

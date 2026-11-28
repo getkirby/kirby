@@ -300,6 +300,7 @@ class ComposerStaticInit0bf5c8a9cfa251a218fc581ac888fe35
         'Kirby\\Cms\\Translation' => __DIR__ . '/../..' . '/src/Cms/Translation.php',
         'Kirby\\Cms\\Translations' => __DIR__ . '/../..' . '/src/Cms/Translations.php',
         'Kirby\\Cms\\Updates' => __DIR__ . '/../..' . '/src/Cms/Updates.php',
+        'Kirby\\Cms\\Updates\\Compatibility' => __DIR__ . '/../..' . '/src/Cms/Updates/Compatibility.php',
         'Kirby\\Cms\\Updates\\Feed' => __DIR__ . '/../..' . '/src/Cms/Updates/Feed.php',
         'Kirby\\Cms\\Updates\\Release' => __DIR__ . '/../..' . '/src/Cms/Updates/Release.php',
         'Kirby\\Cms\\Updates\\Status' => __DIR__ . '/../..' . '/src/Cms/Updates/Status.php',

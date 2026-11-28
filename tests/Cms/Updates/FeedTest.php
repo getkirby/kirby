@@ -7,6 +7,7 @@ use Kirby\Exception\Exception;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Feed::class)]
 class FeedTest extends TestCase
@@ -61,6 +62,158 @@ class FeedTest extends TestCase
 	protected function normalize(string $message): string
 	{
 		return str_replace('Could not open file', 'Couldn\'t open file', $message);
+	}
+
+	public static function compatibilityProvider(): array
+	{
+		return [
+			'installed version is compatible' => [
+				'3.0.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^4.0 || ^5.0 || ^6.0', 'latest' => '3.0.1'],
+					['plugin' => '^2.0', 'kirby' => '4.0-beta.2', 'latest' => '2.1.0']
+				],
+				Compatibility::Compatible,
+				'3.0.0'
+			],
+			'update is compatible' => [
+				'5.7.0',
+				[
+					['plugin' => '^6.0', 'kirby' => '^6.0', 'latest' => '6.0.1'],
+					['plugin' => '^5.0', 'kirby' => '^4.3.1 || ^5.0', 'latest' => '5.7.0']
+				],
+				Compatibility::Update,
+				'6.0.1'
+			],
+			'smallest update is preferred' => [
+				'1.0.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1'],
+					['plugin' => '^2.0', 'kirby' => '^5.0 || ^6.0', 'latest' => '2.1.0']
+				],
+				Compatibility::Update,
+				'2.1.0'
+			],
+			'downgrade is not suggested' => [
+				'5.0.0',
+				[
+					['plugin' => '^2.0', 'kirby' => '>=3.0', 'latest' => '2.1.0']
+				],
+				Compatibility::Incompatible
+			],
+			'no compatible version' => [
+				'2.1.0',
+				[
+					['plugin' => '^2.0', 'kirby' => '^3.8 || ^4.0 || ^5.0', 'latest' => '2.1.0']
+				],
+				Compatibility::Incompatible
+			],
+			'entry without latest version' => [
+				'3.0.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '']
+				],
+				Compatibility::Compatible,
+				'3.0.0'
+			],
+			'invalid constraint' => [
+				'5.7.0',
+				[
+					['plugin' => '^6.0', 'kirby' => 'invalid', 'latest' => '6.0.1']
+				],
+				Compatibility::Unknown
+			],
+			'compatible entry next to an invalid one' => [
+				'3.0.0',
+				[
+					['plugin' => '^3.0', 'kirby' => 'invalid', 'latest' => '3.0.1'],
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+				],
+				Compatibility::Compatible,
+				'3.0.0'
+			],
+			'installed version newer than the data' => [
+				'3.1.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^5.0', 'latest' => '3.0.1']
+				],
+				Compatibility::Unknown,
+				null,
+				'3.0.1'
+			],
+			'installed version newer than the data is compatible' => [
+				'3.1.0',
+				[
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+				],
+				Compatibility::Compatible,
+				'3.1.0',
+				'3.0.1'
+			],
+			'no compatibility data' => [
+				'2.1.0',
+				[],
+				Compatibility::Unknown
+			]
+		];
+	}
+
+	#[DataProvider('compatibilityProvider')]
+	public function testCompatibility(
+		string $version,
+		array $rows,
+		Compatibility $status,
+		string|null $compatible = null,
+		string|null $latest = null
+	): void {
+		$feed = new Feed(['compatibility' => $rows, 'latest' => $latest], 'getkirby/test');
+
+		$this->assertSame($status, $feed->compatibility('6.0.0', $version));
+		$this->assertSame($compatible, $feed->compatibleVersion('6.0.0', $version));
+	}
+
+	public function testCompatibilityInvalidConstraint(): void
+	{
+		$feed = new Feed([
+			'compatibility' => [
+				['plugin' => '^6.0', 'kirby' => 'invalid', 'latest' => '6.0.1']
+			]
+		], 'getkirby/test');
+
+		$this->assertSame([
+			'Invalid constraint "invalid" in compatibility for plugin getkirby/test'
+		], $this->messages($feed));
+		$this->assertSame(Compatibility::Unknown, $feed->compatibility('6.0.0', '5.7.0'));
+	}
+
+	public function testCompatibilityInvalidVersion(): void
+	{
+		$feed = new Feed([
+			'compatibility' => [
+				['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+			]
+		], 'getkirby/test');
+
+		$this->assertSame(Compatibility::Unknown, $feed->compatibility('6.0.0', 'not a version'));
+		$this->assertNull($feed->compatibleVersion('6.0.0', 'not a version'));
+		$this->assertSame(Compatibility::Unknown, $feed->compatibility('not a version', '2.0.0'));
+		$this->assertSame([
+			'Invalid version for plugin getkirby/test@not a version'
+		], $this->messages($feed));
+	}
+
+	public function testCompatibilityMissingConstraint(): void
+	{
+		$feed = new Feed([
+			'compatibility' => [
+				['plugin' => '^6.0', 'latest' => '6.0.1']
+			]
+		], 'getkirby/test');
+
+		$this->assertSame(Compatibility::Unknown, $feed->compatibility('6.0.0', '5.7.0'));
+		$this->assertSame([
+			'Missing constraint kirby in compatibility for plugin getkirby/test'
+		], $this->messages($feed));
 	}
 
 	public function testIsPhpEndOfLife(): void
