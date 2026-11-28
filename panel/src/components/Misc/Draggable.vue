@@ -21,6 +21,9 @@
 // the lists an item is dragged between
 const lists = new WeakMap();
 
+// the node the dragged item was rendered before
+let next = null;
+
 /**
  * The Draggable component implements the widespread
  * [Sortable.js](https://github.com/RubaXa/Sortable) library.
@@ -142,6 +145,7 @@ export default {
 
 				// Item dragging started
 				onStart: (event) => {
+					next = event.item.nextSibling;
 					this.$panel.drag.start("data", {});
 					this.$emit("start", event);
 				},
@@ -167,6 +171,9 @@ export default {
 				// Changed sorting within list
 				onUpdate: (evt) => {
 					if (this.list) {
+						// Vue moves the element when it renders `list`, which
+						// it can only do right if the element is where it left it
+						evt.from.insertBefore(evt.item, next);
 						const oldIndex = evt.oldIndex;
 						const newIndex = evt.newIndex;
 						const element = this.list[oldIndex];
