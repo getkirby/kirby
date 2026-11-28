@@ -197,7 +197,7 @@ describe("k-draggable", () => {
 
 	// methods
 	describe("getInstance()", () => {
-		it("finds the draggable of an element", () => {
+		it("finds the list of an element", () => {
 			const wrapper = mount({ list: [] });
 			expect(wrapper.vm.getInstance(wrapper.element)).toBe(wrapper.vm);
 		});
@@ -266,6 +266,24 @@ describe("k-draggable", () => {
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ added: { element: "y", newIndex: 1 } }]
 			]);
+		});
+
+		it("adds an item from a list that is the root of another component", async () => {
+			const source = mount({ list: ["x", "y"] });
+			// the Panel's global mixin links the element to the outer component
+			Object.assign(source.element, { __vue__: { $props: {} } });
+			const list = ["a"];
+			const wrapper = mount({ list });
+			const instance = await sortable(wrapper);
+			const item = source.element.children[1];
+			wrapper.element.append(item);
+			instance.options.onAdd?.({
+				from: source.element,
+				item,
+				newIndex: 1,
+				oldIndex: 1
+			} as never);
+			expect(list).toStrictEqual(["a", "y"]);
 		});
 
 		it("leaves a list it doesn't sync alone", async () => {
