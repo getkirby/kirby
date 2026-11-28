@@ -15,17 +15,6 @@ class BodyTest extends TestCase
 		$this->assertSame('', $body->text());
 	}
 
-	public function testConstructNullParams(): void
-	{
-		$body = new Body([
-			'html' => null,
-			'text' => null
-		]);
-
-		$this->assertSame('', $body->html());
-		$this->assertSame('', $body->text());
-	}
-
 	public function testConstructParams(): void
 	{
 		$data = [
@@ -33,9 +22,28 @@ class BodyTest extends TestCase
 			'text' => 'We will never reply'
 		];
 
-		$body = new Body($data);
+		$body = new Body(...$data);
 
 		$this->assertSame($data['html'], $body->html());
 		$this->assertSame($data['text'], $body->text());
+	}
+
+	public function testIsHtml(): void
+	{
+		$this->assertFalse(new Body(text: 'We will never reply')->isHtml());
+		$this->assertTrue(new Body(html: '<b>We will never reply</b>')->isHtml());
+	}
+
+	public function testToArray(): void
+	{
+		$this->assertSame(
+			['html' => '', 'text' => ''],
+			new Body()->toArray()
+		);
+
+		$this->assertSame(
+			['html' => '<b>Hi</b>', 'text' => 'Hi'],
+			new Body(html: '<b>Hi</b>', text: 'Hi')->toArray()
+		);
 	}
 }
