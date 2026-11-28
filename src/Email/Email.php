@@ -4,7 +4,6 @@ namespace Kirby\Email;
 
 use Closure;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Toolkit\V;
 
 /**
  * Wrapper for email libraries
@@ -31,25 +30,23 @@ class Email
 	protected array $attachments;
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $bcc;
 	protected Closure|null $beforeSend;
 	protected Body $body;
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $cc;
-	protected string $from;
-	protected string|null $fromName;
+	protected Address $from;
 	protected bool $isSent = false;
-	protected string $replyTo;
-	protected string|null $replyToName;
+	protected Address|null $replyTo = null;
 	protected string $subject;
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $to;
 	protected array|null $transport;
@@ -72,17 +69,18 @@ class Email
 		}
 
 		$this->attachments = $props['attachments'] ?? [];
-		$this->bcc         = $this->resolveEmail($props['bcc'] ?? null);
+		$this->bcc         = Address::list($props['bcc'] ?? null);
 		$this->beforeSend  = $props['beforeSend'] ?? null;
 		$this->body        = new Body($props['body']);
-		$this->cc          = $this->resolveEmail($props['cc'] ?? null);
-		$this->from        = $this->resolveEmail($props['from'], false);
-		$this->fromName    = $props['fromName'] ?? null;
-		$this->replyTo     = $this->resolveEmail($props['replyTo'] ?? null, false);
-		$this->replyToName = $props['replyToName'] ?? null;
+		$this->cc          = Address::list($props['cc'] ?? null);
+		$this->from        = Address::factory($props['from'], $props['fromName'] ?? null);
 		$this->subject     = $props['subject'];
-		$this->to          = $this->resolveEmail($props['to']);
+		$this->to          = Address::list($props['to']);
 		$this->transport   = $props['transport'] ?? null;
+
+		if (isset($props['replyTo']) === true) {
+			$this->replyTo = Address::factory($props['replyTo'], $props['replyToName'] ?? null);
+		}
 
 		// @codeCoverageIgnoreStart
 		if (static::$debug === false && $debug === false) {
@@ -108,7 +106,7 @@ class Email
 	 */
 	public function bcc(): array
 	{
-		return $this->bcc;
+		return $this->pairs($this->bcc);
 	}
 
 	/**
@@ -135,7 +133,7 @@ class Email
 	 */
 	public function cc(): array
 	{
-		return $this->cc;
+		return $this->pairs($this->cc);
 	}
 
 	/**
@@ -155,7 +153,7 @@ class Email
 	 */
 	public function from(): string
 	{
-		return $this->from;
+		return $this->from->email();
 	}
 
 	/**
@@ -163,7 +161,7 @@ class Email
 	 */
 	public function fromName(): string|null
 	{
-		return $this->fromName;
+		return $this->from->name();
 	}
 
 	/**
@@ -183,11 +181,28 @@ class Email
 	}
 
 	/**
+	 * Converts addresses to `email => name` pairs
+	 *
+	 * @param list<Address> $addresses
+	 * @return array<string, string|null>
+	 */
+	protected function pairs(array $addresses): array
+	{
+		$pairs = [];
+
+		foreach ($addresses as $address) {
+			$pairs[$address->email()] = $address->name();
+		}
+
+		return $pairs;
+	}
+
+	/**
 	 * Returns the "reply to" email address
 	 */
 	public function replyTo(): string
 	{
-		return $this->replyTo;
+		return $this->replyTo?->email() ?? '';
 	}
 
 	/**
@@ -195,48 +210,7 @@ class Email
 	 */
 	public function replyToName(): string|null
 	{
-		return $this->replyToName;
-	}
-
-	/**
-	 * Converts single or multiple email addresses to a sanitized format
-	 *
-	 * @return ($multiple is true ? array<string, string|null> : string)
-	 * @throws InvalidArgumentException If an address is not valid
-	 */
-	protected function resolveEmail(
-		string|array|null $email = null,
-		bool $multiple = true
-	): array|string {
-		if ($email === null) {
-			return $multiple === true ? [] : '';
-		}
-
-		if (is_array($email) === false) {
-			$email = [$email => null];
-		}
-
-		$result = [];
-
-		foreach ($email as $address => $name) {
-			// convert simple email arrays to associative arrays
-			if (is_int($address) === true) {
-				// the value is the address, there is no name
-				$address = $name;
-				$result[$address] = null;
-			} else {
-				$result[$address] = $name;
-			}
-
-			// ensure that the address is valid
-			if (V::email($address) === false) {
-				throw new InvalidArgumentException(
-					message: '"' . $address . '" is not a valid email address'
-				);
-			}
-		}
-
-		return $multiple === true ? $result : array_keys($result)[0];
+		return $this->replyTo?->name();
 	}
 
 	/**
@@ -262,7 +236,7 @@ class Email
 	 */
 	public function to(): array
 	{
-		return $this->to;
+		return $this->pairs($this->to);
 	}
 
 	/**
