@@ -27,7 +27,7 @@ class System
 {
 	// cache
 	protected License|null $license = null;
-	protected UpdateStatus|null $updateStatus = null;
+	protected Updates|null $updates = null;
 
 	public function __construct(protected App $app)
 	{
@@ -446,16 +446,14 @@ class System
 	}
 
 	/**
-	 * Returns the update status object unless
-	 * the update check for Kirby has been disabled
-	 * @since 3.8.0
-	 *
-	 * @param $data Custom override for the getkirby.com update data
+	 * Returns the update check for Kirby unless
+	 * it has been disabled
+	 * @since 6.1.0
 	 */
-	public function updateStatus(array|null $data = null): UpdateStatus|null
+	public function updates(): Updates|null
 	{
-		if ($this->updateStatus !== null) {
-			return $this->updateStatus;
+		if ($this->updates !== null) {
+			return $this->updates;
 		}
 
 		$kirby  = $this->app;
@@ -467,11 +465,34 @@ class System
 			return null;
 		}
 
-		return $this->updateStatus = new UpdateStatus(
+		return $this->updates = new Updates(
 			$kirby,
-			$option === 'security',
-			$data
+			$option === 'security'
 		);
+	}
+
+	/**
+	 * Returns the update status object unless
+	 * the update check for Kirby has been disabled
+	 * @since 3.8.0
+	 * @deprecated 6.1.0 Use `$system->updates()` instead
+	 *
+	 * @param $data Custom override for the getkirby.com update data
+	 */
+	public function updateStatus(array|null $data = null): UpdateStatus|null
+	{
+		if ($data !== null) {
+			$option = $this->app->option('updates.kirby') ?? $this->app->option('updates', true);
+			return new UpdateStatus(new Updates($this->app, $option === 'security', $data));
+		}
+
+		$updates = $this->updates();
+
+		if ($updates === null) {
+			return null;
+		}
+
+		return new UpdateStatus($updates);
 	}
 
 	/**
