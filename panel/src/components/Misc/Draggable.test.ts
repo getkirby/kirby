@@ -530,6 +530,18 @@ describe("k-draggable", () => {
 			expect(list).toStrictEqual(["a", "b"]);
 			expect(wrapper.emitted("change")).toBeUndefined();
 		});
+
+		it("does nothing when sorting is off", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { sort: false } },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["a", "b"]);
+			expect(wrapper.emitted("change")).toBeUndefined();
+		});
 	});
 
 	// slots
