@@ -6,7 +6,9 @@ use Composer\Autoload\ClassLoader;
 use Kirby\Cms\App;
 use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\TestCase;
+use Kirby\Cms\Updates;
 use Kirby\Cms\Updates\Feed;
+use Kirby\Cms\Updates\Status;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,7 +25,7 @@ class PluginTest extends TestCase
 	public static function setUpBeforeClass(): void
 	{
 		static::$updatesHost = Feed::$host;
-		Feed::$host = 'file://' . static::FIXTURES . '/updateStatus';
+		Feed::$host = 'file://' . static::FIXTURES . '/updates';
 
 		static::$classLoader = new ClassLoader(static::FIXTURES . '/vendor');
 		static::$classLoader->register();
@@ -56,6 +58,7 @@ class PluginTest extends TestCase
 
 	protected function tearDown(): void
 	{
+		parent::tearDown();
 		App::destroy();
 		Dir::remove(static::TMP);
 	}
@@ -425,63 +428,27 @@ class PluginTest extends TestCase
 		$this->assertSame($expected, $plugin->toArray());
 	}
 
-	public function testUpdateStatus(): void
+	public function testUpdates(): void
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/public',
 			root: static::FIXTURES . '/plugin-version'
 		);
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
+		$this->assertSame($updates, $plugin->updates());
 
 		// should use the requested data and
 		// suggest feature updates by default
-		$this->assertSame('update', $updateStatus->status());
-		$this->assertSame('1.0.0', $updateStatus->currentVersion());
-		$this->assertSame('88888.8.8', $updateStatus->targetVersion());
+		$this->assertSame(Status::Update, $updates->status());
+		$this->assertSame('1.0.0', $updates->currentVersion());
+		$this->assertSame('88888.8.8', $updates->targetVersion());
 	}
 
-	public function testUpdateStatusCustomData(): void
-	{
-		$plugin = new Plugin(
-			name: 'getkirby/public',
-			root: static::FIXTURES . '/plugin-version'
-		);
-
-		$updateStatus = $plugin->updateStatus([
-			'latest' => '87654.3.2',
-			'versions' => [
-				'*' => [
-					'latest' => $plugin->version(),
-					'status' => 'active-support'
-				]
-			],
-			'urls' => [
-				'*' => [
-					'changes' => 'https://other-domain.com/releases/{{ version }}',
-					'upgrade' => 'https://other-domain.com/releases/87654'
-				]
-			],
-			'incidents' => [],
-			'messages' => []
-		]);
-
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
-
-		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
-
-		// should use the passed data
-		$this->assertSame('upgrade', $updateStatus->status());
-		$this->assertSame('87654.3.2', $updateStatus->targetVersion());
-		$this->assertSame('https://other-domain.com/releases/87654', $updateStatus->url());
-	}
-
-	public function testUpdateStatusDisabled1(): void
+	public function testUpdatesDisabled1(): void
 	{
 		$this->app->clone([
 			'options' => [
@@ -495,12 +462,12 @@ class PluginTest extends TestCase
 			name: 'getkirby/public',
 			root: static::FIXTURES . '/plugin-version'
 		);
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertNull($updateStatus);
+		$this->assertNull($updates);
 	}
 
-	public function testUpdateStatusDisabled2(): void
+	public function testUpdatesDisabled2(): void
 	{
 		$this->app->clone([
 			'options' => [
@@ -520,12 +487,12 @@ class PluginTest extends TestCase
 			root: static::FIXTURES . '/plugin-version'
 		);
 
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertNull($updateStatus);
+		$this->assertNull($updates);
 	}
 
-	public function testUpdateStatusDisabled3(): void
+	public function testUpdatesDisabled3(): void
 	{
 		$this->app->clone([
 			'options' => [
@@ -538,12 +505,12 @@ class PluginTest extends TestCase
 			root: static::FIXTURES . '/plugin-version'
 		);
 
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertNull($updateStatus);
+		$this->assertNull($updates);
 	}
 
-	public function testUpdateStatusDisabled4(): void
+	public function testUpdatesDisabled4(): void
 	{
 		// the plugin update check does not support the
 		// security mode yet because the hub is missing
@@ -560,12 +527,12 @@ class PluginTest extends TestCase
 			root: static::FIXTURES . '/plugin-version'
 		);
 
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertNull($updateStatus);
+		$this->assertNull($updates);
 	}
 
-	public function testUpdateStatusNoCustomConfig(): void
+	public function testUpdatesNoCustomConfig(): void
 	{
 		$this->app->clone([
 			'options' => [
@@ -581,92 +548,152 @@ class PluginTest extends TestCase
 			name: 'getkirby/public',
 			root: static::FIXTURES . '/plugin-version'
 		);
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
+		$this->assertSame($updates, $plugin->updates());
 
 		// should use the requested data and
 		// suggest feature updates by default
-		$this->assertSame('update', $updateStatus->status());
-		$this->assertSame('1.0.0', $updateStatus->currentVersion());
-		$this->assertSame('88888.8.8', $updateStatus->targetVersion());
+		$this->assertSame(Status::Update, $updates->status());
+		$this->assertSame('1.0.0', $updates->currentVersion());
+		$this->assertSame('88888.8.8', $updates->targetVersion());
 	}
 
-	public function testUpdateStatusUnknownPlugin(): void
+	public function testUpdateStatus(): void
+	{
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$status = $plugin->updateStatus();
+
+		$this->assertInstanceOf(UpdateStatus::class, $status);
+		$this->assertSame('update', $status->status());
+		$this->assertSame('1.0.0', $status->currentVersion());
+		$this->assertSame('88888.8.8', $status->targetVersion());
+	}
+
+	public function testUpdateStatusDisabled(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'updates' => false
+			]
+		]);
+
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$this->assertNull($plugin->updateStatus());
+	}
+
+	public function testUpdateStatusWithData(): void
+	{
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$status = $plugin->updateStatus([
+			'latest' => '87654.3.2',
+			'versions' => [
+				'*' => [
+					'latest' => $plugin->version(),
+					'status' => 'active-support'
+				]
+			],
+			'urls' => [
+				'*' => [
+					'changes' => 'https://other-domain.com/releases/{{ version }}',
+					'upgrade' => 'https://other-domain.com/releases/87654'
+				]
+			],
+			'incidents' => [],
+			'messages' => []
+		]);
+
+		$this->assertSame('upgrade', $status->status());
+		$this->assertSame('87654.3.2', $status->targetVersion());
+		$this->assertSame('https://other-domain.com/releases/87654', $status->url());
+	}
+
+	public function testUpdatesUnknownPlugin(): void
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/unknown',
 			root: static::FIXTURES . '/plugin-version'
 		);
 
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
+		$this->assertSame($updates, $plugin->updates());
 
 		// should use the requested data;
 		// error (because getkirby.com provides no data)
-		$this->assertSame('error', $updateStatus->status());
-		$this->assertSame('1.0.0', $updateStatus->currentVersion());
-		$this->assertNull($updateStatus->targetVersion());
+		$this->assertSame(Status::Error, $updates->status());
+		$this->assertSame('1.0.0', $updates->currentVersion());
+		$this->assertNull($updates->targetVersion());
 
 		// curl's wording for a missing local file differs between
 		// versions ("Couldn't open file" vs. "Could not open file")
 		$this->assertSame([
 			'Could not load update data for plugin getkirby/unknown: Couldn\'t open file ' .
-			static::FIXTURES . '/updateStatus/plugins/getkirby/unknown.json'
-		], str_replace(
-			'Could not open file',
-			'Couldn\'t open file',
-			$updateStatus->exceptionMessages()
+			static::FIXTURES . '/updates/plugins/getkirby/unknown.json'
+		], array_map(
+			fn ($e) => str_replace('Could not open file', 'Couldn\'t open file', $e->getMessage()),
+			$updates->exceptions()
 		));
 	}
 
-	public function testUpdateStatusWithoutVersion(): void
+	public function testUpdatesWithoutVersion(): void
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/public',
 			root: static::FIXTURES . '/plugin'
 		);
 
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
+		$this->assertSame($updates, $plugin->updates());
 
 		// should use the requested data;
 		// error (because no current version is known)
-		$this->assertSame('error', $updateStatus->status());
-		$this->assertNull($updateStatus->currentVersion());
-		$this->assertNull($updateStatus->targetVersion());
-		$this->assertSame([], $updateStatus->exceptionMessages());
+		$this->assertSame(Status::Error, $updates->status());
+		$this->assertNull($updates->currentVersion());
+		$this->assertNull($updates->targetVersion());
+		$this->assertSame([], $updates->exceptions());
 	}
 
-	public function testUpdateStatusWithPrefix(): void
+	public function testUpdatesWithPrefix(): void
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/public',
 			root: static::FIXTURES . '/plugin-version-prefix'
 		);
-		$updateStatus = $plugin->updateStatus();
+		$updates = $plugin->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $plugin->updateStatus());
+		$this->assertSame($updates, $plugin->updates());
 
 		// should use the requested data and
 		// suggest feature updates by default
-		$this->assertSame('update', $updateStatus->status());
-		$this->assertSame('1.0.0', $updateStatus->currentVersion());
-		$this->assertSame('88888.8.8', $updateStatus->targetVersion());
+		$this->assertSame(Status::Update, $updates->status());
+		$this->assertSame('1.0.0', $updates->currentVersion());
+		$this->assertSame('88888.8.8', $updates->targetVersion());
 	}
 
 	public function testVersion(): void

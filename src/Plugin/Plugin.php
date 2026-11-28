@@ -7,6 +7,8 @@ use Composer\InstalledVersions;
 use Kirby\Cms\App;
 use Kirby\Cms\Helpers;
 use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates;
+use Kirby\Cms\Updates\Status;
 use Kirby\Data\Data;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Toolkit\A;
@@ -28,7 +30,7 @@ class Plugin
 	protected Assets|null $assets = null;
 	protected License|Closure|array|string $license;
 	protected string $root;
-	protected UpdateStatus|null $updateStatus = null;
+	protected Updates|null $updates = null;
 
 	/**
 	 * @param $name Plugin name within Kirby (`vendor/plugin`)
@@ -177,9 +179,9 @@ class Plugin
 	public function link(): string|null
 	{
 		// Prefer link to plugin directory
-		$status = $this->updateStatus()?->status();
+		$status = $this->updates()?->status();
 
-		if ($status !== 'error' && $status !== null) {
+		if ($status !== null && $status !== Status::Error) {
 			return 'https://plugins.getkirby.com/' . $this->name();
 		}
 
@@ -271,16 +273,14 @@ class Plugin
 	}
 
 	/**
-	 * Returns the update status object unless the
-	 * update check has been disabled for the plugin
-	 * @since 3.8.0
-	 *
-	 * @param $data Custom override for the getkirby.com update data
+	 * Returns the update check for the plugin
+	 * unless it has been disabled
+	 * @since 6.1.0
 	 */
-	public function updateStatus(array|null $data = null): UpdateStatus|null
+	public function updates(): Updates|null
 	{
-		if ($this->updateStatus !== null) {
-			return $this->updateStatus;
+		if ($this->updates !== null) {
+			return $this->updates;
 		}
 
 		$kirby  = $this->kirby();
@@ -313,7 +313,30 @@ class Plugin
 			return null;
 		}
 
-		return $this->updateStatus = new UpdateStatus($this, false, $data);
+		return $this->updates = new Updates($this);
+	}
+
+	/**
+	 * Returns the update status object unless the
+	 * update check has been disabled for the plugin
+	 * @since 3.8.0
+	 * @deprecated 6.1.0 Use `$plugin->updates()` instead
+	 *
+	 * @param $data Custom override for the getkirby.com update data
+	 */
+	public function updateStatus(array|null $data = null): UpdateStatus|null
+	{
+		if ($data !== null) {
+			return new UpdateStatus(new Updates($this, false, $data));
+		}
+
+		$updates = $this->updates();
+
+		if ($updates === null) {
+			return null;
+		}
+
+		return new UpdateStatus($updates);
 	}
 
 	/**

@@ -13,6 +13,7 @@ use Kirby\Plugin\Plugin;
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     3.8.0
+ * @deprecated 6.1.0 Use `Kirby\Cms\Updates` instead
  */
 class UpdateStatus
 {
@@ -28,11 +29,14 @@ class UpdateStatus
 	 * @param $data Custom override for the getkirby.com update data
 	 */
 	public function __construct(
-		App|Plugin $package,
+		App|Plugin|Updates $package,
 		bool $securityOnly = false,
 		array|null $data = null
 	) {
-		$this->updates = new Updates($package, $securityOnly, $data);
+		$this->updates = match (true) {
+			$package instanceof Updates => $package,
+			default                     => new Updates($package, $securityOnly, $data)
+		};
 	}
 
 	/**

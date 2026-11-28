@@ -73,6 +73,13 @@ class UpdateStatusTest extends TestCase
 		$this->assertSame('security-update', $status->status());
 	}
 
+	public function testConstructWithUpdates(): void
+	{
+		$updates = new Updates($this->app(), false, static::DATA);
+		$status  = new UpdateStatus($updates);
+		$this->assertSame('security-update', $status->status());
+	}
+
 	public function testCurrentVersion(): void
 	{
 		$this->assertSame('77777.1.2', $this->updateStatus()->currentVersion());
@@ -194,6 +201,6 @@ class UpdateStatusTest extends TestCase
 
 	protected function updateStatus(array $data = self::DATA): UpdateStatus
 	{
-		return new UpdateStatus($this->app(), false, $data);
+		return new UpdateStatus(new Updates($this->app(), false, $data));
 	}
 }
