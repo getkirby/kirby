@@ -242,7 +242,35 @@ class SystemViewControllerTest extends TestCase
 		$this->assertArrayHasKey('exceptions', $props);
 		$this->assertSame($this->app->system()->info(), $props['info']);
 		$this->assertArrayHasKey('security', $props);
+		$this->assertArrayHasKey('upgrade', $props);
 		$this->assertArrayHasKey('urls', $props);
+	}
+
+	public function testLoadUpgradeExceptions(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => '99999.9.9',
+			'versions' => [
+				'99999.*' => ['php' => 'invalid']
+			]
+		]);
+
+		$controller = new SystemViewController();
+		$props      = $controller->load()->props();
+
+		// the invalid constraint can't tell, so it's no issue
+		$this->assertSame('ready', $props['upgrade']['issues'][0]['id']);
+		$this->assertContains(
+			'Invalid constraint "invalid" in versions for Kirby',
+			$props['exceptions']
+		);
 	}
 
 	public function testPlugins(): void
@@ -486,6 +514,128 @@ class SystemViewControllerTest extends TestCase
 		$stats      = $controller->stats();
 		$this->assertInstanceOf(Stats::class, $stats);
 		$this->assertCount(4, $stats->reports());
+	}
+
+	public function testUpgrade(): void
+	{
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			'headline' => 'Ready for Kirby 99999?',
+			'issues'   => [
+				[
+					'id'    => 'ready',
+					'icon'  => 'check',
+					'text'  => 'No known issues',
+					'theme' => 'positive'
+				]
+			],
+			'link'     => 'https://getkirby.com/releases/99999'
+		], $controller->upgrade());
+	}
+
+	public function testUpgradeWithCompatiblePlugin(): void
+	{
+		App::plugin(name: 'getkirby/public', extends: [], info: ['version' => '88888.0.0']);
+
+		$controller = new SystemViewController();
+		$this->assertSame('ready', $controller->upgrade()['issues'][0]['id']);
+	}
+
+	public function testUpgradeWithIncompatiblePlugin(): void
+	{
+		App::plugin(name: 'getkirby/public', extends: [], info: ['version' => '88889.0.0']);
+
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			[
+				'id'    => 'plugin-getkirby/public',
+				'icon'  => 'alert',
+				'link'  => 'https://plugins.getkirby.com/getkirby/public',
+				'text'  => 'The getkirby/public plugin does not support Kirby 99999 yet',
+				'theme' => 'negative'
+			]
+		], $controller->upgrade()['issues']);
+	}
+
+	public function testUpgradeWithoutNewerMajor(): void
+	{
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => $this->app->version()
+		]);
+
+		$controller = new SystemViewController();
+		$this->assertNull($controller->upgrade());
+	}
+
+	public function testUpgradeWithoutUpdates(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'updates' => false
+			]
+		]);
+
+		$controller = new SystemViewController();
+		$this->assertNull($controller->upgrade());
+	}
+
+	public function testUpgradeWithPluginUpdate(): void
+	{
+		App::plugin(name: 'getkirby/public', extends: [], info: ['version' => '1.0.0']);
+
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			[
+				'id'    => 'plugin-getkirby/public',
+				'icon'  => 'info',
+				'link'  => 'https://plugins.getkirby.com/getkirby/public',
+				'text'  => 'Update the getkirby/public plugin to 88888.8.8 for Kirby 99999 support',
+				'theme' => 'info'
+			]
+		], $controller->upgrade()['issues']);
+	}
+
+	public function testUpgradeWithUnknownPlugin(): void
+	{
+		App::plugin(name: 'getkirby/unknown', extends: [], info: ['version' => '1.0.0']);
+
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			[
+				'id'    => 'plugin-getkirby/unknown',
+				'icon'  => 'question',
+				'link'  => null,
+				'text'  => 'Could not check if the getkirby/unknown plugin supports Kirby 99999',
+				'theme' => 'passive'
+			]
+		], $controller->upgrade()['issues']);
+	}
+
+	public function testUpgradeWithUnsupportedPhp(): void
+	{
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => '99999.9.9',
+			'versions' => [
+				'99999.*' => ['php' => '<5.0']
+			]
+		]);
+
+		$controller = new SystemViewController();
+		$php        = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
+
+		$this->assertSame([
+			[
+				'id'   => 'php',
+				'link' => 'https://getkirby.com/docs/guide/quickstart#requirements',
+				'text' => 'Kirby 99999 does not support your PHP version ' . $php
+			]
+		], $controller->upgrade()['issues']);
 	}
 
 	public function testUrls(): void

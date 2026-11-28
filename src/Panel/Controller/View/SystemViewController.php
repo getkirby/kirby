@@ -5,6 +5,7 @@ namespace Kirby\Panel\Controller\View;
 use Kirby\Cms\License;
 use Kirby\Cms\System;
 use Kirby\Cms\Updates;
+use Kirby\Cms\Updates\Compatibility;
 use Kirby\Http\Cookie;
 use Kirby\Panel\Controller\ViewController;
 use Kirby\Panel\Ui\Button\ViewButtons;
@@ -75,6 +76,7 @@ class SystemViewController extends ViewController
 			info:        $this->system->info(),
 			plugins:     $this->plugins(),
 			security:    $this->security(),
+			upgrade:     $this->upgrade(),
 			urls:        $this->urls()
 		);
 	}
@@ -196,6 +198,68 @@ class SystemViewController extends ViewController
 				icon: 'server'
 			)
 		]);
+	}
+
+	/**
+	 * Returns the known issues for an upgrade
+	 * to a newer major version of Kirby
+	 * @since 6.1.0
+	 */
+	public function upgrade(): array|null
+	{
+		$updates = $this->updates;
+		$latest  = $updates?->latestVersion();
+
+		if ($updates?->hasMajor() !== true || $latest === null) {
+			return null;
+		}
+
+		$issues = [];
+		$major  = (int)$latest;
+		$php    = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
+
+		if ($updates->supportsPhp($latest, $php) === false) {
+			$issues[] = [
+				'id'   => 'php',
+				'link' => 'https://getkirby.com/docs/guide/quickstart#requirements',
+				'text' => $this->i18n('system.upgrade.php', [
+					'kirby' => $major,
+					'php'   => $php
+				])
+			];
+		}
+
+		foreach ($this->system->plugins() as $plugin) {
+			$status = $plugin->updates()?->compatibility($latest) ?? Compatibility::Unknown;
+
+			if ($status === Compatibility::Compatible) {
+				continue;
+			}
+
+			$version  = $plugin->updates()?->compatibleVersion($latest);
+			$issues[] = [
+				'id'    => 'plugin-' . $plugin->id(),
+				'icon'  => $status->icon(),
+				'link'  => $plugin->link(),
+				'text'  => $status->label($plugin->name(), (string)$major, $version),
+				'theme' => $status->theme()
+			];
+		}
+
+		if ($issues === []) {
+			$issues[] = [
+				'id'    => 'ready',
+				'icon'  => 'check',
+				'text'  => $this->i18n('system.upgrade.ready'),
+				'theme' => 'positive'
+			];
+		}
+
+		return [
+			'headline' => $this->i18n('system.upgrade', ['kirby' => $major]),
+			'issues'   => $issues,
+			'link'     => 'https://getkirby.com/releases/' . $major
+		];
 	}
 
 	public function urls(): array
