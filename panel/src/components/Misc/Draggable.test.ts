@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { h, nextTick, reactive, ref, type VNode } from "vue";
+import { h, isReactive, nextTick, reactive, ref, type VNode } from "vue";
 import Draggable from "./Draggable.vue";
 
 // the options and callbacks Sortable was created with
@@ -210,6 +210,13 @@ describe("k-draggable", () => {
 	});
 
 	// lifecycle
+	describe("mounted hook", () => {
+		it("keeps Sortable out of Vue's reactivity", async () => {
+			const instance = await sortable(mount());
+			expect(isReactive(instance)).toBe(false);
+		});
+	});
+
 	describe("beforeUnmount hook", () => {
 		it("destroys Sortable", async () => {
 			const wrapper = mount();
