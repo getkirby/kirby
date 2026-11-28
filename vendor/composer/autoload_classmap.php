@@ -208,6 +208,7 @@ return array(
     'Kirby\\Database\\Sql' => $baseDir . '/src/Database/Sql.php',
     'Kirby\\Database\\Sql\\Mysql' => $baseDir . '/src/Database/Sql/Mysql.php',
     'Kirby\\Database\\Sql\\Sqlite' => $baseDir . '/src/Database/Sql/Sqlite.php',
+    'Kirby\\Email\\Address' => $baseDir . '/src/Email/Address.php',
     'Kirby\\Email\\Body' => $baseDir . '/src/Email/Body.php',
     'Kirby\\Email\\Email' => $baseDir . '/src/Email/Email.php',
     'Kirby\\Email\\PHPMailer' => $baseDir . '/src/Email/PHPMailer.php',

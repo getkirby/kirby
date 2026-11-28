@@ -335,6 +335,7 @@ class ComposerStaticInit0bf5c8a9cfa251a218fc581ac888fe35
         'Kirby\\Database\\Sql' => __DIR__ . '/../..' . '/src/Database/Sql.php',
         'Kirby\\Database\\Sql\\Mysql' => __DIR__ . '/../..' . '/src/Database/Sql/Mysql.php',
         'Kirby\\Database\\Sql\\Sqlite' => __DIR__ . '/../..' . '/src/Database/Sql/Sqlite.php',
+        'Kirby\\Email\\Address' => __DIR__ . '/../..' . '/src/Email/Address.php',
         'Kirby\\Email\\Body' => __DIR__ . '/../..' . '/src/Email/Body.php',
         'Kirby\\Email\\Email' => __DIR__ . '/../..' . '/src/Email/Email.php',
         'Kirby\\Email\\PHPMailer' => __DIR__ . '/../..' . '/src/Email/PHPMailer.php',
