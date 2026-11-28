@@ -159,6 +159,7 @@ return array(
     'Kirby\\Cms\\System\\UpdateStatus' => $baseDir . '/src/Cms/System/UpdateStatus.php',
     'Kirby\\Cms\\Translation' => $baseDir . '/src/Cms/Translation.php',
     'Kirby\\Cms\\Translations' => $baseDir . '/src/Cms/Translations.php',
+    'Kirby\\Cms\\Updates\\Feed' => $baseDir . '/src/Cms/Updates/Feed.php',
     'Kirby\\Cms\\Updates\\Incident' => $baseDir . '/src/Cms/Updates/Incident.php',
     'Kirby\\Cms\\Updates\\Phase' => $baseDir . '/src/Cms/Updates/Phase.php',
     'Kirby\\Cms\\Updates\\Release' => $baseDir . '/src/Cms/Updates/Release.php',
