@@ -312,7 +312,7 @@ class Api
 
 		return $fieldApi->call(
 			$path,
-			$this->requestMethod(),
+			$this->request()->method(),
 			$this->requestData()
 		);
 	}
@@ -517,7 +517,7 @@ class Api
 
 		// mark trusted HTML for the Panel, but never for the public
 		// API, where the marked keys would be a breaking change
-		if ((bool)$this->requestHeaders('x-panel') === true) {
+		if ((bool)$this->request()->header('x-panel') === true) {
 			$result = HtmlString::resolve($result);
 		}
 
@@ -541,6 +541,7 @@ class Api
 
 	/**
 	 * Returns the request body if available
+	 * @deprecated 6.1.0 Use `self::request()->body()` instead
 	 */
 	public function requestBody(
 		string|null $key = null,
@@ -575,6 +576,7 @@ class Api
 
 	/**
 	 * Returns the files from the request if available
+	 * @deprecated 6.1.0 Use `self::request()->files()` instead
 	 */
 	public function requestFiles(
 		string|null $key = null,
@@ -585,6 +587,7 @@ class Api
 
 	/**
 	 * Returns all headers from the request if available
+	 * @deprecated 6.1.0 Use `self::request()->headers()` or `self::request()->header()` instead
 	 */
 	public function requestHeaders(
 		string|null $key = null,
@@ -595,6 +598,7 @@ class Api
 
 	/**
 	 * Returns the request method
+	 * @deprecated 6.1.0 Use `self::request()->method()` instead
 	 */
 	public function requestMethod(): string|null
 	{
@@ -603,6 +607,7 @@ class Api
 
 	/**
 	 * Returns the request query if available
+	 * @deprecated 6.1.0 Use `self::request()->query()` instead
 	 */
 	public function requestQuery(
 		string|null $key = null,
