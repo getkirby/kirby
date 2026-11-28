@@ -1725,6 +1725,11 @@ class StrTest extends TestCase
 		$this->assertSame('Omelette du&nbsp;fromage&nbsp;?', Str::widont('Omelette du fromage ?'));
 	}
 
+	public function testWidontWithInvalidUtf8(): void
+	{
+		$this->assertSame("Hello W\xf6rld", Str::widont("Hello W\xf6rld"));
+	}
+
 	public function testWrap(): void
 	{
 		$string = 'Pöst title';

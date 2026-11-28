@@ -322,19 +322,12 @@
       <code><![CDATA[string]]></code>
       <code><![CDATA[string]]></code>
       <code><![CDATA[string]]></code>
-      <code><![CDATA[string]]></code>
     </InvalidNullableReturnType>
     <NullableReturnStatement>
       <code><![CDATA[$string]]></code>
       <code><![CDATA[$string]]></code>
       <code><![CDATA[$string]]></code>
       <code><![CDATA[preg_replace('/[^\x09\x0A\x0D\x20-\x7E]/', '', $string)]]></code>
-      <code><![CDATA[preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches) {
-			if (static::contains($matches[2], '-')) {
-				$matches[2] = str_replace('-', '&#8209;', $matches[2]);
-			}
-			return '&nbsp;' . $matches[2];
-		}, $string)]]></code>
     </NullableReturnStatement>
     <TypeDoesNotContainType>
       <code><![CDATA[is_int($replacement['limit']) === false]]></code>

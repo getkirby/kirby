@@ -1655,7 +1655,7 @@ class Str
 			'|(\S)\s(\S?)$|u',
 			fn ($matches) => $matches[1] . '&nbsp;' . $matches[2],
 			$string
-		);
+		) ?? $string;
 
 		// Replace space between last two words
 		return preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches) {
@@ -1663,7 +1663,7 @@ class Str
 				$matches[2] = str_replace('-', '&#8209;', $matches[2]);
 			}
 			return '&nbsp;' . $matches[2];
-		}, $string);
+		}, $string) ?? $string;
 	}
 
 	/**
