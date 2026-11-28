@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Cms\Updates\Compatibility;
 use Kirby\Cms\Updates\Feed;
 use Kirby\Cms\Updates\MockApp;
 use Kirby\Cms\Updates\Status;
@@ -101,6 +102,45 @@ class UpdatesTest extends TestCase
 				'version' => $version
 			]
 		);
+	}
+
+	public function testCompatibility(): void
+	{
+		$updates = new Updates($this->plugin('2.1.0'), data: [
+			'compatibility' => [
+				['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+			]
+		]);
+
+		$this->assertSame(Compatibility::Update, $updates->compatibility('6.0.0'));
+	}
+
+	public function testCompatibilityWithoutData(): void
+	{
+		$updates = new Updates($this->plugin('77777.7.7'));
+		$this->assertSame(Compatibility::Unknown, $updates->compatibility('6.0.0'));
+
+		$updates = new Updates($this->plugin(null), data: [
+			'compatibility' => [
+				['plugin' => '*', 'kirby' => '*', 'latest' => '1.0.0']
+			]
+		]);
+		$this->assertSame(Compatibility::Unknown, $updates->compatibility('6.0.0'));
+	}
+
+	public function testCompatibleVersion(): void
+	{
+		$updates = new Updates($this->plugin('2.1.0'), data: [
+			'compatibility' => [
+				['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+			]
+		]);
+
+		$this->assertSame('3.0.1', $updates->compatibleVersion('6.0.0'));
+
+		// without data
+		$updates = new Updates($this->plugin('77777.7.7'));
+		$this->assertNull($updates->compatibleVersion('6.0.0'));
 	}
 
 	public function testConstruct(): void
