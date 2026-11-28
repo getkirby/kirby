@@ -302,7 +302,16 @@ export default {
 			this.$emit("end", sortEvent);
 
 			await this.$nextTick();
-			items()[newDraggableIndex]?.querySelector(handle)?.focus();
+
+			// the moved item keeps its handle,
+			// unless it was patched in place or rendered anew
+			const moved = items()[newDraggableIndex];
+			const target =
+				moved?.contains(event.target) === true
+					? event.target
+					: moved?.querySelector(handle);
+
+			target?.focus();
 		}
 	}
 };

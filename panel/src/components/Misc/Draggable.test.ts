@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { h, nextTick, type VNode } from "vue";
+import { h, nextTick, reactive, type VNode } from "vue";
 import Draggable from "./Draggable.vue";
 
 // the options and callbacks Sortable was created with
@@ -357,6 +357,68 @@ describe("k-draggable", () => {
 				oldDraggableIndex: 1,
 				newDraggableIndex: 0
 			});
+		});
+
+		it("keeps the focus on the handle it was pressed on", async () => {
+			// the handles of the inner list come first,
+			// like those of the blocks in a layout
+			const list = reactive(["a", "b"]);
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: items(list, (item) => [
+						h(Draggable, { handle: true }, () => [
+							h("div", [
+								h("button", { class: "k-sort-handle", title: item + "1" })
+							])
+						])
+					])
+				}
+			);
+			// Vue moves the element of "b", which loses the focus
+			await press(wrapper, "b", "ArrowUp");
+			expect([...list]).toStrictEqual(["b", "a"]);
+			expect(document.activeElement).toBe(wrapper.find('[title="b"]').element);
+		});
+
+		it("focuses the moved item in a list patched in place", async () => {
+			const list = reactive(["a", "b"]);
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: () =>
+						list.map((item, index) =>
+							h("div", { key: index }, [
+								h("button", { class: "k-sort-handle", title: item })
+							])
+						)
+				}
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(document.activeElement).toBe(wrapper.find('[title="a"]').element);
+		});
+
+		it("focuses the moved item in a list rendered anew", async () => {
+			const list = reactive(["a", "b"]);
+			let renders = 0;
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: () => {
+						renders++;
+						return list.map((item) =>
+							h("div", { key: item + renders }, [
+								h("button", { class: "k-sort-handle", title: item })
+							])
+						);
+					}
+				}
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(document.activeElement).toBe(wrapper.find('[title="a"]').element);
 		});
 
 		it("stops at the ends of the list", async () => {
