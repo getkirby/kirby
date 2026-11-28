@@ -74,10 +74,8 @@ class UpdateStatus
 	}
 
 	/**
-	 * Returns whether the installed or a newer version
-	 * of the package supports the given Kirby version,
-	 * based on the compatibility data from getkirby.com;
-	 * the status is 'compatible', 'update', 'incompatible' or 'unknown'
+	 * Checks whether the installed or a newer version supports the given Kirby
+	 * version: 'compatible', 'update' (to `version`), 'incompatible' or 'unknown'
 	 * @since 5.7.0
 	 *
 	 * @return array{status: string, version: string|null}
@@ -94,36 +92,24 @@ class UpdateStatus
 			return ['status' => 'unknown', 'version' => null];
 		}
 
-		$update = null;
+		$reason  = 'while checking compatibility';
+		$entries = $this->filterArrayByVersion($entries, ['kirby' => $kirbyVersion], $reason);
 
-		foreach ($entries as $entry) {
-			if (isset($entry['plugin'], $entry['kirby'], $entry['latest']) !== true) {
-				continue;
-			}
-
-			if ($this->checkConstraint($kirbyVersion, $entry['kirby'], 'while checking compatibility') !== true) {
-				continue;
-			}
-
-			if ($this->checkConstraint($this->currentVersion, $entry['plugin'], 'while checking compatibility') === true) {
-				return ['status' => 'compatible', 'version' => null];
-			}
-
-			// never suggest a downgrade
-			if (version_compare($entry['latest'], $this->currentVersion, '<=') === true) {
-				continue;
-			}
-
-			if ($update === null || version_compare($entry['latest'], $update, '<') === true) {
-				$update = $entry['latest'];
-			}
+		if ($this->filterArrayByVersion($entries, ['plugin' => $this->currentVersion], $reason) !== []) {
+			return ['status' => 'compatible', 'version' => null];
 		}
 
-		if ($update === null) {
-			return ['status' => 'incompatible', 'version' => null];
-		}
+		// smallest newer release that supports the Kirby version
+		$updates = array_filter(
+			array_column($entries, 'latest'),
+			fn ($latest) => version_compare($latest, $this->currentVersion, '>')
+		);
+		usort($updates, version_compare(...));
 
-		return ['status' => 'update', 'version' => $update];
+		return [
+			'status'  => $updates === [] ? 'incompatible' : 'update',
+			'version' => $updates[0] ?? null
+		];
 	}
 
 	/**

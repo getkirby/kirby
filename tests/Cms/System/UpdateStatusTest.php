@@ -77,12 +77,12 @@ class UpdateStatusTest extends TestCase
 				],
 				['status' => 'incompatible', 'version' => null]
 			],
-			'incomplete entry is skipped' => [
+			'entry without latest version' => [
 				'3.0.0',
 				[
 					['plugin' => '^3.0', 'kirby' => '^6.0']
 				],
-				['status' => 'incompatible', 'version' => null]
+				['status' => 'compatible', 'version' => null]
 			],
 			'no compatibility data' => [
 				'2.1.0',
@@ -128,6 +128,23 @@ class UpdateStatusTest extends TestCase
 		);
 		$this->assertSame([
 			'Error comparing version constraint for plugin getkirby/test while checking compatibility: Could not parse version constraint invalid: Invalid version string "invalid"'
+		], $updateStatus->exceptionMessages());
+	}
+
+	public function testCompatibilityMissingConstraint(): void
+	{
+		$updateStatus = new UpdateStatus($this->plugin('5.7.0'), false, [
+			'compatibility' => [
+				['plugin' => '^6.0', 'latest' => '6.0.1']
+			]
+		]);
+
+		$this->assertSame(
+			['status' => 'incompatible', 'version' => null],
+			$updateStatus->compatibility('6.0.0')
+		);
+		$this->assertSame([
+			'Missing constraint kirby for plugin getkirby/test while checking compatibility'
 		], $updateStatus->exceptionMessages());
 	}
 
