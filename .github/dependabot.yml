@@ -1,0 +1,13 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    # the merges forward take the updates to the other branches
+    target-branch: develop-patch
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: getkirby/actions
+    commit-message:
+      prefix: chore
