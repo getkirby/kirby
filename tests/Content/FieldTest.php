@@ -63,6 +63,11 @@ class FieldTest extends TestCase
 		$this->assertFalse($parent->b()->exists());
 	}
 
+	public function testExistsWithoutParent(): void
+	{
+		$this->assertFalse($this->field('Foo')->exists());
+	}
+
 	public function testKey(): void
 	{
 		$field = $this->field('Foo');
