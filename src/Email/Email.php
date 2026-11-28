@@ -71,7 +71,7 @@ class Email
 		$this->attachments = $props['attachments'] ?? [];
 		$this->bcc         = Address::list($props['bcc'] ?? null);
 		$this->beforeSend  = $props['beforeSend'] ?? null;
-		$this->body        = new Body($props['body']);
+		$this->body        = new Body(...$props['body']);
 		$this->cc          = Address::list($props['cc'] ?? null);
 		$this->from        = Address::factory($props['from'], $props['fromName'] ?? null);
 		$this->subject     = $props['subject'];
@@ -169,7 +169,7 @@ class Email
 	 */
 	public function isHtml(): bool
 	{
-		return $this->body()->html() !== '';
+		return $this->body()->isHtml();
 	}
 
 	/**
