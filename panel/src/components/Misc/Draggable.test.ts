@@ -381,6 +381,17 @@ describe("k-draggable", () => {
 			});
 		});
 
+		it("accepts Sortable's selectors for children", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { draggable: ">div" } },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["b", "a"]);
+		});
+
 		it("keeps the focus on the handle it was pressed on", async () => {
 			// the handles of the inner list come first,
 			// like those of the blocks in a layout
