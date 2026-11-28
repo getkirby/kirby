@@ -269,7 +269,11 @@ export default {
 			// so outer lists leave the handle alone
 			event.preventDefault();
 
-			if (this.dragOptions.disabled || Array.isArray(this.list) === false) {
+			if (
+				this.dragOptions.disabled ||
+				this.dragOptions.sort === false ||
+				Array.isArray(this.list) === false
+			) {
 				return;
 			}
 
