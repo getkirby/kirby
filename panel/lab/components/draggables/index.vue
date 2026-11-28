@@ -92,8 +92,18 @@
 		</k-lab-example>
 
 		<k-lab-example label="Footer non-draggable">
-			<k-draggable element="k-grid" style="--columns: 1; gap: 2px">
-				<k-box v-for="n in 5" :key="n" :text="'' + n" theme="white" />
+			<k-draggable
+				:options="{ draggable: '.k-draggable-item' }"
+				element="k-grid"
+				style="--columns: 1; gap: 2px"
+			>
+				<k-box
+					v-for="n in 5"
+					:key="n"
+					:text="'' + n"
+					class="k-draggable-item"
+					theme="white"
+				/>
 
 				<template #footer>
 					<k-box text="Footer" theme="passive" />
