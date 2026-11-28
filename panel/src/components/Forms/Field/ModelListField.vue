@@ -348,7 +348,10 @@ export default {
 			}
 
 			await this.$nextTick();
-			if (this.sortedItem && document.activeElement === document.body) {
+			if (
+				this.sortedItem !== null &&
+				document.activeElement === document.body
+			) {
 				this.$el
 					.querySelector(
 						`[data-id="${CSS.escape(this.sortedItem)}"] .k-sort-handle`
@@ -367,7 +370,7 @@ export default {
 			const handle = document.activeElement?.closest(".k-sort-handle");
 
 			if (handle && this.$el.contains(handle)) {
-				this.sortedItem = handle.closest("[data-id]")?.dataset.id;
+				this.sortedItem = handle.closest("[data-id]")?.dataset.id ?? null;
 			}
 
 			this.isProcessing = true;

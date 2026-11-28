@@ -360,6 +360,43 @@ describe("k-model-list-field", () => {
 
 			expect(document.activeElement).toBe(handle);
 		});
+
+		it("leaves the focus where it went in the meantime", async () => {
+			const { wrapper } = await sorting();
+			const input = document.createElement("input");
+			document.body.append(input);
+
+			await wrapper.vm.request(async () => input.focus());
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(input);
+		});
+
+		it("ignores the sort handles of other lists", async () => {
+			const { wrapper } = await sorting();
+			document.body.insertAdjacentHTML(
+				"beforeend",
+				`<div data-id="a"><button class="k-sort-handle"></button></div>`
+			);
+			const other = document.body.lastElementChild?.firstElementChild;
+			(other as HTMLElement).focus();
+
+			await wrapper.vm.request(async () => (other as HTMLElement).blur());
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it("puts the focus back only once", async () => {
+			const { handle, wrapper } = await sorting();
+
+			await wrapper.vm.request(async () => handle.blur());
+			await wrapper.vm.reload();
+			handle.blur();
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(document.body);
+		});
 	});
 
 	// events
