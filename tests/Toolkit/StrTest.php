@@ -1587,6 +1587,15 @@ class StrTest extends TestCase
 		$this->assertSame($expected, Str::template($input, $data, $options));
 	}
 
+	public function testTemplateWithLongPlaceholder(): void
+	{
+		$string = '{' . str_repeat('a', 1000000);
+		$this->assertSame($string, Str::template($string));
+
+		$string = '{' . str_repeat('a', 1000000) . '}';
+		$this->assertSame($string, Str::template($string));
+	}
+
 	public function testToBytes(): void
 	{
 		$this->assertSame(0, Str::toBytes(''));

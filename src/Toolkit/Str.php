@@ -1455,6 +1455,8 @@ class Str
 
 		$string ??= '';
 
+		// the string stays unchanged if a long line after an
+		// opening brace exceeds the PCRE backtrack limit
 		return preg_replace_callback(
 			'!' . $start . '(.*?)' . $end . '!',
 			function (array $match) use ($data, $fallback, $callback) {
@@ -1490,7 +1492,7 @@ class Str
 				return $result ?? $match[0];
 			},
 			$string
-		);
+		) ?? $string;
 	}
 
 	/**
