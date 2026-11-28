@@ -626,11 +626,14 @@ class Str
 	 */
 	public static function kebabToCamel(string|null $value): string
 	{
-		return ucfirst(preg_replace_callback(
-			'/-(.)/',
-			fn ($matches) => strtoupper($matches[1]),
-			$value ?? ''
-		));
+		$value ??= '';
+		$value = preg_replace_callback(
+			'/-(.)/u',
+			fn ($matches) => mb_strtoupper($matches[1]),
+			$value
+		) ?? $value;
+
+		return mb_ucfirst($value);
 	}
 
 	/**
