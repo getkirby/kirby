@@ -1332,8 +1332,9 @@ class Str
 		$value ??= '';
 
 		if (ctype_lower($value) === false) {
-			$value = preg_replace('/\s+/u', '', ucwords($value));
-			$value = preg_replace('/(.)(?=[A-Z])/u', '$1' . $delimiter, $value);
+			$value = ucwords($value);
+			$value = preg_replace('/\s+/u', '', $value) ?? $value;
+			$value = preg_replace('/(.)(?=[A-Z])/u', '$1' . $delimiter, $value) ?? $value;
 			$value = static::lower($value);
 		}
 		return $value;

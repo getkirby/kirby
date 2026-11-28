@@ -1335,6 +1335,11 @@ class StrTest extends TestCase
 		$this->assertSame('', Str::snake(null));
 	}
 
+	public function testSnakeWithInvalidUtf8(): void
+	{
+		$this->assertSame('hello w?rld', Str::snake("Hello W\xf6rld"));
+	}
+
 	public function testSplit(): void
 	{
 		// default separator
