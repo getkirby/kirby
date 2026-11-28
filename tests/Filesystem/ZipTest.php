@@ -151,6 +151,27 @@ class ZipTest extends TestCase
 		$this->assertFalse($zip->extract(static::TMP . '/extracted'));
 	}
 
+	public function testExtractUnwritableTarget(): void
+	{
+		if (posix_getuid() === 0) {
+			$this->markTestSkipped('Cannot test an unwritable folder as root');
+		}
+
+		F::write($file = static::TMP . '/a.txt', 'a');
+		Dir::make($to = static::TMP . '/locked');
+		chmod($to, 0o555);
+
+		$zip = new Zip(static::TMP . '/a.zip');
+		$zip->add($file)->save();
+
+		try {
+			$this->assertFalse($zip->extract($to));
+			$this->assertFileDoesNotExist($to . '/a.txt');
+		} finally {
+			chmod($to, 0o755);
+		}
+	}
+
 	public function testSave(): void
 	{
 		F::write($file = static::TMP . '/a.txt', 'a');

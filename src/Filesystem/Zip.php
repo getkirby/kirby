@@ -96,19 +96,22 @@ class Zip
 	}
 
 	/**
-	 * Extracts the archive into a folder
+	 * Extracts the archive into a folder;
+	 * `false` if it could not be opened or extracted
 	 */
 	public function extract(string $to): bool
 	{
 		$zip = $this->archive();
 
-		if ($zip->open($this->root) === true) {
-			$zip->extractTo($to);
-			$zip->close();
-			return true;
+		if ($zip->open($this->root) !== true) {
+			return false;
 		}
 
-		return false;
+		// e.g. fails when the target folder isn't writable
+		$result = @$zip->extractTo($to);
+		$zip->close();
+
+		return $result;
 	}
 
 	/**
