@@ -4,7 +4,6 @@ namespace Kirby\Cms;
 
 use Kirby\Cms\Updates\Feed;
 use Kirby\Cms\Updates\Incident;
-use Kirby\Cms\Updates\Phase;
 use Kirby\Cms\Updates\Release;
 use Kirby\Cms\Updates\Result;
 use Kirby\Cms\Updates\Status;
@@ -97,20 +96,20 @@ readonly class Updates
 			);
 		}
 
-		if ($release->phase() === Phase::Latest) {
+		if ($this->isUpToDate() === true) {
 			return new Result(
 				status: Status::UpToDate,
 				url:    $feed->url($version, 'changes', $version)
 			);
 		}
 
-		if ($release->phase() === Phase::Unreleased) {
+		if ($this->isUnreleased() === true) {
 			return new Result(status: Status::Unreleased);
 		}
 
 		// minimum possible security fixes are preferred
 		// over all other updates and upgrades
-		if ($this->incidents !== []) {
+		if ($this->isVulnerable() === true) {
 			$fix = $this->securityUpdate();
 
 			if ($fix !== null) {
@@ -204,14 +203,14 @@ readonly class Updates
 			];
 		}
 
-		if ($this->release?->phase() === Phase::EndOfLife) {
+		if ($this->isEndOfLife() === true) {
 			$messages[] = [
 				'text' => I18n::template(
 					'system.issues.eol.' . $type,
 					null,
 					['plugin' => $this->plugin]
 				),
-				'link' => $this->release->link() ?? 'https://getkirby.com/security/end-of-life',
+				'link' => $this->release?->link() ?? 'https://getkirby.com/security/end-of-life',
 				'icon' => 'bell'
 			];
 		}
@@ -280,6 +279,68 @@ readonly class Updates
 	}
 
 	/**
+	 * Checks if a newer major version is available
+	 */
+	public function hasMajor(): bool
+	{
+		return $this->newer($this->latestVersion(), 1);
+	}
+
+	/**
+	 * Checks if the installed major version
+	 * has a newer minor release
+	 */
+	public function hasMinor(): bool
+	{
+		return $this->newer($this->release?->latest(), 2);
+	}
+
+	/**
+	 * Checks if the installed minor version has a newer patch
+	 * release; only known while that patch is the latest
+	 * release of the installed major version
+	 */
+	public function hasPatch(): bool
+	{
+		return $this->newer($this->release?->latest(), 3);
+	}
+
+	/**
+	 * Checks if the installed version
+	 * no longer receives any updates
+	 */
+	public function isEndOfLife(): bool
+	{
+		return $this->release?->isEndOfLife() === true;
+	}
+
+	/**
+	 * Checks if the installed version is
+	 * newer than the latest release
+	 */
+	public function isUnreleased(): bool
+	{
+		return $this->release?->isUnreleased() === true;
+	}
+
+	/**
+	 * Checks if the installed version is the latest release
+	 */
+	public function isUpToDate(): bool
+	{
+		return $this->release?->isLatest() === true;
+	}
+
+	/**
+	 * Checks if known vulnerabilities affect the installed version;
+	 * also `false` if it could not be checked, see `::status()`
+	 */
+	public function isVulnerable(): bool
+	{
+		return $this->incidents !== null && $this->incidents !== [];
+	}
+
+	/**
 	 * Returns the translated label for the status
 	 */
 	public function label(): string
@@ -302,6 +363,29 @@ readonly class Updates
 	public function messages(): array|null
 	{
 		return $this->messages;
+	}
+
+	/**
+	 * Checks if the version is newer than the installed one
+	 * in the part (1 = major, 2 = minor, 3 = patch) while
+	 * all parts before it are the same
+	 */
+	protected function newer(string|null $version, int $part): bool
+	{
+		if ($version === null || $this->version === null || $this->version === '') {
+			return false;
+		}
+
+		$installed = array_map(intval(...), explode('.', $this->version));
+		$version   = array_map(intval(...), explode('.', $version));
+
+		for ($i = 0; $i < $part - 1; $i++) {
+			if (($version[$i] ?? 0) !== ($installed[$i] ?? 0)) {
+				return false;
+			}
+		}
+
+		return ($version[$part - 1] ?? 0) > ($installed[$part - 1] ?? 0);
 	}
 
 	/**

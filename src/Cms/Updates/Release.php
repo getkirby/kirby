@@ -48,6 +48,30 @@ readonly class Release
 	}
 
 	/**
+	 * Checks if the releases no longer receive any updates
+	 */
+	public function isEndOfLife(): bool
+	{
+		return $this->phase === Phase::EndOfLife;
+	}
+
+	/**
+	 * Checks if this is the latest release
+	 */
+	public function isLatest(): bool
+	{
+		return $this->phase === Phase::Latest;
+	}
+
+	/**
+	 * Checks if the releases are newer than the latest release
+	 */
+	public function isUnreleased(): bool
+	{
+		return $this->phase === Phase::Unreleased;
+	}
+
+	/**
 	 * Returns the latest version within the range
 	 */
 	public function latest(): string|null

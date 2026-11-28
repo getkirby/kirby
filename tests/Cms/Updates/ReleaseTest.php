@@ -43,4 +43,23 @@ class ReleaseTest extends TestCase
 		$release = Release::from(['status' => 'preview']);
 		$this->assertNull($release->phase());
 	}
+
+	public function testIsEndOfLife(): void
+	{
+		$this->assertTrue((new Release(phase: Phase::EndOfLife))->isEndOfLife());
+		$this->assertFalse((new Release(phase: Phase::SecuritySupport))->isEndOfLife());
+		$this->assertFalse((new Release())->isEndOfLife());
+	}
+
+	public function testIsLatest(): void
+	{
+		$this->assertTrue((new Release(phase: Phase::Latest))->isLatest());
+		$this->assertFalse((new Release(phase: Phase::ActiveSupport))->isLatest());
+	}
+
+	public function testIsUnreleased(): void
+	{
+		$this->assertTrue((new Release(phase: Phase::Unreleased))->isUnreleased());
+		$this->assertFalse((new Release(phase: Phase::Latest))->isUnreleased());
+	}
 }

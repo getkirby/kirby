@@ -151,6 +151,56 @@ class UpdatesTest extends TestCase
 		], $this->exceptions($updates));
 	}
 
+	public function testHasMajor(): void
+	{
+		$this->assertTrue($this->updates('5.6.4')->hasMajor());
+		$this->assertFalse($this->updates('6.0.0')->hasMajor());
+		$this->assertFalse($this->updates('7.0.0')->hasMajor());
+		$this->assertFalse((new Updates($this->plugin('5.6.4')))->hasMajor());
+	}
+
+	public function testHasMinor(): void
+	{
+		$this->assertTrue($this->updates('5.5.2')->hasMinor());
+		$this->assertFalse($this->updates('5.6.2')->hasMinor());
+		$this->assertFalse($this->updates('6.0.0')->hasMinor());
+		$this->assertFalse($this->updates('7.0.0')->hasMinor());
+	}
+
+	public function testHasPatch(): void
+	{
+		$this->assertTrue($this->updates('5.6.2')->hasPatch());
+		$this->assertFalse($this->updates('5.5.2')->hasPatch());
+		$this->assertFalse($this->updates('5.6.4')->hasPatch());
+	}
+
+	public function testIsEndOfLife(): void
+	{
+		$this->assertTrue($this->updates('4.9.8')->isEndOfLife());
+		$this->assertFalse($this->updates('5.6.4')->isEndOfLife());
+	}
+
+	public function testIsUnreleased(): void
+	{
+		$this->assertTrue($this->updates('7.0.0')->isUnreleased());
+		$this->assertFalse($this->updates('6.0.0')->isUnreleased());
+	}
+
+	public function testIsUpToDate(): void
+	{
+		$this->assertTrue($this->updates('6.0.0')->isUpToDate());
+		$this->assertFalse($this->updates('5.6.4')->isUpToDate());
+	}
+
+	public function testIsVulnerable(): void
+	{
+		$this->assertTrue((new Updates($this->app('77777.1.2'), data: static::data('basic')))->isVulnerable());
+		$this->assertFalse((new Updates($this->app('88888.8.8'), data: static::data('basic')))->isVulnerable());
+
+		// without data
+		$this->assertFalse((new Updates($this->plugin('77777.1.2')))->isVulnerable());
+	}
+
 	public function testLabel(): void
 	{
 		$updates = new Updates($this->app('77777.7.6'), data: static::data('basic'));
@@ -436,5 +486,18 @@ class UpdatesTest extends TestCase
 		// marked as without vulnerabilities
 		$updates = new Updates($this->app('77777.7.6'), data: static::data('basic'));
 		$this->assertSame([], $updates->vulnerabilities());
+	}
+
+	protected function updates(string $version): Updates
+	{
+		return new Updates($this->app($version), data: [
+			'latest'   => '6.0.0',
+			'versions' => [
+				'6.0.0' => ['status' => 'latest'],
+				'6.*'   => ['status' => 'active-support', 'latest' => '6.0.0'],
+				'5.*'   => ['status' => 'security-support', 'latest' => '5.6.4'],
+				'4.*'   => ['status' => 'end-of-life', 'latest' => '4.9.8']
+			]
+		]);
 	}
 }
