@@ -89,12 +89,6 @@ trait Upload
 				// move the source file from the temp dir
 				$file = $parent->createFile($props, true);
 
-				if ($file instanceof File === false) {
-					throw new Exception(
-						message: 'The file could not be uploaded'
-					);
-				}
-
 				return $map($file, $parent);
 			},
 			template: $params['blueprint'] ?? null,
