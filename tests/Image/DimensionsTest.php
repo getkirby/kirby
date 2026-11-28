@@ -291,6 +291,14 @@ class DimensionsTest extends TestCase
 		$this->assertSame(800, $dimensions->height());
 	}
 
+	public function testThumbCropWithoutWidth(): void
+	{
+		$dimensions = new Dimensions(1200, 768);
+		$dimensions->thumb(['height' => 300, 'crop' => 'center']);
+		$this->assertSame(300, $dimensions->width());
+		$this->assertSame(300, $dimensions->height());
+	}
+
 	public function testToArray(): void
 	{
 		$dimensions = new Dimensions(1200, 768);

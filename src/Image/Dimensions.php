@@ -348,13 +348,17 @@ class Dimensions implements Stringable
 		$width  = $options['width']  ?? null;
 		$height = $options['height'] ?? null;
 		$crop   = $options['crop']   ?? false;
-		$method = $crop !== false ? 'crop' : 'resize';
 
 		if ($width === null && $height === null) {
 			return $this;
 		}
 
-		return $this->$method($width, $height);
+		if ($crop === false) {
+			return $this->resize($width, $height);
+		}
+
+		// without a width, crop a square from the height
+		return $this->crop($width ?? $height, $height);
 	}
 
 	/**
