@@ -41,8 +41,8 @@ return [
 	/**
 	 * Add your own email provider
 	 */
-	'email' => function (App $kirby, array $props = []) {
-		return new Emailer($props);
+	'email' => function (App $kirby, array $props) {
+		return new Emailer(...$props);
 	},
 
 	/**

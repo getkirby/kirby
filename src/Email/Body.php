@@ -2,6 +2,9 @@
 
 namespace Kirby\Email;
 
+use Kirby\Cms\App;
+use Kirby\Exception\NotFoundException;
+
 /**
  * Representation of an email body
  * with a text and optional html version
@@ -32,6 +35,35 @@ class Body
 	public function isHtml(): bool
 	{
 		return $this->html() !== '';
+	}
+
+	/**
+	 * Renders the body from the `emails/{name}.html` and
+	 * `emails/{name}.text` or `emails/{name}` templates
+	 * @since 7.0.0
+	 *
+	 * @throws NotFoundException If neither template exists
+	 */
+	public static function template(string $name, array $data = []): static
+	{
+		$kirby = App::instance();
+		$body  = [];
+
+		foreach (['html', 'text'] as $type) {
+			$template = $kirby->template('emails/' . $name, $type, 'text');
+
+			if ($template->exists() === true) {
+				$body[$type] = $template->render($data);
+			}
+		}
+
+		if ($body === []) {
+			throw new NotFoundException(
+				message: 'The email template "' . $name . '" cannot be found'
+			);
+		}
+
+		return new static(...$body);
 	}
 
 	/**

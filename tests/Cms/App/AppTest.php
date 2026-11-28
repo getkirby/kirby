@@ -5,6 +5,7 @@ namespace Kirby\Cms;
 use Kirby\Data\Data;
 use Kirby\Email\PHPMailer;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Http\Route;
@@ -425,6 +426,68 @@ class AppTest extends TestCase
 
 		$this->assertInstanceOf(PHPMailer::class, $email);
 		$this->assertFalse($email->isSent());
+	}
+
+	public function testEmailPreset(): void
+	{
+		$app = new App([
+			'options' => [
+				'email' => [
+					'presets' => [
+						'contact' => [
+							'from'    => 'no-reply@supercompany.com',
+							'cc'      => 'marketing@supercompany.com',
+							'subject' => 'Thank you for your contact request',
+							'body'    => 'We will never reply'
+						]
+					]
+				]
+			]
+		]);
+
+		$email = $app->email('contact', [
+			'to'      => 'nobody@web.de',
+			'subject' => 'Custom subject',
+			'debug'   => true
+		]);
+
+		$this->assertSame('no-reply@supercompany.com', $email->from());
+		$this->assertSame('Custom subject', $email->subject());
+		$this->assertSame(['nobody@web.de' => null], $email->to());
+		$this->assertSame(['marketing@supercompany.com' => null], $email->cc());
+		$this->assertFalse($email->isSent());
+	}
+
+	public function testEmailPresetNotFound(): void
+	{
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionCode('error.email.preset.notFound');
+		$this->expectExceptionMessageIs('The email preset "not-a-preset" cannot be found');
+
+		$this->app->email('not-a-preset');
+	}
+
+	public function testEmailTransport(): void
+	{
+		$app = new App([
+			'options' => [
+				'email' => [
+					'transport' => $transport = [
+						'type' => 'smtp',
+						'host' => 'mail.getkirby.com'
+					]
+				]
+			]
+		]);
+
+		$email = $app->email([
+			'from'    => 'test@getkirby.com',
+			'to'      => 'test@getkirby.com',
+			'body'    => 'test',
+			'subject' => 'Test'
+		], ['debug' => true]);
+
+		$this->assertSame($transport, $email->transport());
 	}
 
 	public function testEnvironment(): void
@@ -1020,20 +1083,6 @@ class AppTest extends TestCase
 
 		$this->assertInstanceOf(Roles::class, $app->roles());
 	}
-
-	// TODO: debug is not working properly
-	// public function testEmail()
-	// {
-	//     $app = new App();
-	//     $email = $app->email([
-	//         'from' => 'no-reply@supercompany.com',
-	//         'to' => 'someone@gmail.com',
-	//         'subject' => 'Thank you for your contact request',
-	//         'body' => 'We will never reply',
-	//         'debug' => true
-	//     ]);
-	//     $this->assertInstanceOf(\Kirby\Email\Email::class, $email);
-	// }
 
 	public function testRoute(): void
 	{
