@@ -6,6 +6,7 @@ use Composer\Autoload\ClassLoader;
 use Kirby\Cms\App;
 use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\TestCase;
+use Kirby\Cms\Updates\Feed;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -15,12 +16,12 @@ class PluginTest extends TestCase
 	public const string FIXTURES = __DIR__ . '/fixtures';
 
 	protected static ClassLoader $classLoader;
-	protected static string $updateStatusHost;
+	protected static string $updatesHost;
 
 	public static function setUpBeforeClass(): void
 	{
-		static::$updateStatusHost = UpdateStatus::$host;
-		UpdateStatus::$host = 'file://' . static::FIXTURES . '/updateStatus';
+		static::$updatesHost = Feed::$host;
+		Feed::$host = 'file://' . static::FIXTURES . '/updateStatus';
 
 		static::$classLoader = new ClassLoader(static::FIXTURES . '/vendor');
 		static::$classLoader->register();
@@ -28,7 +29,7 @@ class PluginTest extends TestCase
 
 	public static function tearDownAfterClass(): void
 	{
-		UpdateStatus::$host = static::$updateStatusHost;
+		Feed::$host = static::$updatesHost;
 
 		static::$classLoader->unregister();
 	}
