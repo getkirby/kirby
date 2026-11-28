@@ -92,11 +92,17 @@ class UpdateStatus
 			return ['status' => 'unknown', 'version' => null];
 		}
 
+		$errors  = count($this->exceptions);
 		$reason  = 'while checking compatibility';
 		$entries = $this->filterArrayByVersion($entries, ['kirby' => $kirbyVersion], $reason);
 
 		if ($this->filterArrayByVersion($entries, ['plugin' => $this->currentVersion], $reason) !== []) {
 			return ['status' => 'compatible', 'version' => null];
+		}
+
+		// invalid entries could have marked the installed version as compatible
+		if (count($this->exceptions) > $errors) {
+			return ['status' => 'unknown', 'version' => null];
 		}
 
 		// smallest newer release that supports the Kirby version
@@ -291,7 +297,11 @@ class UpdateStatus
 				continue;
 			}
 
-			return $this->checkConstraint($phpVersion, $entry['php'], 'while checking PHP support');
+			$errors   = count($this->exceptions);
+			$supports = $this->checkConstraint($phpVersion, $entry['php'], 'while checking PHP support');
+
+			// an invalid constraint cannot tell
+			return count($this->exceptions) === $errors ? $supports : null;
 		}
 
 		return null;

@@ -77,6 +77,14 @@ class UpdateStatusTest extends TestCase
 				],
 				['status' => 'incompatible', 'version' => null]
 			],
+			'compatible entry next to an invalid one' => [
+				'3.0.0',
+				[
+					['plugin' => '^3.0', 'kirby' => 'invalid', 'latest' => '3.0.1'],
+					['plugin' => '^3.0', 'kirby' => '^6.0', 'latest' => '3.0.1']
+				],
+				['status' => 'compatible', 'version' => null]
+			],
 			'entry without latest version' => [
 				'3.0.0',
 				[
@@ -123,7 +131,7 @@ class UpdateStatusTest extends TestCase
 		]);
 
 		$this->assertSame(
-			['status' => 'incompatible', 'version' => null],
+			['status' => 'unknown', 'version' => null],
 			$updateStatus->compatibility('6.0.0')
 		);
 		$this->assertSame([
@@ -140,7 +148,7 @@ class UpdateStatusTest extends TestCase
 		]);
 
 		$this->assertSame(
-			['status' => 'incompatible', 'version' => null],
+			['status' => 'unknown', 'version' => null],
 			$updateStatus->compatibility('6.0.0')
 		);
 		$this->assertSame([
@@ -1797,6 +1805,20 @@ class UpdateStatusTest extends TestCase
 		$this->assertFalse($updateStatus->supportsPhp('6.0.0', '8.2.29'));
 		$this->assertTrue($updateStatus->supportsPhp('5.6.4', '8.2.29'));
 		$this->assertNull($updateStatus->supportsPhp('4.9.8', '8.2.29'));
+	}
+
+	public function testSupportsPhpInvalidConstraint(): void
+	{
+		$updateStatus = new UpdateStatus($this->app('5.6.4'), false, [
+			'versions' => [
+				'6.*' => ['status' => 'active-support', 'php' => 'invalid']
+			]
+		]);
+
+		$this->assertNull($updateStatus->supportsPhp('6.0.0', '8.3.10'));
+		$this->assertSame([
+			'Error comparing version constraint for Kirby while checking PHP support: Could not parse version constraint invalid: Invalid version string "invalid"'
+		], $updateStatus->exceptionMessages());
 	}
 
 	public function testSupportsPhpWithoutData(): void
