@@ -72,22 +72,17 @@ return [
 					}
 
 					$issues[] = [
-						'id'    => 'plugin-' . $plugin->id(),
-						'icon'  => match ($status) {
-							'update'  => 'info',
-							'unknown' => 'question',
-							default   => 'alert'
-						},
-						'link'  => $plugin->link(),
-						'text'  => I18n::template('system.upgrade.plugin.' . $status, null, [
+						'id'   => 'plugin-' . $plugin->id(),
+						'link' => $plugin->link(),
+						'text' => I18n::template('system.upgrade.plugin.' . $status, null, [
 							'kirby'   => $major,
 							'plugin'  => $plugin->name(),
 							'version' => $compatibility['version'] ?? null
 						]),
-						'theme' => match ($status) {
-							'update'  => 'info',
-							'unknown' => 'passive',
-							default   => 'negative'
+						...match ($status) {
+							'update'  => ['icon' => 'info', 'theme' => 'info'],
+							'unknown' => ['icon' => 'question', 'theme' => 'passive'],
+							default   => []
 						}
 					];
 				}

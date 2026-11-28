@@ -458,23 +458,23 @@ class SystemTest extends AreaTestCase
 		$this->assertSame([
 			[
 				'id'    => 'plugin-getkirby/private',
-				'icon'  => 'question',
 				'link'  => null,
 				'text'  => 'Could not check if the getkirby/private plugin supports Kirby 99999',
+				'icon'  => 'question',
 				'theme' => 'passive'
 			],
 			[
 				'id'    => 'plugin-getkirby/public',
-				'icon'  => 'info',
 				'link'  => 'https://plugins.getkirby.com/getkirby/public',
 				'text'  => 'Update the getkirby/public plugin to 88888.8.8 for Kirby 99999 support',
+				'icon'  => 'info',
 				'theme' => 'info'
 			],
 			[
 				'id'    => 'plugin-getkirby/unknown',
-				'icon'  => 'question',
 				'link'  => null,
 				'text'  => 'Could not check if the getkirby/unknown plugin supports Kirby 99999',
+				'icon'  => 'question',
 				'theme' => 'passive'
 			]
 		], $view['props']['upgrade']['issues']);
@@ -498,6 +498,27 @@ class SystemTest extends AreaTestCase
 				'icon'  => 'check',
 				'text'  => 'No known issues',
 				'theme' => 'positive'
+			]
+		], $view['props']['upgrade']['issues']);
+	}
+
+	public function testViewWithIncompatiblePlugin(): void
+	{
+		App::plugin('getkirby/public', [
+			'info' => [
+				'version' => '88889.0.0'
+			]
+		]);
+
+		$this->login();
+
+		$view = $this->view('system');
+
+		$this->assertSame([
+			[
+				'id'   => 'plugin-getkirby/public',
+				'link' => 'https://plugins.getkirby.com/getkirby/public',
+				'text' => 'The getkirby/public plugin does not support Kirby 99999 yet'
 			]
 		], $view['props']['upgrade']['issues']);
 	}
