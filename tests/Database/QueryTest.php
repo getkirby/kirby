@@ -823,6 +823,24 @@ class QueryTest extends TestCase
 		$this->assertSame(1, $count);
 	}
 
+	public function testWhereCallbackWithoutCondition(): void
+	{
+		$query = $this->database
+			->table('users')
+			->where(fn ($q) => $q);
+
+		$this->assertSame(['query' => 'SELECT * FROM "users"', 'bindings' => []], $query->build('select'));
+		$this->assertSame(5, $query->count());
+
+		$count = $this->database
+			->table('users')
+			->where('balance', '>', 75)
+			->where(fn ($q) => $q)
+			->count();
+
+		$this->assertSame(3, $count);
+	}
+
 	public function testWhereInvalidColumn(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
