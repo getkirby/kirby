@@ -44,26 +44,27 @@ return [
 				]
 			];
 
-			$latestVersion = $updateStatus?->latestVersion();
-			$nextMajor     = (int)$latestVersion > (int)$kirby->version() ? (int)$latestVersion : null;
+			$upgrade = null;
+			$latest  = $updateStatus?->latestVersion();
+			$major   = (int)$latest;
 
-			if ($nextMajor !== null) {
+			if ($major > (int)$kirby->version()) {
 				$issues = [];
 				$php    = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
 
-				if ($updateStatus->supportsPhp($latestVersion, $php) === false) {
+				if ($updateStatus->supportsPhp($latest, $php) === false) {
 					$issues[] = [
 						'id'   => 'php',
 						'link' => 'https://getkirby.com/docs/guide/quickstart#requirements',
 						'text' => I18n::template('system.upgrade.php', null, [
-							'kirby' => $nextMajor,
+							'kirby' => $major,
 							'php'   => $php
 						])
 					];
 				}
 
 				foreach ($system->plugins() as $plugin) {
-					$compatibility = $plugin->updateStatus()?->compatibility($latestVersion);
+					$compatibility = $plugin->updateStatus()?->compatibility($latest);
 					$status        = $compatibility['status'] ?? 'unknown';
 
 					if ($status === 'compatible') {
@@ -79,7 +80,7 @@ return [
 						},
 						'link'  => $plugin->link(),
 						'text'  => I18n::template('system.upgrade.plugin.' . $status, null, [
-							'kirby'   => $nextMajor,
+							'kirby'   => $major,
 							'plugin'  => $plugin->name(),
 							'version' => $compatibility['version'] ?? null
 						]),
@@ -92,7 +93,7 @@ return [
 				}
 
 				$upgrade = [
-					'headline' => I18n::template('system.upgrade', null, ['kirby' => $nextMajor]),
+					'headline' => I18n::template('system.upgrade', null, ['kirby' => $major]),
 					'issues'   => $issues ?: [
 						[
 							'id'    => 'ready',
@@ -101,7 +102,7 @@ return [
 							'theme' => 'positive'
 						]
 					],
-					'link'     => 'https://getkirby.com/releases/' . $nextMajor
+					'link'     => 'https://getkirby.com/releases/' . $major
 				];
 			}
 
@@ -211,7 +212,7 @@ return [
 					'info'        => $system->info(),
 					'plugins'     => $plugins,
 					'security'    => $security,
-					'upgrade'     => $upgrade ?? null,
+					'upgrade'     => $upgrade,
 					'urls'        => $sensitive ?? []
 				]
 			];
