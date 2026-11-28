@@ -7,6 +7,7 @@ use Composer\Semver\Constraint\ConstraintInterface;
 use Composer\Semver\VersionParser;
 use Exception;
 use Kirby\Cms\App;
+use Kirby\Cms\System\UpdateStatus;
 use Kirby\Exception\Exception as KirbyException;
 use Kirby\Http\Remote;
 use Kirby\Toolkit\Str;
@@ -199,7 +200,13 @@ class Feed
 			throw new Exception(message: 'Previous remote request timed out'); // @codeCoverageIgnore
 		}
 
-		$response = Remote::get(static::$host . '/' . $key . '.json', ['timeout' => 2]);
+		// TODO: Remove fallback to the deprecated `UpdateStatus::$host` in v7
+		$host = match (UpdateStatus::$host) {
+			'https://getkirby.com' => static::$host,
+			default                => UpdateStatus::$host
+		};
+
+		$response = Remote::get($host . '/' . $key . '.json', ['timeout' => 2]);
 
 		// allow status code HTTP 200 or 0 (e.g. for the file:// protocol)
 		if (in_array($response->code(), [0, 200], true) === false) {
