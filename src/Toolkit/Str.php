@@ -690,7 +690,20 @@ class Str
 		string $string,
 		string $trim = ' '
 	): string {
-		return preg_replace('!^(' . preg_quote($trim) . ')+!', '', $string);
+		if ($trim === '') {
+			return $string;
+		}
+
+		$length = strlen($trim);
+		$offset = 0;
+
+		// no regex, as long runs of the trim string
+		// would exceed the PCRE backtrack limit
+		while (substr($string, $offset, $length) === $trim) {
+			$offset += $length;
+		}
+
+		return substr($string, $offset);
 	}
 
 	/**
