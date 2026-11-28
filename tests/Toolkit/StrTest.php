@@ -622,6 +622,11 @@ class StrTest extends TestCase
 		$this->assertSame('Foo bar 42', Str::label('fooBar.42'));
 	}
 
+	public function testLabelWithInvalidUtf8(): void
+	{
+		$this->assertSame('Foow?rld', Str::label("fooW\xf6rld"));
+	}
+
 	public function testLength(): void
 	{
 		$this->assertSame(0, Str::length(''));

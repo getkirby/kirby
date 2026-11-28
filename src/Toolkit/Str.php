@@ -648,7 +648,7 @@ class Str
 
 		// add a space before every uppercase character by matching
 		// all characters that are not Unicode lowercase or numbers
-		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match) => ' ' . $match[0], $value);
+		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match) => ' ' . $match[0], $value) ?? $value;
 
 		// add a space before every first number
 		$value = preg_replace('/([^\d])(\d)/', '$1 $2', $value);
