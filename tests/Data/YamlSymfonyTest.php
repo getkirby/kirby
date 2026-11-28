@@ -23,6 +23,34 @@ class YamlSymfonyTest extends TestCase
 		new App([]);
 	}
 
+	public function testDecodeDates(): void
+	{
+		// a blueprint field
+		$this->assertSame([
+			'type' => 'date',
+			'min'  => '2024-09-19',
+			'max'  => '2024-09-21 18:00:00'
+		], Yaml::decode("type: date\nmin: 2024-09-19\nmax: 2024-09-21 18:00:00"));
+
+		// structure content
+		$this->assertSame([
+			['date' => '2024-09-21'],
+			['date' => '2024-09-21 00:00:00+02:00']
+		], Yaml::decode("- date: 2024-09-21\n- date: 2024-09-21T00:00:00+02:00"));
+
+		// offsets and fractions are kept
+		$this->assertSame([
+			'a' => '2001-12-14 21:59:43.100000-05:00',
+			'b' => '2001-12-15 02:59:43.100000+00:00'
+		], Yaml::decode("a: 2001-12-14t21:59:43.10-05:00\nb: 2001-12-15T02:59:43.1Z"));
+
+		// a quoted date is a string anyway
+		$this->assertSame(
+			['date' => '2024-09-21'],
+			Yaml::decode("date: '2024-09-21'")
+		);
+	}
+
 	public function testDecodeInvalid1(): void
 	{
 		// pass invalid object
