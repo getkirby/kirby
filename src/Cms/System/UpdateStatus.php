@@ -116,6 +116,16 @@ class UpdateStatus
 	}
 
 	/**
+	 * Returns whether the given version of the package
+	 * supports the given PHP version; `null` if unknown
+	 * @since 5.7.0
+	 */
+	public function supportsPhp(string $version, string $phpVersion): bool|null
+	{
+		return $this->updates->supportsPhp($version, $phpVersion);
+	}
+
+	/**
 	 * Version that is suggested for the update/upgrade
 	 */
 	public function targetVersion(): string|null
