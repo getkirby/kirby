@@ -249,10 +249,11 @@ export default {
 
 			const { draggable, filter } = this.dragOptions;
 			const children = () => [...this.$el.children];
+			// like Sortable, which drops the `>` of a selector for children
 			const items = () =>
 				children().filter(
 					(element) =>
-						(draggable === ">*" || element.matches(draggable)) &&
+						element.matches(draggable.replace(/^>/, "")) &&
 						element.matches(filter) === false
 				);
 			const before = items();
