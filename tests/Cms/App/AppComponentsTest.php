@@ -60,7 +60,7 @@ class AppComponentsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'components' => [
-				'email' => fn ($kirby, $props) => new CustomEmailProvider($props)
+				'email' => fn ($kirby, $props) => new CustomEmailProvider(...$props)
 			]
 		]);
 
@@ -94,7 +94,7 @@ class AppComponentsTest extends TestCase
 
 		$app = $this->app->clone([
 			'components' => [
-				'email' => fn ($kirby, $props) => new CustomEmailProvider($props)
+				'email' => fn ($kirby, $props) => new CustomEmailProvider(...$props)
 			]
 		]);
 

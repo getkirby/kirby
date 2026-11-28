@@ -62,7 +62,7 @@ class EmailChallengeTest extends TestCase
 
 		$this->assertSame('noreply@getkirby.com', $email->from());
 		$this->assertSame('Test Site', $email->fromName());
-		$this->assertSame(['marge@simpsons.com' => ''], $email->to());
+		$this->assertSame(['marge@simpsons.com' => null], $email->to());
 		$this->assertSame('Your login code', $email->subject());
 
 		$body  = $email->body()->text();

@@ -10,8 +10,6 @@ use ReflectionMethod;
 #[CoversClass(PHPMailer::class)]
 class PHPMailerTest extends TestCase
 {
-	public const string FIXTURES = __DIR__ . '/fixtures/files';
-
 	protected function _email($props = [], $mailer = PHPMailer::class)
 	{
 		return parent::_email($props, $mailer);
@@ -43,7 +41,7 @@ class PHPMailerTest extends TestCase
 				'html' => '<strong>We will never reply</strong>',
 			],
 			'attachments' => [
-				static::FIXTURES . '/test.jpg'
+				static::FIXTURES . '/files/test.jpg'
 			]
 		]);
 
@@ -70,7 +68,7 @@ class PHPMailerTest extends TestCase
 		], $mailer->getBccAddresses());
 		$this->assertSame([
 			[
-				static::FIXTURES . '/test.jpg',
+				static::FIXTURES . '/files/test.jpg',
 				'test.jpg',
 				'test.jpg',
 				'base64',

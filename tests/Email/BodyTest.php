@@ -2,6 +2,8 @@
 
 namespace Kirby\Email;
 
+use Kirby\Cms\App;
+use Kirby\Exception\NotFoundException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Body::class)]
@@ -32,6 +34,69 @@ class BodyTest extends TestCase
 	{
 		$this->assertFalse(new Body(text: 'We will never reply')->isHtml());
 		$this->assertTrue(new Body(html: '<b>We will never reply</b>')->isHtml());
+	}
+
+	public function testTemplate(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'templates' => [
+				'emails/contact' => static::FIXTURES . '/contact.php'
+			]
+		]);
+
+		$body = Body::template('contact', ['name' => 'Alex']);
+		$this->assertSame('', $body->html());
+		$this->assertSame('Cheers, Alex!', $body->text());
+	}
+
+	public function testTemplateHtml(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'templates' => [
+				'emails/media.html' => static::FIXTURES . '/media.html.php'
+			]
+		]);
+
+		$body = Body::template('media');
+		$this->assertSame('<b>Image:</b> <img src=""/>', $body->html());
+		$this->assertSame('', $body->text());
+	}
+
+	public function testTemplateHtmlText(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'templates' => [
+				'emails/media.html' => static::FIXTURES . '/media.html.php',
+				'emails/media.text' => static::FIXTURES . '/media.text.php',
+			]
+		]);
+
+		$body = Body::template('media');
+		$this->assertSame('<b>Image:</b> <img src=""/>', $body->html());
+		$this->assertSame('Image: Description', $body->text());
+	}
+
+	public function testTemplateNotFound(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			]
+		]);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessageIs('The email template "subscription" cannot be found');
+
+		Body::template('subscription');
 	}
 
 	public function testToArray(): void
