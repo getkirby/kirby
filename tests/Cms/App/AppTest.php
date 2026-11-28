@@ -3,7 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
-use Kirby\Email\PHPMailer;
+use Kirby\Email\Email;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Dir;
@@ -410,22 +410,38 @@ class AppTest extends TestCase
 
 	public function testEmail(): void
 	{
-		$app = new App();
+		$sent = [];
 
-		$email = $app->email(
-			[
-				'from'    => 'test@getkirby.com',
-				'to'      => 'test@getkirby.com',
-				'body'    => 'test',
-				'subject' => 'Test'
-			],
-			[
-				'debug'   => true
+		$app = new App([
+			'components' => [
+				'email' => function (App $kirby, Email $email) use (&$sent): bool {
+					$sent[] = $email;
+					return true;
+				}
 			]
-		);
+		]);
 
-		$this->assertInstanceOf(PHPMailer::class, $email);
+		$props = [
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
+			'subject' => 'Thank you for your contact request',
+			'body'    => 'We will never reply'
+		];
+
+		// debug mode only creates the email
+		$email = $app->email($props, ['debug' => true]);
+
+		$this->assertSame('no-reply@supercompany.com', $email->from());
+		$this->assertSame(['someone@gmail.com' => null], $email->to());
+		$this->assertSame('Thank you for your contact request', $email->subject());
+		$this->assertSame('We will never reply', $email->body()->text());
 		$this->assertFalse($email->isSent());
+		$this->assertSame([], $sent);
+
+		$email = $app->email($props);
+
+		$this->assertTrue($email->isSent());
+		$this->assertSame([$email], $sent);
 	}
 
 	public function testEmailPreset(): void
@@ -465,29 +481,6 @@ class AppTest extends TestCase
 		$this->expectExceptionMessageIs('The email preset "not-a-preset" cannot be found');
 
 		$this->app->email('not-a-preset');
-	}
-
-	public function testEmailTransport(): void
-	{
-		$app = new App([
-			'options' => [
-				'email' => [
-					'transport' => $transport = [
-						'type' => 'smtp',
-						'host' => 'mail.getkirby.com'
-					]
-				]
-			]
-		]);
-
-		$email = $app->email([
-			'from'    => 'test@getkirby.com',
-			'to'      => 'test@getkirby.com',
-			'body'    => 'test',
-			'subject' => 'Test'
-		], ['debug' => true]);
-
-		$this->assertSame($transport, $email->transport());
 	}
 
 	public function testEnvironment(): void

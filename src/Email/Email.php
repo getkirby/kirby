@@ -10,7 +10,6 @@ use Kirby\Cms\User;
 use Kirby\Cms\Users;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use SensitiveParameter;
 
 /**
  * Email with its sender, recipients, content and attachments
@@ -83,9 +82,7 @@ class Email
 		string|null $fromName = null,
 		Address|User|Users|array|string|null $replyTo = null,
 		string|null $replyToName = null,
-		string|null $template = null,
-		#[SensitiveParameter]
-		protected array $transport = []
+		string|null $template = null
 	) {
 		if (is_iterable($attachments) === false) {
 			$attachments = $attachments === null ? [] : [$attachments];
@@ -145,8 +142,8 @@ class Email
 	}
 
 	/**
-	 * Returns the beforeSend callback closure,
-	 * which has access to the PHPMailer instance
+	 * Returns the callback that the sender calls with its
+	 * library object (PHPMailer by default) right before sending
 	 */
 	public function beforeSend(): Closure|null
 	{
@@ -237,11 +234,19 @@ class Email
 	}
 
 	/**
-	 * Sends the email
+	 * Sends the email via the `email` component or,
+	 * in debug mode, adds it to `Email::$emails`
 	 */
 	public function send(): bool
 	{
-		return $this->isSent = true;
+		if (static::$debug === true) {
+			static::$emails[] = $this;
+			return $this->isSent = true;
+		}
+
+		$kirby = App::instance();
+
+		return $this->isSent = ($kirby->component('email'))($kirby, $this) === true;
 	}
 
 	/**
@@ -277,18 +282,7 @@ class Email
 			'replyTo'     => $this->replyTo(),
 			'replyToName' => $this->replyToName(),
 			'subject'     => $this->subject(),
-			'to'          => $this->to(),
-			'transport'   => $this->transport()
+			'to'          => $this->to()
 		];
-	}
-
-	/**
-	 * Returns the email transports settings
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function transport(): array
-	{
-		return $this->transport;
 	}
 }
