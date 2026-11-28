@@ -35,9 +35,17 @@ class DirTest extends TestCase
 	public const string FIXTURES = __DIR__ . '/fixtures/dir';
 	public const string TMP      = KIRBY_TMP_DIR . '/Filesystem.Dir';
 
+	protected array $ignore;
+
+	protected function setUp(): void
+	{
+		$this->ignore = Dir::$ignore;
+	}
+
 	protected function tearDown(): void
 	{
 		Dir::remove(static::TMP);
+		Dir::$ignore = $this->ignore;
 	}
 
 	public function testCopy(): void
