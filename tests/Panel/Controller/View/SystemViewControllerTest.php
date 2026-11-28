@@ -156,6 +156,30 @@ class SystemViewControllerTest extends TestCase
 		$this->assertCount(0, $exceptions);
 	}
 
+	public function testExceptionsDebug(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		// errors that only surface while processing
+		// the update data are listed as well
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'versions' => ['*' => ['status' => 'latest']],
+			'messages' => [['text' => 'Message']]
+		]);
+
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			'Missing constraint kirby in messages for Kirby',
+			'No matching URL found for Kirby@' . $this->app->version()
+		], $controller->exceptions());
+	}
+
 	public function testExceptionsLocal(): void
 	{
 		$this->app = $this->app->clone([
