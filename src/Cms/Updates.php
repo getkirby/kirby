@@ -102,13 +102,13 @@ readonly class Updates
 			return [Status::Error, null, $url];
 		}
 
-		if ($release->isLatest() === true) {
+		if ($this->isUpToDate() === true) {
 			return [Status::UpToDate, null, $feed->url($version, 'changes', $version)];
 		}
 
 		// minimum possible security fixes are preferred
 		// over all other updates and upgrades
-		if ($this->vulnerabilities !== []) {
+		if ($this->isVulnerable() === true) {
 			$fix = $this->securityUpdate();
 
 			if ($fix !== null) {
@@ -179,14 +179,14 @@ readonly class Updates
 			];
 		}
 
-		if ($this->release?->isEndOfLife() === true) {
+		if ($this->isEndOfLife() === true) {
 			$messages[] = [
 				'text' => I18n::template(
 					'system.issues.eol.' . $type,
 					null,
 					['plugin' => $this->plugin]
 				),
-				'link' => $this->release->link() ?? 'https://getkirby.com/security/end-of-life',
+				'link' => $this->release?->link() ?? 'https://getkirby.com/security/end-of-life',
 				'icon' => 'bell'
 			];
 		}
@@ -255,6 +255,29 @@ readonly class Updates
 	}
 
 	/**
+	 * Checks if a newer major version is available
+	 */
+	public function hasMajor(): bool
+	{
+		$latest = $this->latestVersion();
+
+		if ($latest === null || $this->version === null || $this->version === '') {
+			return false;
+		}
+
+		return (int)$latest > (int)$this->version;
+	}
+
+	/**
+	 * Checks if the installed version
+	 * no longer receives any updates
+	 */
+	public function isEndOfLife(): bool
+	{
+		return $this->release?->isEndOfLife() === true;
+	}
+
+	/**
 	 * Checks if the installed version is
 	 * newer than the latest release
 	 */
@@ -266,6 +289,23 @@ readonly class Updates
 			$latest !== null &&
 			$this->version !== null &&
 			version_compare($this->version, $latest, '>') === true;
+	}
+
+	/**
+	 * Checks if the installed version is the latest release
+	 */
+	public function isUpToDate(): bool
+	{
+		return $this->release?->isLatest() === true;
+	}
+
+	/**
+	 * Checks if known vulnerabilities affect the installed version;
+	 * also `false` if it could not be checked, see `::status()`
+	 */
+	public function isVulnerable(): bool
+	{
+		return $this->vulnerabilities !== null && $this->vulnerabilities !== [];
 	}
 
 	/**
