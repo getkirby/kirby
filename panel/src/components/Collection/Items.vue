@@ -27,10 +27,9 @@
 		@change="$emit('change', $event)"
 		@end="$emit('sort', items, $event)"
 	>
-		<template v-for="(item, itemIndex) in itemsWithIds">
+		<template v-for="(item, itemIndex) in itemsWithIds" :key="item.id">
 			<slot v-bind="{ item, itemIndex }">
 				<k-item
-					:key="item.id"
 					v-bind="item"
 					:class="{ 'k-draggable-item': sortable && item.sortable !== false }"
 					:image="imageOptions(item)"

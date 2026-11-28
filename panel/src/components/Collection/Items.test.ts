@@ -139,6 +139,19 @@ describe("k-items", () => {
 		});
 	});
 
+	describe("items prop", () => {
+		it("keeps the elements of reordered items", async () => {
+			const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+			const wrapper = mount({ items: list });
+			const before = rendered(wrapper).map((item) => item.element);
+			await wrapper.setProps({ items: [list[2], list[0], list[1]] } as never);
+			const after = rendered(wrapper).map((item) => item.element);
+			expect(after.map((element) => before.indexOf(element))).toStrictEqual([
+				2, 0, 1
+			]);
+		});
+	});
+
 	describe("layout prop", () => {
 		it("renders the layout", () => {
 			const wrapper = mount({ layout: "cards" });
