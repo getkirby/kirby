@@ -17,6 +17,10 @@
 <script>
 /* eslint-disable vue/no-mutating-props */
 
+// the mounted lists by their element, to find
+// the lists an item is dragged between
+const lists = new WeakMap();
+
 /**
  * The Draggable component implements the widespread
  * [Sortable.js](https://github.com/RubaXa/Sortable) library.
@@ -112,10 +116,13 @@ export default {
 		}
 	},
 	mounted() {
+		lists.set(this.$el, this);
 		this.disableFooter();
 		this.create();
 	},
 	beforeUnmount() {
+		lists.delete(this.$el);
+
 		// Sortable keeps every list it was created for
 		// and checks all of them during each drag
 		this.sortable?.destroy();
@@ -150,10 +157,9 @@ export default {
 				onAdd: (evt) => {
 					if (this.list) {
 						evt.item.remove();
-						const source = this.getInstance(evt.from);
 						const oldIndex = evt.oldIndex;
 						const newIndex = evt.newIndex;
-						const element = source.list[oldIndex];
+						const element = lists.get(evt.from).list[oldIndex];
 						this.list.splice(newIndex, 0, element);
 						this.$emit("change", { added: { element, newIndex } });
 					}
@@ -196,10 +202,8 @@ export default {
 						// component to the event object
 						const element = event.dragged.__vue__;
 						event.draggedData = element.$props;
-						const form = this.getInstance(event.from);
-						event.fromData = form.$props.data;
-						const to = this.getInstance(event.to);
-						event.toData = to.$props.data;
+						event.fromData = lists.get(event.from)?.data;
+						event.toData = lists.get(event.to)?.data;
 
 						// call the provided move callback
 						// to determine if the move is allowed
@@ -225,24 +229,11 @@ export default {
 				}
 			}
 		},
+		/**
+		 * @deprecated 6.1.0 `k-draggable` finds the lists of a drag itself
+		 */
 		getInstance(element) {
-			// get the Vue instance from HTMLElement
-			element = element.__vue__;
-
-			// if the element is already the draggable component
-			if ("list" in element) {
-				return element;
-			}
-
-			// check if only child is the draggable component
-			if (element.$children.length === 1 && "list" in element.$children[0]) {
-				return element.$children[0];
-			}
-
-			// check if parent is the draggable component
-			if (element.$parent.$options._componentTag === "k-draggable") {
-				return element.$parent;
-			}
+			return lists.get(element);
 		},
 		async onKeydown(event) {
 			const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
