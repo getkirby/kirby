@@ -680,15 +680,5 @@ describe("k-draggable", () => {
 			const wrapper = mount({}, {}, { footer: `<footer>Add</footer>` });
 			expect(wrapper.element.lastElementChild?.tagName).toBe("FOOTER");
 		});
-
-		it("doesn't move the footer", async () => {
-			const wrapper = mount({}, {}, { footer: `<footer>Add</footer>` });
-			const instance = await sortable(wrapper);
-			const footer = wrapper.find("footer").element;
-			footer.classList.add("k-draggable-footer");
-			expect(
-				instance.options.onMove?.({ dragged: footer } as never, {} as never)
-			).toBe(false);
-		});
 	});
 });

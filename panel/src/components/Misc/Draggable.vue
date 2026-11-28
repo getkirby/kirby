@@ -7,10 +7,8 @@
 		<!-- @slot Items to be sortable via drag and drop -->
 		<slot />
 
-		<template v-if="$slots.footer">
-			<!-- @slot Non-sortable footer -->
-			<slot name="footer" />
-		</template>
+		<!-- @slot Content after the items. It stays in place when the `draggable` option names the items or its elements have the `k-draggable-footer` class. -->
+		<slot name="footer" />
 	</component>
 </template>
 
@@ -120,7 +118,6 @@ export default {
 	},
 	mounted() {
 		lists.set(this.$el, this);
-		this.disableFooter();
 		this.create();
 	},
 	beforeUnmount() {
@@ -199,11 +196,6 @@ export default {
 
 				// Event when you move an item in the list or between lists
 				onMove: (event) => {
-					// ensure footer stays non-sortable at the bottom
-					if (event.dragged.classList.contains("k-draggable-footer")) {
-						return false;
-					}
-
 					if (this.move) {
 						// bind data props for the element, source and target
 						// component to the event object
@@ -220,21 +212,6 @@ export default {
 					return true;
 				}
 			});
-		},
-		disableFooter() {
-			if (this.$slots.footer) {
-				// get as many nodes from the back of the list
-				// as footer elements are present
-				const nodes = [...this.$el.childNodes].slice(
-					-1 * this.$slots.footer().length
-				);
-
-				// add class to any node in the footer slot
-				// to allow filtering it as non-draggable
-				for (const node of nodes) {
-					node.classList?.add("k-draggable-footer");
-				}
-			}
 		},
 		/**
 		 * @deprecated 6.1.0 `k-draggable` finds the lists of a drag itself
