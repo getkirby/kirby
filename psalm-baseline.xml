@@ -230,11 +230,6 @@
       <code><![CDATA[$this->i18n($this->title ?? $this->label())]]></code>
     </NullableReturnStatement>
   </file>
-  <file src="src/Panel/Ui/Button/ViewButton.php">
-    <InvalidOperand>
-      <code><![CDATA[$data]]></code>
-    </InvalidOperand>
-  </file>
   <file src="src/Session/Session.php">
     <RedundantPropertyInitializationCheck>
       <code><![CDATA[isset($this->data) === true]]></code>

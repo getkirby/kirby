@@ -43,7 +43,7 @@ abstract class ModelWithContent extends Model implements Identifiable
 	 * The CLASS_ALIAS is a short human-readable
 	 * version of the class name, i.e. page.
 	 */
-	public const string|null CLASS_ALIAS = null;
+	public const string CLASS_ALIAS = 'model';
 
 	public static App|null $kirby = null;
 

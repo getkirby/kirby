@@ -54,7 +54,7 @@ abstract class ModelViewController extends ViewController
 
 	public function component(): string
 	{
-		return 'k-' . ($this->model::CLASS_ALIAS ?? 'model') . '-view';
+		return 'k-' . $this->model::CLASS_ALIAS . '-view';
 	}
 
 	/**
