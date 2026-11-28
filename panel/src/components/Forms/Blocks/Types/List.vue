@@ -49,14 +49,16 @@ export default {
 		},
 		merge(blocks) {
 			const html = blocks.map((block) => block.content.text).join("");
+			const dom = new DOMParser().parseFromString(html, "text/html");
+			const [list, ...others] = dom.body.children;
 
 			// the input only holds a single list, so the items
 			// of all blocks move into the list of the first block
-			this.update({
-				text: html
-					.replace(/<\/[ou]l><[ou]l[^>]*>/g, "")
-					.replace(/<\/[ou]l>$/, html.startsWith("<ol") ? "</ol>" : "</ul>")
-			});
+			for (const other of others) {
+				list.append(...other.children);
+			}
+
+			this.update({ text: list?.outerHTML ?? "" });
 		},
 		split() {
 			const contents = this.input().getSplitContent?.();

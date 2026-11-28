@@ -164,6 +164,32 @@ describe("k-block-type-list", () => {
 				[{ text: "<ol><li><p>A</p></li><li><p>B</p></li></ol>" }]
 			]);
 		});
+
+		it("keeps the sublists of an item", () => {
+			const wrapper = mount();
+			const item =
+				"<li><p>A</p><ol><li><p>B</p></li></ol><ul><li><p>C</p></li></ul></li>";
+			wrapper.vm.merge([
+				{ content: { text: `<ul>${item}</ul>` } },
+				{ content: { text: "<ul><li><p>D</p></li></ul>" } }
+			]);
+			expect(wrapper.emitted("update")).toStrictEqual([
+				[{ text: `<ul>${item}<li><p>D</p></li></ul>` }]
+			]);
+		});
+
+		it("skips empty blocks", () => {
+			const wrapper = mount();
+			wrapper.vm.merge([
+				{ content: { text: "" } },
+				{ content: { text: "<ul><li><p>A</p></li></ul>" } }
+			]);
+			wrapper.vm.merge([{ content: { text: "" } }, { content: { text: "" } }]);
+			expect(wrapper.emitted("update")).toStrictEqual([
+				[{ text: "<ul><li><p>A</p></li></ul>" }],
+				[{ text: "" }]
+			]);
+		});
 	});
 
 	describe("split()", () => {
