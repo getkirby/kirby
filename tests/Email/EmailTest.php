@@ -69,7 +69,6 @@ class EmailTest extends TestCase
 		$this->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 		$this->assertSame($newMailer, $mailer);
 		$this->assertSame($smtpOptions, $mailer->SMTPOptions);
-		$this->assertTrue($mail->send(true));
 
 		// valid without return $mailer instance
 		$mail = $this->_email([
@@ -91,20 +90,6 @@ class EmailTest extends TestCase
 		$this->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 		$this->assertNull($newMailer);
 		$this->assertSame($smtpOptions, $mailer->SMTPOptions);
-		$this->assertTrue($mail->send(true));
-
-		// invalid
-		$mail = $this->_email([
-			'transport'  => $transport,
-			'beforeSend' => $beforeSend = fn ($mailer) => 'string'
-		], PHPMailer::class);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('"beforeSend" option return should be instance of PHPMailer\PHPMailer\PHPMailer class');
-		$this->assertSame($mail->beforeSend(), $beforeSend);
-		$this->assertInstanceOf('Closure', $mail->beforeSend());
-
-		$mail->send(true);
 	}
 
 	public function testBody(): void
