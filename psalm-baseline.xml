@@ -270,11 +270,6 @@
       <code><![CDATA[$props['headers'] ?? []]]></code>
     </InvalidOperand>
   </file>
-  <file src="src/Image/Dimensions.php">
-    <InvalidReturnStatement>
-      <code><![CDATA[$this->$method($width, $height)]]></code>
-    </InvalidReturnStatement>
-  </file>
   <file src="src/Panel/Area.php">
     <InvalidNullableReturnType>
       <code><![CDATA[string]]></code>
