@@ -104,6 +104,11 @@ class Feed
 			}
 
 			$status = $entry['status'] ?? null;
+			$php    = $entry['php'] ?? null;
+
+			if (is_string($php) === true && $this->parse($php, 'versions') === false) {
+				unset($entry['php']);
+			}
 
 			if ($status === 'latest' || $status === 'no-vulnerabilities') {
 				$this->secure[] = $constraint;
@@ -414,6 +419,27 @@ class Feed
 	{
 		preg_match('/^([0-9.]+)/', $version, $matches);
 		return $matches[1] ?? $version;
+	}
+
+	/**
+	 * Checks if the version supports the PHP version
+	 * by the first matching entry of the `versions` list
+	 * that names PHP versions; `null` if the data cannot tell
+	 */
+	public function supportsPhp(string $version, string $php): bool|null
+	{
+		foreach ($this->releases as [$constraint, $release]) {
+			$supported = $release->php();
+
+			if (
+				$supported !== null &&
+				$this->matches($constraint, $version) === true
+			) {
+				return $this->matches($supported, $php);
+			}
+		}
+
+		return null;
 	}
 
 	/**

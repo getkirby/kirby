@@ -160,6 +160,18 @@ class UpdateStatusTest extends TestCase
 		$this->assertSame('security-update', $this->updateStatus()->status());
 	}
 
+	public function testSupportsPhp(): void
+	{
+		$status = $this->updateStatus([
+			...static::DATA,
+			'versions' => [
+				'*' => ['latest' => '77777.7.7', 'status' => 'active-support', 'php' => '<5.0']
+			]
+		]);
+
+		$this->assertFalse($status->supportsPhp('77777.7.7', '8.3.10'));
+	}
+
 	public function testTargetVersion(): void
 	{
 		$this->assertSame('77777.7.7', $this->updateStatus()->targetVersion());

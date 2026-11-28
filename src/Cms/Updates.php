@@ -384,6 +384,15 @@ readonly class Updates
 	}
 
 	/**
+	 * Checks if a version of the package supports
+	 * the PHP version; `null` if the data cannot tell
+	 */
+	public function supportsPhp(string $version, string $php): bool|null
+	{
+		return $this->feed?->supportsPhp($version, $php);
+	}
+
+	/**
 	 * Returns the version that is suggested for the update/upgrade
 	 */
 	public function targetVersion(): string|null

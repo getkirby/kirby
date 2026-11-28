@@ -308,6 +308,51 @@ class FeedTest extends TestCase
 		$this->assertSame([], (new Feed([]))->releases());
 	}
 
+	public function testSupportsPhp(): void
+	{
+		$feed = new Feed([
+			'versions' => [
+				'6.0.0' => ['status' => 'latest'],
+				'6.*'   => ['status' => 'active-support', 'php' => '~8.3.0 || ~8.4.0'],
+				'5.*'   => ['status' => 'security-support', 'php' => '~8.2.0 || ~8.3.0']
+			]
+		]);
+
+		// entries without PHP versions are skipped
+		$this->assertTrue($feed->supportsPhp('6.0.0', '8.3.10'));
+		$this->assertFalse($feed->supportsPhp('6.0.0', '8.2.29'));
+		$this->assertTrue($feed->supportsPhp('5.6.4', '8.2.29'));
+		$this->assertNull($feed->supportsPhp('4.9.8', '8.2.29'));
+		$this->assertSame([], $feed->exceptions());
+	}
+
+	public function testSupportsPhpInvalidConstraint(): void
+	{
+		$feed = new Feed([
+			'versions' => [
+				'6.0.0' => ['status' => 'latest', 'php' => 'invalid'],
+				'6.*'   => ['status' => 'active-support', 'php' => '~8.3.0']
+			]
+		]);
+
+		// entries with an invalid constraint are skipped
+		$this->assertTrue($feed->supportsPhp('6.0.0', '8.3.10'));
+		$this->assertSame([
+			'Invalid constraint "invalid" in versions for Kirby'
+		], $this->messages($feed));
+	}
+
+	public function testSupportsPhpWithoutData(): void
+	{
+		$feed = new Feed([
+			'versions' => [
+				'6.*' => ['status' => 'active-support']
+			]
+		]);
+
+		$this->assertNull($feed->supportsPhp('6.0.0', '8.3.10'));
+	}
+
 	public function testUrl(): void
 	{
 		$feed = new Feed([

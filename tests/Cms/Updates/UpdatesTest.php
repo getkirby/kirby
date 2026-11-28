@@ -424,6 +424,22 @@ class UpdatesTest extends TestCase
 		$this->assertSame($url, $updates->url());
 	}
 
+	public function testSupportsPhp(): void
+	{
+		$updates = new Updates($this->app('88888.8.8'), data: [
+			'versions' => [
+				'99999.*' => ['status' => 'active-support', 'php' => '<5.0']
+			]
+		]);
+
+		$this->assertFalse($updates->supportsPhp('99999.0.0', '8.3.10'));
+		$this->assertNull($updates->supportsPhp('77777.0.0', '8.3.10'));
+
+		// without data
+		$updates = new Updates($this->plugin('77777.7.7'));
+		$this->assertNull($updates->supportsPhp('77777.7.7', '8.3.10'));
+	}
+
 	public function testToArray(): void
 	{
 		$updates = new Updates($this->app('77777.7.6'), data: static::data('basic'));
