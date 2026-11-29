@@ -472,6 +472,26 @@ class KirbyTagTest extends TestCase
 		}
 	}
 
+	public function testParseWithAlias(): void
+	{
+		KirbyTag::$aliases = ['foo' => 'test'];
+		$tag = KirbyTag::parse('(foo: bar a: attrA b: attrB)');
+		$this->assertSame('test', $tag->type);
+		$this->assertSame('bar', $tag->value);
+		$this->assertSame(['a' => 'attrA', 'b' => 'attrB'], $tag->attrs);
+		$this->assertSame('attrA', $tag->a);
+		$this->assertSame('attrB', $tag->b);
+	}
+
+	public function testParseWithAliasOfDefinedType(): void
+	{
+		// a defined type takes precedence over an alias of the same name
+		KirbyTag::$aliases = ['file' => 'test'];
+		$tag = KirbyTag::parse('(file: bar a: attrA b: attrB)');
+		$this->assertSame('file', $tag->type);
+		$this->assertSame(['a' => 'attrA b: attrB'], $tag->attrs);
+	}
+
 	public function testRender(): void
 	{
 		$tag = new KirbyTag('test', 'test value', [

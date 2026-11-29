@@ -218,6 +218,20 @@ describe("k-checkboxes-input", () => {
 			wrapper.vm.input("a", false);
 			expect(wrapper.emitted("input")).toStrictEqual([[["c"]]]);
 		});
+
+		it("leaves the value untouched when checking an option", () => {
+			const value = ["a"];
+			const wrapper = mount({ value });
+			wrapper.vm.input("c", true);
+			expect(value).toStrictEqual(["a"]);
+		});
+
+		it("leaves the value untouched when unchecking an option", () => {
+			const value = ["a", "c"];
+			const wrapper = mount({ value });
+			wrapper.vm.input("a", false);
+			expect(value).toStrictEqual(["a", "c"]);
+		});
 	});
 
 	describe("select()", () => {

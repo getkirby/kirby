@@ -137,16 +137,16 @@ class Range
 		$body = F::range($file, offset: $start, length: $length);
 
 		$props = Response::ensureSafeMimeType([
+			'type' => F::extensionToMime(F::extension($file)),
+			...$props,
 			'body' => $body,
 			'code' => 206, // Partial Content
-			'type' => F::extensionToMime(F::extension($file)),
 			'headers' => [
+				...$props['headers'] ?? [],
 				'Accept-Ranges'  => 'bytes',
 				'Content-Range'  => 'bytes ' . $start . '-' . $end . '/' . $size,
-				'Content-Length' => $length,
-				...$props['headers'] ?? []
-			],
-			...$props
+				'Content-Length' => $length
+			]
 		]);
 
 		return new Response($props);

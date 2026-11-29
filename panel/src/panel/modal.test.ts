@@ -107,6 +107,56 @@ describe("panel.modal", () => {
 		});
 	});
 
+	describe("focus()", () => {
+		it("should focus the first input of the topmost modal", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal">
+					<form class="k-test"><input name="previous"></form>
+					<form class="k-test"><input name="current"></form>
+				</div>
+			`;
+
+			modal.focus();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"current"
+			);
+		});
+
+		it("should focus the given input", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal">
+					<form class="k-test"><input name="a"><input name="b"></form>
+				</div>
+			`;
+
+			modal.focus("b");
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual("b");
+		});
+
+		it("should fall back to the portal without a modal form", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal"><input name="custom"></div>
+			`;
+
+			modal.focus();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"custom"
+			);
+		});
+	});
+
 	describe("goTo()", () => {
 		it("should do nothing for an unknown id", async () => {
 			const panel = Panel.create(app);

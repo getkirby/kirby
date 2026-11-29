@@ -176,6 +176,82 @@ class SiteRoutesTest extends TestCase
 		$this->assertSame('c.jpg', $response['data'][2]['filename']);
 	}
 
+	public function testFilesSearch(): void
+	{
+		$app = $this->app->clone([
+			'site' => [
+				'files' => [
+					['filename' => 'site-photo.jpg']
+				],
+				'children' => [
+					[
+						'slug'  => 'a',
+						'files' => [
+							['filename' => 'page-photo.jpg'],
+							['filename' => 'document.pdf']
+						]
+					]
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		// searches the files of all pages
+		$response = $app->api()->call('files/search', 'GET', [
+			'query' => ['q' => 'photo']
+		]);
+
+		$this->assertCount(1, $response['data']);
+		$this->assertSame('page-photo.jpg', $response['data'][0]['filename']);
+	}
+
+	public function testFilesSearchWithPostRequest(): void
+	{
+		$app = $this->app->clone([
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'a',
+						'files' => [
+							['filename' => 'page-photo.jpg'],
+							['filename' => 'document.pdf']
+						]
+					],
+					[
+						'slug'  => 'b',
+						'files' => [
+							['filename' => 'other-photo.jpg']
+						]
+					]
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$response = $app->api()->call('files/search', 'POST', [
+			'body' => [
+				'search' => 'photo'
+			]
+		]);
+
+		$this->assertCount(2, $response['data']);
+		$this->assertSame('page-photo.jpg', $response['data'][0]['filename']);
+		$this->assertSame('other-photo.jpg', $response['data'][1]['filename']);
+
+		// further query options from the body
+		$response = $app->api()->call('files/search', 'POST', [
+			'body' => [
+				'search' => 'photo',
+				'limit'  => 1
+			]
+		]);
+
+		$this->assertCount(1, $response['data']);
+		$this->assertSame('page-photo.jpg', $response['data'][0]['filename']);
+	}
+
 	public function testFilesSorted(): void
 	{
 		$app = $this->app->clone([

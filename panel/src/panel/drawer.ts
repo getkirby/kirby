@@ -4,7 +4,7 @@ import Modal, {
 	type ModalState
 } from "./modal";
 import { isObject } from "@/helpers/object";
-import { reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import { type Listener } from "./listeners";
 import type Panel from "./panel";
 
@@ -125,7 +125,8 @@ export default function Drawer(panel: Panel) {
 				this.history.add(milestone, replace);
 			}
 
-			this.focus();
+			// the drawer only renders once it is in the history
+			nextTick(() => this.focus());
 
 			return state;
 		},
