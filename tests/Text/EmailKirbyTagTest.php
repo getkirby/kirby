@@ -5,7 +5,9 @@ namespace Kirby\Text;
 use Kirby\Cms\App;
 use Kirby\TestCase;
 use Kirby\Toolkit\Html;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/tags.php')]
 class EmailKirbyTagTest extends TestCase
 {
 	public function testEmail(): void

@@ -5,7 +5,9 @@ namespace Kirby\Api;
 use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/routes/site.php')]
 class SiteRoutesTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteRoutes';

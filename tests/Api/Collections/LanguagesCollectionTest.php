@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class LanguagesCollectionTest extends CollectionTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.LanguagesCollection';

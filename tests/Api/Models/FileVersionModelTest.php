@@ -8,7 +8,9 @@ use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Cms\User;
 use Kirby\Filesystem\Dir;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/models/FileVersion.php')]
 class FileVersionModelTest extends ModelTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.FileVersionModel';
