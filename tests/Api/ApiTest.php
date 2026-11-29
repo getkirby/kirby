@@ -18,6 +18,7 @@ use Kirby\Toolkit\Collection;
 use Kirby\Toolkit\HtmlString;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Obj;
+use Kirby\Toolkit\Pagination;
 use stdClass;
 
 class MockModel
@@ -431,6 +432,30 @@ class ApiTest extends TestCase
 		$api = $app->api();
 		$this->assertSame('something', $api->call('foo'));
 		$this->assertSame('en', I18n::$locale);
+	}
+
+	public function testCallWithException(): void
+	{
+		$api = new Api([
+			'routes' => [
+				[
+					'pattern' => 'foo',
+					'method'  => 'GET',
+					'action'  => fn () => throw new Exception('Route error')
+				]
+			]
+		]);
+
+		$this->assertTrue(Pagination::$validate);
+
+		try {
+			$api->call('foo');
+			$this->fail('The route action should have thrown');
+		} catch (Exception $e) {
+			$this->assertSame('Route error', $e->getMessage());
+		}
+
+		$this->assertTrue(Pagination::$validate);
 	}
 
 	public function testClone(): void
