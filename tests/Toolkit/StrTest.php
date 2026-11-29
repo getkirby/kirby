@@ -621,7 +621,7 @@ class StrTest extends TestCase
 
 	public function testKebabToCamelWithInvalidUtf8(): void
 	{
-		$this->assertSame('Foo-w?rld', Str::kebabToCamel("foo-w\xf6rld"));
+		$this->assertSame('FooW?rld', Str::kebabToCamel("foo-w\xf6rld"));
 	}
 
 	public function testLabel(): void

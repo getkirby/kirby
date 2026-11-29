@@ -626,7 +626,7 @@ class Str
 	 */
 	public static function kebabToCamel(string|null $value): string
 	{
-		$value ??= '';
+		$value = mb_scrub($value ?? '');
 		$value = preg_replace_callback(
 			'/-(.)/u',
 			fn ($matches) => mb_strtoupper($matches[1]),
