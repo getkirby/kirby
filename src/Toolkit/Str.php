@@ -309,7 +309,7 @@ class Str
 	 */
 	public static function camel(string|null $value): string
 	{
-		return lcfirst(static::studly($value));
+		return mb_lcfirst(static::studly($value));
 	}
 
 	/**
@@ -626,11 +626,14 @@ class Str
 	 */
 	public static function kebabToCamel(string|null $value): string
 	{
-		return ucfirst(preg_replace_callback(
-			'/-(.)/',
-			fn ($matches) => strtoupper($matches[1]),
-			$value ?? ''
-		));
+		$value = mb_scrub($value ?? '');
+		$value = preg_replace_callback(
+			'/-(.)/u',
+			fn ($matches) => mb_strtoupper($matches[1]),
+			$value
+		) ?? $value;
+
+		return mb_ucfirst($value);
 	}
 
 	/**
@@ -1376,8 +1379,8 @@ class Str
 	public static function studly(string|null $value): string
 	{
 		$value = str_replace(['-', '_'], ' ', $value ?? '');
-		$value = ucwords($value);
-		return str_replace(' ', '', $value);
+		$words = array_map(mb_ucfirst(...), explode(' ', $value));
+		return implode('', $words);
 	}
 
 	/**
