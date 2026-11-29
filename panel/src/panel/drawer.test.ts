@@ -1,6 +1,32 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { h, nextTick } from "vue";
 import Drawer from "./drawer";
 import Panel from "./panel";
+
+/**
+ * Renders all drawers of the history into
+ * the portal, like k-state-drawer does
+ */
+function portal(drawer: ReturnType<typeof Drawer>) {
+	const wrapper = mount(
+		{
+			render: () =>
+				h(
+					"div",
+					{ class: "k-drawer-portal" },
+					drawer.history.milestones.map((milestone) =>
+						h("form", { class: "k-drawer", key: milestone.id }, [
+							h("input", { name: milestone.component })
+						])
+					)
+				)
+		},
+		{ attachTo: document.body }
+	);
+
+	onTestFinished(() => wrapper.unmount());
+}
 
 /**
  * Renders the markup of an open modal in its portal
@@ -152,6 +178,37 @@ describe("panel.drawer", () => {
 			await drawer.open({ component: "k-second-drawer" });
 
 			expect(drawer.history.milestones).toHaveLength(2);
+		});
+
+		it("should focus a drawer that opens over another one", async () => {
+			const panel = Panel.create(app);
+			const drawer = Drawer(panel);
+			portal(drawer);
+
+			await drawer.open({ component: "k-first-drawer" });
+			await drawer.open({ component: "k-second-drawer" });
+			await nextTick();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"k-second-drawer"
+			);
+		});
+
+		it("should focus the previous drawer after closing the nested one", async () => {
+			const panel = Panel.create(app);
+			const drawer = Drawer(panel);
+			portal(drawer);
+
+			await drawer.open({ component: "k-first-drawer" });
+			await drawer.open({ component: "k-second-drawer" });
+			await drawer.close();
+
+			// close() reopens the previous one without awaiting it
+			await flushPromises();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"k-first-drawer"
+			);
 		});
 
 		it("should replace the current history entry when replace is true", async () => {

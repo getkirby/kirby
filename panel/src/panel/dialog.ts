@@ -4,7 +4,7 @@ import Modal, {
 	type ModalState
 } from "./modal";
 import { isObject } from "@/helpers/object";
-import { reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import { type Listener } from "./listeners";
 import type Panel from "./panel";
 
@@ -99,6 +99,10 @@ export default function Dialog(panel: Panel) {
 				const milestone = state as DialogState & { id: string };
 				this.history.add(milestone, replace);
 			}
+
+			// k-overlay only focuses the first dialog,
+			// not one that replaces it or comes back
+			nextTick(() => this.focus());
 
 			return state;
 		}
