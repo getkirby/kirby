@@ -190,6 +190,17 @@ export default {
 			this.$refs.options.open();
 		},
 		sort(event) {
+			// the block's own shortcuts handle these, so
+			// moving it here as well would move it twice
+			if (
+				event.altKey === true ||
+				event.ctrlKey === true ||
+				event.metaKey === true ||
+				event.shiftKey === true
+			) {
+				return;
+			}
+
 			switch (event.key) {
 				case "ArrowUp":
 					event.preventDefault();

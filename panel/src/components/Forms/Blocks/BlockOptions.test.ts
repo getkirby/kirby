@@ -211,5 +211,22 @@ describe("k-block-options", () => {
 			expect(wrapper.emitted("sortUp")).toBeUndefined();
 			expect(keydown.defaultPrevented).toBe(false);
 		});
+
+		// the block's own shortcuts handle them,
+		// e.g. Ctrl+Shift+ArrowDown moves it as well
+		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
+			"leaves arrow keys with %s to the block",
+			(modifier) => {
+				const wrapper = mount();
+				const keydown = new KeyboardEvent("keydown", {
+					cancelable: true,
+					key: "ArrowDown",
+					[modifier]: true
+				});
+				wrapper.vm.sort(keydown);
+				expect(wrapper.emitted("sortDown")).toBeUndefined();
+				expect(keydown.defaultPrevented).toBe(false);
+			}
+		);
 	});
 });

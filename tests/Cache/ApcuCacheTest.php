@@ -67,6 +67,23 @@ class ApcuCacheTest extends TestCase
 		$this->assertTrue($cache2->exists('b'));
 	}
 
+	public function testFlushWithSimilarPrefix(): void
+	{
+		$cache1 = new ApcuCache([
+			'prefix' => 'test'
+		]);
+		$cache2 = new ApcuCache([
+			'prefix' => 'test2'
+		]);
+
+		$cache1->set('a', 'A basic value');
+		$cache2->set('a', 'A basic value');
+
+		$this->assertTrue($cache1->flush());
+		$this->assertFalse($cache1->exists('a'));
+		$this->assertTrue($cache2->exists('a'));
+	}
+
 	public function testOperations(): void
 	{
 		$cache = new ApcuCache([]);

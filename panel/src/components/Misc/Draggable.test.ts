@@ -127,6 +127,27 @@ describe("k-draggable", () => {
 		});
 	});
 
+	// lifecycle
+	describe("beforeUnmount hook", () => {
+		it("destroys Sortable", async () => {
+			const wrapper = mount();
+			const instance = await sortable(wrapper);
+			const destroy = vi.spyOn(instance as never, "destroy");
+			wrapper.unmount();
+			expect(destroy).toHaveBeenCalledOnce();
+			expect(wrapper.vm.sortable).toBeNull();
+		});
+
+		it("creates no Sortable for a list that is gone", async () => {
+			// once loaded, Sortable reaches the next list within a tick
+			await sortable(mount());
+			const wrapper = mount();
+			wrapper.unmount();
+			await new Promise((resolve) => setTimeout(resolve));
+			expect(wrapper.vm.sortable).toBeNull();
+		});
+	});
+
 	// methods
 	describe("getInstance()", () => {
 		it("finds the draggable of an element", () => {

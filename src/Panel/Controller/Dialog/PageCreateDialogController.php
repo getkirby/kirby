@@ -204,9 +204,9 @@ class PageCreateDialogController extends ModelCreateDialogController
 	{
 		$blueprints = $this->blueprints();
 
-		$status   = $this->blueprint()->create()['status'] ?? 'draft';
-		$status   = $this->blueprint()->status()[$status]['label'] ?? null;
-		$status ??= $this->i18n('page.status.' . $status);
+		$status  = $this->blueprint()->create()['status'] ?? 'draft';
+		$label   = $this->blueprint()->status()[$status]['label'] ?? null;
+		$label ??= $this->i18n('page.status.' . $status);
 
 		$value   = $this->value();
 		$fields  = $this->fields();
@@ -228,7 +228,7 @@ class PageCreateDialogController extends ModelCreateDialogController
 			component:    'k-page-create-dialog',
 			blueprints:   $blueprints,
 			fields:       $fields,
-			submitButton: $this->i18n('page.create', ['status' => $status]),
+			submitButton: $this->i18n('page.create', ['status' => $label]),
 			template:     $this->template(),
 			value:        $value
 		);
