@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
+import { computed } from "vue";
 import RequestError from "@/errors/RequestError";
 import type Panel from "./panel";
 import type { PanelResponse } from "./request";
@@ -9,6 +10,34 @@ import Content from "./content";
  */
 function endpoints(panel: Panel) {
 	return vi.mocked(panel.api.post).mock.calls.map((call) => call[0]);
+}
+
+/**
+ * Lets the lane send the requests that are next in line
+ */
+function flush() {
+	return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Keeps the next API request pending until the returned function is called.
+ * An aborted request fails, although the server would still finish it.
+ */
+function hold(panel: Panel) {
+	let resolve!: () => void;
+
+	vi.mocked(panel.api.post).mockImplementationOnce(
+		(...args) =>
+			new Promise((done, fail) => {
+				resolve = () => done(undefined);
+				(args[2] as RequestInit | undefined)?.signal?.addEventListener(
+					"abort",
+					() => fail(new DOMException("Aborted", "AbortError"))
+				);
+			})
+	);
+
+	return () => resolve();
 }
 
 /**
@@ -59,18 +88,6 @@ describe("panel.content", () => {
 			const cancel = vi.spyOn(content.saveLazy, "cancel");
 			content.cancelSaving();
 			expect(cancel).toHaveBeenCalledOnce();
-		});
-
-		it("aborts an ongoing save request", () => {
-			const panel = createPanel();
-			const content = Content(panel);
-			const abort = vi.fn();
-			content.saveAbortController = {
-				abort,
-				signal: new AbortController().signal
-			} as AbortController;
-			content.cancelSaving();
-			expect(abort).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -225,6 +242,36 @@ describe("panel.content", () => {
 			const panel = createPanel({ changes: { title: "Updated" } });
 			const content = Content(panel);
 			expect(content.hasDiff()).toStrictEqual(true);
+		});
+	});
+
+	describe("isBusy()", () => {
+		it("returns whether requests are running or waiting", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			// reactive, so templates and computed properties can use it
+			const busy = computed(() => content.isBusy());
+			expect(busy.value).toStrictEqual(false);
+
+			const done = hold(panel);
+			const save = content.save({ title: "Draft" });
+			expect(busy.value).toStrictEqual(true);
+
+			done();
+			await save;
+			expect(busy.value).toStrictEqual(false);
+		});
+
+		it("returns false after a failed request", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+			vi.mocked(panel.api.post).mockRejectedValueOnce(new Error("Offline"));
+
+			await expect(content.save({ title: "Draft" })).rejects.toThrowError(
+				"Offline"
+			);
+			expect(content.isBusy()).toStrictEqual(false);
 		});
 	});
 
@@ -438,6 +485,105 @@ describe("panel.content", () => {
 		});
 	});
 
+	describe("request()", () => {
+		it.each(["discard", "publish"] as const)(
+			"sends %s after the running save",
+			async (method) => {
+				const panel = createPanel();
+				const content = Content(panel);
+
+				// an aborted save would still be written by the server,
+				// so the request has to wait for it instead
+				const done = hold(panel);
+				const save = content.save({ title: "Draft" });
+				const request = content[method]();
+				await flush();
+				expect(endpoints(panel)).toStrictEqual(["/pages/test/changes/save"]);
+
+				done();
+				await Promise.all([save, request]);
+				expect(endpoints(panel)).toStrictEqual([
+					"/pages/test/changes/save",
+					`/pages/test/changes/${method}`
+				]);
+			}
+		);
+
+		it("keeps a waiting request of another kind", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const first = content.save({ title: "First" });
+			const publish = content.publish();
+			const second = content.save({ title: "Second" });
+
+			done();
+			await Promise.all([first, publish, second]);
+			expect(endpoints(panel)).toStrictEqual([
+				"/pages/test/changes/save",
+				"/pages/test/changes/publish",
+				"/pages/test/changes/save"
+			]);
+		});
+
+		it("replaces a waiting save of the same view", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const first = content.save({ title: "First" });
+			const second = content.save({ title: "Second" });
+			const third = content.save({ title: "Third" });
+
+			done();
+			await Promise.all([first, second, third]);
+
+			expect(
+				vi.mocked(panel.api.post).mock.calls.map((call) => call[1])
+			).toStrictEqual([{ title: "First" }, { title: "Third" }]);
+		});
+
+		it("keeps a waiting save of another view", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const first = content.save({ title: "First" });
+			const second = content.save({ title: "Second" }, { language: "de" });
+			const third = content.save({ title: "Third" }, { api: "/pages/other" });
+			const fourth = content.save({ title: "Fourth" });
+
+			done();
+			await Promise.all([first, second, third, fourth]);
+
+			expect(
+				vi.mocked(panel.api.post).mock.calls.map((call) => call[1])
+			).toStrictEqual([
+				{ title: "First" },
+				{ title: "Second" },
+				{ title: "Third" },
+				{ title: "Fourth" }
+			]);
+		});
+
+		it("sends the next request after a failed one", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+			vi.mocked(panel.api.post).mockRejectedValueOnce(new Error("Offline"));
+
+			const save = content.save({ title: "Draft" });
+			const publish = content.publish();
+
+			await expect(save).rejects.toThrowError("Offline");
+			await publish;
+			expect(endpoints(panel)).toStrictEqual([
+				"/pages/test/changes/save",
+				"/pages/test/changes/publish"
+			]);
+		});
+	});
+
 	describe("save()", () => {
 		it("posts save request to API", async () => {
 			const panel = createPanel();
@@ -464,6 +610,23 @@ describe("panel.content", () => {
 			await expect(content.save({ title: "Draft" })).resolves.toBe(true);
 		});
 
+		it("returns false when a newer save request took over", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const first = content.save({ title: "First" });
+			const second = content.save({ title: "Second" });
+			const third = content.save({ title: "Third" });
+
+			// the newer save writes the latest state instead
+			await expect(second).resolves.toBe(false);
+
+			done();
+			await Promise.all([first, third]);
+			expect(panel.events.emit).toHaveBeenCalledTimes(2);
+		});
+
 		it("returns false and opens the lock dialog when the view got locked", async () => {
 			const panel = createPanel();
 			const content = Content(panel);
@@ -471,17 +634,6 @@ describe("panel.content", () => {
 
 			await expect(content.save({ title: "Draft" })).resolves.toBe(false);
 			expect(panel.dialog.open).toHaveBeenCalledOnce();
-		});
-
-		it("returns false when a newer save request took over", async () => {
-			const error = new Error("The request was aborted");
-			error.name = "AbortError";
-
-			const panel = createPanel();
-			const content = Content(panel);
-			vi.mocked(panel.api.post).mockRejectedValue(error);
-
-			await expect(content.save({ title: "Draft" })).resolves.toBe(false);
 		});
 
 		it("rethrows any other error", async () => {
@@ -619,18 +771,23 @@ describe("panel.content", () => {
 			expect(panel.dialog.open).toHaveBeenCalledOnce();
 		});
 
-		it("does not release the lock when a newer save request took over", async () => {
-			const error = new Error("The request was aborted");
-			error.name = "AbortError";
-
-			const panel = createPanel({ changes: { title: "Updated" } });
+		it("waits for a running save before releasing the lock", async () => {
+			const panel = createPanel();
 			const content = Content(panel);
-			vi.mocked(panel.api.post).mockRejectedValue(error);
 
-			// an aborted save is an internal condition that must not be
-			// reported to the editor, so it aborts the unlock silently
-			await expect(content.unlock()).resolves.toBe(false);
+			// a save that finishes after the unlock would lock the view again
+			const done = hold(panel);
+			const save = content.save({ title: "Draft" });
+			const unlock = content.unlock();
+			await flush();
 			expect(endpoints(panel)).toStrictEqual(["/pages/test/changes/save"]);
+
+			done();
+			await Promise.all([save, unlock]);
+			expect(endpoints(panel)).toStrictEqual([
+				"/pages/test/changes/save",
+				"/pages/test/changes/unlock"
+			]);
 		});
 
 		it("ignores failed unlock requests", async () => {
@@ -664,6 +821,31 @@ describe("panel.content", () => {
 			});
 			expect(sendBeacon).toHaveBeenCalledOnce();
 			expect(panel.api.post).not.toHaveBeenCalled();
+		});
+
+		it("unlocks after the running and waiting requests", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+			const sendBeacon = vi.fn().mockReturnValue(true);
+			vi.stubGlobal("navigator", { sendBeacon });
+
+			// a save that finishes after the unlock would lock the view again
+			const done = hold(panel);
+			const first = content.save({ title: "First" });
+			const second = content.save({ title: "Second" });
+			content.unlockBeaconRequest();
+			await flush();
+			expect(endpoints(panel)).toStrictEqual(["/pages/test/changes/save"]);
+
+			done();
+			await Promise.all([first, second]);
+			await flush();
+			expect(endpoints(panel)).toStrictEqual([
+				"/pages/test/changes/save",
+				"/pages/test/changes/save",
+				"/pages/test/changes/unlock"
+			]);
+			expect(sendBeacon).not.toHaveBeenCalled();
 		});
 
 		it("falls back to regular request when sendBeacon is not queued", () => {
