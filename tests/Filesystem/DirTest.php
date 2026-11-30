@@ -314,6 +314,14 @@ class DirTest extends TestCase
 		$this->assertIsInt(Dir::modified(static::TMP));
 	}
 
+	public function testModifiedSubfolder(): void
+	{
+		Dir::make(static::TMP . '/sub');
+		touch(static::TMP . '/sub/a.txt', $time = time() + 60);
+
+		$this->assertSame($time, Dir::modified(static::TMP));
+	}
+
 	public function testModifiedVanishedEntry(): void
 	{
 		Dir::make(static::TMP);
