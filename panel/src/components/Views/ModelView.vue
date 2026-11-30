@@ -97,7 +97,7 @@ export default {
 	},
 	methods: {
 		onBeforeUnload(e) {
-			if (this.$panel.content.isProcessing === true || this.isSaved === false) {
+			if (this.$panel.content.isBusy() === true || this.isSaved === false) {
 				e.preventDefault();
 				e.returnValue = "";
 			}
