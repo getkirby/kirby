@@ -1247,6 +1247,20 @@ class FTest extends TestCase
 		}
 	}
 
+	public function testWriteFallsBackWhenTemporaryFileFails(): void
+	{
+		F::write($this->test, 'old content');
+
+		FileTest::$block = ['tempnam'];
+
+		try {
+			$this->assertTrue(F::write($this->test, 'new content'));
+			$this->assertSame('new content', F::read($this->test));
+		} finally {
+			FileTest::$block = [];
+		}
+	}
+
 	public function testWriteKeepsFileMode(): void
 	{
 		F::write($this->test, 'old content');

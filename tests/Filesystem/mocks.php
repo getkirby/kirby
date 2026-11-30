@@ -35,6 +35,11 @@ function rename($old, $new)
 	return blockMethod('rename', [$old, $new]);
 }
 
+function tempnam($directory, $prefix)
+{
+	return blockMethod('tempnam', [$directory, $prefix]);
+}
+
 function copy($old, $new)
 {
 	return blockMethod('copy', [$old, $new]);
