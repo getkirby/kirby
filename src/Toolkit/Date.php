@@ -188,7 +188,13 @@ class Date extends DateTime implements Stringable
 			return (int)$this->format('H');
 		}
 
-		$this->setTime($hour, $this->minute());
+		$this->setTime(
+			$hour,
+			$this->minute(),
+			$this->second(),
+			$this->microsecond()
+		);
+
 		return $this->hour();
 	}
 
@@ -293,7 +299,13 @@ class Date extends DateTime implements Stringable
 			return (int)$this->format('i');
 		}
 
-		$this->setTime($this->hour(), $minute);
+		$this->setTime(
+			$this->hour(),
+			$minute,
+			$this->second(),
+			$this->microsecond()
+		);
+
 		return $this->minute();
 	}
 
@@ -450,7 +462,13 @@ class Date extends DateTime implements Stringable
 			return (int)$this->format('s');
 		}
 
-		$this->setTime($this->hour(), $this->minute(), $second);
+		$this->setTime(
+			$this->hour(),
+			$this->minute(),
+			$second,
+			$this->microsecond()
+		);
+
 		return $this->second();
 	}
 
@@ -466,6 +484,12 @@ class Date extends DateTime implements Stringable
 	): void {
 		$datetime = new static($datetime, $timezone);
 		$this->setTimestamp($datetime->timestamp());
+		$this->setTime(
+			$this->hour(),
+			$this->minute(),
+			$this->second(),
+			$datetime->microsecond()
+		);
 	}
 
 	/**

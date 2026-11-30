@@ -197,6 +197,11 @@ class DateTest extends TestCase
 		$this->assertSame(12, $date->hour());
 		$this->assertSame(13, $date->hour(13));
 		$this->assertSame('13:12', $date->format('H:i'));
+
+		// keeps the smaller units
+		$date = new Date('10:20:30.123456');
+		$date->hour(5);
+		$this->assertSame('05:20:30.123456', $date->format('H:i:s.u'));
 	}
 
 	public function testIs(): void
@@ -264,6 +269,11 @@ class DateTest extends TestCase
 		$this->assertSame(12, $date->minute());
 		$this->assertSame(13, $date->minute(13));
 		$this->assertSame('12:13', $date->format('H:i'));
+
+		// keeps the smaller units
+		$date = new Date('10:20:30.123456');
+		$date->minute(5);
+		$this->assertSame('10:05:30.123456', $date->format('H:i:s.u'));
 	}
 
 	public function testMonth(): void
@@ -432,6 +442,11 @@ class DateTest extends TestCase
 		$this->assertSame(12, $date->second());
 		$this->assertSame(13, $date->second(13));
 		$this->assertSame('12:12:13', $date->format('H:i:s'));
+
+		// keeps the smaller units
+		$date = new Date('10:20:30.123456');
+		$date->second(5);
+		$this->assertSame('10:20:05.123456', $date->format('H:i:s.u'));
 	}
 
 	public function testSet(): void
@@ -450,6 +465,10 @@ class DateTest extends TestCase
 		// overwrite with date object
 		$date->set(new Date('2021-12-13'));
 		$this->assertSame('2021-12-13', $date->format('Y-m-d'));
+
+		// keeps the microseconds
+		$date->set('2021-12-13 12:00:00.123456');
+		$this->assertSame('12:00:00.123456', $date->format('H:i:s.u'));
 	}
 
 	public function testStepConfig(): void
