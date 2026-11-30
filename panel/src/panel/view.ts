@@ -16,6 +16,8 @@ export type ViewState = FeatureState & {
 	id: string | null;
 	link: string | null;
 	search: string;
+	// timestamp from the backend to force refresh the reactive state
+	timestamp: number | null;
 	title: string | null;
 };
 
@@ -28,6 +30,7 @@ export function defaults(): ViewState {
 		id: null,
 		link: null,
 		search: "pages",
+		timestamp: null,
 		title: null
 	};
 }
