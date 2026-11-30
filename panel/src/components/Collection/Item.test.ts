@@ -390,6 +390,26 @@ describe("k-item", () => {
 			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
 
+		it("leaves clicks on its buttons and options to them", async () => {
+			const wrapper = vueMount(Item, {
+				props: { buttons: [{ icon: "status-draft" }] },
+				slots: { options: `<button class="custom">More</button>` }
+			});
+			await wrapper.find(".k-item-options k-button").trigger("click");
+			await wrapper.find(".k-item-options .custom").trigger("click");
+			expect(wrapper.emitted("click")).toBeUndefined();
+		});
+
+		it("doesn't select the item on a click on its buttons", async () => {
+			const wrapper = vueMount(Item, {
+				props: { buttons: [{ icon: "status-draft" }], selecting: true },
+				attachTo: document.body
+			});
+			onTestFinished(() => wrapper.unmount());
+			await wrapper.find(".k-item-options k-button").trigger("click");
+			expect(wrapper.emitted("select")).toBeUndefined();
+		});
+
 		it("keeps clicks on the select input from the item", async () => {
 			const onClick = vi.fn();
 			const wrapper = mount({ selecting: true });

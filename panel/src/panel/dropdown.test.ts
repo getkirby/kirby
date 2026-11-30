@@ -15,8 +15,7 @@ describe("panel.dropdown", () => {
 				path: null,
 				props: {},
 				query: {},
-				referrer: null,
-				timestamp: null
+				referrer: null
 			};
 
 			expect(dropdown.key()).toStrictEqual("dropdown");

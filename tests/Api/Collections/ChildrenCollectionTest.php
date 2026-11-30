@@ -3,7 +3,9 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\Site;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class ChildrenCollectionTest extends CollectionTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.ChildrenCollection';

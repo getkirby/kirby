@@ -57,7 +57,7 @@
 					<k-dropdown ref="times" align-x="end">
 						<k-timeoptions-input
 							:display="time.display"
-							:value="value"
+							:value="iso.time"
 							@input="onTimesInput"
 						/>
 					</k-dropdown>

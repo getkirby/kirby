@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 use Kirby\Cms\User;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/models/User.php')]
 class UserModelTest extends ModelTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.UserModel';

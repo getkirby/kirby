@@ -560,6 +560,21 @@ class DirTest extends TestCase
 		$this->assertTrue(Dir::remove(static::TMP . '/does-not-exist'));
 	}
 
+	public function testRemoveSymlink(): void
+	{
+		$source = static::TMP . '/source';
+		$link   = static::TMP . '/link';
+
+		Dir::make($source);
+		F::write($source . '/file.txt', 'test');
+		symlink($source, $link);
+
+		// only the link is removed, not its target
+		$this->assertTrue(Dir::remove($link));
+		$this->assertFalse(is_link($link));
+		$this->assertFileExists($source . '/file.txt');
+	}
+
 	public function testRemoveThrowsAfterRetryExhausted(): void
 	{
 		if (posix_getuid() === 0) {

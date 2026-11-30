@@ -193,7 +193,8 @@ class KirbyTag
 		$pos  = strpos($tag, ':');
 		$type = trim(substr($tag, 0, $pos ?: null));
 		$type = strtolower($type);
-		$attr = static::$types[$type]['attr'] ?? [];
+		$name = isset(static::$types[$type]) === true ? $type : (static::$aliases[$type] ?? $type);
+		$attr = static::$types[$name]['attr'] ?? [];
 
 		// the type should be parsed as an attribute, so we add it here
 		// to the list of possible attributes

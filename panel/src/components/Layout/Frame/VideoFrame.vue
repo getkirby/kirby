@@ -1,5 +1,10 @@
 <template>
-	<k-frame v-if="url || resolvedUrl" v-bind="$props">
+	<k-frame
+		v-if="url || resolvedUrl"
+		v-bind="$props"
+		:class="['k-video-frame', $attrs.class]"
+		:style="$attrs.style"
+	>
 		<iframe
 			v-if="url"
 			:src="$helper.embed.video(url, true)"
@@ -61,6 +66,7 @@ export const props = {
  */
 export default {
 	mixins: [props],
+	inheritAttrs: false,
 	data() {
 		return {
 			resolvedUrl: null

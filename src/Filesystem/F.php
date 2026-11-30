@@ -800,7 +800,7 @@ class F
 		$file = rtrim($file, '/');
 		$in   = rtrim($in, '/');
 
-		if (Str::contains($file, $in . '/') === false) {
+		if (str_starts_with($file, $in . '/') === false) {
 			// make the paths relative by stripping what they have
 			// in common and adding `../` tokens at the start
 			$fileParts = explode('/', $file);

@@ -410,14 +410,18 @@ class Dir
 	 */
 	public static function remove(string $dir): bool
 	{
+		// check before resolving the path,
+		// which would point to the link target
+		$link = rtrim($dir, '/\\');
+
+		if (is_link($link) === true) {
+			return F::unlink($link);
+		}
+
 		$dir = realpath($dir);
 
 		if (is_dir($dir) === false) {
 			return true;
-		}
-
-		if (is_link($dir) === true) {
-			return F::unlink($dir);
 		}
 
 		// Attempt an atomic rename before deletion to prevent race conditions

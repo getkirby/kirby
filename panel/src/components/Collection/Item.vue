@@ -169,6 +169,11 @@ export default {
 	},
 	methods: {
 		onClick(event) {
+			// buttons and options only do their own job
+			if (event.target.closest(".k-item-options") !== null) {
+				return;
+			}
+
 			if (this.selecting && this.selectable) {
 				return this.$refs.selector.click();
 			}

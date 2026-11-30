@@ -113,11 +113,7 @@ export default {
 				return false;
 			}
 
-			if (this.pagination.total <= this.pagination.limit) {
-				return false;
-			}
-
-			return true;
+			return this.paginationOptions.total > this.paginationOptions.limit;
 		},
 		resolvedIndex() {
 			return (this.paginationOptions.offset ?? this.index - 1) + 1;

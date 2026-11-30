@@ -733,6 +733,10 @@ class FTest extends TestCase
 
 		$path = F::relativepath('foo/path-extra/file.txt', 'foo/path');
 		$this->assertSame('../path-extra/file.txt', $path);
+
+		// the base only counts at the start of the path
+		$path = F::relativepath('/backup/site/file.txt', '/site');
+		$this->assertSame('../backup/site/file.txt', $path);
 	}
 
 	public function testRemove(): void

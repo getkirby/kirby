@@ -48,20 +48,32 @@ export default {
 			return this.$refs.input.$refs.input.$refs.input;
 		},
 		merge(blocks) {
-			this.update({
-				text: blocks
-					.map((block) => block.content.text)
-					.join("")
-					.replaceAll("</ul><ul>", "")
-			});
+			const html = blocks.map((block) => block.content.text).join("");
+			const dom = new DOMParser().parseFromString(html, "text/html");
+			const [list, ...others] = dom.body.children;
+
+			// the input only holds a single list, so the items
+			// of all blocks move into the list of the first block
+			for (const other of others) {
+				list.append(...other.children);
+			}
+
+			this.update({ text: list?.outerHTML ?? "" });
 		},
 		split() {
 			const contents = this.input().getSplitContent?.();
 
 			if (contents) {
+				// drop the empty items at the cut,
+				// the second list starts counting at 1 again
 				this.$emit("split", [
-					{ text: contents[0].replace(/(<li><p><\/p><\/li><\/ul>)$/, "</ul>") },
-					{ text: contents[1].replace(/^(<ul><li><p><\/p><\/li>)/, "<ul>") }
+					{ text: contents[0].replace(/<li><p><\/p><\/li>(<\/[ou]l>)$/, "$1") },
+					{
+						text: contents[1].replace(
+							/^<([ou]l)[^>]*>(<li><p><\/p><\/li>)?/,
+							"<$1>"
+						)
+					}
 				]);
 			}
 		}

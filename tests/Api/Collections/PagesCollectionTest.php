@@ -4,7 +4,9 @@ namespace Kirby\Api;
 
 use Kirby\Cms\Page;
 use Kirby\Cms\Pages;
+use PHPUnit\Framework\Attributes\CoversFile;
 
+#[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class PagesCollectionTest extends CollectionTestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Api.PagesCollection';

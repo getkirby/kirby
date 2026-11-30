@@ -256,6 +256,9 @@ class StrTest extends TestCase
 		$string = 'fòô_bàř';
 		$this->assertSame('fòôBàř', Str::camel($string));
 
+		$string = 'Öl-fass';
+		$this->assertSame('ölFass', Str::camel($string));
+
 		$this->assertSame('', Str::camel(null));
 	}
 
@@ -614,6 +617,18 @@ class StrTest extends TestCase
 
 		$string = 'kingCobra';
 		$this->assertSame('king-cobra', Str::kebab($string));
+	}
+
+	public function testKebabToCamel(): void
+	{
+		$this->assertSame('FooBar', Str::kebabToCamel('foo-bar'));
+		$this->assertSame('ÖlÄrger', Str::kebabToCamel('öl-ärger'));
+		$this->assertSame('', Str::kebabToCamel(null));
+	}
+
+	public function testKebabToCamelWithInvalidUtf8(): void
+	{
+		$this->assertSame('FooW?rld', Str::kebabToCamel("foo-w\xf6rld"));
 	}
 
 	public function testLabel(): void
@@ -1389,6 +1404,9 @@ class StrTest extends TestCase
 
 		$string = 'fòô_bàř';
 		$this->assertSame('FòôBàř', Str::studly($string));
+
+		$string = 'öl-ärger_über';
+		$this->assertSame('ÖlÄrgerÜber', Str::studly($string));
 	}
 
 	public function testSubstr(): void

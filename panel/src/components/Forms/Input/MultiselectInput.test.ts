@@ -128,6 +128,23 @@ describe("k-multiselect-input", () => {
 	});
 
 	// methods
+	describe("focus()", () => {
+		it("focuses the toggle", () => {
+			const wrapper = mount();
+			const focus = vi.spyOn(
+				wrapper.find<HTMLElement>("k-button").element,
+				"focus"
+			);
+			wrapper.vm.focus();
+			expect(focus).toHaveBeenCalledOnce();
+		});
+
+		it("does nothing once the maximum is reached", () => {
+			const wrapper = mount({ max: 1, value: ["a"] });
+			expect(() => wrapper.vm.focus()).not.toThrow();
+		});
+	});
+
 	describe("open()", () => {
 		it("opens the k-picklist-dropdown at the input", () => {
 			const wrapper = mount();
