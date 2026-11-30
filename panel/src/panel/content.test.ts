@@ -170,6 +170,31 @@ describe("panel.content", () => {
 			});
 		});
 
+		it("keeps the changes of a view opened in the meantime", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const save = content.save({ title: "Draft" });
+			const discard = content.discard();
+
+			// the editor opens another view while the request waits
+			panel.view.props = {
+				...panel.view.props,
+				api: "/pages/other",
+				versions: {
+					latest: { title: "Published" },
+					changes: { title: "Unpublished" }
+				}
+			};
+
+			done();
+			await Promise.all([save, discard]);
+			expect(content.version("changes")).toStrictEqual({
+				title: "Unpublished"
+			});
+		});
+
 		it("emits discard event", async () => {
 			const panel = createPanel();
 			const content = Content(panel);
@@ -454,6 +479,31 @@ describe("panel.content", () => {
 			await content.publish();
 			expect(content.version("latest")).toStrictEqual({
 				title: "Draft"
+			});
+		});
+
+		it("keeps the latest version of a view opened in the meantime", async () => {
+			const panel = createPanel();
+			const content = Content(panel);
+
+			const done = hold(panel);
+			const save = content.save({ title: "Draft" });
+			const publish = content.publish();
+
+			// the editor opens another view while the request waits
+			panel.view.props = {
+				...panel.view.props,
+				api: "/pages/other",
+				versions: {
+					latest: { title: "Published" },
+					changes: { title: "Unpublished" }
+				}
+			};
+
+			done();
+			await Promise.all([save, publish]);
+			expect(content.version("latest")).toStrictEqual({
+				title: "Published"
 			});
 		});
 

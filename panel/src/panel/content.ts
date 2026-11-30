@@ -111,6 +111,10 @@ export default function Content(panel: Panel) {
 				throw new Error("Cannot discard locked changes");
 			}
 
+			// the editor might open another view
+			// while the request waits for its turn
+			env = this.env(env);
+
 			// Cancel any scheduled save requests.
 			// The discard request will throw those
 			// changes away anyway.
@@ -123,7 +127,9 @@ export default function Content(panel: Panel) {
 				await this.request("discard", {}, env);
 
 				// update the props for the current view
-				this.versions().changes = { ...this.version("latest") };
+				if (this.isCurrent(env) === true) {
+					this.versions().changes = { ...this.version("latest") };
+				}
 
 				this.emit("discard", {}, env);
 			} catch (error) {
@@ -277,6 +283,10 @@ export default function Content(panel: Panel) {
 				throw new Error("Cannot publish content from another view");
 			}
 
+			// the editor might open another view
+			// while the request waits for its turn
+			env = this.env(env);
+
 			// Cancel any scheduled save requests.
 			// The publish request will submit the
 			// latest state of the form again.
@@ -293,7 +303,9 @@ export default function Content(panel: Panel) {
 				this.dialog?.close();
 
 				// update the props for the current view
-				this.versions().latest = { ...this.version("changes") };
+				if (this.isCurrent(env) === true) {
+					this.versions().latest = { ...this.version("changes") };
+				}
 
 				this.emit("publish", { values }, env);
 			} catch (error) {
