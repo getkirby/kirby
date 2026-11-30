@@ -413,6 +413,24 @@ class DirTest extends TestCase
 		$this->assertSame($expected, $files);
 	}
 
+	public function testReadVanished(): void
+	{
+		Dir::make($dir = static::TMP . '/vanished');
+
+		// another process removes the directory
+		// right after it was found
+		FileTest::$mocks['scandir'] = function (string $dir): array|false {
+			rmdir($dir);
+			return \scandir($dir);
+		};
+
+		try {
+			$this->assertSame([], Dir::read($dir));
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
+
 	public function testRealpath(): void
 	{
 		$path = Dir::realpath(__DIR__ . '/../Filesystem');

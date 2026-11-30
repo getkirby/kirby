@@ -361,7 +361,15 @@ class Dir
 		$ignore   = [...$ignore, '.', '..'];
 
 		// scan for all files and dirs
-		$result = array_values(array_diff(scandir($dir), $ignore));
+		$items = Helpers::handleErrors(
+			fn (): array|false => scandir($dir),
+			// if another process removed the dir after the check above,
+			fn (int $errno, string $errstr): bool => str_contains($errstr, 'No such file'),
+			// it has no items
+			[]
+		);
+
+		$result = array_values(array_diff($items, $ignore));
 
 		// add absolute paths
 		if ($absolute === true) {
