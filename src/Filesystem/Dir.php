@@ -288,9 +288,10 @@ class Dir
 
 		foreach ($items as $item) {
 			$root = $dir . '/' . $item;
-			$time = match (is_file($root)) {
-				true  => filemtime($root),
-				false => static::modified($root)
+			$time = match (is_dir($root)) {
+				true  => static::modified($root),
+				// `false` for an entry that another process removed after `read()`
+				false => @filemtime($root)
 			};
 
 			if ($time > $modified) {

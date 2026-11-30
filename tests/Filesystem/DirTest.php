@@ -314,6 +314,22 @@ class DirTest extends TestCase
 		$this->assertIsInt(Dir::modified(static::TMP));
 	}
 
+	public function testModifiedVanishedEntry(): void
+	{
+		Dir::make(static::TMP);
+		touch(static::TMP . '/a.txt', $time = time() + 60);
+
+		// another process removes an entry
+		// right after it was listed
+		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+
+		try {
+			$this->assertSame($time, Dir::modified(static::TMP));
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
+
 	public function testMove(): void
 	{
 		Dir::make(static::TMP . '/1');
