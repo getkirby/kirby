@@ -768,4 +768,20 @@ class DirTest extends TestCase
 
 		$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
 	}
+
+	public function testWasModifiedAfterVanishedEntry(): void
+	{
+		Dir::make(static::TMP);
+		touch(static::TMP, $time = time());
+
+		// another process removes an entry
+		// right after it was listed
+		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+
+		try {
+			$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
 }

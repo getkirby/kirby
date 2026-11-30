@@ -580,7 +580,8 @@ class Dir
 		foreach ($content as $item) {
 			$subdir = $dir . '/' . $item;
 
-			if (filemtime($subdir) > $time) {
+			// `false` for an entry that another process removed after `read()`
+			if (@filemtime($subdir) > $time) {
 				return true;
 			}
 
