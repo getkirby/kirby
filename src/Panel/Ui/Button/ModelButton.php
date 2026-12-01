@@ -28,14 +28,14 @@ class ModelButton extends Button
 		parent::__construct(...$attrs);
 	}
 
-	public function dialog(): string|null
+	public function dialog(): array|string|null
 	{
-		return $this->stringTemplate($this->dialog);
+		return $this->modal($this->dialog);
 	}
 
-	public function drawer(): string|null
+	public function drawer(): array|string|null
 	{
-		return $this->stringTemplate($this->drawer);
+		return $this->modal($this->drawer);
 	}
 
 	public function icon(): string|null
@@ -52,6 +52,23 @@ class ModelButton extends Button
 		}
 
 		return $link;
+	}
+
+	/**
+	 * Resolves the string template of a dialog or drawer,
+	 * which can be a URL or an options array with a URL
+	 */
+	protected function modal(array|string|null $modal): array|string|null
+	{
+		if (is_array($modal) === false) {
+			return $this->stringTemplate($modal);
+		}
+
+		if (isset($modal['url']) === true) {
+			$modal['url'] = $this->stringTemplate($modal['url']);
+		}
+
+		return $modal;
 	}
 
 	public function model(): ModelWithContent|null
