@@ -524,7 +524,10 @@ trait FileActions
 		bool $validate = false
 	): static {
 		// delete all public media versions when focus field gets changed
-		if (($input['focus'] ?? null) !== $this->focus()->value()) {
+		if (
+			array_key_exists('focus', $input ?? []) === true &&
+			$input['focus'] !== $this->focus()->value()
+		) {
 			$this->unpublish(true);
 		}
 

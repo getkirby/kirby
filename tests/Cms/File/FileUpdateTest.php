@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(File::class)]
@@ -65,6 +66,28 @@ class FileUpdateTest extends ModelTestCase
 		$file->update($input);
 
 		$this->assertSame(2, $calls);
+	}
+
+	public function testUpdateUnpublishesMediaOnlyIfFocusChanged(): void
+	{
+		$file = new File([
+			'filename' => 'test.jpg',
+			'parent'   => $this->app->site()
+		]);
+
+		$file  = $file->update(['focus' => '52.8% 32.6%']);
+		$media = $file->parent()->mediaRoot() . '/' . $file->mediaToken() . '-1234';
+
+		Dir::make($media);
+
+		$file = $file->update(['caption' => 'Test']);
+		$this->assertDirectoryExists($media);
+
+		$file = $file->update(['focus' => '52.8% 32.6%']);
+		$this->assertDirectoryExists($media);
+
+		$file->update(['focus' => '10% 20%']);
+		$this->assertDirectoryDoesNotExist($media);
 	}
 
 	public function testUpdateWithNullValue(): void
