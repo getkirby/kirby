@@ -294,13 +294,12 @@ export default function Modal<T extends ModalState>(
 				return this.emit("success", success);
 			}
 
+			if (typeof success === "string") {
+				success = { message: success };
+			}
+
 			// close the modal
 			this.close();
-
-			if (typeof success === "string") {
-				panel.notification.success(success);
-				return;
-			}
 
 			// dialogs and drawers reload the view unless redirected
 			panel.act({
