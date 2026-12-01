@@ -610,6 +610,17 @@ class UriTest extends TestCase
 		$this->assertSame('https', $url->scheme());
 	}
 
+	public function testValidSchemeInUppercase(): void
+	{
+		$url = new Uri();
+		$url->setScheme('HTTPS');
+		$this->assertSame('https', $url->scheme());
+
+		$url = new Uri('HTTPS://getkirby.com/docs');
+		$this->assertTrue($url->https());
+		$this->assertSame('https://getkirby.com/docs', $url->toString());
+	}
+
 	public function testValidUsername(): void
 	{
 		$url = new Uri(['username' => 'testuser']);
