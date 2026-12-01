@@ -1,19 +1,23 @@
 <template>
-	<div :class="['k-field k-info-field', $attrs.class]" :style="$attrs.style">
-		<k-headline v-if="label">{{ label }}</k-headline>
+	<k-field
+		:class="['k-info-field', $attrs.class]"
+		:help="help"
+		:name="name"
+		:style="$attrs.style"
+		:type="type"
+	>
+		<template #header>
+			<k-headline v-if="label">{{ label }}</k-headline>
+		</template>
 
 		<k-box :icon="icon" :theme="theme">
 			<k-text :text="text" />
 		</k-box>
-
-		<footer v-if="help" class="k-field-footer">
-			<k-text class="k-help k-field-help" :text="help" />
-		</footer>
-	</div>
+	</k-field>
 </template>
 
 <script>
-import { help, label } from "@/mixins/props.js";
+import { help, label, name, type } from "@/mixins/props.js";
 
 /**
  * @example
@@ -23,7 +27,7 @@ import { help, label } from "@/mixins/props.js";
  * @license   https://getkirby.com/license
  */
 export default {
-	mixins: [help, label],
+	mixins: [help, label, name, type],
 	inheritAttrs: false,
 	props: {
 		/**
