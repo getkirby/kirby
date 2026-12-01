@@ -132,8 +132,8 @@ class Normalizer
 				continue;
 			}
 
-			// fallback to default props when true is passed
-			if ($section === true) {
+			// fallback to default props when true or null is passed
+			if ($section === true || $section === null) {
 				$section = [];
 			}
 
@@ -436,7 +436,7 @@ class Normalizer
 			}
 
 			// inject all tab extensions
-			$props = Blueprint::extend($props);
+			$props = Blueprint::extend($props ?? []);
 			$props = $this->convertSectionsToFields($props);
 			$props = $this->convertFieldsToColumns($props);
 
