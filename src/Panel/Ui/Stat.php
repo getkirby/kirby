@@ -14,6 +14,7 @@ use Kirby\Http\Url;
  */
 class Stat extends Component
 {
+	use HasModals;
 	use HasStringTemplate;
 
 	public function __construct(
@@ -30,14 +31,14 @@ class Stat extends Component
 	) {
 	}
 
-	public function dialog(): string|null
+	public function dialog(): array|string|null
 	{
-		return $this->stringTemplate($this->dialog, safe: false);
+		return $this->modal($this->dialog, safe: false);
 	}
 
-	public function drawer(): string|null
+	public function drawer(): array|string|null
 	{
-		return $this->stringTemplate($this->drawer, safe: false);
+		return $this->modal($this->drawer, safe: false);
 	}
 
 	public static function from(
