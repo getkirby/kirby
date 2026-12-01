@@ -14,6 +14,7 @@ use Kirby\Http\Url;
  */
 class Stat extends Component
 {
+	use HasModals;
 	use HasStringTemplate;
 
 	public function __construct(
@@ -32,12 +33,12 @@ class Stat extends Component
 
 	public function dialog(): array|string|null
 	{
-		return $this->modal($this->dialog);
+		return $this->modal($this->dialog, safe: false);
 	}
 
 	public function drawer(): array|string|null
 	{
-		return $this->modal($this->drawer);
+		return $this->modal($this->drawer, safe: false);
 	}
 
 	public static function from(
@@ -85,23 +86,6 @@ class Stat extends Component
 		}
 
 		return $link;
-	}
-
-	/**
-	 * Resolves the string template of a dialog or drawer,
-	 * which can be a URL or an options array with a URL
-	 */
-	protected function modal(array|string|null $modal): array|string|null
-	{
-		if (is_array($modal) === false) {
-			return $this->stringTemplate($modal, safe: false);
-		}
-
-		if (isset($modal['url']) === true) {
-			$modal['url'] = $this->stringTemplate($modal['url'], safe: false);
-		}
-
-		return $modal;
 	}
 
 	/**

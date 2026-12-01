@@ -6,6 +6,7 @@ use Kirby\Cms\HasStringTemplate;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Http\Url;
 use Kirby\Panel\Ui\Button;
+use Kirby\Panel\Ui\HasModals;
 
 /**
  * UI button that belongs to a model
@@ -19,6 +20,7 @@ use Kirby\Panel\Ui\Button;
  */
 class ModelButton extends Button
 {
+	use HasModals;
 	use HasStringTemplate;
 
 	public function __construct(
@@ -52,23 +54,6 @@ class ModelButton extends Button
 		}
 
 		return $link;
-	}
-
-	/**
-	 * Resolves the string template of a dialog or drawer,
-	 * which can be a URL or an options array with a URL
-	 */
-	protected function modal(array|string|null $modal): array|string|null
-	{
-		if (is_array($modal) === false) {
-			return $this->stringTemplate($modal);
-		}
-
-		if (isset($modal['url']) === true) {
-			$modal['url'] = $this->stringTemplate($modal['url']);
-		}
-
-		return $modal;
 	}
 
 	public function model(): ModelWithContent|null
