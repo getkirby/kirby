@@ -24,6 +24,16 @@ class SnippetTest extends TestCase
 		$snippet->close();
 	}
 
+	public function testEndslotWithoutOpenSlot(): void
+	{
+		$snippet = new Snippet('test.php');
+
+		$this->expectException(LogicException::class);
+		$this->expectExceptionMessage('There is no open slot to close');
+
+		$snippet->endslot();
+	}
+
 	public function testFactory(): void
 	{
 		// all output must be captured
