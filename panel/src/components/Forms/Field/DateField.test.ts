@@ -15,7 +15,17 @@ const Dropdown = {
 };
 const Input = {
 	name: "k-input",
-	props: ["disabled", "display", "icon", "required", "step", "type", "value"],
+	props: [
+		"disabled",
+		"display",
+		"icon",
+		"max",
+		"min",
+		"required",
+		"step",
+		"type",
+		"value"
+	],
 	emits: ["input", "submit"],
 	methods: { focus: vi.fn() },
 	template: `<div :class="'input-' + type"><slot name="icon" /></div>`
@@ -93,6 +103,54 @@ describe("k-date-field", () => {
 			expect(wrapper.find(".input-date k-button").attributes("icon")).toBe(
 				"calendar"
 			);
+		});
+	});
+
+	describe("max prop", () => {
+		it("passes its time to the time input on its day", () => {
+			const wrapper = mount({
+				max: "2024-09-19 18:00:00",
+				value: "2024-09-19 15:00:00"
+			});
+			expect(inputs(wrapper)[0].props("max")).toBe("2024-09-19 18:00:00");
+			expect(inputs(wrapper)[1].props("max")).toBe("18:00:00");
+		});
+
+		it("passes no time to the time input on another day", () => {
+			const wrapper = mount({
+				max: "2024-09-30 18:00:00",
+				value: "2024-09-20 15:00:00"
+			});
+			expect(inputs(wrapper)[1].props("max")).toBeUndefined();
+		});
+	});
+
+	describe("min prop", () => {
+		it("passes its time to the time input on its day", () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-19 15:00:00"
+			});
+			expect(inputs(wrapper)[0].props("min")).toBe("2024-09-19 14:16:10");
+			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
+		});
+
+		it("passes no time to the time input on another day", () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-20 15:00:00"
+			});
+			expect(inputs(wrapper)[1].props("min")).toBeUndefined();
+		});
+
+		it("passes its time once the date moves onto its day", async () => {
+			const wrapper = mount({
+				min: "2024-09-19 14:16:10",
+				value: "2024-09-20 15:00:00"
+			});
+			inputs(wrapper)[0].vm.$emit("input", "2024-09-19");
+			await wrapper.vm.$nextTick();
+			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
 		});
 	});
 
@@ -243,6 +301,28 @@ describe("k-date-field", () => {
 			wrapper.vm.onTimesInput("09:30:00");
 			expect(Dropdown.methods.close).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("input")).toStrictEqual([["2022-03-04 09:30:00"]]);
+		});
+	});
+
+	describe("timeBoundary()", () => {
+		it("returns the time of a boundary on the same day", () => {
+			const wrapper = mount({ value: "2024-09-19 15:00:00" });
+			expect(wrapper.vm.timeBoundary("2024-09-19 14:16:10")).toBe("14:16:10");
+		});
+
+		it("returns nothing for a boundary on another day", () => {
+			const wrapper = mount({ value: "2024-09-20 15:00:00" });
+			expect(wrapper.vm.timeBoundary("2024-09-19 14:16:10")).toBeUndefined();
+		});
+
+		it("returns nothing without a date", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.timeBoundary("2024-09-19 14:16:10")).toBeUndefined();
+		});
+
+		it("returns nothing without a boundary", () => {
+			const wrapper = mount({ value: "2024-09-19 15:00:00" });
+			expect(wrapper.vm.timeBoundary(undefined)).toBeUndefined();
 		});
 	});
 
