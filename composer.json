@@ -46,7 +46,7 @@
 		"laminas/laminas-escaper": "^2.19.0",
 		"lbuchs/webauthn": "^2.2",
 		"michelf/php-smartypants": "^1.8.1",
-		"phpmailer/phpmailer": "^7.2.0",
+		"phpmailer/phpmailer": "^7.3.0",
 		"symfony/polyfill-intl-idn": "^1.43.0",
 		"symfony/polyfill-mbstring": "^1.43.3",
 		"symfony/yaml": "^7.4.25"
