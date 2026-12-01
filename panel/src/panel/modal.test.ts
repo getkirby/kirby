@@ -107,6 +107,56 @@ describe("panel.modal", () => {
 		});
 	});
 
+	describe("focus()", () => {
+		it("should focus the first input of the topmost modal", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal">
+					<form class="k-test"><input name="previous"></form>
+					<form class="k-test"><input name="current"></form>
+				</div>
+			`;
+
+			modal.focus();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"current"
+			);
+		});
+
+		it("should focus the given input", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal">
+					<form class="k-test"><input name="a"><input name="b"></form>
+				</div>
+			`;
+
+			modal.focus("b");
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual("b");
+		});
+
+		it("should fall back to the portal without a modal form", () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+
+			document.body.innerHTML = `
+				<div class="k-test-portal"><input name="custom"></div>
+			`;
+
+			modal.focus();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"custom"
+			);
+		});
+	});
+
 	describe("goTo()", () => {
 		it("should do nothing for an unknown id", async () => {
 			const panel = Panel.create(app);
@@ -389,6 +439,26 @@ describe("panel.modal", () => {
 
 			expect(panel.notification.message).toStrictEqual("Well done");
 			expect(panel.notification.theme).toStrictEqual("positive");
+		});
+
+		it("should reload the view and emit success for string success", async () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+			const act = vi.spyOn(panel, "act").mockResolvedValue(undefined);
+			const emitted: unknown[] = [];
+
+			panel.events.on("success", (success: unknown) => {
+				emitted.push(success);
+			});
+
+			modal.success("Well done");
+
+			expect(act).toHaveBeenCalledWith({
+				message: "Well done",
+				redirect: undefined,
+				reload: true
+			});
+			expect(emitted).toStrictEqual([{ message: "Well done" }]);
 		});
 
 		it("should skip panel success event when emit is false", async () => {

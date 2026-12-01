@@ -496,7 +496,16 @@ class Query
 					// copy over the bindings from the nested query
 					$this->bindings = [...$this->bindings, ...$query->bindings];
 
-					$result = '(' . $query->where . ')';
+					// Psalm doesn't see that the callback can set the clause
+					/** @var string|null $where */
+					$where = $query->where;
+
+					// a callback without conditions adds no empty group
+					if ($where === null || $where === '') {
+						return $current;
+					}
+
+					$result = '(' . $where . ')';
 				}
 
 				break;

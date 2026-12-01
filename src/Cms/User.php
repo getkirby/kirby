@@ -27,7 +27,7 @@ use SensitiveParameter;
  * @license   https://getkirby.com/license
  *
  * @use HasSiblings<Users>
- * @method UserUuid uuid()
+ * @method UserUuid|null uuid()
  */
 class User extends ModelWithContent
 {
@@ -161,13 +161,27 @@ class User extends ModelWithContent
 				'users/' . $this->role(),
 				'users/default'
 			);
-		} catch (Exception) {
+		} catch (Exception $e) {
+			UserBlueprint::throwUnlessMissing($e);
+
 			return $this->blueprint ??= new UserBlueprint([
 				'model' => $this,
 				'name'  => 'default',
 				'title' => 'Default',
 			]);
 		}
+	}
+
+	/**
+	 * Creates a new instance with the same initial properties,
+	 * but lets it read the credentials again from disk
+	 */
+	#[BlockCollectionAccess]
+	public function clone(array $props = []): static
+	{
+		$props['credentials'] ??= null;
+
+		return parent::clone($props);
 	}
 
 	/**

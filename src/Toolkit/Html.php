@@ -2,6 +2,7 @@
 
 namespace Kirby\Toolkit;
 
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
 use Kirby\Http\Uri;
 use Kirby\Http\Url;
@@ -530,8 +531,12 @@ class Html extends Xml
 		array $attr = []
 	): string|null {
 		// YouTube or Vimeo video
-		$embed   = static::youtube($url, $options['youtube'] ?? [], $attr);
-		$embed ??= static::vimeo($url, $options['vimeo'] ?? [], $attr);
+		try {
+			$embed   = static::youtube($url, $options['youtube'] ?? [], $attr);
+			$embed ??= static::vimeo($url, $options['vimeo'] ?? [], $attr);
+		} catch (InvalidArgumentException) {
+			$embed = null;
+		}
 
 		if ($embed !== null) {
 			return $embed;

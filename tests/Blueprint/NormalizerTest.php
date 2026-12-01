@@ -904,6 +904,17 @@ class NormalizerTest extends TestCase
 		);
 	}
 
+	public function testSectionsWithNull(): void
+	{
+		$normalizer = $this->normalizer([
+			'sections' => [
+				'pages' => null
+			]
+		]);
+
+		$this->assertSame('pagelist', $normalizer->fields()->toArray()['pages']['type']);
+	}
+
 	public function testSectionsWithoutFields(): void
 	{
 		$normalizer = $this->normalizer([
@@ -1046,5 +1057,19 @@ class NormalizerTest extends TestCase
 		]);
 
 		$this->assertSame('My content', $normalizer->tabs()['content']['label']);
+	}
+
+	public function testTabsWithNull(): void
+	{
+		$normalizer = $this->normalizer([
+			'tabs' => [
+				'content' => null
+			]
+		]);
+
+		$tab = $normalizer->tabs()['content'];
+
+		$this->assertSame('content', $tab['name']);
+		$this->assertSame([], $tab['columns']);
 	}
 }

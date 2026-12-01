@@ -1179,6 +1179,25 @@ class AppTest extends TestCase
 		$this->assertSame('ss', Str::$language['ß']);
 	}
 
+	public function testSlugsOptionWithoutLanguage(): void
+	{
+		Str::$language = [];
+
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'options' => [
+				'slugs' => [
+					'maxlength' => 100
+				]
+			]
+		]);
+
+		$this->assertSame(100, $app->option('slugs.maxlength'));
+		$this->assertSame([], Str::$language);
+	}
+
 	public static function urlProvider(): array
 	{
 		return [

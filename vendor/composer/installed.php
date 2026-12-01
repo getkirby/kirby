@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
         'name' => 'getkirby/cms',
-        'pretty_version' => '6.0.0',
-        'version' => '6.0.0.0',
+        'pretty_version' => '6.0.1',
+        'version' => '6.0.1.0',
         'reference' => null,
         'type' => 'kirby-cms',
         'install_path' => __DIR__ . '/../../',
@@ -65,8 +65,8 @@
             'dev_requirement' => false,
         ),
         'getkirby/cms' => array(
-            'pretty_version' => '6.0.0',
-            'version' => '6.0.0.0',
+            'pretty_version' => '6.0.1',
+            'version' => '6.0.1.0',
             'reference' => null,
             'type' => 'kirby-cms',
             'install_path' => __DIR__ . '/../../',
@@ -125,9 +125,9 @@
             'dev_requirement' => false,
         ),
         'phpmailer/phpmailer' => array(
-            'pretty_version' => 'v7.2.0',
-            'version' => '7.2.0.0',
-            'reference' => 'f5eb50148734d03bbbb81825c722c1889636d51a',
+            'pretty_version' => 'v7.3.0',
+            'version' => '7.3.0.0',
+            'reference' => 'd99b27ac13b658d8e3639b112f9153d57a57a552',
             'type' => 'library',
             'install_path' => __DIR__ . '/../phpmailer/phpmailer',
             'aliases' => array(),
@@ -188,9 +188,9 @@
             'dev_requirement' => false,
         ),
         'symfony/yaml' => array(
-            'pretty_version' => 'v7.4.23',
-            'version' => '7.4.23.0',
-            'reference' => '1e601207ffe627a2e621faa9d661f1d32dcf1cec',
+            'pretty_version' => 'v7.4.25',
+            'version' => '7.4.25.0',
+            'reference' => '539dd469c25466d7225d6cadac1795201c9cf454',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/yaml',
             'aliases' => array(),

@@ -127,6 +127,27 @@ describe("k-draggable", () => {
 		});
 	});
 
+	// lifecycle
+	describe("beforeUnmount hook", () => {
+		it("destroys Sortable", async () => {
+			const wrapper = mount();
+			const instance = await sortable(wrapper);
+			const destroy = vi.spyOn(instance as never, "destroy");
+			wrapper.unmount();
+			expect(destroy).toHaveBeenCalledOnce();
+			expect(wrapper.vm.sortable).toBeNull();
+		});
+
+		it("creates no Sortable for a list that is gone", async () => {
+			// once loaded, Sortable reaches the next list within a tick
+			await sortable(mount());
+			const wrapper = mount();
+			wrapper.unmount();
+			await new Promise((resolve) => setTimeout(resolve));
+			expect(wrapper.vm.sortable).toBeNull();
+		});
+	});
+
 	// methods
 	describe("getInstance()", () => {
 		it("finds the draggable of an element", () => {
@@ -204,12 +225,16 @@ describe("k-draggable", () => {
 			const list = ["a", "b"];
 			const wrapper = mount({ list });
 			const instance = await sortable(wrapper);
+			const item = source.element.children[1];
+			wrapper.element.insertBefore(item, wrapper.element.children[1]);
 			instance.options.onAdd?.({
 				from: source.element,
+				item,
 				newIndex: 1,
 				oldIndex: 1
 			} as never);
 			expect(list).toStrictEqual(["a", "y", "b"]);
+			expect(item.isConnected).toBe(false);
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ added: { element: "y", newIndex: 1 } }]
 			]);

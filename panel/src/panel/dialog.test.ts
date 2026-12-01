@@ -1,6 +1,30 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { h, nextTick } from "vue";
 import Dialog from "./dialog";
 import Panel from "./panel";
+
+/**
+ * Renders the current dialog into its
+ * portal, like k-state-dialog does
+ */
+function portal(dialog: ReturnType<typeof Dialog>) {
+	const wrapper = mount(
+		{
+			render: () =>
+				h("div", { class: "k-dialog-portal" }, [
+					dialog.component
+						? h("form", { class: "k-dialog", key: dialog.id ?? undefined }, [
+								h("input", { name: dialog.component })
+							])
+						: null
+				])
+		},
+		{ attachTo: document.body }
+	);
+
+	onTestFinished(() => wrapper.unmount());
+}
 
 /**
  * Renders the markup of an open modal in its portal
@@ -86,6 +110,37 @@ describe("panel.dialog", () => {
 			await dialog.open({ component: "k-second-dialog" });
 
 			expect(dialog.history.milestones).toHaveLength(2);
+		});
+
+		it("should focus a dialog that opens over another one", async () => {
+			const panel = Panel.create(app);
+			const dialog = Dialog(panel);
+			portal(dialog);
+
+			await dialog.open({ component: "k-first-dialog" });
+			await dialog.open({ component: "k-second-dialog" });
+			await nextTick();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"k-second-dialog"
+			);
+		});
+
+		it("should focus the previous dialog after closing the nested one", async () => {
+			const panel = Panel.create(app);
+			const dialog = Dialog(panel);
+			portal(dialog);
+
+			await dialog.open({ component: "k-first-dialog" });
+			await dialog.open({ component: "k-second-dialog" });
+			await dialog.close();
+
+			// close() reopens the previous one without awaiting it
+			await flushPromises();
+
+			expect(document.activeElement?.getAttribute("name")).toStrictEqual(
+				"k-first-dialog"
+			);
 		});
 
 		it("should replace the current history entry when replace is true", async () => {

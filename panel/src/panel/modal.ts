@@ -21,6 +21,18 @@ type ModalSubmitResponse = PanelResponseActions & {
 };
 
 /**
+ * Returns the form of the topmost modal, the last one in
+ * the portal (previous drawers stay in it, but hidden)
+ */
+function current(key: string): HTMLFormElement | undefined {
+	const forms = document.querySelectorAll<HTMLFormElement>(
+		`.k-${key}-portal form.k-${key}`
+	);
+
+	return forms[forms.length - 1];
+}
+
+/**
  * Additional default values for modals
  */
 export function defaults(): ModalState {
@@ -38,11 +50,7 @@ export function defaults(): ModalState {
  * submitted directly.
  */
 export function save(panel: Panel, key: "dialog" | "drawer"): void {
-	const forms = document.querySelectorAll<HTMLFormElement>(
-		`.k-${key}-portal form.k-${key}`
-	);
-	// the last form belongs to the topmost modal
-	const form = forms[forms.length - 1];
+	const form = current(key);
 
 	if (form === undefined) {
 		panel[key].submit();
@@ -128,11 +136,11 @@ export default function Modal<T extends ModalState>(
 
 		/**
 		 * Set the focus to the first focusable input
-		 * or button in the modal. The input can also
-		 * be set manually.
+		 * or button in the topmost modal. The input
+		 * can also be set manually.
 		 */
 		focus(input?: string): void {
-			focus(`.k-${this.key()}-portal`, input);
+			focus(current(this.key()) ?? `.k-${this.key()}-portal`, input);
 		},
 
 		goTo(id: string): void {
@@ -286,13 +294,12 @@ export default function Modal<T extends ModalState>(
 				return this.emit("success", success);
 			}
 
+			if (typeof success === "string") {
+				success = { message: success };
+			}
+
 			// close the modal
 			this.close();
-
-			if (typeof success === "string") {
-				panel.notification.success(success);
-				return;
-			}
 
 			// dialogs and drawers reload the view unless redirected
 			panel.act({

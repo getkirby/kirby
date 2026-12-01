@@ -15,8 +15,8 @@
 			<k-input
 				ref="language"
 				:disabled="disabled"
-				:empty="false"
 				:options="languages"
+				:required="true"
 				:value="content.language"
 				icon="code"
 				type="select"

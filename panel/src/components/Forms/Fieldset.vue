@@ -81,18 +81,14 @@ export default {
 		 * @param  {string} [name] field name to focus
 		 */
 		focus(name) {
-			if (name) {
-				if (
-					this.hasField(name) &&
-					typeof this.$refs[name][0].focus === "function"
-				) {
-					this.$refs[name][0].focus();
-				}
-				return;
-			}
+			name ??= Object.keys(this.$refs)[0];
 
-			const key = Object.keys(this.$refs)[0];
-			this.focus(key);
+			if (
+				this.hasField(name) &&
+				typeof this.$refs[name][0].focus === "function"
+			) {
+				this.$refs[name][0].focus();
+			}
 		},
 		/**
 		 * Check if a particular field type exists

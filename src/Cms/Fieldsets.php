@@ -64,7 +64,7 @@ class Fieldsets extends Items
 				continue;
 			}
 
-			if ($fieldset === true) {
+			if ($fieldset === true || $fieldset === null) {
 				$fieldset = 'blocks/' . $type;
 			}
 

@@ -204,5 +204,6 @@ body {
 	padding-inline: var(--spacing-2);
 	border-radius: var(--rounded);
 	background: light-dark(var(--color-white), var(--color-black));
+	color: var(--color-text);
 	box-shadow: var(--shadow);
 }

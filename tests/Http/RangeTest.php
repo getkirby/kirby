@@ -105,6 +105,25 @@ class RangeTest extends TestCase
 		$this->assertFalse($result);
 	}
 
+	public function testResponseWithHeaders(): void
+	{
+		$file     = static::FIXTURES . '/download.json';
+		$size     = filesize($file);
+		$response = Range::response($file, 'bytes=0-5', [
+			'headers' => [
+				'Cache-Control'  => 'max-age=60',
+				'Content-Length' => 999
+			]
+		]);
+
+		$this->assertSame(206, $response->code());
+		$this->assertSame('max-age=60', $response->header('Cache-Control'));
+		$this->assertSame('bytes', $response->header('Accept-Ranges'));
+		$this->assertSame('bytes 0-5/' . $size, $response->header('Content-Range'));
+		$this->assertSame(6, (int)$response->header('Content-Length'));
+		$this->assertSame('{"foo"', $response->body());
+	}
+
 	public function testResponseWithInvalidMimeType(): void
 	{
 		$file     = static::FIXTURES . '/download.xyz';

@@ -112,9 +112,20 @@ export default {
 		this.disableFooter();
 		this.create();
 	},
+	beforeUnmount() {
+		// Sortable keeps every list it was created for
+		// and checks all of them during each drag
+		this.sortable?.destroy();
+		this.sortable = null;
+	},
 	methods: {
 		async create() {
 			const Sortable = (await import("sortablejs")).default;
+
+			// the list might be gone by the time Sortable has loaded
+			if (this.$.isUnmounted === true) {
+				return;
+			}
 
 			this.sortable = Sortable.create(this.$el, {
 				...this.dragOptions,
@@ -135,6 +146,7 @@ export default {
 				// e.g. unsortable items, but still are part of `list`)
 				onAdd: (evt) => {
 					if (this.list) {
+						evt.item.remove();
 						const source = this.getInstance(evt.from);
 						const oldIndex = evt.oldIndex;
 						const newIndex = evt.newIndex;

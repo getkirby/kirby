@@ -68,7 +68,12 @@ export const props = {
  */
 export default {
 	mixins: [Input, props],
-	emits: ["input"]
+	emits: ["input"],
+	methods: {
+		focus() {
+			this.$refs.toggle?.focus();
+		}
+	}
 };
 </script>
 
