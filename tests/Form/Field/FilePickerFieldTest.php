@@ -307,6 +307,32 @@ class FilePickerFieldTest extends TestCase
 		);
 	}
 
+	public function testDialogsWithQueryAndParent(): void
+	{
+		$this->app = $this->app->clone([
+			'site' => [
+				'files' => [
+					['filename' => 'logo.jpg']
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$field = $this->field('filepicker', [
+			'model'  => $this->model(),
+			'parent' => 'site',
+			'query'  => 'page.files'
+		]);
+
+		$dialog = $field->dialogs()['picker']();
+
+		$this->assertSame(
+			['a.jpg', 'b.jpg', 'c.jpg'],
+			array_column($dialog->items(), 'filename')
+		);
+	}
+
 	public function testEmpty(): void
 	{
 		$field = $this->field('filepicker', ['empty' => 'Test']);
