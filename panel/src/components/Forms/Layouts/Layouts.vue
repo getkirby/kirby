@@ -174,7 +174,7 @@ export default {
 		 * @returns {Promise<void>}
 		 */
 		async onChange(columns, layoutIndex, payload) {
-			if (layoutIndex === this.layouts[payload.layoutIndex]) {
+			if (columns.toString() === this.layouts[layoutIndex]?.toString()) {
 				return;
 			}
 
