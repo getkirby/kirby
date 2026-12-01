@@ -578,6 +578,7 @@ return array(
     'Kirby\\Panel\\Ui\\FilePreview\\ImageFilePreview' => $baseDir . '/src/Panel/Ui/FilePreview/ImageFilePreview.php',
     'Kirby\\Panel\\Ui\\FilePreview\\PdfFilePreview' => $baseDir . '/src/Panel/Ui/FilePreview/PdfFilePreview.php',
     'Kirby\\Panel\\Ui\\FilePreview\\VideoFilePreview' => $baseDir . '/src/Panel/Ui/FilePreview/VideoFilePreview.php',
+    'Kirby\\Panel\\Ui\\HasModals' => $baseDir . '/src/Panel/Ui/HasModals.php',
     'Kirby\\Panel\\Ui\\Item' => $baseDir . '/src/Panel/Ui/Item.php',
     'Kirby\\Panel\\Ui\\Item\\FileItem' => $baseDir . '/src/Panel/Ui/Item/FileItem.php',
     'Kirby\\Panel\\Ui\\Item\\LanguageItem' => $baseDir . '/src/Panel/Ui/Item/LanguageItem.php',
