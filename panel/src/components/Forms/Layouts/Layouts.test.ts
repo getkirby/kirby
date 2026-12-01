@@ -430,6 +430,18 @@ describe("k-layouts", () => {
 			]);
 		});
 
+		it("keeps the row if its own layout is picked", async () => {
+			const wrapper = mount();
+			await change(wrapper, ["1/2", "1/2"], 1);
+
+			const row = wrapper.vm.rows[1] as Layout;
+			expect(lastInput(wrapper)).toBeUndefined();
+			expect(row.columns.map((column) => ids(column.blocks))).toStrictEqual([
+				[],
+				["y"]
+			]);
+		});
+
 		it("switches a layout without blocks", async () => {
 			const value = [{ attrs: {}, columns: [column("c1", "1/1")], id: "c" }];
 			const wrapper = mount({ value });
