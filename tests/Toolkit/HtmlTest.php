@@ -837,6 +837,19 @@ class HtmlTest extends TestCase
 		$this->assertNull($html);
 	}
 
+	public function testVideoFileWithUnsupportedScheme(): void
+	{
+		$html = Html::video('HTTPS://getkirby.com/myvideo.mp4');
+		$expected = '<video><source src="HTTPS://getkirby.com/myvideo.mp4" type="video/mp4"></video>';
+		$this->assertSame($expected, $html);
+
+		$html = Html::video('rtmp://getkirby.com/myvideo.mp4');
+		$expected = '<video><source src="rtmp://getkirby.com/myvideo.mp4" type="video/mp4"></video>';
+		$this->assertSame($expected, $html);
+
+		$this->assertNull(Html::video('mailto:mail@getkirby.com'));
+	}
+
 	public function testVimeoInvalidUrl(): void
 	{
 		$this->assertNull(Html::vimeo('https://getkirby.com'));
