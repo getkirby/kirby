@@ -8,7 +8,13 @@ describe("RegExp.escape()", () => {
 			"a\\*b\\+c\\?d\\|e\\(f\\)g\\[h\\]i\\{j\\}k"
 		);
 		expect(RegExp.escape("^$\\.*+?()[]{}|-")).toBe(
-			"\\^\\$\\\\\\.\\*\\+\\?\\(\\)\\[\\]\\{\\}\\|\\-"
+			"\\^\\$\\\\\\.\\*\\+\\?\\(\\)\\[\\]\\{\\}\\|\\x2d"
 		);
+	});
+
+	it("should escape for unicode regexes", () => {
+		const string = "^$\\.*+?()[]{}|-/";
+		const regex = new RegExp(RegExp.escape(string), "u");
+		expect(regex.test(string)).toBe(true);
 	});
 });
