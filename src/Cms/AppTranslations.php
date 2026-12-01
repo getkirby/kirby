@@ -120,10 +120,13 @@ trait AppTranslations
 		I18n::$translations = [];
 
 		// add slug rules based on config option
-		if ($slugs = $this->option('slugs')) {
-			// two ways that the option can be defined:
-			// "slugs" => "de" or "slugs" => ["language" => "de"]
-			Str::$language = Language::loadRules($slugs['language'] ?? $slugs);
+		// two ways that the option can be defined:
+		// "slugs" => "de" or "slugs" => ["language" => "de"]
+		$slugs    = $this->option('slugs');
+		$language = is_array($slugs) === true ? ($slugs['language'] ?? null) : $slugs;
+
+		if (is_string($language) === true && $language !== '') {
+			Str::$language = Language::loadRules($language);
 		}
 	}
 
