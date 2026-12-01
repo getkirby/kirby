@@ -44,3 +44,8 @@ function unlink($file)
 {
 	return blockMethod('unlink', [$file]);
 }
+
+function scandir($dir)
+{
+	return blockMethod('scandir', [$dir]);
+}

@@ -288,9 +288,10 @@ class Dir
 
 		foreach ($items as $item) {
 			$root = $dir . '/' . $item;
-			$time = match (is_file($root)) {
-				true  => filemtime($root),
-				false => static::modified($root)
+			$time = match (is_dir($root)) {
+				true  => static::modified($root),
+				// `false` for an entry that another process removed after `read()`
+				false => @filemtime($root)
 			};
 
 			if ($time > $modified) {
@@ -361,7 +362,15 @@ class Dir
 		$ignore   = [...$ignore, '.', '..'];
 
 		// scan for all files and dirs
-		$result = array_values(array_diff(scandir($dir), $ignore));
+		$items = Helpers::handleErrors(
+			fn (): array|false => scandir($dir),
+			// if another process removed the dir after the check above,
+			fn (int $errno, string $errstr): bool => str_contains($errstr, 'No such file'),
+			// it has no items
+			[]
+		);
+
+		$result = array_values(array_diff($items, $ignore));
 
 		// add absolute paths
 		if ($absolute === true) {
@@ -571,7 +580,8 @@ class Dir
 		foreach ($content as $item) {
 			$subdir = $dir . '/' . $item;
 
-			if (filemtime($subdir) > $time) {
+			// `false` for an entry that another process removed after `read()`
+			if (@filemtime($subdir) > $time) {
 				return true;
 			}
 
