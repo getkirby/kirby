@@ -6,7 +6,7 @@ import Heading from "./Heading.vue";
 
 const Input = {
 	name: "k-input",
-	props: ["options", "type", "value"],
+	props: ["options", "required", "type", "value"],
 	emits: ["input"],
 	template: "<div />"
 };
@@ -103,6 +103,7 @@ describe("k-block-type-heading", () => {
 			expect(select.classes()).toContain("k-block-type-heading-level");
 			expect(select.props()).toStrictEqual({
 				options: levels,
+				required: true,
 				type: "select",
 				value: "h2"
 			});

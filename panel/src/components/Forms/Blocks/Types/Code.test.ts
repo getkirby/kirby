@@ -11,6 +11,7 @@ const Input = {
 		"icon",
 		"options",
 		"placeholder",
+		"required",
 		"spellcheck",
 		"type",
 		"value"
@@ -68,6 +69,7 @@ describe("k-block-type-code", () => {
 				icon: undefined,
 				options: undefined,
 				placeholder: "Your code …",
+				required: undefined,
 				spellcheck: false,
 				type: "textarea",
 				value: "<?php"
@@ -84,6 +86,7 @@ describe("k-block-type-code", () => {
 				disabled: false,
 				icon: "code",
 				options: languages,
+				required: true,
 				type: "select",
 				value: "php"
 			});
