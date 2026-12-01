@@ -130,6 +130,24 @@ class StatTest extends TestCase
 		);
 	}
 
+	public function testDialogWithArray(): void
+	{
+		$stat = new Stat(
+			model: $this->model,
+			label: 'Test Label',
+			value: 'Test Value',
+			dialog: [
+				'url'   => '{{ page.slug }}/test',
+				'query' => ['select' => 'title']
+			]
+		);
+
+		$this->assertSame([
+			'url'   => 'test/test',
+			'query' => ['select' => 'title']
+		], $stat->dialog());
+	}
+
 	public function testDrawer(): void
 	{
 		$this->assertProp(
@@ -138,6 +156,24 @@ class StatTest extends TestCase
 			translatable: false,
 			queryable: true
 		);
+	}
+
+	public function testDrawerWithArray(): void
+	{
+		$stat = new Stat(
+			model: $this->model,
+			label: 'Test Label',
+			value: 'Test Value',
+			drawer: [
+				'component' => 'k-text-drawer',
+				'props'     => ['text' => '{{ page.slug }}']
+			]
+		);
+
+		$this->assertSame([
+			'component' => 'k-text-drawer',
+			'props'     => ['text' => '{{ page.slug }}']
+		], $stat->drawer());
 	}
 
 	public static function emptyValueProvider(): array

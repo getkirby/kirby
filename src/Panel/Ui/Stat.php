@@ -30,14 +30,14 @@ class Stat extends Component
 	) {
 	}
 
-	public function dialog(): string|null
+	public function dialog(): array|string|null
 	{
-		return $this->stringTemplate($this->dialog, safe: false);
+		return $this->modal($this->dialog);
 	}
 
-	public function drawer(): string|null
+	public function drawer(): array|string|null
 	{
-		return $this->stringTemplate($this->drawer, safe: false);
+		return $this->modal($this->drawer);
 	}
 
 	public static function from(
@@ -85,6 +85,23 @@ class Stat extends Component
 		}
 
 		return $link;
+	}
+
+	/**
+	 * Resolves the string template of a dialog or drawer,
+	 * which can be a URL or an options array with a URL
+	 */
+	protected function modal(array|string|null $modal): array|string|null
+	{
+		if (is_array($modal) === false) {
+			return $this->stringTemplate($modal, safe: false);
+		}
+
+		if (isset($modal['url']) === true) {
+			$modal['url'] = $this->stringTemplate($modal['url'], safe: false);
+		}
+
+		return $modal;
 	}
 
 	/**
