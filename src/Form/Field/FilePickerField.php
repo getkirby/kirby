@@ -92,6 +92,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 	 * Returns the query for the picker dialog. Without a custom
 	 * query, it uses the parent query if that resolves to
 	 * another model, so the picker lists the parent's files.
+	 * @since 6.0.1
 	 */
 	protected function pickerQuery(): string|null
 	{
