@@ -139,4 +139,31 @@ class FileChangeSortTest extends ModelTestCase
 		$this->assertSame(3, $changes->get('sort')->toInt());
 		$this->assertSame('Some additional text', $changes->get('text')->value());
 	}
+
+	public function testChangeSortWithSameStoredSort(): void
+	{
+		$calls = 0;
+
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.changeSort:before' => function () use (&$calls) {
+					$calls++;
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$file = new File([
+			'filename' => 'site-1.csv',
+			'parent'   => new Page(['slug' => 'test']),
+			'content'  => ['sort' => '1']
+		]);
+
+		$file->changeSort(1);
+		$this->assertSame(0, $calls);
+
+		$file->changeSort(2);
+		$this->assertSame(1, $calls);
+	}
 }
