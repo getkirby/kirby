@@ -19,6 +19,34 @@ class ModelButtonTest extends TestCase
 		$this->assertNull($button->model());
 	}
 
+	public function testPropsWithArrays(): void
+	{
+		$page   = new Page(['slug' => 'test']);
+		$button = new ModelButton(
+			model: $page,
+			dialog: [
+				'url'   => '{{ page.slug }}/test',
+				'query' => ['select' => 'title']
+			],
+			drawer: [
+				'component' => 'k-text-drawer',
+				'props'     => ['text' => '{{ page.slug }}']
+			]
+		);
+
+		$props = $button->props();
+
+		$this->assertSame([
+			'url'   => 'test/test',
+			'query' => ['select' => 'title']
+		], $props['dialog']);
+
+		$this->assertSame([
+			'component' => 'k-text-drawer',
+			'props'     => ['text' => '{{ page.slug }}']
+		], $props['drawer']);
+	}
+
 	public function testPropsWithoutModel(): void
 	{
 		$button = new ModelButton(

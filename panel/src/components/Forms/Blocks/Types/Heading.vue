@@ -16,8 +16,8 @@
 		<k-input
 			v-if="levels.length > 1 && !disabled"
 			ref="level"
-			:empty="false"
 			:options="levels"
+			:required="true"
 			:value="content.level"
 			type="select"
 			class="k-block-type-heading-level"

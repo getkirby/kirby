@@ -313,6 +313,30 @@ class DirTest extends TestCase
 		$this->assertIsInt(Dir::modified(static::TMP));
 	}
 
+	public function testModifiedSubfolder(): void
+	{
+		Dir::make(static::TMP . '/sub');
+		touch(static::TMP . '/sub/a.txt', $time = time() + 60);
+
+		$this->assertSame($time, Dir::modified(static::TMP));
+	}
+
+	public function testModifiedVanishedEntry(): void
+	{
+		Dir::make(static::TMP);
+		touch(static::TMP . '/a.txt', $time = time() + 60);
+
+		// another process removes an entry
+		// right after it was listed
+		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+
+		try {
+			$this->assertSame($time, Dir::modified(static::TMP));
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
+
 	public function testMove(): void
 	{
 		Dir::make(static::TMP . '/1');
@@ -410,6 +434,24 @@ class DirTest extends TestCase
 		];
 
 		$this->assertSame($expected, $files);
+	}
+
+	public function testReadVanished(): void
+	{
+		Dir::make($dir = static::TMP . '/vanished');
+
+		// another process removes the directory
+		// right after it was found
+		FileTest::$mocks['scandir'] = function (string $dir): array|false {
+			rmdir($dir);
+			return \scandir($dir);
+		};
+
+		try {
+			$this->assertSame([], Dir::read($dir));
+		} finally {
+			FileTest::$mocks = [];
+		}
 	}
 
 	public function testRealpath(): void
@@ -732,5 +774,21 @@ class DirTest extends TestCase
 		touch(static::TMP . '/sub', $time);
 
 		$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
+	}
+
+	public function testWasModifiedAfterVanishedEntry(): void
+	{
+		Dir::make(static::TMP);
+		touch(static::TMP, $time = time());
+
+		// another process removes an entry
+		// right after it was listed
+		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+
+		try {
+			$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
+		} finally {
+			FileTest::$mocks = [];
+		}
 	}
 }

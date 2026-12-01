@@ -337,6 +337,19 @@ class FieldsetTest extends TestCase
 		$this->assertSame('Settings tab', $fieldset->tabs()['settingsTab']['label']);
 	}
 
+	public function testTabsWithNull(): void
+	{
+		$fieldset = new Fieldset([
+			'type' => 'test',
+			'tabs' => [
+				'content' => null
+			]
+		]);
+
+		$this->assertSame('Content', $fieldset->tabs()['content']['label']);
+		$this->assertSame([], $fieldset->tabs()['content']['fields']);
+	}
+
 	public function testToArray(): void
 	{
 		$fieldset = new Fieldset([

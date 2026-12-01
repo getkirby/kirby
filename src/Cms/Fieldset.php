@@ -111,7 +111,7 @@ class Fieldset extends Item
 				continue;
 			}
 
-			$tab = Blueprint::extend($tab);
+			$tab = Blueprint::extend($tab ?? []);
 
 			$tab['fields']  = $this->createFields($tab['fields'] ?? []);
 			$tab['label'] ??= Str::label($name);

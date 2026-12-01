@@ -9,6 +9,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
 use Kirby\Toolkit\Str;
 use stdClass;
+use WeakReference;
 
 /**
  * A handy little class to handle all kinds of remote requests
@@ -136,6 +137,11 @@ class Remote
 	 */
 	public function fetch(): static
 	{
+		// a header callback that captured `$this` strongly would keep the
+		// object and its curl handle (incl. the open connection) alive
+		// in a reference cycle until the next GC run
+		$remote = WeakReference::create($this);
+
 		// curl options
 		$this->curlopt = [
 			CURLOPT_URL              => $this->options['url'],
@@ -149,13 +155,13 @@ class Remote
 			CURLOPT_PROTOCOLS        => $this->options['protocols'],
 			CURLOPT_REDIR_PROTOCOLS  => $this->options['protocols'],
 			CURLOPT_HEADER           => false,
-			CURLOPT_HEADERFUNCTION   => function ($curl, string $header): int {
+			CURLOPT_HEADERFUNCTION   => static function ($curl, string $header) use ($remote): int {
 				$parts = explode(':', $header, 2);
 				$key   = trim($parts[0]);
 				$value = trim($parts[1] ?? '');
 
 				if ($key !== '' && $value !== '') {
-					$this->headers[$key] = $value;
+					$remote->get()->headers[$key] = $value;
 				}
 
 				return strlen($header);

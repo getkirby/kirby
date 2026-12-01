@@ -160,6 +160,13 @@ describe("k-time-input", () => {
 		});
 	});
 
+	describe("boundary()", () => {
+		it("cuts the date from a boundary", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.boundary("2024-09-19 14:16:10")).toBe("14:16:10");
+		});
+	});
+
 	describe("onBlur()", () => {
 		it("does not re-parse an untouched rendering of the value", async () => {
 			const wrapper = mount({ display: "h:mm a", value: "17:12:00" });
@@ -231,6 +238,30 @@ describe("k-time-input", () => {
 			});
 			await type(wrapper, "05:07");
 			expect(emitted(wrapper)).toBe("05:00:00");
+		});
+	});
+
+	describe("validate()", () => {
+		it("flags a time before `min`", () => {
+			const wrapper = mount({ min: "14:16:10", value: "14:00:00" });
+			const input = wrapper.find("input").element as HTMLInputElement;
+			expect(input.validationMessage).toBe("error.validation.time.after");
+		});
+
+		it("flags a time after `max`", () => {
+			const wrapper = mount({ max: "18:00:00", value: "18:05:00" });
+			const input = wrapper.find("input").element as HTMLInputElement;
+			expect(input.validationMessage).toBe("error.validation.time.before");
+		});
+
+		it("accepts a time within the boundaries", () => {
+			const wrapper = mount({
+				max: "18:00:00",
+				min: "14:16:10",
+				value: "15:00:00"
+			});
+			const input = wrapper.find("input").element as HTMLInputElement;
+			expect(input.validationMessage).toBe("");
 		});
 	});
 });

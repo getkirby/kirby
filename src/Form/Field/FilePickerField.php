@@ -67,7 +67,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 				'info'      => $this->info(),
 				'max'       => $this->max(),
 				'multiple'  => $this->multiple(),
-				'query'     => $this->query(),
+				'query'     => $this->pickerQuery(),
 				'text'      => $this->text(),
 				...$this->picker()
 			])
@@ -86,6 +86,25 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 		}
 
 		return $this->model()->query($this->parent, ModelWithContent::class) ?? $this->model();
+	}
+
+	/**
+	 * Returns the query for the picker dialog. Without a custom
+	 * query, it uses the parent query if that resolves to
+	 * another model, so the picker lists the parent's files.
+	 * @since 6.0.1
+	 */
+	protected function pickerQuery(): string|null
+	{
+		if ($this->query !== null) {
+			return $this->query;
+		}
+
+		if ($this->parentModel() !== $this->model()) {
+			return $this->parent;
+		}
+
+		return null;
 	}
 
 	public function query(): string|null

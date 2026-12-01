@@ -6,6 +6,7 @@ use Kirby\Cms\HasStringTemplate;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Http\Url;
 use Kirby\Panel\Ui\Button;
+use Kirby\Panel\Ui\HasModals;
 
 /**
  * UI button that belongs to a model
@@ -19,6 +20,7 @@ use Kirby\Panel\Ui\Button;
  */
 class ModelButton extends Button
 {
+	use HasModals;
 	use HasStringTemplate;
 
 	public function __construct(
@@ -28,14 +30,14 @@ class ModelButton extends Button
 		parent::__construct(...$attrs);
 	}
 
-	public function dialog(): string|null
+	public function dialog(): array|string|null
 	{
-		return $this->stringTemplate($this->dialog);
+		return $this->modal($this->dialog);
 	}
 
-	public function drawer(): string|null
+	public function drawer(): array|string|null
 	{
-		return $this->stringTemplate($this->drawer);
+		return $this->modal($this->drawer);
 	}
 
 	public function icon(): string|null

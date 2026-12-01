@@ -475,6 +475,10 @@ class Uri implements Stringable
 	 */
 	public function setScheme(string|null $scheme = null): static
 	{
+		if ($scheme !== null) {
+			$scheme = strtolower($scheme);
+		}
+
 		if (
 			$scheme !== null &&
 			in_array($scheme, static::$schemes, true) === false

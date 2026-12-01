@@ -257,4 +257,9 @@ class AssetsTest extends TestCase
 		$this->assertNull($response);
 		$this->assertFalse(is_link($media));
 	}
+
+	public function testResolveWithoutHashForMissingAsset(): void
+	{
+		$this->assertNull(Assets::resolve('getkirby/b', '', 'missing.css'));
+	}
 }

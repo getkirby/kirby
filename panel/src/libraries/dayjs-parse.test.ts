@@ -256,6 +256,17 @@ describe("dayjs.parse() with a pattern", () => {
 		).not.toBe(null);
 	});
 
+	it("reads a pattern that escapes a dash", () => {
+		expect(
+			dayjs.parse("2021-03-05", { pattern: "YYYY[-]MM[-]DD" })?.toISO("date")
+		).toBe("2021-03-05");
+		expect(
+			dayjs
+				.parse("KW-05.03.2021", { pattern: "[KW-]DD.MM.YYYY" })
+				?.toISO("date")
+		).toBe("2021-03-05");
+	});
+
 	it("never splits a month name on a literal", () => {
 		const pattern = "D [de] MMMM [de] YYYY";
 		dayjs.locale("es_ES");
