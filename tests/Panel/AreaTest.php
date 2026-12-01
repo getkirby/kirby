@@ -62,8 +62,11 @@ class AreaTest extends TestCase
 			'link'    => null,
 			'menu'    => false,
 			'target'  => null,
-			'title'   => 'Test',
+			'title'   => null,
 		], $area->menuItem());
+
+		$area = new Area(id: 'test', label: 'Test', title: 'Custom');
+		$this->assertSame('Custom', $area->menuItem()['title']);
 
 		$area = new Area(
 			id: 'test',
@@ -132,7 +135,7 @@ class AreaTest extends TestCase
 	public function testTitle(): void
 	{
 		$area = new Area(id: 'test', label: 'Test');
-		$this->assertSame('Test', $area->title());
+		$this->assertNull($area->title());
 
 		$area = new Area(id: 'test', label: 'Test', title: 'Title');
 		$this->assertSame('Title', $area->title());
