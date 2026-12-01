@@ -441,6 +441,26 @@ describe("panel.modal", () => {
 			expect(panel.notification.theme).toStrictEqual("positive");
 		});
 
+		it("should reload the view and emit success for string success", async () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+			const act = vi.spyOn(panel, "act").mockResolvedValue(undefined);
+			const emitted: unknown[] = [];
+
+			panel.events.on("success", (success: unknown) => {
+				emitted.push(success);
+			});
+
+			modal.success("Well done");
+
+			expect(act).toHaveBeenCalledWith({
+				message: "Well done",
+				redirect: undefined,
+				reload: true
+			});
+			expect(emitted).toStrictEqual([{ message: "Well done" }]);
+		});
+
 		it("should skip panel success event when emit is false", async () => {
 			const panel = Panel.create(app);
 			const modal = Modal(panel, "test", defaults());
