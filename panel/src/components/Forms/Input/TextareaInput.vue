@@ -289,7 +289,7 @@ export default {
 			if (this.$panel.config.kirbytext) {
 				regex = /^\(link:\s*(?<url>.*?)(?:\s*text:\s*(?<text>.*?))?\)$/is;
 			} else {
-				regex = /^(\[(?<text>.*?)\]\((?<url>.*?)\))|(<(?<link>.*?)>)$/is;
+				regex = /^(?:\[(?<text>.*?)\]\((?<url>.*?)\)|<(?<link>.*?)>)$/is;
 			}
 
 			const matches = regex.exec(selection);
