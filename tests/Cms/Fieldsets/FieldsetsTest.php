@@ -80,6 +80,24 @@ class FieldsetsTest extends TestCase
 		$this->assertArrayNotHasKey('seo', $fieldset->tabs());
 	}
 
+	public function testFieldsetWithNull(): void
+	{
+		new App([
+			'roots' => [
+				'index' => '/dev/null'
+			]
+		]);
+
+		$fieldsets = Fieldsets::factory([
+			'heading' => null
+		]);
+
+		$fieldset = $fieldsets->first();
+
+		$this->assertSame('heading', $fieldset->type());
+		$this->assertSame(['level', 'text'], array_keys($fieldset->fields()));
+	}
+
 	public function testGroupsWithAutoLabels()
 	{
 		$fieldsets = Fieldsets::factory([
