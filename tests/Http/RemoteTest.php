@@ -10,6 +10,7 @@ use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
+use WeakReference;
 
 #[CoversClass(Remote::class)]
 class RemoteTest extends TestCase
@@ -65,6 +66,33 @@ class RemoteTest extends TestCase
 	{
 		$request = Remote::delete('https://getkirby.com');
 		$this->assertSame('DELETE', $request->method());
+	}
+
+	public function testFetchCollectsHeaders(): void
+	{
+		// cURL reports headers for `file://` requests as well
+		$request = Remote::get('file://' . __FILE__, [
+			'protocols' => CURLPROTO_FILE,
+			'test'      => false
+		]);
+
+		$this->assertSame(
+			(string)filesize(__FILE__),
+			$request->headers()['Content-Length']
+		);
+	}
+
+	public function testFetchLeavesNoReferenceCycle(): void
+	{
+		$request   = Remote::get('https://getkirby.com');
+		$reference = WeakReference::create($request);
+
+		// the object (and with it the cURL handle and its open
+		// connection) must be freed as soon as it is no longer used,
+		// not only once the garbage collector collects cycles
+		unset($request);
+
+		$this->assertNull($reference->get());
 	}
 
 	public function testFetchStripsCRLFFromHeaders(): void
