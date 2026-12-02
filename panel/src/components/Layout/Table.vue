@@ -647,10 +647,12 @@ export default {
 
 /* Table Options */
 .k-table .k-table-options-column {
-	position: relative;
 	padding: 0;
 	width: var(--table-row-height);
 	text-align: center;
+}
+.k-table td.k-table-options-column {
+	position: relative;
 }
 .k-table .k-table-options-column .k-options-dropdown-toggle {
 	--button-width: auto;
