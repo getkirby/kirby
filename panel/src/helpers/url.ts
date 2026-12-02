@@ -95,7 +95,7 @@ export function hasDangerousScheme(url: unknown): boolean {
  * @since 4.0.0
  */
 export function isAbsolute(url: unknown): boolean {
-	return String(url).match(/^https?:\/\//) !== null;
+	return String(url).match(/^https?:\/\//i) !== null;
 }
 
 /**
