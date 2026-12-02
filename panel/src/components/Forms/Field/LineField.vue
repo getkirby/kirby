@@ -1,8 +1,17 @@
 <template>
-	<hr :class="['k-line-field', $attrs.class]" :style="$attrs.style" />
+	<k-field
+		:class="['k-line-field', $attrs.class]"
+		:name="name"
+		:style="$attrs.style"
+		:type="type"
+	>
+		<hr />
+	</k-field>
 </template>
 
 <script>
+import { name, type } from "@/mixins/props.js";
+
 /**
  * @example
  * <k-line-field />
@@ -11,23 +20,19 @@
  * @license   https://getkirby.com/license
  */
 export default {
+	mixins: [name, type],
 	inheritAttrs: false
 };
 </script>
 
 <style>
 .k-line-field {
-	position: relative;
-	border: 0;
+	display: flex;
+	align-items: center;
 	height: 3rem;
-	width: auto;
 }
-.k-line-field::after {
-	position: absolute;
-	content: "";
-	top: 50%;
-	margin-top: -1px;
-	inset-inline: 0;
+.k-line-field hr {
+	flex-grow: 1;
 	height: 1px;
 	background: var(--color-border);
 }
