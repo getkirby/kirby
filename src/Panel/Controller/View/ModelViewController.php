@@ -192,8 +192,9 @@ abstract class ModelViewController extends ViewController
 		$latestVersion  = $this->model->version('latest');
 		$changesVersion = $this->model->version('changes');
 
-		$latestContent  = $latestVersion->content($language)->toArray();
-		$changesContent = $latestContent;
+		$latestContent = $latestVersion->content($language)->toArray();
+		$latest        = $fields->reset()->fill($latestContent)->toFormValues();
+		$changes       = $latest;
 
 		// read the raw fields to find out whether the changes version really
 		// holds content. `Version::content()` would not tell us: for a
@@ -205,11 +206,12 @@ abstract class ModelViewController extends ViewController
 
 		if ($changed !== []) {
 			$changesContent = $changesVersion->content($language)->toArray();
+			$changes        = $fields->reset()->fill($changesContent)->toFormValues();
 		}
 
 		return [
-			'latest'  => $fields->reset()->fill($latestContent)->toFormValues(),
-			'changes' => $fields->reset()->fill($changesContent)->toFormValues()
+			'latest'  => $latest,
+			'changes' => $changes
 		];
 	}
 }
