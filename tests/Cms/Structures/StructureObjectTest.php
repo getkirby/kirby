@@ -26,6 +26,17 @@ class StructureObjectTest extends TestCase
 		$this->assertSame([], $object->content()->toArray());
 	}
 
+	public function testFieldNamedParams(): void
+	{
+		$object = new StructureObject([
+			'id'      => 'test',
+			'content' => ['params' => 'Params']
+		]);
+
+		$this->assertInstanceOf(Field::class, $object->params());
+		$this->assertSame('Params', $object->params()->value());
+	}
+
 	public function testFields(): void
 	{
 		$object = new StructureObject([

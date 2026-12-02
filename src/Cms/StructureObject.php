@@ -51,11 +51,6 @@ class StructureObject extends Item
 			return $this->callMethod($method, $args);
 		}
 
-		// public property access
-		if (isset($this->$method) === true) {
-			return $this->$method;
-		}
-
 		return $this->content()->get($method);
 	}
 
