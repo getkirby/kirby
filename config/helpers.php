@@ -70,13 +70,19 @@ if (Helpers::hasOverride('csrf') === false) { // @codeCoverageIgnore
 	 * @param $check Pass a token here to compare it to the one in the session
 	 * @return string|bool Either the token or a boolean check result
 	 */
-	function csrf(string|null $check = null): string|bool
+	function csrf(mixed $check = null): string|bool
 	{
 		// check explicitly if there have been no arguments at all;
 		// checking for null introduces a security issue because null could come
 		// from user input or bugs in the calling code!
 		if (func_num_args() === 0) {
 			return App::instance()->csrf();
+		}
+
+		// user input can also be an array (e.g. `?csrf[]=x`),
+		// which can never be a valid token
+		if (is_array($check) === true) {
+			return false;
 		}
 
 		return App::instance()->csrf($check);
