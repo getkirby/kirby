@@ -121,6 +121,11 @@ class I18nTest extends TestCase
 			I18n::template('template', null, ['test' => 'test template'], 'de')
 		);
 
+		$this->assertSame(
+			'Das ist ein test template',
+			I18n::template('template', ['test' => 'test template'], null, 'de')
+		);
+
 		// without replace argument (no TypeError)
 		I18n::$translations = [
 			'en' => [
