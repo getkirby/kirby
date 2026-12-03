@@ -286,7 +286,11 @@ class PageCreateDialogController extends ModelCreateDialogController
 		// create temporary form to sanitize the input
 		// and add default values
 		$form = Form::for($this->model());
-		$form->fill(input: $content, defaults: true);
+		$form->fill(input: $content, passthrough: false, defaults: true);
+		$form->passthrough([
+			'title' => $content['title'],
+			'uuid'  => $content['uuid']
+		]);
 
 		return [
 			'content'  => $form->toStoredValues(),
