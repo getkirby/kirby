@@ -153,6 +153,20 @@ class TxtTest extends TestCase
 		], $result);
 	}
 
+	public function testEncodeDecodeZeroKey(): void
+	{
+		$array = [
+			'0'     => 'Zero',
+			'title' => 'Title'
+		];
+
+		$data = Txt::encode($array);
+		$this->assertSame("0: Zero\n\n----\n\nTitle: Title", $data);
+
+		$result = Txt::decode($data);
+		$this->assertSame($array, $result);
+	}
+
 	public function testEncodeFloat(): void
 	{
 		$data = Txt::encode([
