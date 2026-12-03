@@ -280,6 +280,10 @@ class PageCreateDialogController extends ModelCreateDialogController
 		];
 
 		foreach ($this->customFields() as $name => $field) {
+			if ($field['saveable'] === false) {
+				continue;
+			}
+
 			$content[$name] = $input[$name] ?? null;
 		}
 
