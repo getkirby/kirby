@@ -36,11 +36,10 @@ trait When
 
 		foreach ($when as $name => $value) {
 			$field = $siblings->get($name);
-			$input = '';
-
-			if ($field?->hasValue() === true) {
-				$input = $field->value() ?? '';
-			}
+			$input = match ($field?->hasValue()) {
+				true    => $field->value(),
+				default => $siblings->passthrough()[strtolower($name)] ?? null
+			} ?? '';
 
 			// *all* `when` conditions must be met
 			// for the field to be active
