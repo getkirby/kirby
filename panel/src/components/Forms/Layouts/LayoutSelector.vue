@@ -22,7 +22,7 @@
 				class="k-layout-selector-option"
 				@click="$emit('input', columns)"
 			>
-				<k-grid aria-hidden>
+				<k-grid aria-hidden="true">
 					<k-column
 						v-for="(column, columnIndex) in columns"
 						:key="columnIndex"
