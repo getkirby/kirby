@@ -282,6 +282,16 @@ class DateTest extends TestCase
 		$this->assertSame(12, $date->month());
 		$this->assertSame(11, $date->month(11));
 		$this->assertSame('2021-11-12', $date->format('Y-m-d'));
+
+		// keeps the day within the new month
+		$date = new Date('2026-01-31 10:20:30');
+		$this->assertSame(2, $date->month(2));
+		$this->assertSame('2026-02-28 10:20:30', $date->format('Y-m-d H:i:s'));
+
+		// overflowing months still roll over into the next year
+		$date = new Date('2026-01-31');
+		$this->assertSame(1, $date->month(13));
+		$this->assertSame('2027-01-31', $date->format('Y-m-d'));
 	}
 
 	public function testNearest(): void
@@ -626,5 +636,10 @@ class DateTest extends TestCase
 		$this->assertSame(2021, $date->year());
 		$this->assertSame(2022, $date->year(2022));
 		$this->assertSame('2022-12-12', $date->format('Y-m-d'));
+
+		// keeps the day within the month
+		$date = new Date('2024-02-29');
+		$this->assertSame(2025, $date->year(2025));
+		$this->assertSame('2025-02-28', $date->format('Y-m-d'));
 	}
 }
