@@ -4,7 +4,9 @@ namespace Kirby\Form\Field;
 
 use Closure;
 use Kirby\Api\Api;
+use Kirby\Cms\File;
 use Kirby\Cms\Page;
+use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Panel\Controller\Dialog\FilePickerDialogController;
@@ -334,6 +336,74 @@ class TextareaFieldTest extends TestCase
 
 		// no upload data has been processed
 		$this->assertFalse($api->processed);
+	}
+
+	public function testUploadResponse(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => ['content' => ['uuid' => false]]
+		]);
+
+		$page  = new Page(['slug' => 'test']);
+		$file  = new File(['filename' => 'a.jpg', 'parent' => $page]);
+		$field = $this->field('textarea', ['model' => $page]);
+
+		$this->assertSame([
+			'filename' => 'a.jpg',
+			'dragText' => '(image: a.jpg)'
+		], $field->uploadResponse($file, $page));
+	}
+
+	public function testUploadResponseWithFileModel(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => ['content' => ['uuid' => false]]
+		]);
+
+		$page  = new Page(['slug' => 'test']);
+		$file  = new File(['filename' => 'a.jpg', 'parent' => $page]);
+		$field = $this->field('textarea', [
+			'model' => new File(['filename' => 'b.jpg', 'parent' => $page])
+		]);
+
+		$this->assertSame([
+			'filename' => 'a.jpg',
+			'dragText' => '(image: ' . $file->url() . ')'
+		], $field->uploadResponse($file, $page));
+	}
+
+	public function testUploadResponseWithOtherParent(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => ['content' => ['uuid' => false]]
+		]);
+
+		$site  = $this->app->site();
+		$file  = new File(['filename' => 'a.jpg', 'parent' => $site]);
+		$field = $this->field('textarea');
+
+		$this->assertSame([
+			'filename' => 'a.jpg',
+			'dragText' => '(image: ' . $file->url() . ')'
+		], $field->uploadResponse($file, $site));
+	}
+
+	public function testUploadResponseWithUserModel(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => ['content' => ['uuid' => false]]
+		]);
+
+		$site  = $this->app->site();
+		$file  = new File(['filename' => 'a.jpg', 'parent' => $site]);
+		$field = $this->field('textarea', [
+			'model' => new User(['email' => 'test@getkirby.com'])
+		]);
+
+		$this->assertSame([
+			'filename' => 'a.jpg',
+			'dragText' => '(image: ' . $file->url() . ')'
+		], $field->uploadResponse($file, $site));
 	}
 
 	public function testUploads(): void
