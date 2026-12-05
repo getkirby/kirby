@@ -182,19 +182,21 @@ export default {
 		},
 		/**
 		 * Refresh the dialog with new options
-		 * while retaining the payload and selected models
+		 * while retaining the payload, search query
+		 * and selected models
 		 */
 		refresh(options = {}) {
 			this.$panel.dialog.refresh({
 				query: {
 					...this.payload,
+					search: this.query,
 					value: this.selected,
 					...options
 				}
 			});
 		},
 		search() {
-			this.refresh({ search: this.query });
+			this.refresh();
 		},
 		select(ids) {
 			this.selected = ids;
