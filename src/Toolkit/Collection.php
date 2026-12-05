@@ -972,7 +972,12 @@ class Collection extends Iterator implements Stringable
 		}
 
 		$collection = clone $this;
-		$collection->data = array_slice($this->data, $offset, $limit);
+		$collection->data = array_slice(
+			$this->data,
+			offset: $offset,
+			length: $limit,
+			preserve_keys: true
+		);
 		return $collection;
 	}
 
@@ -1069,40 +1074,42 @@ class Collection extends Iterator implements Stringable
 		// (we assume that all collection items are of the same type)
 		$firstItem = $collection->first();
 
-		if (is_object($firstItem) === true) {
+		if (is_object($firstItem) === false) {
+			// collection items are scalar or array; no correction necessary
+			$params[] = $array;
+		} elseif (method_exists($firstItem, '__toString') === true) {
 			// avoid the "Nesting level too deep - recursive dependency?" error
 			// when PHP tries to sort by the objects directly (in case all other
-			// fields are 100 % equal for some elements)
-			if (method_exists($firstItem, '__toString') === true) {
-				// PHP can easily convert the objects to strings,
-				// so it should compare them as strings instead of
-				// as objects to avoid the recursion
-				$params[] = &$array;
-				$params[] = SORT_STRING;
-			} else {
-				// we can't convert the objects to strings,
-				// so we need a fallback:
-				// custom fictional field that is guaranteed to
-				// have a unique value for each item;
-				// WARNING: may lead to slightly wrong sorting results
-				// and is therefore only used as a fallback
-				// if we don't have another way
-				$params[] = range(1, count($array));
-				$params[] = SORT_ASC;
-				$params[] = SORT_NUMERIC;
-
-				$params[] = &$array;
-			}
-		} else {
-			// collection items are scalar or array; no correction necessary
-			$params[] = &$array;
+			// fields are 100 % equal for some elements);
+			// PHP can easily convert the objects to strings,
+			// so it should compare them as strings instead of
+			// as objects to avoid the recursion
+			$params[] = $array;
+			$params[] = SORT_STRING;
 		}
+
+		// objects that cannot be converted to strings are
+		// never compared directly; instead, the original position
+		// of each element is always the last sort criterion:
+		// it is unique and keeps the order of otherwise equal elements
+		$positions = range(0, count($array) - 1);
+		$params[]  = &$positions;
 
 		// array_multisort receives $params as separate params
 		array_multisort(...$params);
 
-		// $array has been overwritten by array_multisort
-		$collection->data = $array;
+		// rebuild the data from the sorted positions as
+		// array_multisort would renumber numeric keys
+		// (e.g. of pages with numeric slugs)
+		$keys = array_keys($array);
+		$data = [];
+
+		foreach ($positions as $position) {
+			$key        = $keys[$position];
+			$data[$key] = $array[$key];
+		}
+
+		$collection->data = $data;
 
 		return $collection;
 	}

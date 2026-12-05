@@ -42,13 +42,13 @@
   </file>
   <file src="src/Cms/Collection.php">
     <InvalidPropertyAssignmentValue>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
     </InvalidPropertyAssignmentValue>
   </file>
   <file src="src/Cms/Files.php">
@@ -143,7 +143,7 @@
       <code><![CDATA[$files->data]]></code>
       <code><![CDATA[$index->data]]></code>
       <code><![CDATA[$index->data]]></code>
-      <code><![CDATA[[...$collection->data, ...$args[0]->data]]]></code>
+      <code><![CDATA[array_replace($collection->data, $args[0]->data)]]></code>
     </InvalidPropertyAssignmentValue>
     <InvalidReturnStatement>
       <code><![CDATA[$item]]></code>

@@ -67,6 +67,24 @@ class FilesTest extends TestCase
 		$this->assertSame('c.jpg', $c->nth(2)->filename());
 	}
 
+	public function testAddCollectionWithNumericIds(): void
+	{
+		$site = $this->app->site();
+
+		$a = Files::factory([
+			['filename' => '2023']
+		], $site);
+
+		$b = Files::factory([
+			['filename' => '2024']
+		], $site);
+
+		$c = $a->add($b);
+
+		$this->assertSame([2023, 2024], $c->keys());
+		$this->assertSame('2024', $c->find('2024')->id());
+	}
+
 	public function testAddFalse(): void
 	{
 		$files = new Files();
