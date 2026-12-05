@@ -576,16 +576,21 @@ trait FieldMethods
 		string|IntlDateFormatter|null $format = null,
 		string|null $fallback = null
 	): string|int|null {
-		if (empty($this->value) === true && $fallback === null) {
+		$time = $this->toTimestamp();
+
+		// use the fallback for empty or unparsable values
+		if ($time === false && $fallback !== null) {
+			$time = strtotime($fallback);
+		}
+
+		if ($time === false) {
 			return null;
 		}
 
-		$time = match (empty($this->value)) {
-			false => $this->toTimestamp(),
-			true  => strtotime($fallback),
-		};
-
-		return Str::date($time, $format);
+		return Str::date(
+			time: $time,
+			format: $format
+		);
 	}
 
 	/**
