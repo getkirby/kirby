@@ -386,42 +386,6 @@ describe("k-entries-field", () => {
 		});
 	});
 
-	describe("sortDown()", () => {
-		it("moves the entry down and focuses its handle", async () => {
-			const wrapper = mount();
-			await wrapper.vm.sortDown(0);
-			await wrapper.vm.$nextTick();
-			expect(lastInput(wrapper)).toStrictEqual(["b", "a"]);
-			expect(Button.methods.focus).toHaveBeenCalledOnce();
-		});
-
-		it("keeps the last entry in place", () => {
-			const wrapper = mount();
-			wrapper.vm.sortDown(1);
-			expect(wrapper.emitted("input")).toBeUndefined();
-		});
-	});
-
-	describe("sortUp()", () => {
-		it("moves the entry up", () => {
-			const wrapper = mount();
-			wrapper.vm.sortUp(1);
-			expect(lastInput(wrapper)).toStrictEqual(["b", "a"]);
-		});
-
-		it("keeps the first entry in place", () => {
-			const wrapper = mount();
-			wrapper.vm.sortUp(0);
-			expect(wrapper.emitted("input")).toBeUndefined();
-		});
-
-		it("keeps the entries when not sortable", () => {
-			const wrapper = mount({ sortable: false });
-			wrapper.vm.sortUp(1);
-			expect(wrapper.emitted("input")).toBeUndefined();
-		});
-	});
-
 	// events
 	describe("click event", () => {
 		it("adds an entry with the add button of the footer", async () => {

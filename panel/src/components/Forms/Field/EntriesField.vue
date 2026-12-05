@@ -331,41 +331,6 @@ export default {
 		},
 		save() {
 			this.$emit("input", this.values);
-		},
-		/**
-		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
-		 */
-		async sort(index, direction) {
-			if (this.isSortable === false) {
-				return;
-			}
-
-			const entry = this.entries[index];
-			this.entries.splice(index, 1);
-			this.entries.splice(index + direction, 0, entry);
-			this.save();
-			await this.$nextTick();
-			this.focus(index + direction, "sort-handle");
-		},
-		/**
-		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
-		 */
-		sortDown(index) {
-			if (index >= this.entries.length - 1) {
-				return;
-			}
-
-			this.sort(index, 1);
-		},
-		/**
-		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
-		 */
-		sortUp(index) {
-			if (index <= 0) {
-				return;
-			}
-
-			this.sort(index, -1);
 		}
 	}
 };

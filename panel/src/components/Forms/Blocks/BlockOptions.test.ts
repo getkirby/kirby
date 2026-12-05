@@ -187,45 +187,4 @@ describe("k-block-options", () => {
 		});
 	});
 
-	// methods
-	describe("sort()", () => {
-		it.each([
-			["ArrowUp", "sortUp"],
-			["ArrowDown", "sortDown"]
-		])("sorts with %s", (key, event) => {
-			const wrapper = mount();
-			const keydown = new KeyboardEvent("keydown", { cancelable: true, key });
-			wrapper.vm.sort(keydown);
-			expect(wrapper.emitted(event)).toHaveLength(1);
-			expect(keydown.defaultPrevented).toBe(true);
-		});
-
-		it("ignores other keys", () => {
-			const wrapper = mount();
-			const keydown = new KeyboardEvent("keydown", {
-				cancelable: true,
-				key: "a"
-			});
-			wrapper.vm.sort(keydown);
-			expect(wrapper.emitted("sortUp")).toBeUndefined();
-			expect(keydown.defaultPrevented).toBe(false);
-		});
-
-		// the block's own shortcuts handle them,
-		// e.g. Ctrl+Shift+ArrowDown moves it as well
-		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
-			"leaves arrow keys with %s to the block",
-			(modifier) => {
-				const wrapper = mount();
-				const keydown = new KeyboardEvent("keydown", {
-					cancelable: true,
-					key: "ArrowDown",
-					[modifier]: true
-				});
-				wrapper.vm.sort(keydown);
-				expect(wrapper.emitted("sortDown")).toBeUndefined();
-				expect(keydown.defaultPrevented).toBe(false);
-			}
-		);
-	});
 });
