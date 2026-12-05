@@ -260,6 +260,56 @@ class ChangesTest extends TestCase
 		], $changes);
 	}
 
+	public function testSaveMultiLangWithUntranslatedContent(): void
+	{
+		$this->setUpMultiLanguage(site: [
+			'children' => [
+				[
+					'slug'      => 'article',
+					'template'  => 'article',
+					'blueprint' => [
+						'fields' => [
+							'info' => [
+								'type' => 'info'
+							],
+							'text' => [
+								'type' => 'text'
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$page = $this->app->page('article');
+		$this->app->impersonate('kirby');
+
+		Data::write($page->root() . '/article.en.txt', [
+			'title'     => 'English title',
+			'text'      => 'English text',
+			'info'      => 'English info',
+			'undefined' => 'English undefined',
+			'uuid'      => 'test'
+		]);
+
+		Data::write($page->root() . '/article.de.txt', [
+			'text' => 'German text'
+		]);
+
+		$this->app->setCurrentLanguage('de');
+
+		Changes::save($page, [
+			'text' => 'German draft'
+		]);
+
+		// content without a field (or of a field without a value)
+		// must not be copied from the default language
+		$this->assertSame([
+			'text' => 'German draft',
+			'lock' => 'kirby'
+		], Data::read($page->root() . '/_changes/article.de.txt'));
+	}
+
 	public function testSaveWithEmptyChanges(): void
 	{
 		$this->app->impersonate('kirby');
