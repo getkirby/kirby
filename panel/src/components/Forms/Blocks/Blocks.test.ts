@@ -579,6 +579,37 @@ describe("k-blocks", () => {
 		});
 	});
 
+	describe("onClickGlobal()", () => {
+		function outside() {
+			const overlay = document.createElement("dialog");
+			overlay.classList.add("k-overlay");
+			const target = document.createElement("div");
+			document.body.append(overlay, target);
+			onTestFinished(() => {
+				overlay.remove();
+				target.remove();
+			});
+			return target;
+		}
+
+		it("deselects all blocks on a click outside", () => {
+			const wrapper = mount();
+			selection(wrapper, ["a", "b"]);
+			wrapper.vm.onClickGlobal({ target: outside() } as unknown as MouseEvent);
+			expect(wrapper.vm.selected).toStrictEqual([]);
+		});
+
+		it("keeps the selection while the focus stays in the blocks", () => {
+			const wrapper = mount();
+			const button = document.createElement("button");
+			wrapper.element.append(button);
+			button.focus();
+			selection(wrapper, ["a"]);
+			wrapper.vm.onClickGlobal({ target: outside() } as unknown as MouseEvent);
+			expect(wrapper.vm.selected).toStrictEqual(["a"]);
+		});
+	});
+
 	describe("onFocus()", () => {
 		it("selects the focused block", () => {
 			const wrapper = mount();
