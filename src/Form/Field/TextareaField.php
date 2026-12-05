@@ -60,14 +60,9 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 					$api = $this;
 
 					return $field->upload(
-						$api,
-						$field->uploads(),
-						fn (File $file, ModelWithContent $parent) => [
-							'filename' => $file->filename(),
-							'dragText' => $file->panel()->dragText(
-								absolute: $field->model()->is($parent) === false
-							),
-						]
+						api: $api,
+						params: $field->uploads(),
+						map: $field->uploadResponse(...)
 					);
 					// @codeCoverageIgnoreEnd
 				}
@@ -115,5 +110,29 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 	public function size(): string|null
 	{
 		return $this->size;
+	}
+
+	/**
+	 * Returns the data for an uploaded file
+	 * to be inserted into the textarea
+	 */
+	public function uploadResponse(
+		File $file,
+		ModelWithContent $parent
+	): array {
+		$model = $this->model();
+
+		// only compare parent and model if they are of the same type
+		// (e.g. `File::is()` and `User::is()` only accept their own type)
+		$isRelative =
+			$parent::class === $model::class &&
+			$parent->is($model) === true;
+
+		return [
+			'filename' => $file->filename(),
+			'dragText' => $file->panel()->dragText(
+				absolute: $isRelative === false
+			),
+		];
 	}
 }
