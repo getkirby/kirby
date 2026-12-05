@@ -114,8 +114,8 @@ export default {
 				{
 					icon: "sort",
 					title: this.$t("sort.drag"),
-					class: "k-sort-handle",
-					key: (e) => this.sort(e)
+					// `k-draggable` moves the block with the arrow keys
+					class: "k-sort-handle"
 				},
 				{
 					icon: "dots",
@@ -189,6 +189,9 @@ export default {
 		open() {
 			this.$refs.options.open();
 		},
+		/**
+		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
+		 */
 		sort(event) {
 			// the block's own shortcuts handle these, so
 			// moving it here as well would move it twice
