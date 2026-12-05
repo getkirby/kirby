@@ -1589,6 +1589,13 @@ class DomTest extends TestCase
 				['The URL is not allowed in attribute "style" (line 1): Unknown URL type']
 			],
 			[
+				'<p style="background: url(javascript:alert()); mask: url(javascript:alert())">Lorem ipsum</p>',
+				[],
+
+				'<p>Lorem ipsum</p>',
+				['The URL is not allowed in attribute "style" (line 1): Unknown URL type']
+			],
+			[
 				'<?xml-stylesheet href="stylesheet.css"?><p>This is a test</p>',
 				[],
 

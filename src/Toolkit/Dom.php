@@ -1099,6 +1099,7 @@ class Dom
 						$allowed
 					);
 					$element->removeAttributeNode($attr);
+					break;
 				}
 			}
 		}

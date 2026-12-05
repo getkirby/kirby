@@ -74,12 +74,24 @@ class HtmlTest extends TestCase
 	{
 		$attr = Html::attr(['test' => 'test'], null, null, ' ');
 		$this->assertSame('test="test" ', $attr);
+
+		$attr = Html::attr('required', true, null, ' ');
+		$this->assertSame('required ', $attr);
+
+		$attr = Html::attr('required', false, null, ' ');
+		$this->assertNull($attr);
 	}
 
 	public function testAttrWithBeforeValue(): void
 	{
 		$attr = Html::attr(['test' => 'test'], null, ' ');
 		$this->assertSame(' test="test"', $attr);
+
+		$attr = Html::attr('required', true, ' ');
+		$this->assertSame(' required', $attr);
+
+		$attr = Html::attr('required', false, ' ');
+		$this->assertNull($attr);
 	}
 
 	public function testAttrWithCustomXmlEntities(): void

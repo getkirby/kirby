@@ -54,6 +54,13 @@ class XmlTest extends TestCase
 		$this->assertSame('a="&"', $result);
 	}
 
+	public function testDecodeQuotes(): void
+	{
+		$this->assertSame('It\'s "quoted"', Xml::decode('It&#039;s &quot;quoted&quot;'));
+		$this->assertSame('It\'s', Xml::decode('It&apos;s'));
+		$this->assertSame('It\'s', Xml::decode(Xml::encode('It\'s')));
+	}
+
 	public function testEncodeDecode(): void
 	{
 		$expected = 'S&#252;per &#214;nenc&#339;ded &#223;tring';

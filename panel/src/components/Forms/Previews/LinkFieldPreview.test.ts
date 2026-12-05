@@ -117,6 +117,27 @@ describe("k-link-field-preview", () => {
 				value: ["file://a"]
 			});
 		});
+
+		it("previews a page permalink by its UUID", () => {
+			const wrapper = mount({ value: "/@/page/a" });
+			expect(wrapper.findComponent(PagesPreview).props("value")).toStrictEqual([
+				"page://a"
+			]);
+		});
+
+		it("previews a translated page permalink by its UUID", () => {
+			const wrapper = mount({ value: "/de/@/page/a" });
+			expect(wrapper.findComponent(PagesPreview).props("value")).toStrictEqual([
+				"page://a"
+			]);
+		});
+
+		it("previews a file permalink by its UUID", () => {
+			const wrapper = mount({ value: "/@/file/a" });
+			expect(wrapper.findComponent(FilesPreview).props("value")).toStrictEqual([
+				"file://a"
+			]);
+		});
 	});
 
 	// events

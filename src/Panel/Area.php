@@ -170,12 +170,15 @@ class Area
 	}
 
 	/**
-	 * The title is used for the browser title. It will fall back
-	 * to the label if no custom title is defined.
+	 * Returns the custom title of the area, if defined
 	 */
-	public function title(): string
+	public function title(): string|null
 	{
-		return $this->i18n($this->title ?? $this->label());
+		if ($this->title === null) {
+			return null;
+		}
+
+		return $this->i18n($this->title);
 	}
 
 	/**
@@ -193,7 +196,7 @@ class Area
 			'label'           => $this->label(),
 			'link'            => $this->link() ?? $this->id(),
 			'search'          => $this->search(),
-			'title'           => $this->title(),
+			'title'           => $this->title() ?? $this->label(),
 		];
 	}
 

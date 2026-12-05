@@ -19,7 +19,8 @@ class AreasTest extends TestCase
 		$this->assertSame('test', $area->label());
 		$this->assertSame([], $area->breadcrumb());
 		$this->assertSame('test', $area->breadcrumbLabel());
-		$this->assertSame('test', $area->title());
+		$this->assertNull($area->title());
+		$this->assertSame('test', $area->view()['title']);
 		$this->assertFalse($area->menu());
 		$this->assertNull($area->search());
 	}
