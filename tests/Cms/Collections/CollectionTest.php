@@ -61,6 +61,23 @@ class CollectionTest extends TestCase
 		unset(User::$methods['allowedCustomMethod'], User::$methods['blockedCustomMethod']);
 	}
 
+	public function testAddCollectionWithNumericIds(): void
+	{
+		$a = new Collection([
+			new MockObject(['id' => '2023'])
+		]);
+
+		$b = new Collection([
+			new MockObject(['id' => '2024']),
+			new MockObject(['id' => '2023'])
+		]);
+
+		$c = $a->add($b);
+
+		$this->assertSame([2023, 2024], $c->keys());
+		$this->assertSame('2024', $c->find('2024')->id());
+	}
+
 	public function testAppend(): void
 	{
 		$a = new MockObject(['id' => 'a', 'name' => 'A']);

@@ -256,23 +256,28 @@ class Snippet extends Tpl
 			// opened inside the template; if that snippet is the direct
 			// child of the snippet that was open before this snippet was
 			// rendered (which could be `null` if no snippet was open),
-			// take the buffer output from the template as default slot
-			// and render that nested snippet as final snippet output
+			// close that nested snippet and render it as final output
 			if (
 				Snippet::$current === null ||
 				Snippet::$current->parent() !== $outside
 			) {
 				$output = $snippet;
-			} elseif (Snippet::$current->hasSlots() === false) {
-				// no slots have been defined, but the snippet code
-				// should be used as default slot
-				$output = Snippet::$current->render($data, [
-					'default' => $snippet
-				]);
 			} else {
-				// swallow any "unslotted" content
-				// between start and end
-				$output = Snippet::$current->render($data);
+				$layout = Snippet::$current;
+
+				// `Tpl::load()` has captured and ended the output buffer
+				// of the open snippet (or of its last open slot) instead
+				// of the template's own buffer: restore it, so that the
+				// snippet can be closed as if `endsnippet()` was called
+				ob_start();
+				echo $snippet;
+				$layout->close();
+
+				// discard the template's own buffer, which only
+				// holds the output before the snippet was opened
+				ob_end_clean();
+
+				$output = $layout->render($data);
 			}
 		} finally {
 			Stack::close();

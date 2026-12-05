@@ -10,6 +10,7 @@ use Kirby\Auth\Method\BasicAuthMethod;
 use Kirby\Auth\User as AuthUser;
 use Kirby\Cms\App;
 use Kirby\Cms\User;
+use Kirby\Content\Changes;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use Kirby\Exception\NotFoundException;
@@ -463,7 +464,15 @@ class Auth
 		$this->methods->clear($session);
 		$session->remove('kirby.resetPassword');
 
-		$this->user()?->logout();
+		$user = $this->user();
+
+		// release the content locks while the user is still logged in,
+		// so that others can edit the content right away
+		if ($user !== null) {
+			new Changes()->unlock();
+		}
+
+		$user?->logout();
 
 		$this->status = null;
 	}

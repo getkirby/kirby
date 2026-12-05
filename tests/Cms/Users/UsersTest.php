@@ -53,6 +53,22 @@ class UsersTest extends TestCase
 		$this->assertSame('c@getkirby.com', $c->nth(2)->email());
 	}
 
+	public function testAddCollectionWithNumericIds(): void
+	{
+		$a = Users::factory([
+			['id' => '12345678', 'email' => 'a@getkirby.com']
+		]);
+
+		$b = Users::factory([
+			['id' => '87654321', 'email' => 'b@getkirby.com']
+		]);
+
+		$c = $a->add($b);
+
+		$this->assertSame([12345678, 87654321], $c->keys());
+		$this->assertSame('b@getkirby.com', $c->find('87654321')->email());
+	}
+
 	public function testAddFalse(): void
 	{
 		$users = new Users();
@@ -264,6 +280,32 @@ class UsersTest extends TestCase
 		$this->assertNull($users->find('c@getkirby.com'));
 		$this->assertNull($users->find('bar'));
 		$this->assertNull($users->find('user://bar'));
+	}
+
+	public function testFindInFilesystemWithNumericIds(): void
+	{
+		$app = new App([
+			'roots' => [
+				'accounts' => static::TMP . '/accounts',
+				'index'    => '/dev/null'
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$app->users()->create(['id' => '12345678', 'email' => 'a@getkirby.com', 'password' => '12345678', 'role' => 'admin']);
+		$app->users()->create(['id' => 'homer', 'email' => 'b@getkirby.com']);
+
+		// initialize a new fresh app instance to start with an empty collection
+		$fresh = $app->clone();
+		$this->assertSame('a@getkirby.com', $fresh->users()->first()->email());
+		$this->assertSame('a@getkirby.com', $fresh->users()->nth(0)->email());
+
+		// finding a user first must not duplicate it on initialization
+		$fresh = $app->clone();
+		$this->assertSame('a@getkirby.com', $fresh->user('12345678')->email());
+		$this->assertCount(2, $fresh->users());
+		$this->assertSame([12345678, 'homer'], $fresh->users()->keys());
 	}
 
 	public function testFindPathTraversal(): void

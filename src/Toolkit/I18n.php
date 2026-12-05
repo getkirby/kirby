@@ -173,7 +173,6 @@ class I18n
 		if (is_array($fallback) === true) {
 			$replace  = $fallback;
 			$fallback = null;
-			$locale   = null;
 		}
 
 		$template = static::translate($key, $fallback, $locale);

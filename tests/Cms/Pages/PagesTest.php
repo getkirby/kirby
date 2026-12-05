@@ -71,6 +71,22 @@ class PagesTest extends TestCase
 		$this->assertSame('c', $c->nth(2)->slug());
 	}
 
+	public function testAddCollectionWithNumericIds(): void
+	{
+		$a = Pages::factory([
+			['slug' => '2023']
+		]);
+
+		$b = Pages::factory([
+			['slug' => '2024']
+		]);
+
+		$c = $a->add($b);
+
+		$this->assertSame([2023, 2024], $c->keys());
+		$this->assertSame('2024', $c->find('2024')->id());
+	}
+
 	public function testAddFalse(): void
 	{
 		$pages = new Pages();
@@ -1527,6 +1543,21 @@ class PagesTest extends TestCase
 		$merged = $a->merge($b);
 
 		$this->assertSame(['a', 'b', 'c'], $merged->keys());
+	}
+
+	public function testMergePagesWithNumericIds(): void
+	{
+		$pages = new Pages([
+			new Page(['slug' => '2023']),
+			new Page(['slug' => '2024'])
+		]);
+
+		$merged = $pages
+			->filterBy('slug', '2023')
+			->merge($pages->filterBy('slug', '2024'));
+
+		$this->assertSame([2023, 2024], $merged->keys());
+		$this->assertSame('2024', $merged->find('2024')->id());
 	}
 
 	public function testNotTemplate(): void

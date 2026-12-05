@@ -510,6 +510,12 @@ export default {
 				return;
 			}
 
+			// keep the selection while the focus stays in the blocks
+			// (e.g. after closing a drawer via its backdrop)
+			if (this.$el.contains(document.activeElement) === true) {
+				return;
+			}
+
 			const overlay = document.querySelector(".k-overlay:last-of-type");
 
 			if (

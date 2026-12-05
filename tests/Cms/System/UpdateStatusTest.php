@@ -1159,7 +1159,7 @@ class UpdateStatusTest extends TestCase
 							'icon' => 'bug'
 						],
 						[
-							'text' => 'Your installed version of the getkirby/test plugin is has reached end-of-life and will not receive further security updates',
+							'text' => 'Your installed version of the getkirby/test plugin has reached end-of-life and will not receive further security updates',
 							'link' => 'https://getkirby.com/security/end-of-life',
 							'icon' => 'bell'
 						]

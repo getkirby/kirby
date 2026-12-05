@@ -879,6 +879,58 @@ class PageCreateDialogControllerTest extends TestCase
 		], $input);
 	}
 
+	public function testSanitizeWithFieldsWithoutValue(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'content.uuid' => false
+			],
+			'blueprints' => [
+				'pages/test' => [
+					'create' => [
+						'fields' => ['foo', 'info', 'line']
+					],
+					'fields' => [
+						'foo'  => [
+							'type' => 'text'
+						],
+						'info' => [
+							'type' => 'info',
+							'text' => 'Info'
+						],
+						'line' => [
+							'type' => 'line'
+						]
+					]
+				]
+			],
+			'request' => [
+				'query' => [
+					'template' => 'test'
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$controller = new PageCreateDialogController();
+		$input      = $controller->sanitize([
+			'slug'  => 'foo',
+			'title' => 'Foo',
+			'foo'   => 'bar'
+		]);
+
+		$this->assertSame([
+			'content'  => [
+				'foo'   => 'bar',
+				'title' => 'Foo',
+				'uuid'  => null,
+			],
+			'slug'     => 'foo',
+			'template' => 'test',
+		], $input);
+	}
+
 	public function testSubmit(): void
 	{
 		$this->app = $this->app->clone([

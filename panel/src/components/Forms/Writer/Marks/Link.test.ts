@@ -9,6 +9,7 @@ import {
 	render
 } from "@test/unit/editor";
 import utils from "../Utils";
+import Email from "./Email";
 import Link from "./Link";
 
 const mark = new Link();
@@ -143,8 +144,19 @@ describe("Link mark", () => {
 				expect(attrs?.title).toBe("Example");
 			});
 
-			it("does not parse mailto links as link mark", () => {
+			it("parses `mailto:` links as link mark", () => {
 				const html = '<a href="mailto:test@example.com">email</a>';
+				const attrs = getMarkAttrs(schema, html, schema.marks.link);
+				expect(attrs?.href).toBe("mailto:test@example.com");
+			});
+
+			it("leaves `mailto:` links to the email mark if enabled", () => {
+				const schema = createSchemaWithMarks({
+					link: mark.schema,
+					email: new Email().schema
+				});
+				const html = '<a href="mailto:test@example.com">email</a>';
+				expect(hasMark(schema, html, schema.marks.email)).toBe(true);
 				expect(hasMark(schema, html, schema.marks.link)).toBe(false);
 			});
 

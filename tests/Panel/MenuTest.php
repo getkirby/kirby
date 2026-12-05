@@ -211,6 +211,29 @@ class MenuTest extends TestCase
 		$this->assertSame('logout', $items[9]->props()['link']);
 	}
 
+	public function testItemsWithCustomLabel(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'panel' => [
+					'menu' => [
+						'site'  => ['label' => 'Overview'],
+						'users' => ['label' => 'Team', 'title' => 'All users']
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('test@getkirby.com');
+
+		$items = new Menu()->items();
+
+		$this->assertSame('Overview', $items[0]->props()['text']);
+		$this->assertSame('Overview', $items[0]->props()['title']);
+		$this->assertSame('Team', $items[1]->props()['text']);
+		$this->assertSame('All users', $items[1]->props()['title']);
+	}
+
 	public function testItemWithAreaProps(): void
 	{
 		$areas = new Areas([

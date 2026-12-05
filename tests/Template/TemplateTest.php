@@ -100,6 +100,25 @@ class TemplateTest extends TestCase
 		);
 	}
 
+	public function testRenderOpenLayoutSnippetWithOpenSlot(): void
+	{
+		new App([
+			'roots' => [
+				'snippets'  => static::FIXTURES,
+				'templates' => static::FIXTURES
+			]
+		]);
+
+		$template = new Template('with-layout-open-slot');
+
+		$this->assertSame(
+			"<h1>Layout</h1>\n" .
+			"<header>Header content</header>\n" .
+			"<main>Body content\n</main>\n",
+			$template->render()
+		);
+	}
+
 	public function testRenderOpenLayoutSnippetWithSlots(): void
 	{
 		new App([

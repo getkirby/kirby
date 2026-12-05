@@ -706,6 +706,28 @@ class FieldMethodsTest extends FieldTest
 		$this->assertSame(date('d.m.Y'), $field->toDate('d.m.Y', 'today'));
 	}
 
+	public function testToDateWithInvalidFallback(): void
+	{
+		$field = $this->field(null);
+		$this->assertNull($field->toDate('d.m.Y', 'not a date'));
+	}
+
+	public function testToDateWithInvalidValueAndFallback(): void
+	{
+		$field = $this->field('not a date');
+		$date  = '12.12.2012';
+
+		$this->assertSame($date, $field->toDate('d.m.Y', '2012-12-12'));
+		$this->assertSame(date('d.m.Y'), $field->toDate('d.m.Y', 'today'));
+	}
+
+	public function testToDateWithInvalidValueAndNoFallback(): void
+	{
+		$field = $this->field('not a date');
+		$this->assertNull($field->toDate());
+		$this->assertNull($field->toDate('d.m.Y'));
+	}
+
 	public function testToEntries(): void
 	{
 		$value   = [

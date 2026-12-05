@@ -42,13 +42,13 @@
   </file>
   <file src="src/Cms/Collection.php">
     <InvalidPropertyAssignmentValue>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
-      <code><![CDATA[[...$this->data, ...$object->data]]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
+      <code><![CDATA[array_replace($this->data, $object->data)]]></code>
     </InvalidPropertyAssignmentValue>
   </file>
   <file src="src/Cms/Files.php">
@@ -121,7 +121,7 @@
       <code><![CDATA[$files->data]]></code>
       <code><![CDATA[$index->data]]></code>
       <code><![CDATA[$index->data]]></code>
-      <code><![CDATA[[...$collection->data, ...$args[0]->data]]]></code>
+      <code><![CDATA[array_replace($collection->data, $args[0]->data)]]></code>
     </InvalidPropertyAssignmentValue>
     <InvalidReturnStatement>
       <code><![CDATA[$item]]></code>
@@ -205,12 +205,10 @@
     <InvalidNullableReturnType>
       <code><![CDATA[string]]></code>
       <code><![CDATA[string]]></code>
-      <code><![CDATA[string]]></code>
     </InvalidNullableReturnType>
     <NullableReturnStatement>
       <code><![CDATA[$this->i18n($this->breadcrumbLabel ?? $this->label())]]></code>
       <code><![CDATA[$this->i18n($this->label ?? $this->id)]]></code>
-      <code><![CDATA[$this->i18n($this->title ?? $this->label())]]></code>
     </NullableReturnStatement>
   </file>
   <file src="src/Session/Session.php">

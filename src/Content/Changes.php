@@ -163,6 +163,31 @@ class Changes
 	}
 
 	/**
+	 * Releases the content locks of the current user
+	 * in all models with unsaved changes, e.g. on logout
+	 * @since 6.1.0
+	 */
+	public function unlock(): void
+	{
+		if ($this->cacheExists() === false) {
+			$this->generateCache();
+		}
+
+		$collections = [
+			$this->files(),
+			$this->pages(),
+			$this->users(),
+			[$this->site()]
+		];
+
+		foreach ($collections as $models) {
+			foreach ($models as $model) {
+				$model?->version('changes')->unlock('*');
+			}
+		}
+	}
+
+	/**
 	 * Remove a model from the list of unsaved changes
 	 */
 	public function untrack(ModelWithContent $model): void
