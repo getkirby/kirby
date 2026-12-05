@@ -90,6 +90,21 @@ class PageCreateNumTest extends ModelTestCase
 		$this->assertSame((int)date('Ymd'), $page->createNum());
 	}
 
+	public function testCreateDateBasedNumWithInvalidDate(): void
+	{
+		$page = new Page([
+			'slug' => 'test',
+			'blueprint' => [
+				'num' => 'date'
+			],
+			'content' => [
+				'date' => 'not a date'
+			]
+		]);
+
+		$this->assertSame((int)date('Ymd'), $page->createNum());
+	}
+
 	public function testCreateDateBasedNumWithoutDate(): void
 	{
 		$page = new Page([
