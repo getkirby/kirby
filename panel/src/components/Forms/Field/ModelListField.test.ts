@@ -81,6 +81,29 @@ function items(wrapper: ReturnType<typeof mount>) {
 }
 
 /**
+ * Mounts the field with the sort handle of entry `a`
+ * in focus, as if it was just used to sort the list
+ */
+async function sorting() {
+	const $panel = {
+		...panel,
+		events: { emit: vi.fn() },
+		notification: { success: vi.fn() }
+	};
+	const wrapper = mount({}, {}, $panel);
+	await flushPromises();
+	document.body.append(wrapper.element);
+	wrapper.element.insertAdjacentHTML(
+		"beforeend",
+		`<div data-id="a"><button class="k-sort-handle"></button></div>`
+	);
+	const handle = wrapper.element.querySelector("button") as HTMLElement;
+	handle.focus();
+
+	return { handle, wrapper };
+}
+
+/**
  * The arguments of the last emitted event. The instance
  * is compared by identity, as enumerating its keys warns.
  */
@@ -380,6 +403,53 @@ describe("k-model-list-field", () => {
 				searchterm: null
 			});
 			expect(wrapper.vm.state).toStrictEqual(reloaded);
+		});
+
+		it("puts the focus back on the sort handle it was sorted with", async () => {
+			const { handle, wrapper } = await sorting();
+
+			// the handle is gone while the list is saving
+			await wrapper.vm.request(async () => handle.blur());
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(handle);
+		});
+
+		it("leaves the focus where it went in the meantime", async () => {
+			const { wrapper } = await sorting();
+			const input = document.createElement("input");
+			document.body.append(input);
+
+			await wrapper.vm.request(async () => input.focus());
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(input);
+		});
+
+		it("ignores the sort handles of other lists", async () => {
+			const { wrapper } = await sorting();
+			document.body.insertAdjacentHTML(
+				"beforeend",
+				`<div data-id="a"><button class="k-sort-handle"></button></div>`
+			);
+			const other = document.body.lastElementChild?.firstElementChild;
+			(other as HTMLElement).focus();
+
+			await wrapper.vm.request(async () => (other as HTMLElement).blur());
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it("puts the focus back only once", async () => {
+			const { handle, wrapper } = await sorting();
+
+			await wrapper.vm.request(async () => handle.blur());
+			await wrapper.vm.reload();
+			handle.blur();
+			await wrapper.vm.reload();
+
+			expect(document.activeElement).toBe(document.body);
 		});
 	});
 

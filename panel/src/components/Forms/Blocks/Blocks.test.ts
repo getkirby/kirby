@@ -8,6 +8,7 @@ import {
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import RealDraggable from "@/components/Misc/Draggable.vue";
 import Blocks from "./Blocks.vue";
 
 type Block = {
@@ -871,6 +872,36 @@ describe("k-blocks", () => {
 			const wrapper = mount({ value: [] }, {}, $panel);
 			wrapper.find(".k-blocks-empty").trigger("click");
 			expect(dialog($panel).component).toBe("k-block-selector");
+		});
+	});
+
+	describe("keydown event", () => {
+		it("moves a block once with the arrow keys on its sort handle", async () => {
+			const wrapper = vueMount(Blocks, {
+				props: {
+					endpoints: { field: "pages/a/fields/text" },
+					fieldsets,
+					value: blocks()
+				},
+				attachTo: document.body,
+				global: {
+					components: { "k-draggable": RealDraggable },
+					mocks: { $api: api, $events: events, $panel: panel() },
+					stubs: {
+						"k-block": {
+							...BlockStub,
+							template: `<div class="k-block"><button class="k-sort-handle" /></div>`
+						}
+					}
+				}
+			});
+			const handle = wrapper.find(".k-sort-handle").element as HTMLElement;
+			handle.focus();
+			await wrapper
+				.find(".k-sort-handle")
+				.trigger("keydown", { key: "ArrowDown" });
+			expect(wrapper.emitted("input")).toHaveLength(1);
+			expect(ids(lastInput(wrapper))).toStrictEqual(["b", "a", "c"]);
 		});
 	});
 

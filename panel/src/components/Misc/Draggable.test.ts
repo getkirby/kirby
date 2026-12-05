@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import { h, nextTick, reactive, type VNode } from "vue";
 import Draggable from "./Draggable.vue";
 
 // the options and callbacks Sortable was created with
@@ -26,11 +27,43 @@ function mount(props = {}, attrs = {}, slots = {}, $panel = panel()) {
 	});
 }
 
+// an item for each entry, with a sort handle named after
+// the entry that comes after any other content of the item
+function items(list: string[], content: (item: string) => VNode[] = () => []) {
+	return () =>
+		list.map((item) =>
+			h("div", { key: item }, [
+				...content(item),
+				h("button", { class: "k-sort-handle", title: item })
+			])
+		);
+}
+
 // like the Panel's global mixin, which links each
 // element to the component it is the root of
 function link(wrapper: ReturnType<typeof mount>) {
 	Object.assign(wrapper.element, { __vue__: wrapper.vm });
 	return wrapper;
+}
+
+// focuses the sort handle named after the item and presses the key
+async function press(
+	wrapper: ReturnType<typeof mount>,
+	item: string,
+	key: string,
+	init: KeyboardEventInit = {}
+) {
+	const handle = wrapper.find(`[title="${item}"]`).element as HTMLElement;
+	const event = new KeyboardEvent("keydown", {
+		key,
+		bubbles: true,
+		cancelable: true,
+		...init
+	});
+	handle.focus();
+	handle.dispatchEvent(event);
+	await nextTick();
+	return event;
 }
 
 // the Sortable instance is created after a dynamic import,
@@ -286,6 +319,287 @@ describe("k-draggable", () => {
 				fromData: { name: "source" },
 				toData: { name: "target" }
 			});
+		});
+	});
+
+	describe("keydown event", () => {
+		it("moves an item down with ArrowDown on its handle", async () => {
+			const list = ["a", "b", "c"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["b", "a", "c"]);
+			expect(wrapper.emitted("change")).toStrictEqual([
+				[{ moved: { element: "a", newIndex: 1, oldIndex: 0 } }]
+			]);
+			expect(wrapper.emitted("sort")).toHaveLength(1);
+			expect(wrapper.emitted("end")).toHaveLength(1);
+		});
+
+		it("moves an item up with ArrowUp on its handle", async () => {
+			const list = ["a", "b", "c"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "c", "ArrowUp");
+			expect(list).toStrictEqual(["a", "c", "b"]);
+		});
+
+		it("emits the same sort and end payload as Sortable", async () => {
+			const list = ["a", "b", "c"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			const item = wrapper.find('[title="a"]').element.parentElement;
+			await press(wrapper, "a", "ArrowDown");
+			const payload = {
+				item,
+				from: wrapper.element,
+				to: wrapper.element,
+				oldIndex: 0,
+				newIndex: 1,
+				oldDraggableIndex: 0,
+				newDraggableIndex: 1
+			};
+			expect(wrapper.emitted("sort")).toStrictEqual([[payload]]);
+			expect(wrapper.emitted("end")).toStrictEqual([[payload]]);
+		});
+
+		it("moves the item across items that cannot be sorted", async () => {
+			// e.g. a page whose blueprint doesn't allow sorting
+			const list = ["a", "locked", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { draggable: ".item" } },
+				{},
+				{
+					default: () =>
+						list.map((item) =>
+							item === "locked"
+								? h("div", { key: item })
+								: h("div", { key: item, class: "item" }, [
+										h("button", { class: "k-sort-handle", title: item })
+									])
+						)
+				}
+			);
+			await press(wrapper, "b", "ArrowUp");
+			expect(list).toStrictEqual(["b", "a", "locked"]);
+			expect(wrapper.emitted("change")).toStrictEqual([
+				[{ moved: { element: "b", newIndex: 0, oldIndex: 2 } }]
+			]);
+			expect(wrapper.emitted("sort")?.[0][0]).toMatchObject({
+				oldIndex: 2,
+				newIndex: 0,
+				oldDraggableIndex: 1,
+				newDraggableIndex: 0
+			});
+		});
+
+		it("accepts Sortable's selectors for children", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { draggable: ">div" } },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["b", "a"]);
+		});
+
+		it("keeps the focus on the handle it was pressed on", async () => {
+			// the handles of the inner list come first,
+			// like those of the blocks in a layout
+			const list = reactive(["a", "b"]);
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: items(list, (item) => [
+						h(Draggable, { handle: true }, () => [
+							h("div", [
+								h("button", { class: "k-sort-handle", title: item + "1" })
+							])
+						])
+					])
+				}
+			);
+			// Vue moves the element of "b", which loses the focus
+			await press(wrapper, "b", "ArrowUp");
+			expect([...list]).toStrictEqual(["b", "a"]);
+			expect(document.activeElement).toBe(wrapper.find('[title="b"]').element);
+		});
+
+		it("focuses the moved item in a list patched in place", async () => {
+			const list = reactive(["a", "b"]);
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: () =>
+						list.map((item, index) =>
+							h("div", { key: index }, [
+								h("button", { class: "k-sort-handle", title: item })
+							])
+						)
+				}
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(document.activeElement).toBe(wrapper.find('[title="a"]').element);
+		});
+
+		it("focuses the moved item in a list rendered anew", async () => {
+			const list = reactive(["a", "b"]);
+			let renders = 0;
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: () => {
+						renders++;
+						return list.map((item) =>
+							h("div", { key: item + renders }, [
+								h("button", { class: "k-sort-handle", title: item })
+							])
+						);
+					}
+				}
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(document.activeElement).toBe(wrapper.find('[title="a"]').element);
+		});
+
+		it("stops at the ends of the list", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowUp");
+			await press(wrapper, "b", "ArrowDown");
+			expect(list).toStrictEqual(["a", "b"]);
+			expect(wrapper.emitted("change")).toBeUndefined();
+		});
+
+		it("keeps the key at the end of the list from reaching outer lists", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			const event = await press(wrapper, "b", "ArrowDown");
+			expect(event.defaultPrevented).toBe(true);
+		});
+
+		it("leaves the handles of an inner list to the inner list", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{
+					default: items(list, (item) => [
+						h(Draggable, { handle: true }, () => [
+							h("div", [
+								h("button", { class: "k-sort-handle", title: item + "1" })
+							]),
+							h("div", [
+								h("button", { class: "k-sort-handle", title: item + "2" })
+							])
+						])
+					])
+				}
+			);
+			const event = await press(wrapper, "a1", "ArrowDown");
+			expect(event.defaultPrevented).toBe(true);
+			expect(list).toStrictEqual(["a", "b"]);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["b", "a"]);
+		});
+
+		it("ignores keys a handle already handled", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			wrapper
+				.find('[title="a"]')
+				.element.addEventListener("keydown", (event) => event.preventDefault());
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["a", "b"]);
+		});
+
+		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
+			"ignores arrow keys with %s",
+			async (modifier) => {
+				const list = ["a", "b"];
+				const wrapper = mount(
+					{ handle: true, list },
+					{},
+					{ default: items(list) }
+				);
+				const event = await press(wrapper, "a", "ArrowDown", {
+					[modifier]: true
+				});
+				expect(event.defaultPrevented).toBe(false);
+				expect(list).toStrictEqual(["a", "b"]);
+			}
+		);
+
+		it("ignores keys outside of a handle", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list },
+				{},
+				{ default: items(list, (item) => [h("input", { title: item + "1" })]) }
+			);
+			const event = await press(wrapper, "a1", "ArrowDown");
+			expect(event.defaultPrevented).toBe(false);
+			expect(list).toStrictEqual(["a", "b"]);
+		});
+
+		it("does nothing without a list", async () => {
+			const wrapper = mount(
+				{ handle: true },
+				{},
+				{ default: items(["a", "b"]) }
+			);
+			const event = await press(wrapper, "a", "ArrowDown");
+			expect(event.defaultPrevented).toBe(true);
+			expect(wrapper.emitted("change")).toBeUndefined();
+		});
+
+		it("does nothing when disabled", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ disabled: true, handle: true, list },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["a", "b"]);
+			expect(wrapper.emitted("change")).toBeUndefined();
+		});
+
+		it("does nothing when sorting is off", async () => {
+			const list = ["a", "b"];
+			const wrapper = mount(
+				{ handle: true, list, options: { sort: false } },
+				{},
+				{ default: items(list) }
+			);
+			await press(wrapper, "a", "ArrowDown");
+			expect(list).toStrictEqual(["a", "b"]);
+			expect(wrapper.emitted("change")).toBeUndefined();
 		});
 	});
 

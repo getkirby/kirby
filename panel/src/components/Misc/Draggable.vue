@@ -1,5 +1,9 @@
 <template>
-	<component :is="element" :class="{ 'k-draggable': !dragOptions.disabled }">
+	<component
+		:is="element"
+		:class="{ 'k-draggable': !dragOptions.disabled }"
+		@keydown="onKeydown"
+	>
 		<!-- @slot Items to be sortable via drag and drop -->
 		<slot />
 
@@ -240,6 +244,98 @@ export default {
 			if (element.$parent.$options._componentTag === "k-draggable") {
 				return element.$parent;
 			}
+		},
+		async onKeydown(event) {
+			const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+			const handle = this.dragOptions.handle;
+
+			if (
+				step === undefined ||
+				event.defaultPrevented === true ||
+				event.altKey === true ||
+				event.ctrlKey === true ||
+				event.metaKey === true ||
+				event.shiftKey === true ||
+				typeof handle !== "string" ||
+				event.target.matches(handle) === false
+			) {
+				return;
+			}
+
+			const { draggable, filter } = this.dragOptions;
+			const root = this.$el;
+
+			function children() {
+				return [...root.children];
+			}
+
+			// like Sortable, which drops the `>` of a selector for children
+			function items() {
+				return children().filter(
+					(element) =>
+						element.matches(draggable.replace(/^>/, "")) &&
+						element.matches(filter) === false
+				);
+			}
+
+			const before = items();
+			const oldDraggableIndex = before.findIndex((item) =>
+				item.contains(event.target)
+			);
+			const newDraggableIndex = oldDraggableIndex + step;
+
+			if (oldDraggableIndex === -1) {
+				return;
+			}
+
+			// the key is this list's, even if it can't sort,
+			// so outer lists leave the handle alone
+			event.preventDefault();
+
+			if (
+				this.dragOptions.disabled === true ||
+				this.dragOptions.sort === false ||
+				Array.isArray(this.list) === false
+			) {
+				return;
+			}
+
+			if (newDraggableIndex < 0 || newDraggableIndex >= before.length) {
+				return;
+			}
+
+			// like Sortable's `oldIndex` and `newIndex`, these also count
+			// the items that can't be sorted, which `list` contains as well
+			const oldIndex = children().indexOf(before[oldDraggableIndex]);
+			const newIndex = children().indexOf(before[newDraggableIndex]);
+			const element = this.list[oldIndex];
+			const payload = {
+				item: before[oldDraggableIndex],
+				from: root,
+				to: root,
+				oldIndex,
+				newIndex,
+				oldDraggableIndex,
+				newDraggableIndex
+			};
+
+			this.list.splice(oldIndex, 1);
+			this.list.splice(newIndex, 0, element);
+			this.$emit("change", { moved: { element, newIndex, oldIndex } });
+			this.$emit("sort", payload);
+			this.$emit("end", payload);
+
+			await this.$nextTick();
+
+			// the moved item keeps its handle,
+			// unless it was patched in place or rendered anew
+			const moved = items()[newDraggableIndex];
+			const target =
+				moved?.contains(event.target) === true
+					? event.target
+					: moved?.querySelector(handle);
+
+			target?.focus();
 		}
 	}
 };
