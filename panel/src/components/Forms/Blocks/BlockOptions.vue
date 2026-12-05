@@ -66,9 +66,7 @@ export default {
 		"remove",
 		"removeSelected",
 		"show",
-		"split",
-		"sortDown",
-		"sortUp"
+		"split"
 	],
 	computed: {
 		buttons() {
@@ -188,32 +186,6 @@ export default {
 	methods: {
 		open() {
 			this.$refs.options.open();
-		},
-		/**
-		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
-		 */
-		sort(event) {
-			// the block's own shortcuts handle these, so
-			// moving it here as well would move it twice
-			if (
-				event.altKey === true ||
-				event.ctrlKey === true ||
-				event.metaKey === true ||
-				event.shiftKey === true
-			) {
-				return;
-			}
-
-			switch (event.key) {
-				case "ArrowUp":
-					event.preventDefault();
-					this.$emit("sortUp");
-					break;
-				case "ArrowDown":
-					event.preventDefault();
-					this.$emit("sortDown");
-					break;
-			}
 		}
 	}
 };
