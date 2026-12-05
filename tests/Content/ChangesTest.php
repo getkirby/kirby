@@ -285,7 +285,6 @@ class ChangesTest extends TestCase
 		$user->version('changes')->save(['name' => 'Test']);
 
 		$this->assertSame('test', $page->version('changes')->read()['lock']);
-		$found = new Changes()->pages()->first();
 
 		new Changes()->unlock();
 
