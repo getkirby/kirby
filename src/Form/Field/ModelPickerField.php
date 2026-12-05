@@ -11,7 +11,10 @@ use Kirby\Panel\Ui\Item\ProtectedItem;
 use Kirby\Reflection\Attributes\Prop;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
+use Kirby\Uuid\Uri;
+use Kirby\Uuid\Uuid;
 use Kirby\Uuid\Uuids;
+use Throwable;
 
 /**
  * Input class for fields that pick models as value
@@ -188,6 +191,24 @@ abstract class ModelPickerField extends InputField
 	}
 
 	/**
+	 * Checks if the ID is a plain UUID without path, query or
+	 * fragment, which a model would return as its UUID unchanged
+	 * @since 6.1.0
+	 */
+	protected function isUuid(string $id): bool
+	{
+		if (Uuid::is($id) === false) {
+			return false;
+		}
+
+		try {
+			return (new Uri($id))->base() === $id;
+		} catch (Throwable) {
+			return false;
+		}
+	}
+
+	/**
 	 * @return 'cardlets'|'cards'|'list'
 	 */
 	public function layout(): string
@@ -249,7 +270,10 @@ abstract class ModelPickerField extends InputField
 
 		// models that do not exist (anymore) keep their stored ID
 		foreach ($this->value as $id) {
-			if ($model = $this->toModel($id)) {
+			if (
+				$this->isUuid($id) === false &&
+				$model = $this->toModel($id)
+			) {
 				$id = $model->uuid()?->toString() ?? $model->id();
 			}
 
@@ -274,11 +298,15 @@ abstract class ModelPickerField extends InputField
 	 */
 	public function toStoredValue(): array
 	{
-		$ids = [];
+		$ids   = [];
+		$uuids = $this->store() === 'uuid';
 
 		// models that do not exist (anymore) keep their stored ID
 		foreach ($this->value as $id) {
-			if ($model = $this->toModel($id)) {
+			if (
+				($uuids === false || $this->isUuid($id) === false) &&
+				$model = $this->toModel($id)
+			) {
 				$id = (string)$model->{$this->store($model)}();
 			}
 
