@@ -659,6 +659,39 @@ class AuthTest extends TestCase
 		], $this->auth->status()->toArray());
 	}
 
+	public function testLogoutReleasesLocks(): void
+	{
+		$this->app = $this->app->clone([
+			'site' => [
+				'children' => [
+					['slug' => 'a', 'content' => ['uuid' => 'a']],
+					['slug' => 'b', 'content' => ['uuid' => 'b']]
+				]
+			]
+		]);
+
+		$a = $this->app->page('a');
+		$b = $this->app->page('b');
+
+		$this->app->user('marge@simpsons.com')->loginPasswordless();
+
+		// changes of another user
+		$this->app->impersonate('homer@simpsons.com');
+		$b->version('changes')->save(['title' => 'Homer']);
+
+		// changes of the logged in user
+		$this->app->impersonate(null);
+		$a->version('changes')->save(['title' => 'Marge']);
+
+		$this->assertSame('marge', $a->version('changes')->read()['lock']);
+
+		$this->app->auth()->logout();
+
+		// the changes are kept without lock
+		$this->assertSame(['title' => 'Marge'], $a->version('changes')->read());
+		$this->assertSame('homer', $b->version('changes')->read()['lock']);
+	}
+
 	public function testLogoutResetPassword(): void
 	{
 		$session = $this->app->session();

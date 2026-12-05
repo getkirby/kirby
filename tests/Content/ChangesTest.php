@@ -267,6 +267,51 @@ class ChangesTest extends TestCase
 		$this->assertSame('test', $users[0]);
 	}
 
+	public function testUnlock(): void
+	{
+		$file = $this->app->file('test/test.jpg');
+		$page = $this->app->page('test');
+		$site = $this->app->site();
+		$user = $this->app->user('test');
+
+		// changes of another user
+		$file->version('changes')->save(['alt' => 'Test']);
+
+		// changes of the current user
+		$this->app->impersonate('test');
+
+		$page->version('changes')->save(['title' => 'Test']);
+		$site->version('changes')->save(['title' => 'Test']);
+		$user->version('changes')->save(['name' => 'Test']);
+
+		$this->assertSame('test', $page->version('changes')->read()['lock']);
+		$found = (new Changes())->pages()->first();
+
+		(new Changes())->unlock();
+
+		$this->assertSame('kirby', $file->version('changes')->read()['lock']);
+		$this->assertArrayNotHasKey('lock', $page->version('changes')->read());
+		$this->assertArrayNotHasKey('lock', $site->version('changes')->read());
+		$this->assertArrayNotHasKey('lock', $user->version('changes')->read());
+
+		// the changes are kept
+		$this->assertSame('Test', $page->version('changes')->read()['title']);
+	}
+
+	public function testUnlockWithoutCache(): void
+	{
+		$page = $this->app->page('test');
+
+		$this->app->impersonate('test');
+		$page->version('changes')->save(['title' => 'Test']);
+
+		$this->app->cache('changes')->flush();
+
+		(new Changes())->unlock();
+
+		$this->assertArrayNotHasKey('lock', $page->version('changes')->read());
+	}
+
 	public function testUntrack(): void
 	{
 		$changes = new Changes();
