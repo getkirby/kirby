@@ -10,7 +10,8 @@ use Kirby\Cms\User;
 use Kirby\Content\PlainTextStorage;
 use Kirby\Content\Storage;
 use Kirby\Data\Data;
-use Kirby\Email\PHPMailer as Emailer;
+use Kirby\Email\Email;
+use Kirby\Email\PHPMailer;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Asset;
@@ -39,14 +40,13 @@ return [
 	'css' => fn (App $kirby, string $url, $options = null): string => $url,
 
 	/**
-	 * Add your own email provider
+	 * Sends emails; replace it to use your own email provider
+	 *
+	 * @param \Kirby\Email\Email $email The email to send
+	 * @return bool Whether the email has been sent
 	 */
-	'email' => function (
-		App $kirby,
-		array $props = [],
-		bool $debug = false
-	) {
-		return new Emailer($props, $debug);
+	'email' => function (App $kirby, Email $email): bool {
+		return new PHPMailer(...$kirby->option('email.transport', []))->send($email);
 	},
 
 	/**

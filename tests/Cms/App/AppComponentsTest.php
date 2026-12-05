@@ -2,30 +2,14 @@
 
 namespace Kirby\Cms;
 
+use Exception;
 use Kirby\Content\Field;
 use Kirby\Content\MemoryStorage;
 use Kirby\Content\PlainTextStorage;
-use Kirby\Email\Email;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\F;
 use Kirby\Template\Template;
 use Kirby\Toolkit\Obj;
-
-class CustomEmailProvider extends Email
-{
-	public static string|null $apiKey = null;
-
-	public function __construct(array $props = [], bool $debug = false)
-	{
-		parent::__construct($props, $debug);
-	}
-
-	public function send(bool $debug = false): bool
-	{
-		static::$apiKey = 'KIRBY';
-		return true;
-	}
-}
 
 class AppComponentsTest extends TestCase
 {
@@ -55,30 +39,48 @@ class AppComponentsTest extends TestCase
 	public function testEmail(): void
 	{
 		$app = $this->app->clone([
-			'components' => [
-				'email' => function ($kirby, $props, $debug) {
-					return new CustomEmailProvider($props, $debug);
-				}
+			'options' => [
+				'email' => [
+					// stops right before sending
+					'beforeSend' => fn ($mailer) => throw new Exception($mailer->Mailer . ' ' . $mailer->Host),
+					'transport'  => [
+						'type' => 'smtp',
+						'host' => 'mail.getkirby.com'
+					]
+				]
 			]
 		]);
 
-		$email = $app->email([
-			'from' => 'no-reply@supercompany.com',
-			'to' => 'someone@gmail.com',
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessageIs('smtp mail.getkirby.com');
+
+		$app->email([
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'body' => 'We will never reply'
-		], ['debug' => true]);
+			'body'    => 'We will never reply'
+		]);
+	}
 
-		$this->assertInstanceOf(CustomEmailProvider::class, $email);
-		$this->assertTrue(property_exists($email, 'apiKey'));
-		$this->assertSame('no-reply@supercompany.com', $email->from());
-		$this->assertSame(['someone@gmail.com' => null], $email->to());
-		$this->assertSame('Thank you for your contact request', $email->subject());
-		$this->assertSame('We will never reply', $email->body()->text());
+	public function testEmailWithoutTransport(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'email' => [
+					'beforeSend' => fn ($mailer) => throw new Exception($mailer->Mailer)
+				]
+			]
+		]);
 
-		$this->assertNull($email::$apiKey);
-		$email->send();
-		$this->assertSame('KIRBY', $email::$apiKey);
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessageIs('mail');
+
+		$app->email([
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
+			'subject' => 'Thank you for your contact request',
+			'body'    => 'We will never reply'
+		]);
 	}
 
 	public function testJsPlugin(): void
