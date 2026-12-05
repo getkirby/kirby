@@ -277,6 +277,19 @@ class LazyCollectionTest extends TestCase
 		$this->assertTrue($collection->initialized);
 	}
 
+	public function testFirstWithNumericKey(): void
+	{
+		$collection = new MockLazyCollection();
+		$collection->data = [
+			'0'    => null,
+			'2024' => null
+		];
+
+		$this->assertSame('0', $collection->first()->id);
+		$this->assertSame('hydrated', $collection->first()->type);
+		$this->assertSame(['0'], $collection->hydratedElements);
+	}
+
 	public function testFlip(): void
 	{
 		$collection = new MockLazyCollectionWithInitialization();
@@ -587,6 +600,19 @@ class LazyCollectionTest extends TestCase
 		$this->assertTrue($collection->initialized);
 	}
 
+	public function testLastWithNumericKey(): void
+	{
+		$collection = new MockLazyCollection();
+		$collection->data = [
+			'2024' => null,
+			'0'    => null
+		];
+
+		$this->assertSame('0', $collection->last()->id);
+		$this->assertSame('hydrated', $collection->last()->type);
+		$this->assertSame(['0'], $collection->hydratedElements);
+	}
+
 	public function testMap(): void
 	{
 		$collection = new MockLazyCollection();
@@ -655,6 +681,19 @@ class LazyCollectionTest extends TestCase
 		$this->assertSame(['b'], $collection->hydratedElements);
 		$this->assertFalse($collection->hydrated);
 		$this->assertTrue($collection->initialized);
+	}
+
+	public function testNthWithNumericKey(): void
+	{
+		$collection = new MockLazyCollection();
+		$collection->data = [
+			'a'    => new Obj(['id' => 'a', 'type' => 'static']),
+			'2024' => null
+		];
+
+		$this->assertSame('2024', $collection->nth(1)->id);
+		$this->assertSame('hydrated', $collection->nth(1)->type);
+		$this->assertSame(['2024'], $collection->hydratedElements);
 	}
 
 	public function testPrepend(): void

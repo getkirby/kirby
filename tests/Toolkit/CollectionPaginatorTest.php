@@ -98,4 +98,19 @@ class CollectionPaginatorTest extends TestCase
 
 		$this->assertSame($collection, $collection->slice());
 	}
+
+	public function testSliceNumericKeys(): void
+	{
+		$collection = new Collection([
+			'2022' => 'a',
+			'2023' => 'b',
+			'2024' => 'c'
+		]);
+
+		$this->assertSame([2023, 2024], $collection->slice(1)->keys());
+		$this->assertSame([2022, 2023], $collection->limit(2)->keys());
+		$this->assertSame([2024], $collection->offset(2)->keys());
+		$this->assertSame([2024], $collection->paginate(1, 3)->keys());
+		$this->assertSame('c', $collection->offset(2)->find('2024'));
+	}
 }

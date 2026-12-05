@@ -192,7 +192,11 @@ abstract class LazyCollection extends Collection
 
 		// `$first === null` could mean "empty collection"
 		// or "element found but not hydrated"
-		if ($first === null && $key = array_key_first($this->data)) {
+		// (keys of numeric IDs are integers, possibly `0`)
+		if (
+			$first === null &&
+			($key = array_key_first($this->data)) !== null
+		) {
 			return $this->hydrateElement($key);
 		}
 
@@ -339,7 +343,11 @@ abstract class LazyCollection extends Collection
 
 		// `$last === null` could mean "empty collection"
 		// or "element found but not hydrated"
-		if ($last === null && $key = array_key_last($this->data)) {
+		// (keys of numeric IDs are integers, possibly `0`)
+		if (
+			$last === null &&
+			($key = array_key_last($this->data)) !== null
+		) {
 			return $this->hydrateElement($key);
 		}
 
@@ -374,9 +382,10 @@ abstract class LazyCollection extends Collection
 		// `$nth === null` could mean "empty collection"
 		// or "element found but not hydrated"
 		if ($nth === null) {
+			// (keys of numeric IDs are integers)
 			$key = array_keys($this->data)[$n] ?? null;
 
-			if (is_string($key) === true) {
+			if ($key !== null) {
 				return $this->hydrateElement($key);
 			}
 		}

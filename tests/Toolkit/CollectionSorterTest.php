@@ -253,6 +253,38 @@ class CollectionSorterTest extends TestCase
 		$this->assertSame($sonja, $sorted->nth(3));
 	}
 
+	public function testSortNumericKeys(): void
+	{
+		$collection = new Collection([
+			'2024' => ['name' => 'b'],
+			'abc'  => ['name' => 'a'],
+			'2023' => ['name' => 'c']
+		]);
+
+		$sorted = $collection->sort('name', 'asc');
+		$this->assertSame(['abc', 2024, 2023], $sorted->keys());
+		$this->assertSame('b', $sorted->find('2024')['name']);
+
+		$sorted = $collection->sort('name', 'desc');
+		$this->assertSame([2023, 2024, 'abc'], $sorted->keys());
+		$this->assertSame('c', $sorted->find('2023')['name']);
+
+		// objects without a __toString() method;
+		// equal elements keep their original order
+		$a = new MockObject('a');
+		$b = new MockObject('b');
+
+		$collection = new Collection([
+			'2' => $b,
+			'1' => $a,
+			'0' => $a
+		]);
+
+		$sorted = $collection->sort('value', 'asc');
+		$this->assertSame([1, 0, 2], $sorted->keys());
+		$this->assertSame($b, $sorted->find('2'));
+	}
+
 	public function testSortObjects(): void
 	{
 		$bastian = new MockObjectString('Bastian');
