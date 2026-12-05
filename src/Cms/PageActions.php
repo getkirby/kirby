@@ -608,8 +608,9 @@ trait PageActions
 				// so it can be converted to integer below
 				$format = $mode === 'date' ? 'Ymd' : 'YmdHi';
 				$field  = $this->content('default')->get('date');
-				$date   = $field->isEmpty() ? 'now' : $field;
-				return (int)date($format, strtotime($date));
+				$time   = (int)$field->toDate(fallback: 'now');
+
+				return (int)date($format, $time);
 			case 'default':
 
 				$max = $this
