@@ -406,6 +406,20 @@ describe("k-textarea-input", () => {
 				title: "see [A](a.de) here"
 			});
 		});
+
+		it("uses text after a Markdown link as title", async () => {
+			expect(await parse("[A](a.de) here", false)).toStrictEqual({
+				href: null,
+				title: "[A](a.de) here"
+			});
+		});
+
+		it("uses text before an autolink as title", async () => {
+			expect(await parse("see <a.de>", false)).toStrictEqual({
+				href: null,
+				title: "see <a.de>"
+			});
+		});
 	});
 
 	describe("prepend()", () => {
