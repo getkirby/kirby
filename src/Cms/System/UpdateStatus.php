@@ -74,6 +74,61 @@ class UpdateStatus
 	}
 
 	/**
+	 * Checks whether the installed or a newer version supports the given Kirby
+	 * version: 'compatible', 'update' (to `version`), 'incompatible' or 'unknown'
+	 * @since 5.7.0
+	 *
+	 * @return array{status: string, version: string|null}
+	 */
+	public function compatibility(string $kirbyVersion): array
+	{
+		$entries = $this->data['compatibility'] ?? [];
+
+		if (
+			$entries === [] ||
+			$this->currentVersion === null ||
+			$this->currentVersion === ''
+		) {
+			return ['status' => 'unknown', 'version' => null];
+		}
+
+		$errors  = count($this->exceptions);
+		$reason  = 'while checking compatibility';
+		$entries = $this->filterArrayByVersion($entries, ['kirby' => $kirbyVersion], $reason);
+
+		if ($this->filterArrayByVersion($entries, ['plugin' => $this->currentVersion], $reason) !== []) {
+			return ['status' => 'compatible', 'version' => null];
+		}
+
+		// invalid entries could have marked the installed version as compatible
+		if (count($this->exceptions) > $errors) {
+			return ['status' => 'unknown', 'version' => null];
+		}
+
+		// the data doesn't cover releases after its latest one yet
+		$latest = $this->data['latest'] ?? null;
+
+		if (
+			is_string($latest) === true &&
+			version_compare($this->currentVersion, $latest, '>') === true
+		) {
+			return ['status' => 'unknown', 'version' => null];
+		}
+
+		// smallest newer release that supports the Kirby version
+		$updates = array_filter(
+			array_column($entries, 'latest'),
+			fn ($latest) => version_compare($latest, $this->currentVersion, '>')
+		);
+		usort($updates, version_compare(...));
+
+		return [
+			'status'  => $updates === [] ? 'incompatible' : 'update',
+			'version' => $updates[0] ?? null
+		];
+	}
+
+	/**
 	 * Returns the currently installed version
 	 */
 	public function currentVersion(): string|null
@@ -112,6 +167,15 @@ class UpdateStatus
 			'update', 'upgrade'                   => 'info',
 			default                               => 'question'
 		};
+	}
+
+	/**
+	 * Checks if the update check is limited to security updates
+	 * @since 5.7.0
+	 */
+	public function isSecurityOnly(): bool
+	{
+		return $this->securityOnly;
 	}
 
 	/**
@@ -234,6 +298,32 @@ class UpdateStatus
 	public function status(): string
 	{
 		return $this->targetData()['status'];
+	}
+
+	/**
+	 * Returns whether the given version of the package
+	 * supports the given PHP version; `null` if unknown
+	 * @since 5.7.0
+	 */
+	public function supportsPhp(string $version, string $phpVersion): bool|null
+	{
+		foreach ($this->data['versions'] ?? [] as $constraint => $entry) {
+			if (isset($entry['php']) !== true) {
+				continue;
+			}
+
+			if ($this->checkConstraint($version, $constraint, 'while checking PHP support') !== true) {
+				continue;
+			}
+
+			$errors   = count($this->exceptions);
+			$supports = $this->checkConstraint($phpVersion, $entry['php'], 'while checking PHP support');
+
+			// an invalid constraint cannot tell
+			return count($this->exceptions) === $errors ? $supports : null;
+		}
+
+		return null;
 	}
 
 	/**

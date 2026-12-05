@@ -10,29 +10,21 @@
 			}
 		]"
 	>
-		<k-items
-			:items="
-				issues.map((issue) => ({
-					theme: 'negative',
-					image: {
-						back: 'light-dark(var(--theme-color-200), var(--theme-color-900))',
-						icon: issue.icon ?? 'alert',
-						color: 'var(--theme-color-icon)'
-					},
-					target: '_blank',
-					...issue
-				}))
-			"
-		/>
+		<issues :issues="issues" />
 	</k-section>
 </template>
 
 <script>
+import Issues from "./SystemIssues.vue";
+
 /**
  * @internal
  * @since 4.0.0
  */
 export default {
+	components: {
+		Issues
+	},
 	props: {
 		exceptions: {
 			type: Array,
