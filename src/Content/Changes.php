@@ -165,6 +165,7 @@ class Changes
 	/**
 	 * Releases the content locks of the current user
 	 * in all models with unsaved changes, e.g. on logout
+	 * @since 6.1.0
 	 */
 	public function unlock(): void
 	{
