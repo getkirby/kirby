@@ -55,7 +55,7 @@ trait Converter
 			'label'   => fn ($value) => Str::label($value),
 			'lower'   => fn ($value) => Str::lower($value),
 			'slug'    => fn ($value) => Str::slug($value),
-			'ucfirst' => fn ($value) => Str::ucfirst($value),
+			'ucfirst' => fn ($value) => mb_ucfirst($value ?? ''),
 			'upper'   => fn ($value) => Str::upper($value),
 		];
 	}

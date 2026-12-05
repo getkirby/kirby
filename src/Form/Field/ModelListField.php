@@ -13,7 +13,6 @@ use Kirby\Form\Mixin;
 use Kirby\Panel\Collector\ModelsCollector;
 use Kirby\Reflection\Attributes\Prop;
 use Kirby\Toolkit\I18n;
-use Kirby\Toolkit\Str;
 
 /**
  * Base class for fields that list models
@@ -325,7 +324,7 @@ abstract class ModelListField extends DisplayField
 				default            => []
 			};
 
-			$column['label'] ??= Str::ucfirst($name);
+			$column['label'] ??= mb_ucfirst($name);
 			$column['label']   = $this->i18n($column['label']);
 			$column['id']      = $name;
 

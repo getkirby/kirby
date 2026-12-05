@@ -65,6 +65,7 @@ class A
 
 	/**
 	 * Counts the number of elements in an array
+	 * @deprecated 6.1.0 Use `count()` instead
 	 *
 	 * @return non-negative-int
 	 */
@@ -103,6 +104,7 @@ class A
 	/**
 	 * Merges arrays recursively; values of the same key are
 	 * combined, not overwritten (use `A::merge()` for that)
+	 * @deprecated 6.1.0 Use `array_merge_recursive()` instead
 	 *
 	 * ```php
 	 * $array = A::extend(
@@ -386,6 +388,7 @@ class A
 
 	/**
 	 * Checks if array has a value
+	 * @deprecated 6.1.0 Use `in_array()` instead
 	 */
 	public static function has(
 		array $array,
@@ -817,6 +820,7 @@ class A
 
 	/**
 	 * Reduce an array to a single value
+	 * @deprecated 6.1.0 Use `array_reduce()` instead
 	 *
 	 * @template TValue
 	 * @template TCarry
@@ -872,6 +876,7 @@ class A
 
 	/**
 	 * Returns a slice of an array
+	 * @deprecated 6.1.0 Use `array_slice()` instead
 	 *
 	 * @template TKey of array-key
 	 * @template TValue
@@ -968,6 +973,7 @@ class A
 
 	/**
 	 * Sums an array
+	 * @deprecated 6.1.0 Use `array_sum()` instead
 	 *
 	 * @param array<int|float|numeric-string> $array
 	 */
