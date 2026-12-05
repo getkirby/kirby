@@ -151,6 +151,13 @@ class AuthTest extends TestCase
 		$this->assertFalse($this->auth->csrf());
 	}
 
+	public function testCsrfFromQueryArray(): void
+	{
+		$this->app->session()->set('kirby.csrf', 'session-csrf');
+		$_GET = ['csrf' => ['session-csrf']];
+		$this->assertFalse($this->auth->csrf());
+	}
+
 	public function testCsrfFromSession(): void
 	{
 		$this->app->session()->set('kirby.csrf', 'session-csrf');

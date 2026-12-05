@@ -101,6 +101,24 @@ class RequestTest extends TestCase
 		$this->assertFalse($request->cli());
 	}
 
+	public function testCsrfFromQuery(): void
+	{
+		$request = new Request(['query' => ['csrf' => 'token']]);
+		$this->assertSame('token', $request->csrf());
+	}
+
+	public function testCsrfFromQueryArray(): void
+	{
+		$request = new Request(['query' => ['csrf' => ['token']]]);
+		$this->assertNull($request->csrf());
+	}
+
+	public function testCsrfMissing(): void
+	{
+		$request = new Request(['query' => []]);
+		$this->assertNull($request->csrf());
+	}
+
 	public function testCustomProps(): void
 	{
 		$file = [

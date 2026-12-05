@@ -222,7 +222,15 @@ class Request
 	 */
 	public function csrf(): string|null
 	{
-		return $this->header('x-csrf') ?? $this->query()->get('csrf');
+		$csrf = $this->header('x-csrf') ?? $this->query()->get('csrf');
+
+		// the query can contain an array (`?csrf[]=x`),
+		// which can never be a valid token
+		if (is_string($csrf) === false) {
+			return null;
+		}
+
+		return $csrf;
 	}
 
 	/**
