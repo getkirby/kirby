@@ -356,6 +356,55 @@ class ValidationsTest extends TestCase
 		Validations::pattern($field, '12345');
 	}
 
+	public function testPatternMultibyte(): void
+	{
+		$page  = new Page(['slug' => 'test']);
+		$field = new ValidationsField(
+			pattern: '.{2,4}',
+			model: $page
+		);
+
+		Validations::pattern($field, 'äöü');
+		Validations::pattern($field, 'äöüß');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The value does not match the expected pattern');
+
+		Validations::pattern($field, 'äöüßä');
+	}
+
+	public function testPatternSlashes(): void
+	{
+		$page  = new Page(['slug' => 'test']);
+		$field = new ValidationsField(
+			pattern: 'https?://.+',
+			model: $page
+		);
+
+		Validations::pattern($field, 'https://getkirby.com');
+
+		// already escaped slashes
+		$field = new ValidationsField(
+			pattern: 'a\/b',
+			model: $page
+		);
+
+		Validations::pattern($field, 'a/b');
+
+		// escaped backslash followed by a slash
+		$field = new ValidationsField(
+			pattern: 'a\\\\/b',
+			model: $page
+		);
+
+		Validations::pattern($field, 'a\/b');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The value does not match the expected pattern');
+
+		Validations::pattern($field, 'a/b');
+	}
+
 	public function testPatternValid(): void
 	{
 		$page  = new Page(['slug' => 'test']);
