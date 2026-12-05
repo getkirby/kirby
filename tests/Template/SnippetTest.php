@@ -160,6 +160,28 @@ class SnippetTest extends TestCase
 		$this->assertSame('Default content', $slots->default()->render());
 	}
 
+	public function testOpenCloseWithOpenSlots(): void
+	{
+		// all output must be captured
+		$this->expectOutputString('');
+
+		$snippet = new Snippet('test.php');
+		$snippet->open();
+
+		$snippet->slot('header');
+		echo 'Header content';
+
+		$snippet->slot();
+		echo 'Default content';
+
+		$snippet->close();
+
+		$slots = $snippet->slots();
+
+		$this->assertSame('Header content', $slots->header()->render());
+		$this->assertSame('Default content', $slots->default()->render());
+	}
+
 	public function testOpenCloseWithSlotsAndSwallowedDefaultContent(): void
 	{
 		// all output must be captured
