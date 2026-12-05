@@ -74,11 +74,11 @@ export default {
 	},
 	computed: {
 		tabStop() {
-			return this.visible.includes(this.focused)
+			return this.visibleButtons.includes(this.focused)
 				? this.focused
-				: this.visible[0];
+				: this.visibleButtons[0];
 		},
-		visible() {
+		visibleButtons() {
 			return this.buttons
 				.map((button, index) => ({ button, index }))
 				.filter(({ button }) => button !== "|" && (button.when ?? true))
@@ -111,7 +111,8 @@ export default {
 				step = -step;
 			}
 
-			const next = this.visible[this.visible.indexOf(index) + step];
+			const next =
+				this.visibleButtons[this.visibleButtons.indexOf(index) + step];
 			this.$refs["button-" + next]?.[0]?.focus();
 			event.preventDefault();
 		}
