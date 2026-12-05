@@ -23,9 +23,13 @@ function mount(props = {}, attrs = {}) {
 describe("k-toolbar", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-toolbar");
+		it.rendersAs(mount, "DIV", "k-toolbar");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
+
+		it("has the toolbar role", () => {
+			expect(mount().attributes("role")).toBe("toolbar");
+		});
 	});
 
 	// props
