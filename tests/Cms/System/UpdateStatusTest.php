@@ -173,6 +173,14 @@ class UpdateStatusTest extends TestCase
 		], $updateStatus->exceptionMessages());
 	}
 
+	public function testIsSecurityOnly(): void
+	{
+		$app = $this->app('77777.6.0');
+
+		$this->assertFalse((new UpdateStatus($app, false, []))->isSecurityOnly());
+		$this->assertTrue((new UpdateStatus($app, true, []))->isSecurityOnly());
+	}
+
 	public function testLoadData(): void
 	{
 		$app = $this->app('88888.8.5');

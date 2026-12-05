@@ -170,6 +170,15 @@ class UpdateStatus
 	}
 
 	/**
+	 * Checks if the update check is limited to security updates
+	 * @since 5.7.0
+	 */
+	public function isSecurityOnly(): bool
+	{
+		return $this->securityOnly;
+	}
+
+	/**
 	 * Returns the human-readable and translated label
 	 * for the update status
 	 */

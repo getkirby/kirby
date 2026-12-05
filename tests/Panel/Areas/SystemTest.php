@@ -686,6 +686,23 @@ class SystemTest extends AreaTestCase
 		));
 	}
 
+	public function testViewWithSecurityOnlyUpdateCheck(): void
+	{
+		$this->app([
+			'options' => [
+				'updates' => [
+					'kirby' => 'security'
+				]
+			]
+		]);
+
+		$this->login();
+
+		$view = $this->view('system');
+
+		$this->assertNull($view['props']['upgrade']);
+	}
+
 	public function testViewWithoutUpdateCheck(): void
 	{
 		$this->app([
