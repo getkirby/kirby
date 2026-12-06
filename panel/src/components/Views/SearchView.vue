@@ -53,7 +53,7 @@ export default {
 	},
 	data() {
 		return {
-			query: new URLSearchParams(window.location.search).get("query"),
+			query: new URLSearchParams(window.location.search).get("query") ?? "",
 			pagination: {},
 			results: []
 		};
