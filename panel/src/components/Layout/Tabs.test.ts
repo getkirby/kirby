@@ -143,6 +143,12 @@ describe("k-tabs", () => {
 			const wrapper = mount({ tabs: [tabs[0], { badge: false, name: "a" }] });
 			expect(buttons(wrapper)[1].props("badge")).toBeUndefined();
 		});
+
+		it("leaves the badges of the tabs untouched", () => {
+			const badge = { text: "!" };
+			mount({ tabs: [tabs[0], { badge, name: "a" }] });
+			expect(badge).toStrictEqual({ text: "!" });
+		});
 	});
 
 	describe("theme prop", () => {
@@ -150,6 +156,17 @@ describe("k-tabs", () => {
 			const wrapper = mount({ theme: "notice" });
 			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
 				text: 3,
+				theme: "notice"
+			});
+		});
+
+		it("themes a badge object when the theme changes", async () => {
+			const wrapper = mount({
+				tabs: [tabs[0], { badge: { text: "!" }, name: "a" }]
+			});
+			await wrapper.setProps({ theme: "notice" });
+			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
+				text: "!",
 				theme: "notice"
 			});
 		});
