@@ -174,9 +174,17 @@ function createTest() {
 		environment: "happy-dom",
 		environmentOptions: {
 			happyDOM: {
-				// happy-dom 21+ disables iframe windows by default,
-				// but k-fatal writes into the iframe document
-				settings: { enableIframePageLoading: true }
+				settings: {
+					// happy-dom 21+ disables iframe windows by default,
+					// but k-fatal writes into the iframe document
+					enableIframePageLoading: true,
+					// a clicked link must neither change the location
+					// for the following tests nor load a page
+					navigation: {
+						disableChildPageNavigation: true,
+						disableFallbackToSetURL: true
+					}
+				}
 			}
 		},
 		include: ["**/*.test.{js,ts}"],
