@@ -7,6 +7,7 @@ import {
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
 import type { DialogState } from "@/panel/dialog";
 import Layouts from "./Layouts.vue";
 
@@ -172,16 +173,16 @@ describe("k-layouts", () => {
 
 		it("hints at missing fieldsets", () => {
 			const wrapper = mount({ fieldsets: {} });
-			const empty = wrapper.find("k-empty");
+			const empty = wrapper.findComponent(Empty);
 			expect(empty.classes()).toContain("k-layout-empty");
-			expect(empty.attributes("icon")).toBe("dashboard");
+			expect(empty.props()).toMatchObject({ icon: "dashboard" });
 			expect(empty.text()).toBe("field.blocks.fieldsets.empty");
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
 		});
 
 		it("shows an empty state without layouts", () => {
 			const wrapper = mount({ value: [] });
-			const empty = wrapper.find("k-empty");
+			const empty = wrapper.findComponent(Empty);
 			expect(empty.classes()).toContain("k-layout-empty");
 			expect(empty.text()).toBe("field.layout.empty");
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
@@ -198,7 +199,7 @@ describe("k-layouts", () => {
 		it("adds no layout from the empty state", async () => {
 			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({ disabled: true, value: [] });
-			await wrapper.find("k-empty").trigger("click");
+			await wrapper.findComponent(Empty).trigger("click");
 			expect(open).not.toHaveBeenCalled();
 		});
 	});
@@ -206,7 +207,7 @@ describe("k-layouts", () => {
 	describe("empty prop", () => {
 		it("replaces the empty text", () => {
 			const wrapper = mount({ empty: "No rows yet", value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("No rows yet");
+			expect(wrapper.findComponent(Empty).text()).toBe("No rows yet");
 		});
 	});
 
@@ -609,7 +610,7 @@ describe("k-layouts", () => {
 		it("adds a layout from the empty state", async () => {
 			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({ value: [] });
-			await wrapper.find("k-empty").trigger("click");
+			await wrapper.findComponent(Empty).trigger("click");
 			expect(wrapper.vm.nextIndex).toBe(0);
 			expect(dialog(open).component).toBe("k-layout-selector");
 		});

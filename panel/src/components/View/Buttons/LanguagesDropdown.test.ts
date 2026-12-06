@@ -23,12 +23,12 @@ const Dropdown = defineComponent({
 	}
 });
 
-function mount(props = {}, attrs = {}, components = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(LanguagesDropdown, {
 		props,
 		attrs,
 		global: {
-			components: { "k-dropdown": Dropdown, ...components }
+			stubs: { "k-dropdown": Dropdown }
 		}
 	});
 }
@@ -37,9 +37,8 @@ function mount(props = {}, attrs = {}, components = {}) {
  * Clicks the dropdown item of a language
  */
 async function select(wrapper: ReturnType<typeof mount>, code: string) {
-	await wrapper
-		.find(`.k-languages-dropdown-item[code="${code}"]`)
-		.trigger("click");
+	const index = languages.findIndex((language) => language.code === code);
+	await wrapper.findAll(".k-languages-dropdown-item")[index].trigger("click");
 	await flushPromises();
 }
 
@@ -72,28 +71,29 @@ describe("k-languages-dropdown", () => {
 
 	// computed
 	describe("changesBadge computed", () => {
-		// the real k-button renders the badge
-		const components = { "k-button": Button };
-
 		it("is red when the content is locked", () => {
 			window.panel.view.props.lock = { isLocked: true };
-			const wrapper = mount({ hasDiff: true }, {}, components);
-			const badge = wrapper.find(".k-button-badge");
+			const wrapper = mount({ hasDiff: true });
 
-			expect(badge.attributes("data-theme")).toBe("red");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				badge: { theme: "red" }
+			});
 		});
 
 		it("is orange for unsaved changes", () => {
-			const wrapper = mount({ hasDiff: true }, {}, components);
-			const badge = wrapper.find(".k-button-badge");
+			const wrapper = mount({ hasDiff: true });
 
-			expect(badge.attributes("data-theme")).toBe("orange");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				badge: { theme: "orange" }
+			});
 		});
 
 		it("is not shown without changes", () => {
 			window.panel.view.props.lock = { isLocked: true };
-			const wrapper = mount({ hasDiff: false }, {}, components);
-			expect(wrapper.find(".k-button-badge").exists()).toBe(false);
+			const wrapper = mount({ hasDiff: false });
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				badge: null
+			});
 		});
 	});
 

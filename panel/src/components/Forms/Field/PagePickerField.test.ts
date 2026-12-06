@@ -7,10 +7,9 @@ import {
 	type MockInstance
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Field from "../Field.vue";
 import PagePickerField from "./PagePickerField.vue";
-
-// registered globally in the Panel
-const Collection = { props: ["empty"], template: "<div />" };
 
 let close: MockInstance;
 let open: MockInstance;
@@ -25,7 +24,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection }
+			stubs: { "k-collection": true }
 		}
 	});
 }
@@ -46,7 +45,7 @@ describe("k-pagepicker-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-pagepicker-field");
+		it.rendersAs(mount, Field, "k-pagepicker-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

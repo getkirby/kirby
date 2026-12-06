@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import FormDialog from "./FormDialog.vue";
 import StateDialog from "./StateDialog.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(StateDialog, {
 		props,
-		attrs
+		attrs,
+		global: { stubs: { "k-form-dialog": true } }
 	});
 }
 
@@ -20,14 +22,16 @@ describe("k-state-dialog", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FORM-DIALOG");
+		it.rendersAs(mount, FormDialog);
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("renders the dialog with its props", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("size")).toBe("small");
-			expect(wrapper.attributes("visible")).toBe("true");
+			expect(wrapper.findComponent(FormDialog).props()).toMatchObject({
+				size: "small",
+				visible: true
+			});
 		});
 
 		it("renders a new dialog for every dialog id", async () => {
@@ -48,7 +52,9 @@ describe("k-state-dialog", () => {
 			await wrapper.vm.$nextTick();
 
 			expect(wrapper.element).toBe(previous);
-			expect(wrapper.attributes("size")).toBe("large");
+			expect(wrapper.findComponent(FormDialog).props()).toMatchObject({
+				size: "large"
+			});
 		});
 	});
 });

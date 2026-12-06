@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import TextareaField from "./TextareaField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: "<div><slot /></div>"
-};
 const Input = {
 	name: "k-input",
 	props: ["buttons", "id", "maxlength", "type", "uploads", "value"],
@@ -15,12 +11,12 @@ const Input = {
 	template: "<div />"
 };
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
 }
@@ -28,7 +24,7 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 describe("k-textarea-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-textarea-field");
+		it.rendersAs(mount, Field, "k-textarea-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -51,15 +47,13 @@ describe("k-textarea-field", () => {
 
 	describe("counter prop", () => {
 		it("counts the characters", () => {
-			const wrapper = mount(
-				{ maxlength: 100, value: "Hello" },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 5,
-				max: 100,
-				min: undefined
+			const wrapper = mount({ maxlength: 100, value: "Hello" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 5,
+					max: 100,
+					min: undefined
+				}
 			});
 		});
 	});
@@ -67,7 +61,9 @@ describe("k-textarea-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "text" });
-			expect(wrapper.attributes("input")).toBe("text");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "text"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("text");
 		});
 	});

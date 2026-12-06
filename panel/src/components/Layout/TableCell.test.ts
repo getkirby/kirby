@@ -11,20 +11,26 @@ function preview(name: string) {
 	};
 }
 
-const components = {
+const previews = {
 	"k-array-field-preview": preview("k-array-field-preview"),
 	"k-date-field-preview": preview("k-date-field-preview"),
 	"k-object-field-preview": preview("k-object-field-preview"),
-	"k-table-date-cell": preview("k-table-date-cell"),
-	"k-table-status-cell": preview("k-table-status-cell"),
 	"k-text-field-preview": preview("k-text-field-preview")
 };
+
+// table cell types as plugins register them
+const plugins = {
+	"k-table-date-cell": preview("k-table-date-cell"),
+	"k-table-status-cell": preview("k-table-status-cell")
+};
+
+const components = { ...previews, ...plugins };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TableCell, {
 		props: { column: {}, value: "Hello", ...props },
 		attrs,
-		global: { components }
+		global: { components: plugins, stubs: previews }
 	});
 }
 

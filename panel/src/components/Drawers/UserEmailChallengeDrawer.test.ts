@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import type { DialogState } from "@/panel/dialog";
+import Drawer from "./Drawer.vue";
 import UserEmailChallengeDrawer from "./UserEmailChallengeDrawer.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UserEmailChallengeDrawer, {
 		props: { user: { email: "test@getkirby.com" }, ...props },
-		attrs
+		attrs,
+		global: { stubs: { "k-drawer": true } }
 	});
 }
 
@@ -29,7 +31,7 @@ describe("k-user-email-challenge-drawer", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-DRAWER", "k-user-email-challenge-drawer");
+		it.rendersAs(mount, Drawer, "k-user-email-challenge-drawer");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Grid from "@/components/Layout/Grid.vue";
+import SortHandle from "@/components/Misc/SortHandle.vue";
 import type { DialogState } from "@/panel/dialog";
 import type { DrawerState } from "@/panel/drawer";
 import Layout from "./Layout.vue";
@@ -69,7 +71,9 @@ function mount(props = {}, attrs = {}) {
 }
 
 function buttons(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(Button);
+	return wrapper
+		.findAllComponents(Button)
+		.filter((button) => button.classes("k-layout-toolbar-button"));
 }
 
 function options(wrapper: ReturnType<typeof mount>) {
@@ -97,7 +101,9 @@ describe("k-layout", () => {
 
 		it("renders the columns in a grid", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-grid").classes()).toContain("k-layout-columns");
+			expect(wrapper.findComponent(Grid).classes()).toContain(
+				"k-layout-columns"
+			);
 			expect(
 				wrapper.findAllComponents(Column).map((column) => column.props())
 			).toStrictEqual([
@@ -121,7 +127,7 @@ describe("k-layout", () => {
 		it("renders a toolbar", () => {
 			const wrapper = mount();
 			const toolbar = wrapper.find("nav.k-layout-toolbar");
-			expect(toolbar.find("k-sort-handle").exists()).toBe(true);
+			expect(toolbar.findComponent(SortHandle).exists()).toBe(true);
 			expect(
 				buttons(wrapper).map((button) => button.props("icon"))
 			).toStrictEqual(["angle-down"]);

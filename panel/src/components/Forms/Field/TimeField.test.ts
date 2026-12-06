@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Field from "../Field.vue";
 import TimeField from "./TimeField.vue";
 
 const Dropdown = {
@@ -38,7 +40,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-time-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-time-field");
+		it.rendersAs(mount, Field, "k-time-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -53,7 +55,9 @@ describe("k-time-field", () => {
 	describe("disabled prop", () => {
 		it("disables the button for the time options", () => {
 			const wrapper = mount({ disabled: true });
-			expect(wrapper.find("k-button").attributes("disabled")).toBe("true");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -68,19 +72,25 @@ describe("k-time-field", () => {
 	describe("icon prop", () => {
 		it("defaults to clock", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-button").attributes("icon")).toBe("clock");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "clock"
+			});
 		});
 
 		it("sets the icon of the button", () => {
 			const wrapper = mount({ icon: "alarm" });
-			expect(wrapper.find("k-button").attributes("icon")).toBe("alarm");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "alarm"
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "time" });
-			expect(wrapper.attributes("input")).toBe("time");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "time"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("time");
 		});
 	});
@@ -94,7 +104,7 @@ describe("k-time-field", () => {
 		it("offers no time options when turned off", () => {
 			const wrapper = mount({ times: false });
 			expect(wrapper.findComponent(Times).exists()).toBe(false);
-			expect(wrapper.find("k-button").exists()).toBe(false);
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 	});
 
@@ -127,7 +137,7 @@ describe("k-time-field", () => {
 	describe("click event", () => {
 		it("toggles the time options", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});
 	});

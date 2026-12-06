@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import MultiselectInput from "./MultiselectInput.vue";
 
 const Dropdown = {
@@ -49,7 +50,9 @@ describe("k-multiselect-input", () => {
 	describe("autofocus prop", () => {
 		it("passes autofocus to the toggle", () => {
 			const wrapper = mount({ autofocus: true });
-			expect(wrapper.find("k-button").attributes("autofocus")).toBe("true");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				autofocus: true
+			});
 		});
 	});
 
@@ -57,26 +60,30 @@ describe("k-multiselect-input", () => {
 		it("disables the toggle", () => {
 			const wrapper = mount({ disabled: true });
 			expect(wrapper.attributes("data-disabled")).toBe("true");
-			expect(wrapper.find("k-button").attributes("disabled")).toBe("true");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("sets the id of the toggle", () => {
 			const wrapper = mount({ id: "letters" });
-			expect(wrapper.find("k-button").attributes("id")).toBe("letters");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				id: "letters"
+			});
 		});
 	});
 
 	describe("max prop", () => {
 		it("hides the toggle once the maximum is reached", () => {
 			const wrapper = mount({ max: 2, value: ["a", "b"] });
-			expect(wrapper.find("k-button").exists()).toBe(false);
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 
 		it("shows the toggle below the maximum", () => {
 			const wrapper = mount({ max: 2, value: ["a"] });
-			expect(wrapper.find("k-button").exists()).toBe(true);
+			expect(wrapper.findComponent(Button).exists()).toBe(true);
 		});
 
 		it("passes the maximum to the k-input-validator", () => {
@@ -131,10 +138,7 @@ describe("k-multiselect-input", () => {
 	describe("focus()", () => {
 		it("focuses the toggle", () => {
 			const wrapper = mount();
-			const focus = vi.spyOn(
-				wrapper.find<HTMLElement>("k-button").element,
-				"focus"
-			);
+			const focus = vi.spyOn(wrapper.findComponent(Button).vm, "focus");
 			wrapper.vm.focus();
 			expect(focus).toHaveBeenCalledOnce();
 		});
@@ -165,7 +169,7 @@ describe("k-multiselect-input", () => {
 	describe("focus event", () => {
 		it("opens the k-picklist-dropdown when the toggle is focused", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("focus");
+			await wrapper.findComponent(Button).trigger("focus");
 			expect(Dropdown.methods.open).toHaveBeenCalledOnce();
 		});
 	});
@@ -187,7 +191,7 @@ describe("k-multiselect-input", () => {
 	describe("keydown event", () => {
 		it("moves to the last tag on delete in the toggle", async () => {
 			const wrapper = mount({ value: ["a"] });
-			await wrapper.find("k-button").trigger("keydown", { key: "Delete" });
+			await wrapper.findComponent(Button).trigger("keydown", { key: "Delete" });
 			expect(Tags.methods.focus).toHaveBeenCalledWith("prev");
 		});
 	});

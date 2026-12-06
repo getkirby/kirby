@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Overlay from "@/components/Layout/Overlay.vue";
+import Button from "@/components/Navigation/Button.vue";
 import Fatal from "./Fatal.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -13,13 +15,15 @@ function mount(props = {}, attrs = {}) {
 describe("k-fatal", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-OVERLAY", "k-fatal");
+		it.rendersAs(mount, Overlay, "k-fatal");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("sets visible on the overlay", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("visible")).toBe("true");
+			expect(wrapper.findComponent(Overlay).props()).toMatchObject({
+				visible: true
+			});
 		});
 
 		it("renders the error message", () => {
@@ -38,13 +42,15 @@ describe("k-fatal", () => {
 
 		it("renders a close button with cancel icon", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-button").attributes("icon")).toBe("cancel");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "cancel"
+			});
 		});
 
 		it("calls $panel.notification.close() when the button is clicked", async () => {
 			const close = vi.spyOn(window.panel.notification, "close");
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(close).toHaveBeenCalledTimes(1);
 		});
 	});

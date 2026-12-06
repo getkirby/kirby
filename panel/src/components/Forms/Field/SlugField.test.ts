@@ -1,15 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Field from "../Field.vue";
 import SlugField from "./SlugField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["help"],
-	template: `<div>
-		<div v-if="$slots.options" class="options"><slot name="options" /></div>
-		<slot />
-	</div>`
-};
 const Input = {
 	name: "k-input",
 	props: ["icon", "id", "type", "value"],
@@ -19,25 +13,20 @@ const Input = {
 };
 const wizard = { field: "Title", text: "From title" };
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(SlugField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field(props = {}) {
-	return mount(props, {}, { "k-field": Field });
 }
 
 describe("k-slug-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-slug-field");
+		it.rendersAs(mount, Field, "k-slug-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -64,7 +53,9 @@ describe("k-slug-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "slug" });
-			expect(wrapper.attributes("input")).toBe("slug");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "slug"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("slug");
 		});
 	});
@@ -78,30 +69,31 @@ describe("k-slug-field", () => {
 
 	describe("wizard prop", () => {
 		it("renders no wizard button by default", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").exists()).toBe(false);
+			const wrapper = mount();
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 
 		it("renders a wizard button with the text", () => {
-			const wrapper = field({ wizard });
-			const button = wrapper.find(".options k-button");
-			expect(button.attributes("text")).toBe("From title");
-			expect(button.attributes("icon")).toBe("sparkling");
+			const wrapper = mount({ wizard });
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "sparkling",
+				text: "From title"
+			});
 		});
 
 		it("renders no wizard button when disabled", () => {
-			const wrapper = field({ disabled: true, wizard });
-			expect(wrapper.find(".options").exists()).toBe(false);
+			const wrapper = mount({ disabled: true, wizard });
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 
 		it("renders no wizard button without text", () => {
-			const wrapper = field({ wizard: { field: "title" } });
-			expect(wrapper.find(".options").exists()).toBe(false);
+			const wrapper = mount({ wizard: { field: "title" } });
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 
 		it("fills in the wizard field on click", async () => {
-			const wrapper = field({ formData: { title: "Hello World" }, wizard });
-			await wrapper.find(".options k-button").trigger("click");
+			const wrapper = mount({ formData: { title: "Hello World" }, wizard });
+			await wrapper.findComponent(Button).trigger("click");
 			expect(wrapper.findComponent(Input).props("value")).toBe("Hello World");
 		});
 	});
@@ -110,12 +102,16 @@ describe("k-slug-field", () => {
 	describe("preview computed", () => {
 		it("prefers the help text", () => {
 			const wrapper = mount({ help: "Some help", path: "/blog/" });
-			expect(wrapper.attributes("help")).toBe("Some help");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				help: "Some help"
+			});
 		});
 
 		it("adds the value to the path", () => {
 			const wrapper = mount({ path: "/blog/", value: "hello-world" });
-			expect(wrapper.attributes("help")).toBe("/blog/hello-world");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				help: "/blog/hello-world"
+			});
 		});
 
 		it("is null without help and path", () => {
@@ -125,7 +121,9 @@ describe("k-slug-field", () => {
 
 		it("shows the path without value", () => {
 			const wrapper = mount({ path: "/blog/" });
-			expect(wrapper.attributes("help")).toBe("/blog/");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				help: "/blog/"
+			});
 		});
 	});
 

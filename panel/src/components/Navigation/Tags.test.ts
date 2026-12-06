@@ -26,7 +26,6 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		attrs,
 		slots,
 		global: {
-			components: { "k-tag": Tag },
 			stubs: { "k-draggable": Draggable, "k-navigate": Navigate }
 		}
 	});

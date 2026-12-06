@@ -7,10 +7,9 @@ import {
 	type MockInstance
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Field from "../Field.vue";
 import PageListField from "./PageListField.vue";
-
-// registered globally in the Panel
-const Collection = { props: ["items"], template: "<div />" };
 
 let dropdown: MockInstance;
 let get: MockInstance;
@@ -58,14 +57,20 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			components: { "k-collection": Collection }
-		}
+		global: { stubs: { "k-collection": true } }
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Collection).props("items");
+	return (
+		wrapper.findComponent(Collection).props() as {
+			items?: {
+				[key: string]: unknown;
+				buttons: object[];
+				flag: { disabled: boolean };
+			}[];
+		}
+	).items!;
 }
 
 describe("k-pagelist-field", () => {
@@ -78,14 +83,16 @@ describe("k-pagelist-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-modellist-field");
+		it.rendersAs(mount, Field, "k-modellist-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "pages" });
-			expect(wrapper.attributes("type")).toBe("pages");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "pages"
+			});
 		});
 	});
 

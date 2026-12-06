@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import StatsField from "./StatsField.vue";
 
 const Stats = {
@@ -22,14 +23,16 @@ function mount(props = {}, attrs = {}) {
 describe("k-stats-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-stats-field");
+		it.rendersAs(mount, Field, "k-stats-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("renders a field without input", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("input")).toBe("false");
-			expect(wrapper.attributes("type")).toBe("stats");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: false,
+				type: "stats"
+			});
 		});
 	});
 
@@ -37,28 +40,36 @@ describe("k-stats-field", () => {
 	describe("help prop", () => {
 		it("passes the help text to the k-field", () => {
 			const wrapper = mount({ help: "Some help" });
-			expect(wrapper.attributes("help")).toBe("Some help");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				help: "Some help"
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("passes the id to the k-field", () => {
 			const wrapper = mount({ id: "stats" });
-			expect(wrapper.attributes("id")).toBe("stats");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				id: "stats"
+			});
 		});
 	});
 
 	describe("label prop", () => {
 		it("passes the label to the k-field", () => {
 			const wrapper = mount({ label: "Stats" });
-			expect(wrapper.attributes("label")).toBe("Stats");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				label: "Stats"
+			});
 		});
 	});
 
 	describe("name prop", () => {
 		it("passes the name to the k-field", () => {
 			const wrapper = mount({ name: "stats" });
-			expect(wrapper.attributes("name")).toBe("stats");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				name: "stats"
+			});
 		});
 	});
 

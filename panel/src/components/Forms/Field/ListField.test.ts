@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import ListField from "./ListField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: "<div><slot /></div>"
-};
 const Input = {
 	name: "k-input",
 	props: ["id", "marks", "nodes", "type", "value"],
@@ -15,12 +11,12 @@ const Input = {
 	template: "<div />"
 };
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(ListField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
 }
@@ -28,7 +24,7 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 describe("k-list-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-list-field");
+		it.rendersAs(mount, Field, "k-list-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -39,12 +35,10 @@ describe("k-list-field", () => {
 		});
 
 		it("shows no counter", () => {
-			const wrapper = mount(
-				{ value: "<ul><li>A</li></ul>" },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toBe(false);
+			const wrapper = mount({ value: "<ul><li>A</li></ul>" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: false
+			});
 		});
 	});
 
@@ -52,7 +46,9 @@ describe("k-list-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "list" });
-			expect(wrapper.attributes("input")).toBe("list");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "list"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("list");
 		});
 	});

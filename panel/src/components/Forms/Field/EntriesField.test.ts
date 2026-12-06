@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
 import type { DialogState } from "@/panel/dialog";
+import Field from "../Field.vue";
 import EntriesField from "./EntriesField.vue";
 
 const Button = {
@@ -22,10 +24,6 @@ const Dropdown = {
 	methods: { toggle: vi.fn() },
 	template: "<div />"
 };
-const Field = {
-	name: "k-field",
-	template: `<div><div class="options"><slot name="options" /></div><slot /></div>`
-};
 const TextField = {
 	name: "k-text-field",
 	props: ["counter", "disabled", "label", "placeholder", "value"],
@@ -36,25 +34,19 @@ const TextField = {
 
 const field = { placeholder: "Entry …", type: "text" };
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(EntriesField, {
 		props: { field, value: ["a", "b"], ...props },
 		attrs,
 		global: {
-			components: { "k-text-field": TextField },
 			stubs: {
 				"k-button": Button,
 				"k-draggable": Draggable,
 				"k-dropdown": Dropdown,
-				...stubs
+				"k-text-field": TextField
 			}
 		}
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field_(props = {}) {
-	return mount(props, {}, { "k-field": Field });
 }
 
 function inputs(wrapper: ReturnType<typeof mount>) {
@@ -87,7 +79,7 @@ function buttons(
 describe("k-entries-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-entries-field");
+		it.rendersAs(mount, Field, "k-entries-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -106,7 +98,7 @@ describe("k-entries-field", () => {
 	// props
 	describe("disabled prop", () => {
 		it("disables the entries and hides all actions", () => {
-			const wrapper = field_({ disabled: true });
+			const wrapper = mount({ disabled: true });
 			expect(inputs(wrapper).every((input) => input.props("disabled"))).toBe(
 				true
 			);
@@ -118,12 +110,12 @@ describe("k-entries-field", () => {
 	describe("empty prop", () => {
 		it("shows the default empty text", () => {
 			const wrapper = mount({ value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("field.entries.empty");
+			expect(wrapper.findComponent(Empty).text()).toBe("field.entries.empty");
 		});
 
 		it("shows the empty text", () => {
 			const wrapper = mount({ empty: "No links yet", value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("No links yet");
+			expect(wrapper.findComponent(Empty).text()).toBe("No links yet");
 		});
 	});
 
@@ -141,14 +133,14 @@ describe("k-entries-field", () => {
 
 	describe("max prop", () => {
 		it("offers add buttons below the maximum", () => {
-			const wrapper = field_({ max: 3 });
+			const wrapper = mount({ max: 3 });
 			// one in the options, one per entry and one in the footer
 			expect(buttons(wrapper, "add")).toHaveLength(4);
 			expect(buttons(wrapper, "copy")).toHaveLength(2);
 		});
 
 		it("offers no add buttons at the maximum", () => {
-			const wrapper = field_({ max: 2 });
+			const wrapper = mount({ max: 2 });
 			expect(buttons(wrapper, "add")).toHaveLength(0);
 			expect(buttons(wrapper, "copy")).toHaveLength(0);
 			expect(wrapper.find(".k-entries-field-footer").exists()).toBe(false);
@@ -181,7 +173,7 @@ describe("k-entries-field", () => {
 	describe("value prop", () => {
 		it("renders the empty state without entries", () => {
 			const wrapper = mount({ value: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
 		});
 	});
@@ -229,7 +221,7 @@ describe("k-entries-field", () => {
 
 	describe("options computed", () => {
 		it("offers to copy and delete all entries", () => {
-			const wrapper = field_();
+			const wrapper = mount();
 			const options = wrapper.findComponent(Dropdown).props("options");
 			expect(
 				options.map((option: { icon?: string }) => option.icon ?? option)
@@ -441,13 +433,13 @@ describe("k-entries-field", () => {
 
 		it("adds an entry with a click on the empty state", async () => {
 			const wrapper = mount({ field: { ...field, default: "" }, value: [] });
-			await wrapper.find("k-empty").trigger("click");
+			await wrapper.findComponent(Empty).trigger("click");
 			expect(lastInput(wrapper)).toStrictEqual([""]);
 		});
 
 		it("toggles the options dropdown", async () => {
-			const wrapper = field_();
-			await buttons(wrapper, "dots", ".options")[0].trigger("click");
+			const wrapper = mount();
+			await buttons(wrapper, "dots")[0].trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});
 	});

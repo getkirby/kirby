@@ -9,6 +9,7 @@ import {
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
 import type { DialogState } from "@/panel/dialog";
 import Blocks from "./Blocks.vue";
 
@@ -211,7 +212,7 @@ describe("k-blocks", () => {
 		it("explains missing fieldsets", () => {
 			const wrapper = mount({ fieldsets: {} });
 			expect(items(wrapper)).toHaveLength(0);
-			expect(wrapper.find("k-empty").text()).toBe(
+			expect(wrapper.findComponent(Empty).text()).toBe(
 				"field.blocks.fieldsets.empty"
 			);
 		});

@@ -8,6 +8,8 @@ import {
 	vi
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Panel from "@/components/View/Panel.vue";
 import PreviewView from "./PreviewView.vue";
 
 const browser = {
@@ -31,7 +33,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: {
+			stubs: {
 				"k-dropdown": dropdown,
 				"k-preview-browser": browser
 			}
@@ -70,7 +72,7 @@ describe("k-preview-view", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-PANEL", "k-preview-view");
+		it.rendersAs(mount, Panel, "k-preview-view");
 		it.inheritsNoAttrs(mount);
 	});
 
@@ -130,7 +132,7 @@ describe("k-preview-view", () => {
 	describe("exit()", () => {
 		it("opens the model view on back", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 
 			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/photography");
 		});
@@ -146,7 +148,7 @@ describe("k-preview-view", () => {
 			window.panel.dialog.isOpen = true;
 
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 
 			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});

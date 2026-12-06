@@ -1,6 +1,5 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import ChoiceInput from "./ChoiceInput.vue";
 import RadioInput from "./RadioInput.vue";
 
 const options = [
@@ -13,11 +12,7 @@ function mount(props = {}, attrs = {}) {
 		props: { id: "choice", options, ...props },
 		attrs,
 		// focus and clicks only work on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-choice-input": ChoiceInput }
-		}
+		attachTo: document.body
 	});
 }
 

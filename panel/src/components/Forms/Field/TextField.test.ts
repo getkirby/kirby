@@ -1,15 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import TextField from "./TextField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input", "label", "type"],
-	template: `<div>
-		<div v-if="$slots.options" class="options"><slot name="options" /></div>
-		<slot />
-	</div>`
-};
 const Input = {
 	name: "k-input",
 	props: ["id", "placeholder", "type", "value"],
@@ -18,26 +11,21 @@ const Input = {
 	template: "<input />"
 };
 
-function mount(props = {}, attrs = {}, slots = {}, stubs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(TextField, {
 		props,
 		attrs,
 		slots,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field(props = {}, slots = {}) {
-	return mount(props, {}, slots, { "k-field": Field });
 }
 
 describe("k-text-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-text-field");
+		it.rendersAs(mount, Field, "k-text-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -46,32 +34,40 @@ describe("k-text-field", () => {
 	// props
 	describe("counter prop", () => {
 		it("passes the counter options to the k-field", () => {
-			const wrapper = field({ maxlength: 10, value: "abc" });
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 3,
-				max: 10,
-				min: undefined
+			const wrapper = mount({ maxlength: 10, value: "abc" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 3,
+					max: 10,
+					min: undefined
+				}
 			});
 		});
 
 		it("passes no counter when hidden", () => {
-			const wrapper = field({ counter: false, value: "abc" });
-			expect(wrapper.findComponent(Field).props("counter")).toBe(false);
+			const wrapper = mount({ counter: false, value: "abc" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: false
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
-			const wrapper = field({ id: "title" });
-			expect(wrapper.findComponent(Field).props("input")).toBe("title");
+			const wrapper = mount({ id: "title" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "title"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("title");
 		});
 	});
 
 	describe("label prop", () => {
 		it("passes the label to the k-field", () => {
-			const wrapper = field({ label: "Title" });
-			expect(wrapper.findComponent(Field).props("label")).toBe("Title");
+			const wrapper = mount({ label: "Title" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				label: "Title"
+			});
 		});
 	});
 
@@ -97,13 +93,7 @@ describe("k-text-field", () => {
 		});
 
 		it("uses the input of a registered type", () => {
-			// VTU registers the stub in the app of the Panel
-			const wrapper = mount(
-				{ type: "email" },
-				{},
-				{},
-				{ "k-email-input": true }
-			);
+			const wrapper = mount({ type: "email" });
 			expect(wrapper.findComponent(Input).props("type")).toBe("email");
 		});
 
@@ -142,13 +132,15 @@ describe("k-text-field", () => {
 	// slots
 	describe("options slot", () => {
 		it("passes the options to the k-field", () => {
-			const wrapper = field({}, { options: "<button>Options</button>" });
-			expect(wrapper.find(".options button").text()).toBe("Options");
+			const wrapper = mount({}, {}, { options: "<button>Options</button>" });
+			expect(wrapper.findComponent(Field).find("button").text()).toBe(
+				"Options"
+			);
 		});
 
 		it("passes no empty options slot to the k-field", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").exists()).toBe(false);
+			const wrapper = mount();
+			expect(wrapper.findComponent(Field).vm.$slots.options).toBeUndefined();
 		});
 	});
 });

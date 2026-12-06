@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import ToggleField from "./ToggleField.vue";
 
 const Input = {
@@ -23,7 +24,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-toggle-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-toggle-field");
+		it.rendersAs(mount, Field, "k-toggle-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -45,7 +46,9 @@ describe("k-toggle-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-toggle-input", () => {
 			const wrapper = mount({ id: "visible" });
-			expect(wrapper.attributes("input")).toBe("visible");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "visible"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("visible");
 		});
 	});

@@ -1,14 +1,15 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
+import Button from "./Button.vue";
 import ButtonGroup from "./ButtonGroup.vue";
 
 const buttons = [{ text: "Edit" }, { text: "Delete" }];
 
 /**
- * Returns the given attribute of each rendered k-button
+ * Returns the props of each rendered k-button
  */
-function attributes(wrapper: VueWrapper, name: string) {
-	return wrapper.findAll("k-button").map((button) => button.attributes(name));
+function props(wrapper: VueWrapper) {
+	return wrapper.findAllComponents(Button).map((button) => button.props());
 }
 
 function mount(props = {}, attrs = {}, slots = {}) {
@@ -27,14 +28,15 @@ describe("k-button-group", () => {
 	describe("buttons prop", () => {
 		it("renders a k-button for each item", () => {
 			const wrapper = mount({ buttons });
-			expect(wrapper.findAll("k-button")).toHaveLength(2);
+			expect(wrapper.findAllComponents(Button)).toHaveLength(2);
 		});
 
 		it("passes button object data to each k-button", () => {
 			const wrapper = mount({ buttons: [{ text: "Edit", icon: "edit" }] });
-			const button = wrapper.find("k-button");
-			expect(button.attributes("text")).toBe("Edit");
-			expect(button.attributes("icon")).toBe("edit");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				text: "Edit",
+				icon: "edit"
+			});
 		});
 	});
 
@@ -48,7 +50,10 @@ describe("k-button-group", () => {
 	describe("responsive prop", () => {
 		it("passes to each k-button", () => {
 			const wrapper = mount({ buttons, responsive: true });
-			expect(attributes(wrapper, "responsive")).toStrictEqual(["true", "true"]);
+			expect(props(wrapper)).toMatchObject([
+				{ responsive: true },
+				{ responsive: true }
+			]);
 		});
 
 		it("is overridden by individual button config", () => {
@@ -56,14 +61,16 @@ describe("k-button-group", () => {
 				responsive: true,
 				buttons: [{ text: "Edit", responsive: false }]
 			});
-			expect(wrapper.find("k-button").attributes("responsive")).toBe("false");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				responsive: false
+			});
 		});
 	});
 
 	describe("size prop", () => {
 		it("passes to each k-button", () => {
 			const wrapper = mount({ buttons, size: "sm" });
-			expect(attributes(wrapper, "size")).toStrictEqual(["sm", "sm"]);
+			expect(props(wrapper)).toMatchObject([{ size: "sm" }, { size: "sm" }]);
 		});
 
 		it("is overridden by individual button config", () => {
@@ -71,16 +78,18 @@ describe("k-button-group", () => {
 				size: "sm",
 				buttons: [{ text: "Edit", size: "xs" }]
 			});
-			expect(wrapper.find("k-button").attributes("size")).toBe("xs");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				size: "xs"
+			});
 		});
 	});
 
 	describe("theme prop", () => {
 		it("passes to each k-button", () => {
 			const wrapper = mount({ buttons, theme: "positive" });
-			expect(attributes(wrapper, "theme")).toStrictEqual([
-				"positive",
-				"positive"
+			expect(props(wrapper)).toMatchObject([
+				{ theme: "positive" },
+				{ theme: "positive" }
 			]);
 		});
 
@@ -89,16 +98,18 @@ describe("k-button-group", () => {
 				theme: "positive",
 				buttons: [{ text: "Edit", theme: "negative" }]
 			});
-			expect(wrapper.find("k-button").attributes("theme")).toBe("negative");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				theme: "negative"
+			});
 		});
 	});
 
 	describe("variant prop", () => {
 		it("passes to each k-button", () => {
 			const wrapper = mount({ buttons, variant: "filled" });
-			expect(attributes(wrapper, "variant")).toStrictEqual([
-				"filled",
-				"filled"
+			expect(props(wrapper)).toMatchObject([
+				{ variant: "filled" },
+				{ variant: "filled" }
 			]);
 		});
 
@@ -107,7 +118,9 @@ describe("k-button-group", () => {
 				variant: "filled",
 				buttons: [{ text: "Edit", variant: "dimmed" }]
 			});
-			expect(wrapper.find("k-button").attributes("variant")).toBe("dimmed");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				variant: "dimmed"
+			});
 		});
 	});
 

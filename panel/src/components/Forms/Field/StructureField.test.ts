@@ -3,6 +3,7 @@ import { mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { helper } from "@/helpers";
 import type { DialogState } from "@/panel/dialog";
+import Field from "../Field.vue";
 import StructureField from "./StructureField.vue";
 
 const Table = {
@@ -47,7 +48,7 @@ describe("k-structure-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-structure-field");
+		it.rendersAs(mount, Field, "k-structure-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

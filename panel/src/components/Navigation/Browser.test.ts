@@ -19,7 +19,6 @@ function mount(props = {}, attrs = {}) {
 		props: { items, ...props },
 		attrs,
 		global: {
-			components: { "k-scrollable": Scrollable },
 			stubs: { "k-item-image": ItemImage }
 		}
 	});
@@ -32,12 +31,14 @@ function inputs(wrapper: ReturnType<typeof mount>) {
 describe("k-browser", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-browser");
+		it.rendersAs(mount, Scrollable, "k-browser");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("is scrollable", () => {
-			expect(mount().classes()).toContain("k-scrollable");
+			expect(mount().findComponent(Scrollable).props()).toMatchObject({
+				element: "nav"
+			});
 		});
 	});
 

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import Tag from "@/components/Navigation/Tag.vue";
 import Tags from "@/components/Navigation/Tags.vue";
 import TagsInput from "./TagsInput.vue";
 
@@ -47,7 +46,6 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		global: {
-			components: { "k-tag": Tag, "k-tags": Tags },
 			stubs: {
 				// keeps the click and keydown listeners on a plain button
 				"k-button": { template: "<button />" },

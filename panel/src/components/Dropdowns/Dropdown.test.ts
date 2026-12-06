@@ -6,8 +6,8 @@ import {
 	type VueWrapper
 } from "@vue/test-utils";
 import { h } from "vue";
-import Navigate from "@/components/Navigation/Navigate.vue";
 import Dropdown from "./Dropdown.vue";
+import DropdownItem from "./DropdownItem.vue";
 
 /**
  * Builds a 40×20 button at 100/50 to open the dropdown from
@@ -33,10 +33,7 @@ function mount(
 		attrs,
 		slots,
 		attachTo: document.body,
-		data: () => ({ isOpen: true }),
-		global: {
-			components: { "k-navigate": Navigate }
-		}
+		data: () => ({ isOpen: true })
 	});
 }
 
@@ -135,7 +132,7 @@ describe("k-dropdown", () => {
 
 	describe("options prop", () => {
 		function items(wrapper: VueWrapper) {
-			return wrapper.findAll("k-dropdown-item").map((item) => item.text());
+			return wrapper.findAllComponents(DropdownItem).map((item) => item.text());
 		}
 
 		it("renders an item for each option", async () => {
@@ -278,7 +275,7 @@ describe("k-dropdown", () => {
 		it("is called by a clicked option item", async () => {
 			const options = [{ text: "Edit", click: "edit" }];
 			const wrapper = await open(mount({ options }));
-			wrapper.find<HTMLElement>("k-dropdown-item").element.click();
+			wrapper.findComponent(DropdownItem).element.click();
 			expect(wrapper.emitted("action")).toStrictEqual([["edit"]]);
 		});
 
@@ -533,7 +530,7 @@ describe("k-dropdown", () => {
 			const options = [{ text: "Edit" }];
 			const slots = { default: "<button>Custom</button>" };
 			const wrapper = await open(mount({ options }, {}, slots));
-			expect(wrapper.find("k-dropdown-item").exists()).toBe(false);
+			expect(wrapper.findComponent(DropdownItem).exists()).toBe(false);
 			expect(wrapper.find("button").text()).toBe("Custom");
 		});
 

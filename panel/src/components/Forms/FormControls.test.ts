@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import DropdownItem from "@/components/Dropdowns/DropdownItem.vue";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
 import type { DialogState } from "@/panel/dialog";
 import FormControls from "./FormControls.vue";
 
 const Button = {
 	name: "k-button",
 	props: ["click", "disabled", "icon", "size", "text", "theme", "title"],
-	template: `<button @click="click?.()" />`
+	template: `<button @click="click?.()"><slot /></button>`
 };
 const Dropdown = {
 	name: "k-dropdown",
@@ -37,7 +39,7 @@ describe("k-form-controls", () => {
 	describe("element", () => {
 		const component = (attrs = {}) => mount({ hasDiff: true }, attrs);
 
-		it.rendersAs(component, "K-BUTTON-GROUP", "k-form-controls");
+		it.rendersAs(component, ButtonGroup, "k-form-controls");
 		it.acceptsClass(component);
 		it.acceptsStyle(component);
 
@@ -103,14 +105,14 @@ describe("k-form-controls", () => {
 	describe("preview prop", () => {
 		it("links to the preview of the changes", () => {
 			const wrapper = mount({ hasDiff: true, preview: "/preview" });
-			const link = wrapper.find("k-dropdown-item");
-			expect(link.attributes("link")).toBe("/preview");
+			const link = wrapper.findComponent(DropdownItem);
+			expect(link.props()).toMatchObject({ link: "/preview" });
 			expect(link.text()).toBe("form.preview");
 		});
 
 		it("offers no preview by default", () => {
 			const wrapper = mount({ hasDiff: true });
-			expect(wrapper.find("k-dropdown-item").exists()).toBe(false);
+			expect(wrapper.findComponent(DropdownItem).exists()).toBe(false);
 		});
 	});
 

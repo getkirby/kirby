@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Headline from "@/components/Text/Headline.vue";
 import BlockSelector from "./BlockSelector.vue";
 
 const Button = {
@@ -113,12 +114,12 @@ describe("k-block-selector", () => {
 	describe("headline prop", () => {
 		it("shows the headline", () => {
 			const wrapper = mount({ headline: "Change type" });
-			expect(wrapper.find("k-headline").text()).toBe("Change type");
+			expect(wrapper.findComponent(Headline).text()).toBe("Change type");
 		});
 
 		it("shows no headline by default", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-headline").exists()).toBe(false);
+			expect(wrapper.findComponent(Headline).exists()).toBe(false);
 		});
 	});
 

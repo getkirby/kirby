@@ -20,7 +20,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		attrs,
 		slots,
 		global: {
-			components: {
+			stubs: {
 				"k-files-field-preview": FilesPreview,
 				"k-pages-field-preview": PagesPreview
 			}

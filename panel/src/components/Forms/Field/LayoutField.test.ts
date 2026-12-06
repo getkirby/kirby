@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import Field from "../Field.vue";
 import LayoutField from "./LayoutField.vue";
 
 const Button = {
@@ -13,10 +15,6 @@ const Dropdown = {
 	props: ["options"],
 	methods: { toggle: vi.fn() },
 	template: "<div />"
-};
-const Field = {
-	name: "k-field",
-	template: `<div><div class="options"><slot name="options" /></div><slot /></div>`
 };
 const Layouts = {
 	name: "k-layouts",
@@ -34,7 +32,7 @@ const Layouts = {
 const fieldsets = { text: { name: "Text", type: "text" } };
 const layouts = [{ columns: [], id: "a" }];
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(LayoutField, {
 		props: { fieldsets, value: layouts, ...props },
 		attrs,
@@ -42,22 +40,16 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 			stubs: {
 				"k-button": Button,
 				"k-dropdown": Dropdown,
-				"k-layouts": Layouts,
-				...stubs
+				"k-layouts": Layouts
 			}
 		}
 	});
 }
 
-// a literal <k-field> tag only renders the default slot
-function field(props = {}) {
-	return mount(props, {}, { "k-field": Field });
-}
-
 describe("k-layout-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-layout-field");
+		it.rendersAs(mount, Field, "k-layout-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -66,30 +58,32 @@ describe("k-layout-field", () => {
 	// props
 	describe("autofocus prop", () => {
 		it("focuses the add button", () => {
-			const wrapper = field({ autofocus: true });
-			const [add] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount({ autofocus: true });
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			expect(add.props("autofocus")).toBe(true);
 		});
 	});
 
 	describe("disabled prop", () => {
 		it("hides the add buttons and options", () => {
-			const wrapper = field({ disabled: true });
+			const wrapper = mount({ disabled: true });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
 
 	describe("fieldsets prop", () => {
 		it("offers to add layouts with fieldsets", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").findAllComponents(Button)).toHaveLength(
-				2
-			);
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(ButtonGroup).findAllComponents(Button)
+			).toHaveLength(2);
 			expect(wrapper.find("footer").exists()).toBe(true);
 		});
 
 		it("offers nothing without fieldsets", () => {
-			const wrapper = field({ fieldsets: {} });
+			const wrapper = mount({ fieldsets: {} });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
@@ -148,21 +142,25 @@ describe("k-layout-field", () => {
 	// events
 	describe("click event", () => {
 		it("adds a layout at the start with the header button", async () => {
-			const wrapper = field();
-			const [add] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await add.trigger("click");
 			expect(Layouts.methods.select).toHaveBeenCalledWith(0);
 		});
 
 		it("adds a layout at the end with the footer button", async () => {
-			const wrapper = field();
+			const wrapper = mount();
 			await wrapper.find("footer").findComponent(Button).trigger("click");
 			expect(Layouts.methods.select).toHaveBeenCalledWith(1);
 		});
 
 		it("toggles the options", async () => {
-			const wrapper = field();
-			const [, dots] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const [, dots] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await dots.trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});

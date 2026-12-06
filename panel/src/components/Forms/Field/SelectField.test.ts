@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import SelectField from "./SelectField.vue";
 
 const Input = {
@@ -25,7 +26,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-select-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-select-field");
+		it.rendersAs(mount, Field, "k-select-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

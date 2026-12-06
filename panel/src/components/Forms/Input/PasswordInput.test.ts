@@ -1,18 +1,13 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PasswordInput from "./PasswordInput.vue";
-import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PasswordInput, {
 		props,
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-string-input": StringInput }
-		}
+		attachTo: document.body
 	});
 }
 

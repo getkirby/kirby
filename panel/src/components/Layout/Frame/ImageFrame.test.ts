@@ -5,6 +5,7 @@ import {
 	type VueWrapper
 } from "@vue/test-utils";
 import type { ComponentPublicInstance } from "vue";
+import Frame from "./Frame.vue";
 import ImageFrame from "./ImageFrame.vue";
 
 type Props = Record<string, unknown>;
@@ -19,7 +20,7 @@ function mount(props: Props = {}, attrs: Props = {}) {
 describe("k-image-frame", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FRAME", "k-image-frame");
+		it.rendersAs(mount, Frame, "k-image-frame");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -27,9 +28,11 @@ describe("k-image-frame", () => {
 		it("passes props to k-frame", () => {
 			const wrapper = mount({ ratio: "16/9", theme: "positive" });
 
-			expect(wrapper.attributes("element")).toBe("figure");
-			expect(wrapper.attributes("ratio")).toBe("16/9");
-			expect(wrapper.attributes("theme")).toBe("positive");
+			expect(wrapper.findComponent(Frame).props()).toMatchObject({
+				element: "figure",
+				ratio: "16/9",
+				theme: "positive"
+			});
 		});
 	});
 

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Box from "@/components/Layout/Box.vue";
+import Column from "@/components/Layout/Column.vue";
+import Grid from "@/components/Layout/Grid.vue";
 import Fieldset from "./Fieldset.vue";
 
 const TextField = {
@@ -20,7 +23,7 @@ function mount(props = {}, attrs = {}) {
 		props: { fields, value: { subtitle: "B", title: "A" }, ...props },
 		attrs,
 		global: {
-			components: { "k-text-field": TextField }
+			stubs: { "k-text-field": TextField }
 		}
 	});
 }
@@ -38,7 +41,9 @@ describe("k-fieldset", () => {
 
 		it("renders the fields in a grid", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-grid").attributes("variant")).toBe("fields");
+			expect(wrapper.findComponent(Grid).props()).toMatchObject({
+				variant: "fields"
+			});
 		});
 	});
 
@@ -74,14 +79,18 @@ describe("k-fieldset", () => {
 
 		it("sets the width of the column", () => {
 			const wrapper = mount();
-			const columns = wrapper.findAll("k-column");
-			expect(columns[1].attributes("width")).toBe("1/2");
+			const columns = wrapper.findAllComponents(Column);
+			expect(columns[1].props()).toMatchObject({ width: "1/2" });
 		});
 
 		it("renders an error for an unknown field type", () => {
 			const wrapper = mount({ fields: { map: { type: "map" } } });
-			expect(wrapper.find("k-box").attributes("theme")).toBe("negative");
-			expect(wrapper.find("k-box").text()).toBe("error.field.type.missing");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				theme: "negative"
+			});
+			expect(wrapper.findComponent(Box).text()).toBe(
+				"error.field.type.missing"
+			);
 		});
 
 		it("hides fields by their conditions", () => {

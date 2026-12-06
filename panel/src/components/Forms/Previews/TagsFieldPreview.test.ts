@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
+import Tag from "@/components/Navigation/Tag.vue";
 import TagsFieldPreview from "./TagsFieldPreview.vue";
 
 /**
@@ -33,7 +34,9 @@ function mount(props = {}, attrs = {}, stub = collapsible()) {
 }
 
 function texts(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAll("k-tag").map((tag) => tag.attributes("text"));
+	return wrapper
+		.findAllComponents(Tag)
+		.map((tag) => (tag.props() as { text?: string }).text);
 }
 
 describe("k-tags-field-preview", () => {

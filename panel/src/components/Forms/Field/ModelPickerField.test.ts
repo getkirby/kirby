@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Field from "../Field.vue";
 import ModelPickerField from "./ModelPickerField.vue";
 
 // renders the options slot of each item like the real collection
@@ -18,8 +20,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			// registered globally in the Panel
-			components: { "k-collection": Collection },
+			stubs: { "k-collection": Collection },
 			mocks: {
 				// the abstract base leaves `emptyProps` to its subclasses
 				emptyProps: {}
@@ -38,7 +39,7 @@ function items(wrapper: ReturnType<typeof mount>) {
 describe("k-model-picker-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-models-field");
+		it.rendersAs(mount, Field, "k-models-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -159,7 +160,10 @@ describe("k-model-picker-field", () => {
 
 			const wrapper = mount({ value: ["a", "b", "c"] });
 			await flushPromises();
-			await wrapper.findAll("k-button")[1].trigger("click");
+			await wrapper
+				.findComponent(Collection)
+				.findAllComponents(Button)[1]
+				.trigger("click");
 
 			expect(wrapper.emitted("input")).toStrictEqual([[["a", "c"]]]);
 		});

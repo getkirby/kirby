@@ -76,13 +76,12 @@ function mount(props = {}, attrs = {}) {
 		attrs,
 		attachTo: document.body,
 		global: {
-			// lets $helper.isComponent() know about the block types
-			components: {
+			stubs: {
+				"k-block-options": Options,
 				"k-block-type-default": DefaultType,
 				"k-block-type-gallery": { template: "<div />" },
 				"k-block-type-text": TextType
-			},
-			stubs: { "k-block-options": Options }
+			}
 		}
 	});
 }
@@ -153,11 +152,11 @@ describe("k-block", () => {
 
 		it("previews an unknown type with the default", () => {
 			const wrapper = mount({
-				fieldset: { ...fieldset, type: "video" },
-				type: "video"
+				fieldset: { ...fieldset, type: "unknown" },
+				type: "unknown"
 			});
 			expect(wrapper.findComponent(DefaultType).exists()).toBe(true);
-			expect(wrapper.classes()).not.toContain("k-block-container-type-video");
+			expect(wrapper.classes()).not.toContain("k-block-container-type-unknown");
 		});
 
 		it("marks a block for translation", () => {

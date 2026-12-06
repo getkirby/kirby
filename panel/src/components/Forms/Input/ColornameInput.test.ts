@@ -1,17 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import ColornameInput from "./ColornameInput.vue";
-import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}, attachTo: HTMLElement = document.body) {
 	return vueMount(ColornameInput, {
 		props,
 		attrs,
-		attachTo,
-		global: {
-			// registered globally in the Panel
-			components: { "k-string-input": StringInput }
-		}
+		attachTo
 	});
 }
 

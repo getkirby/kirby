@@ -9,13 +9,13 @@ import {
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
+import Field from "../Field.vue";
 import ModelListField from "./ModelListField.vue";
 
 let dropdown: MockInstance;
 let emit: MockInstance;
 let get: MockInstance;
 
-// registered globally in the Panel
 const Collection = {
 	props: ["empty", "items"],
 	template: "<div />"
@@ -59,7 +59,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection }
+			stubs: { "k-collection": Collection }
 		}
 	});
 }
@@ -89,7 +89,7 @@ describe("k-model-list-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-modellist-field");
+		it.rendersAs(mount, Field, "k-modellist-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

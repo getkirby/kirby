@@ -1,5 +1,8 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Box from "@/components/Layout/Box.vue";
+import Column from "@/components/Layout/Column.vue";
+import FieldsetComponent from "./Fieldset.vue";
 import ModelForm from "./ModelForm.vue";
 
 type Field = Record<string, unknown>;
@@ -9,8 +12,11 @@ type ResolvedField = Field & {
 	hasDiff: boolean;
 };
 type ResolvedFields = Record<string, ResolvedField>;
-type Column = { fields?: Fields; sticky?: boolean; width?: string };
-type ResolvedColumn = Column & { fields: ResolvedFields };
+type ResolvedColumn = {
+	fields: ResolvedFields;
+	sticky?: boolean;
+	width?: string;
+};
 
 const columns = {
 	0: { width: "1/2", fields: { headline: { type: "text" } } },
@@ -24,11 +30,11 @@ const Fieldset = {
 	template: '<div class="k-fieldset" />'
 };
 
-function mount(props = {}, attrs = {}, components = {}) {
+function mount(props = {}, attrs = {}, stubs = {}) {
 	return vueMount(ModelForm, {
 		props: { api: "pages/test", columns, ...props },
 		attrs,
-		global: { components }
+		global: { stubs }
 	});
 }
 
@@ -44,12 +50,14 @@ describe("k-model-form", () => {
 	describe("columns prop", () => {
 		it("renders a column for each column of the tab", () => {
 			const wrapper = mount({ content: { headline: "Test" } });
-			const rendered = wrapper.findAll("k-column");
+			const rendered = wrapper
+				.findAllComponents(Column)
+				.filter((column) => column.findComponent(FieldsetComponent).exists());
 
 			expect(rendered.length).toBe(2);
-			expect(rendered[0].attributes("width")).toBe("1/2");
-			expect(rendered[1].attributes("sticky")).toBe("true");
-			expect(wrapper.findAll("k-fieldset").length).toBe(2);
+			expect(rendered[0].props()).toMatchObject({ width: "1/2" });
+			expect(rendered[1].props()).toMatchObject({ sticky: true });
+			expect(wrapper.findAllComponents(FieldsetComponent).length).toBe(2);
 		});
 	});
 
@@ -57,7 +65,7 @@ describe("k-model-form", () => {
 		it("renders the empty state instead of the form", () => {
 			const wrapper = mount({ columns: {}, empty: "No blueprint" });
 
-			expect(wrapper.find("k-box").exists()).toBe(true);
+			expect(wrapper.findComponent(Box).exists()).toBe(true);
 			expect(wrapper.find("form").exists()).toBe(false);
 		});
 	});
@@ -70,11 +78,11 @@ describe("k-model-form", () => {
 
 			expect(wrapper.attributes("data-locked")).toBe("true");
 
-			const fieldsets = wrapper.findAll("k-fieldset");
+			const fieldsets = wrapper.findAllComponents(FieldsetComponent);
 			expect(fieldsets).toHaveLength(2);
 
 			for (const fieldset of fieldsets) {
-				expect(fieldset.attributes("disabled")).toBe("true");
+				expect(fieldset.props()).toMatchObject({ disabled: true });
 			}
 		});
 
@@ -85,11 +93,11 @@ describe("k-model-form", () => {
 
 			expect(wrapper.attributes("data-locked")).toBe("false");
 
-			const fieldsets = wrapper.findAll("k-fieldset");
+			const fieldsets = wrapper.findAllComponents(FieldsetComponent);
 			expect(fieldsets).toHaveLength(2);
 
 			for (const fieldset of fieldsets) {
-				expect(fieldset.attributes("disabled")).toBe("false");
+				expect(fieldset.props()).toMatchObject({ disabled: false });
 			}
 		});
 	});
