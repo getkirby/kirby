@@ -1,7 +1,7 @@
 <template>
 	<component
 		:is="element"
-		:class="{ 'k-draggable': !dragOptions.disabled }"
+		:class="{ 'k-draggable': dragOptions.disabled !== true }"
 		@keydown="onKeydown"
 	>
 		<!-- @slot Items to be sortable via drag and drop -->
@@ -162,24 +162,24 @@ export default {
 					// (uses `oldIndex` and `newIndex` instead of the draggable
 					// indexes, as those skip children that are not draggable,
 					// e.g. unsortable items, but still are part of `list`)
-					onAdd: (evt) => {
-						if (this.list) {
-							evt.item.remove();
-							const oldIndex = evt.oldIndex;
-							const newIndex = evt.newIndex;
-							const element = lists.get(evt.from).list[oldIndex];
+					onAdd: (event) => {
+						if (Array.isArray(this.list) === true) {
+							event.item.remove();
+							const oldIndex = event.oldIndex;
+							const newIndex = event.newIndex;
+							const element = lists.get(event.from).list[oldIndex];
 							this.list.splice(newIndex, 0, element);
 							this.$emit("change", { added: { element, newIndex } });
 						}
 					},
 					// Changed sorting within list
-					onUpdate: (evt) => {
-						if (this.list) {
+					onUpdate: (event) => {
+						if (Array.isArray(this.list) === true) {
 							// Vue moves the element when it renders `list`, which
 							// it can only do right if the element is where it left it
-							evt.from.insertBefore(evt.item, next);
-							const oldIndex = evt.oldIndex;
-							const newIndex = evt.newIndex;
+							event.from.insertBefore(event.item, next);
+							const oldIndex = event.oldIndex;
+							const newIndex = event.newIndex;
 							const element = this.list[oldIndex];
 							this.list.splice(oldIndex, 1);
 							this.list.splice(newIndex, 0, element);
@@ -187,9 +187,9 @@ export default {
 						}
 					},
 					// Item is removed from the list into another list
-					onRemove: (evt) => {
-						if (this.list) {
-							const oldIndex = evt.oldIndex;
+					onRemove: (event) => {
+						if (Array.isArray(this.list) === true) {
+							const oldIndex = event.oldIndex;
 							const element = this.list[oldIndex];
 							this.list.splice(oldIndex, 1);
 							this.$emit("change", { removed: { element, oldIndex } });
@@ -203,7 +203,7 @@ export default {
 
 					// Event when you move an item in the list or between lists
 					onMove: (event) => {
-						if (this.move) {
+						if (typeof this.move === "function") {
 							// Sortable.js asks the list the item comes from,
 							// which knows the item since the drag started
 							event.draggedData = this.dragged;
