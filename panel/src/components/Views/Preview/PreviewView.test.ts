@@ -23,7 +23,8 @@ const panel = {
 	content: {
 		diff: () => ({}),
 		hasDiff: () => false,
-		isProcessing: false
+		isProcessing: false,
+		unlockBeaconRequest: vi.fn()
 	},
 	isLoading: false,
 	language: { code: "en" },
@@ -75,9 +76,7 @@ function remote(wrapper: ReturnType<typeof mount>) {
 	// the view closes its channel when the remote exits
 	onTestFinished(async () => {
 		channel.postMessage({ on: "remote:exit" });
-		await vi.waitFor(() =>
-			expect(wrapper.findComponent(browser).exists()).toBe(true)
-		);
+		await vi.waitFor(() => expect(wrapper.vm.channel).toBeNull());
 		channel.close();
 	});
 
@@ -122,6 +121,28 @@ describe("k-preview-view", () => {
 		});
 	});
 
+	describe("unmounted hook", () => {
+		it("lets the remote preview exit", async () => {
+			const wrapper = mount({ mode: "form" });
+			const messages = remote(wrapper);
+			wrapper.unmount();
+
+			await vi.waitFor(() =>
+				expect(messages).toStrictEqual([{ on: "remote:exit" }])
+			);
+		});
+
+		it("closes the channel to the remote preview", () => {
+			const wrapper = mount({ mode: "form" });
+			remote(wrapper);
+			const channel = wrapper.vm.channel as BroadcastChannel | null;
+			const close = vi.spyOn(channel!, "close");
+			wrapper.unmount();
+
+			expect(close).toHaveBeenCalledOnce();
+		});
+	});
+
 	// methods
 	describe("exit()", () => {
 		it("opens the model view on back", async () => {
@@ -154,6 +175,18 @@ describe("k-preview-view", () => {
 			events.emit("keydown.esc");
 
 			expect(panel.view.open).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("onBeforeUnload()", () => {
+		it("lets the remote preview exit", async () => {
+			const wrapper = mount({ mode: "form" });
+			const messages = remote(wrapper);
+			events.emit("beforeunload", new Event("beforeunload"));
+
+			await vi.waitFor(() =>
+				expect(messages).toStrictEqual([{ on: "remote:exit" }])
+			);
 		});
 	});
 
