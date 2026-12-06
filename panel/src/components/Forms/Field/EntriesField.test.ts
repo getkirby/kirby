@@ -11,7 +11,7 @@ const Button = {
 };
 const Draggable = {
 	name: "k-draggable",
-	props: ["disabled", "handle", "list", "sort"],
+	props: ["disabled", "handle", "list"],
 	emits: ["sort"],
 	template: "<div><slot /></div>"
 };
@@ -197,11 +197,12 @@ describe("k-entries-field", () => {
 	describe("dragOptions computed", () => {
 		it("sorts the entries by their handles", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Draggable).props()).toMatchObject({
+			const draggable = wrapper.findComponent(Draggable);
+			expect(draggable.props()).toMatchObject({
 				disabled: false,
-				handle: true,
-				sort: true
+				handle: true
 			});
+			expect(draggable.attributes()).not.toHaveProperty("sort");
 		});
 	});
 
