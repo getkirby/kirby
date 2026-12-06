@@ -166,6 +166,14 @@ describe("k-search-view", () => {
 				"/search/?type=pages&query="
 			);
 		});
+
+		it("encodes the query in the tab links", () => {
+			visit("query=" + encodeURIComponent("tom & jerry#1"));
+			const wrapper = mount();
+			expect(wrapper.findComponent(Tabs).props("tabs")[0].link).toBe(
+				"/search/?type=pages&query=tom+%26+jerry%231"
+			);
+		});
 	});
 
 	// props
