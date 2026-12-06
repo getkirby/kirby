@@ -7,7 +7,11 @@ function mockPanel(responder: (query: Record<string, unknown>) => unknown) {
 			responder(options.query)
 	);
 
-	window.panel = { get, error: vi.fn() } as unknown as typeof window.panel;
+	window.panel = {
+		get,
+		error: vi.fn(),
+		language: { code: null }
+	} as unknown as typeof window.panel;
 
 	return get;
 }
@@ -226,7 +230,10 @@ describe("$helper.items()", () => {
 		const { promise, resolve } = Promise.withResolvers<unknown>();
 		const get = vi.fn(async () => await promise);
 
-		window.panel = { get } as unknown as typeof window.panel;
+		window.panel = {
+			get,
+			language: { code: null }
+		} as unknown as typeof window.panel;
 
 		const first = items("items/files", "a");
 
@@ -240,6 +247,30 @@ describe("$helper.items()", () => {
 		expect(await first).toStrictEqual({ id: "a" });
 		expect(await second).toStrictEqual({ id: "a" });
 		expect(get).toHaveBeenCalledTimes(1);
+	});
+
+	it("should not join a call in flight for another language", async () => {
+		const { promise, resolve } = Promise.withResolvers<unknown>();
+		const get = vi.fn(async () => await promise);
+
+		window.panel = {
+			get,
+			language: { code: "en" }
+		} as unknown as typeof window.panel;
+
+		const first = items("items/pages", "a");
+
+		// let the queue send, so that the request is on its way
+		await Promise.resolve();
+
+		window.panel.language.code = "de";
+		const second = items("items/pages", "a");
+		await Promise.resolve();
+
+		resolve({ items: [{ id: "a" }] });
+		await Promise.all([first, second]);
+
+		expect(get).toHaveBeenCalledTimes(2);
 	});
 
 	it("should not keep the item once the request resolved", async () => {
