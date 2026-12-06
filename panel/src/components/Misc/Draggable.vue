@@ -220,12 +220,6 @@ export default {
 				})
 			);
 		},
-		/**
-		 * @deprecated 6.1.0 `k-draggable` finds the lists of a drag itself
-		 */
-		getInstance(element) {
-			return lists.get(element);
-		},
 		async onKeydown(event) {
 			const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
 			const handle = this.dragOptions.handle;

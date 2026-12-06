@@ -252,14 +252,6 @@ describe("k-draggable", () => {
 		});
 	});
 
-	// methods
-	describe("getInstance()", () => {
-		it("finds the list of an element", () => {
-			const wrapper = mount({ list: [] });
-			expect(wrapper.vm.getInstance(wrapper.element)).toBe(wrapper.vm);
-		});
-	});
-
 	// events
 	describe("change event", () => {
 		it("moves an item within the list", async () => {
