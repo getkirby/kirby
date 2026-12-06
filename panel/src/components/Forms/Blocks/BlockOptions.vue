@@ -186,9 +186,6 @@ export default {
 		}
 	},
 	methods: {
-		open() {
-			this.$refs.options.open();
-		},
 		sort(event) {
 			// the block's own shortcuts handle these, so
 			// moving it here as well would move it twice
