@@ -6,6 +6,7 @@
 		:navigate="false"
 		class="k-picklist-dropdown"
 		@click.stop
+		@close="$emit('close')"
 	>
 		<k-picklist-input
 			v-bind="$props"
@@ -27,7 +28,7 @@ import { props as PicklistInputProps } from "@/components/Forms/Input/PicklistIn
  */
 export default {
 	mixins: [PicklistInputProps],
-	emits: ["create", "input"],
+	emits: ["close", "create", "input"],
 	methods: {
 		close() {
 			this.$refs.dropdown.close();
