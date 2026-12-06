@@ -255,6 +255,12 @@ describe("panel.plugins", () => {
 			expect(warn).toHaveBeenCalledWith(
 				expect.stringContaining(`Plugin is replacing "k-plugins-core"`)
 			);
+
+			// Vue warns about the replaced registration as well
+			expect(warn).toHaveBeenCalledWith(
+				'[Vue warn]: Component "k-plugins-core" has already been registered in target app.'
+			);
+			warn.mockClear();
 		});
 
 		it("installs use plugins", () => {

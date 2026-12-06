@@ -1,6 +1,6 @@
 import { createApp, type App } from "vue";
 import { config, disableAutoUnmount, enableAutoUnmount } from "@vue/test-utils";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, expect, vi } from "vitest";
 import * as components from "@/components/index";
 import I18n from "@/config/i18n";
 import SafeHtml from "@/config/safeHtml";
@@ -84,6 +84,25 @@ Object.defineProperty(globalThis, "panel", {
 
 beforeEach(() => {
 	current = undefined;
+});
+
+/**
+ * Vue logs every warning with `console.warn`; its `warnHandler`
+ * would only get the ones raised while Vue runs a component,
+ * not those of a method a test calls
+ */
+beforeEach(() => {
+	vi.spyOn(console, "warn");
+});
+
+// any Vue warning, e.g. an invalid prop, fails the test
+afterEach(() => {
+	const warnings = vi
+		.mocked(console.warn)
+		.mock.calls.map(([message]) => String(message))
+		.filter((message) => message.startsWith("[Vue warn]"));
+
+	expect(warnings, "Vue warnings").toStrictEqual([]);
 });
 
 /**

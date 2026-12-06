@@ -299,14 +299,11 @@ describe("k-dropdown", () => {
 		});
 
 		it("calls the listener for the name of a click object", () => {
-			const warn = vi.spyOn(console, "warn");
 			const remove = vi.fn();
 			const wrapper = mount({}, { onRemove: remove });
 			wrapper.vm.onOptionClick({ click: { name: "remove", payload: "edit" } });
 			expect(remove).toHaveBeenCalledExactlyOnceWith("edit");
 			expect(wrapper.emitted("action")).toBeUndefined();
-			// the name can't be declared as event
-			expect(warn).not.toHaveBeenCalled();
 		});
 
 		it("calls the listener for a kebab-case name of a click object", () => {
