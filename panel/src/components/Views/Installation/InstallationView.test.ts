@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import InstallationView from "./InstallationView.vue";
 
@@ -24,21 +24,11 @@ const translations = [
 	{ text: "Deutsch", value: "de" }
 ];
 
-function panel() {
-	return {
-		error: vi.fn(),
-		notification: { success: vi.fn() },
-		reload: vi.fn(),
-		translation: { code: "en" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel(), $api = api()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(InstallationView, {
 		props: { isInstallable: true, isOk: true, translations, ...props },
 		attrs,
 		global: {
-			mocks: { $api, $panel },
 			stubs: {
 				"k-button": Button,
 				"k-fieldset": Fieldset,
@@ -48,11 +38,11 @@ function mount(props = {}, attrs = {}, $panel = panel(), $api = api()) {
 	});
 }
 
-function api() {
-	return { system: { install: vi.fn(async () => ({})) } };
-}
-
 describe("k-installation-view", () => {
+	beforeEach(() => {
+		window.panel.translation.set({ code: "en" });
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-installation-view");
@@ -152,21 +142,24 @@ describe("k-installation-view", () => {
 		});
 
 		it("retries after fixing the issues", async () => {
-			const $panel = panel();
-			const wrapper = mount({ isOk: false, requirements: {} }, {}, $panel);
+			const reload = vi.spyOn(window.panel, "reload").mockResolvedValue(false);
+			const wrapper = mount({ isOk: false, requirements: {} });
 			const retry = wrapper.findComponent(Button);
 			expect(retry.props()).toMatchObject({ icon: "refresh", text: "retry" });
 			await retry.trigger("click");
-			expect($panel.reload).toHaveBeenCalledOnce();
+			expect(reload).toHaveBeenCalledOnce();
 		});
 	});
 
 	// methods
 	describe("install()", () => {
 		it("installs the Panel with the first user", async () => {
-			const $api = api();
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel, $api);
+			const install = vi
+				.spyOn(window.panel.api.system, "install")
+				.mockResolvedValue({});
+			const reload = vi.spyOn(window.panel, "reload").mockResolvedValue(false);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const user = {
 				email: "a@getkirby.com",
 				language: "de",
@@ -175,23 +168,23 @@ describe("k-installation-view", () => {
 			wrapper.findComponent(Fieldset).vm.$emit("input", user);
 			await wrapper.find("form").trigger("submit");
 			await flushPromises();
-			expect($api.system.install).toHaveBeenCalledWith(user);
-			expect($panel.reload).toHaveBeenCalledWith({ globals: ["system"] });
-			expect($panel.notification.success).toHaveBeenCalledWith({
+			expect(install).toHaveBeenCalledWith(user);
+			expect(reload).toHaveBeenCalledWith({ globals: ["system"] });
+			expect(success).toHaveBeenCalledWith({
 				icon: "smile",
 				message: "welcome!"
 			});
 		});
 
 		it("shows an error", async () => {
-			const $api = api();
-			const $panel = panel();
 			const error = new Error("Invalid email");
-			$api.system.install.mockRejectedValueOnce(error);
-			const wrapper = mount({}, {}, $panel, $api);
+			vi.spyOn(window.panel.api.system, "install").mockRejectedValue(error);
+			const report = vi.spyOn(window.panel, "error");
+			const reload = vi.spyOn(window.panel, "reload");
+			const wrapper = mount();
 			await wrapper.vm.install();
-			expect($panel.error).toHaveBeenCalledWith(error);
-			expect($panel.reload).not.toHaveBeenCalled();
+			expect(report).toHaveBeenCalledWith(error);
+			expect(reload).not.toHaveBeenCalled();
 		});
 	});
 });

@@ -1,14 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance
+} from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PagePickerField from "./PagePickerField.vue";
 
 // registered globally in the Panel
 const Collection = { props: ["empty"], template: "<div />" };
 
-const api = { get: vi.fn() };
-const dialog = { close: vi.fn(), open: vi.fn() };
-const events = { off: vi.fn(), on: vi.fn() };
-const panel = { api, dialog };
+let close: MockInstance;
+let open: MockInstance;
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PagePickerField, {
@@ -20,11 +25,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: {
-				$events: events,
-				$panel: panel
-			}
+			components: { "k-collection": Collection }
 		}
 	});
 }
@@ -33,13 +34,14 @@ function mount(props = {}, attrs = {}) {
  * The submit listener the field passed to the picker dialog
  */
 function submit() {
-	return dialog.open.mock.calls.at(-1)?.[1].on.submit;
+	return open.mock.calls.at(-1)?.[1].on.submit;
 }
 
 describe("k-pagepicker-field", () => {
 	beforeEach(() => {
-		api.get.mockReset();
-		api.get.mockResolvedValue([]);
+		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		close = vi.spyOn(window.panel.dialog, "close");
+		open = vi.spyOn(window.panel.dialog, "open").mockResolvedValue({} as never);
 	});
 
 	// $el
@@ -84,11 +86,13 @@ describe("k-pagepicker-field", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to deleted pages until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onDelete;
-			expect(events.on).toHaveBeenCalledWith("page.delete", handler);
+			expect(on).toHaveBeenCalledWith("page.delete", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("page.delete", handler);
+			expect(off).toHaveBeenCalledWith("page.delete", handler);
 		});
 	});
 
@@ -109,13 +113,10 @@ describe("k-pagepicker-field", () => {
 			const wrapper = mount();
 			wrapper.vm.open();
 
-			expect(dialog.open).toHaveBeenCalledWith(
-				"pages/test/fields/related/picker",
-				{
-					query: { value: ["a", "b"] },
-					on: { drop: undefined, submit: expect.any(Function) }
-				}
-			);
+			expect(open).toHaveBeenCalledWith("pages/test/fields/related/picker", {
+				query: { value: ["a", "b"] },
+				on: { drop: undefined, submit: expect.any(Function) }
+			});
 		});
 
 		it("applies the IDs submitted by the picker dialog", () => {
@@ -125,7 +126,7 @@ describe("k-pagepicker-field", () => {
 			submit()({ ids: ["a"], items: [{ id: "a" }] });
 
 			expect(wrapper.emitted("input")).toStrictEqual([[["a"]]]);
-			expect(dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("ignores a submission without IDs", () => {
@@ -137,7 +138,7 @@ describe("k-pagepicker-field", () => {
 			submit()(["a", "b"]);
 
 			expect(wrapper.emitted("input")).toBeUndefined();
-			expect(dialog.close).not.toHaveBeenCalled();
+			expect(close).not.toHaveBeenCalled();
 		});
 	});
 });

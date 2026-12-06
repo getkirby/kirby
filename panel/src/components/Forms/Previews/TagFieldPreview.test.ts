@@ -45,6 +45,7 @@ describe("k-tag-field-preview", () => {
 	// props
 	describe("html prop", () => {
 		it("marks the value as trusted HTML", () => {
+			vi.spyOn(window.panel, "deprecated").mockImplementation(() => {});
 			const wrapper = mount({ html: true, value: "<b>Design</b>" });
 			const text = wrapper.findComponent(Tag).props("text");
 			expect(text).toBeInstanceOf(HtmlString);
@@ -52,15 +53,15 @@ describe("k-tag-field-preview", () => {
 		});
 
 		it("is deprecated", () => {
-			const deprecated = vi.mocked(window.panel.deprecated);
-			deprecated.mockClear();
+			const deprecated = vi
+				.spyOn(window.panel, "deprecated")
+				.mockImplementation(() => {});
 			mount({ html: true });
 			expect(deprecated).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the value as plain text by default", () => {
-			const deprecated = vi.mocked(window.panel.deprecated);
-			deprecated.mockClear();
+			const deprecated = vi.spyOn(window.panel, "deprecated");
 			const wrapper = mount({ value: "<b>Design</b>" });
 			expect(wrapper.findComponent(Tag).props("text")).toBe("<b>Design</b>");
 			expect(deprecated).not.toHaveBeenCalled();

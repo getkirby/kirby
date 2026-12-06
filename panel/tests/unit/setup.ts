@@ -1,13 +1,15 @@
 import { createApp, type App } from "vue";
 import { config, disableAutoUnmount, enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, beforeEach, vi } from "vitest";
-import Panel from "@/panel/panel";
+import I18n from "@/config/i18n";
+import SafeHtml from "@/config/safeHtml";
 import Helpers from "@/helpers";
-import html from "@/panel/html";
 import Libraries from "@/libraries";
 import dayjs from "@/libraries/dayjs";
-import SafeHtml from "@/config/safeHtml";
-import Translation from "@/panel/translation";
+import preserveDataAttrs from "@/mixins/preserveDataAttrs";
+import preserveListeners from "@/mixins/preserveListeners";
+import Legacy from "@/panel/legacy";
+import Panel from "@/panel/panel";
 
 declare global {
 	var app: App;
@@ -15,22 +17,40 @@ declare global {
 }
 
 globalThis.app ??= createApp({});
-config.global.plugins = [Helpers, Libraries, SafeHtml];
 
-const translation = Translation();
+/**
+ * Mounts components with the app's plugins and
+ * mixins (see `src/index.ts`) and a fresh Panel for each test
+ */
+config.global.mixins = [
+	preserveDataAttrs,
+	preserveListeners,
+	{
+		mounted() {
+			// VTU's root shares its element with the mounted component
+			if (this.$options.name !== "VTU_ROOT") {
+				this.$el.__vue__ = this;
+			}
+		}
+	}
+];
+config.global.plugins = [
+	{
+		install(app: App) {
+			window.panel.app = app;
+			app.config.globalProperties.$panel = window.panel;
+		}
+	},
+	Helpers,
+	Libraries,
+	I18n,
+	SafeHtml,
+	Legacy
+];
 
-globalThis.panel = {
-	deprecated: vi.fn(),
-	html,
-	t: translation.translate.bind(translation),
-	th: translation.translateHtml.bind(translation)
-} as unknown as Panel;
-
-config.global.mocks = {
-	$h: (...args: Parameters<Panel["html"]>) => window.panel.html(...args),
-	$t: (...args: Parameters<Panel["t"]>) => window.panel.t(...args),
-	$th: (...args: Parameters<Panel["th"]>) => window.panel.th(...args)
-};
+beforeEach(() => {
+	Panel.create(app);
+});
 
 /**
  * The panel's `k-*` UI components are globally registered

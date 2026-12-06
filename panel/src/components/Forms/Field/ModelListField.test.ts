@@ -1,20 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { nextTick, reactive } from "vue";
-import preserveListeners from "@/mixins/preserveListeners";
+import { nextTick } from "vue";
 import ModelListField from "./ModelListField.vue";
 
-const listeners: Record<string, (payload?: object) => void> = {};
-
-const events = {
-	emit: vi.fn(),
-	off: vi.fn(),
-	on: vi.fn((event: string, handler: (payload?: object) => void) => {
-		listeners[event] = handler;
-	})
-};
-const api = { get: vi.fn() };
-const panel = { error: vi.fn() };
+let dropdown: MockInstance;
+let emit: MockInstance;
+let get: MockInstance;
 
 // registered globally in the Panel
 const Collection = {
@@ -43,7 +42,7 @@ function model(id: string, permissions = {}) {
  * Lets the field load the given entries
  */
 function entries(models: object[], merge = {}) {
-	api.get.mockResolvedValue({
+	get.mockResolvedValue({
 		...state,
 		models,
 		pagination: { ...state.pagination, total: models.length },
@@ -51,7 +50,7 @@ function entries(models: object[], merge = {}) {
 	});
 }
 
-function mount(props = {}, attrs = {}, $panel: object = panel) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(ModelListField, {
 		props: {
 			endpoints: { field: "pages/test/fields/drafts" },
@@ -60,15 +59,7 @@ function mount(props = {}, attrs = {}, $panel: object = panel) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: {
-				$api: api,
-				// returns its arguments to check the dropdown of each entry
-				$dropdown: (link: string, options: object) => ({ link, ...options }),
-				$events: events,
-				$panel
-			},
-			mixins: [preserveListeners]
+			components: { "k-collection": Collection }
 		}
 	});
 }
@@ -85,13 +76,15 @@ function items(wrapper: ReturnType<typeof mount>) {
  * is compared by identity, as enumerating its keys warns.
  */
 function lastEmit() {
-	return events.emit.mock.calls.at(-1) ?? [];
+	return emit.mock.calls.at(-1) ?? [];
 }
 
 describe("k-model-list-field", () => {
 	beforeEach(() => {
-		api.get.mockReset();
-		api.get.mockResolvedValue(state);
+		// the dropdown of each entry
+		dropdown = vi.spyOn(window.panel.dropdown, "openAsync");
+		emit = vi.spyOn(window.panel.events, "emit");
+		get = vi.spyOn(window.panel.api, "get").mockResolvedValue(state);
 	});
 
 	// $el
@@ -113,30 +106,34 @@ describe("k-model-list-field", () => {
 				{
 					...model("a"),
 					data: { "data-id": "a", "data-template": "default" },
-					options: {
-						link: "pages/a",
-						query: { delete: true, sort: true, view: "list" }
-					},
+					options: expect.any(Function),
 					selectable: false,
 					sortable: true
 				}
 			]);
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
+				query: { delete: true, sort: true, view: "list" }
+			});
 		});
 
 		it("keeps entries from being deleted at the min", async () => {
 			entries([model("a"), model("b")]);
-			const wrapper = mount({ min: 2 });
+			mount({ min: 2 });
 			await flushPromises();
 
-			expect(items(wrapper)[0].options.query.delete).toBe(false);
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
+				query: expect.objectContaining({ delete: false })
+			});
 		});
 
 		it("keeps entries without permission from being deleted", async () => {
 			entries([model("a", { delete: false })]);
-			const wrapper = mount();
+			mount();
 			await flushPromises();
 
-			expect(items(wrapper)[0].options.query.delete).toBe(false);
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
+				query: expect.objectContaining({ delete: false })
+			});
 		});
 
 		it("makes deletable entries selectable while selecting", async () => {
@@ -160,7 +157,9 @@ describe("k-model-list-field", () => {
 
 			expect(items(wrapper)[0].sortable).toBe(true);
 			expect(items(wrapper)[1].sortable).toBe(false);
-			expect(items(wrapper)[1].options.query.sort).toBe(false);
+			expect(dropdown).toHaveBeenCalledWith("pages/b", {
+				query: expect.objectContaining({ sort: false })
+			});
 		});
 
 		it("makes no entry sortable while the list is not sortable", async () => {
@@ -169,7 +168,9 @@ describe("k-model-list-field", () => {
 			await flushPromises();
 
 			expect(items(wrapper)[0].sortable).toBe(false);
-			expect(items(wrapper)[0].options.query.sort).toBe(false);
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
+				query: expect.objectContaining({ sort: false })
+			});
 		});
 	});
 
@@ -180,17 +181,15 @@ describe("k-model-list-field", () => {
 		});
 
 		it("reloads the entries", async () => {
-			const $panel = reactive({ language: { code: "en" } });
-
-			mount({}, {}, $panel);
+			mount();
 			await flushPromises();
 
 			vi.useFakeTimers();
 
-			$panel.language.code = "de";
+			window.panel.language.code = "de";
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledTimes(2);
+			expect(get).toHaveBeenCalledTimes(2);
 		});
 	});
 
@@ -200,37 +199,30 @@ describe("k-model-list-field", () => {
 		});
 
 		it("reloads the entries", async () => {
-			const $panel = reactive({ view: { timestamp: 1 } });
-
-			mount({}, {}, $panel);
+			mount();
 			await flushPromises();
 
 			vi.useFakeTimers();
 
 			// e.g. after `$panel.view.reload()`
-			$panel.view.timestamp = 2;
+			window.panel.view.timestamp = 2;
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledTimes(2);
+			expect(get).toHaveBeenCalledTimes(2);
 		});
 
 		it("triggers a single reload together with a new language", async () => {
-			const $panel = reactive({
-				language: { code: "en" },
-				view: { timestamp: 1 }
-			});
-
-			mount({}, {}, $panel);
+			mount();
 			await flushPromises();
 
 			vi.useFakeTimers();
 
 			// a new view state for another language
-			$panel.language.code = "de";
-			$panel.view.timestamp = 2;
+			window.panel.language.code = "de";
+			window.panel.view.timestamp = 2;
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledTimes(2);
+			expect(get).toHaveBeenCalledTimes(2);
 		});
 	});
 
@@ -251,8 +243,8 @@ describe("k-model-list-field", () => {
 			});
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledTimes(2);
-			expect(api.get).toHaveBeenLastCalledWith("pages/new-slug/fields/drafts", {
+			expect(get).toHaveBeenCalledTimes(2);
+			expect(get).toHaveBeenLastCalledWith("pages/new-slug/fields/drafts", {
 				page: 1,
 				searchterm: null
 			});
@@ -269,7 +261,7 @@ describe("k-model-list-field", () => {
 			});
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledOnce();
+			expect(get).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -279,7 +271,7 @@ describe("k-model-list-field", () => {
 			const wrapper = mount();
 
 			// no page, so the server can start on the `page` prop
-			expect(api.get).toHaveBeenCalledWith("pages/test/fields/drafts", {
+			expect(get).toHaveBeenCalledWith("pages/test/fields/drafts", {
 				page: null,
 				searchterm: null
 			});
@@ -331,12 +323,13 @@ describe("k-model-list-field", () => {
 
 		it("reports a failing load", async () => {
 			const error = new Error("Nope");
-			api.get.mockRejectedValue(error);
+			get.mockRejectedValue(error);
+			const report = vi.spyOn(window.panel, "error");
 
 			const wrapper = mount();
 			await flushPromises();
 
-			expect(panel.error).toHaveBeenCalledWith(error);
+			expect(report).toHaveBeenCalledWith(error);
 			expect(wrapper.vm.isLoading).toBe(false);
 			expect(wrapper.vm.isProcessing).toBe(false);
 
@@ -351,7 +344,7 @@ describe("k-model-list-field", () => {
 	// methods
 	describe("reload()", () => {
 		it("keeps the page of the current state", async () => {
-			api.get.mockResolvedValue({
+			get.mockResolvedValue({
 				...state,
 				pagination: { ...state.pagination, page: 3 }
 			});
@@ -360,7 +353,7 @@ describe("k-model-list-field", () => {
 			await flushPromises();
 			await wrapper.vm.reload();
 
-			expect(api.get).toHaveBeenLastCalledWith("pages/test/fields/drafts", {
+			expect(get).toHaveBeenLastCalledWith("pages/test/fields/drafts", {
 				page: 3,
 				searchterm: null
 			});
@@ -371,11 +364,11 @@ describe("k-model-list-field", () => {
 			await flushPromises();
 
 			const reloaded = { ...state, pagination: { page: 2, total: 25 } };
-			api.get.mockResolvedValue(reloaded);
+			get.mockResolvedValue(reloaded);
 
 			await wrapper.vm.reload({ page: 2 });
 
-			expect(api.get).toHaveBeenLastCalledWith("pages/test/fields/drafts", {
+			expect(get).toHaveBeenLastCalledWith("pages/test/fields/drafts", {
 				page: 2,
 				searchterm: null
 			});
@@ -398,11 +391,11 @@ describe("k-model-list-field", () => {
 		it("is emitted once the entries have arrived", async () => {
 			const wrapper = mount();
 
-			expect(events.emit).not.toHaveBeenCalled();
+			expect(emit).not.toHaveBeenCalled();
 
 			await flushPromises();
 
-			expect(events.emit).toHaveBeenCalledTimes(1);
+			expect(emit).toHaveBeenCalledTimes(1);
 			expect(lastEmit()[0]).toBe("field.loaded");
 			expect(lastEmit()[1]).toBe(wrapper.vm);
 		});
@@ -413,18 +406,18 @@ describe("k-model-list-field", () => {
 			await wrapper.vm.reload();
 
 			// once after the initial load, once after the reload
-			expect(events.emit).toHaveBeenCalledTimes(2);
+			expect(emit).toHaveBeenCalledTimes(2);
 			expect(lastEmit()[0]).toBe("field.loaded");
 			expect(lastEmit()[1]).toBe(wrapper.vm);
 		});
 
 		it("is emitted even when the load fails", async () => {
-			api.get.mockRejectedValue(new Error("Nope"));
+			get.mockRejectedValue(new Error("Nope"));
 
 			const wrapper = mount();
 			await flushPromises();
 
-			expect(events.emit).toHaveBeenCalledOnce();
+			expect(emit).toHaveBeenCalledOnce();
 			expect(lastEmit()[0]).toBe("field.loaded");
 			expect(lastEmit()[1]).toBe(wrapper.vm);
 		});
@@ -450,63 +443,65 @@ describe("k-model-list-field", () => {
 		});
 
 		it("is listened to while mounted", async () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			await flushPromises();
 
-			const handler = listeners["model.update"];
-			expect(events.on).toHaveBeenCalledWith("model.update", handler);
-			expect(events.off).not.toHaveBeenCalled();
+			const handler = wrapper.vm.onRefresh;
+			expect(on).toHaveBeenCalledWith("model.update", handler);
+			expect(off).not.toHaveBeenCalled();
 
 			wrapper.unmount();
 
 			// any other handler would leave the registered one listening
-			expect(events.off).toHaveBeenCalledWith("model.update", handler);
+			expect(off).toHaveBeenCalledWith("model.update", handler);
 		});
 
 		it("triggers a single reload when fired in quick succession", async () => {
 			mount();
 			await flushPromises();
-			api.get.mockClear();
+			get.mockClear();
 
 			vi.useFakeTimers();
 
 			// a dialog that answers with two events is worth one reload
-			listeners["model.update"]();
-			listeners["model.update"]();
+			window.panel.events.emit("model.update");
+			window.panel.events.emit("model.update");
 
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).toHaveBeenCalledOnce();
+			expect(get).toHaveBeenCalledOnce();
 		});
 
 		it("does not reload when the view redirects", async () => {
 			mount();
 			await flushPromises();
-			api.get.mockClear();
+			get.mockClear();
 
 			vi.useFakeTimers();
 
 			// the new view hands the field its new endpoint
-			listeners["model.update"]({ redirect: "/pages/new-slug" });
+			window.panel.events.emit("model.update", { redirect: "/pages/new-slug" });
 
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).not.toHaveBeenCalled();
+			expect(get).not.toHaveBeenCalled();
 		});
 
 		it("does not reload when the view reloads", async () => {
 			mount();
 			await flushPromises();
-			api.get.mockClear();
+			get.mockClear();
 
 			vi.useFakeTimers();
 
 			// the reloaded view refreshes the field with its new timestamp
-			listeners["model.update"]({ reload: true });
+			window.panel.events.emit("model.update", { reload: true });
 
 			await vi.advanceTimersByTimeAsync(1);
 
-			expect(api.get).not.toHaveBeenCalled();
+			expect(get).not.toHaveBeenCalled();
 		});
 	});
 });

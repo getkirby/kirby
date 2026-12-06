@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type { DialogState } from "@/panel/dialog";
+import type { DrawerState } from "@/panel/drawer";
 import Layout from "./Layout.vue";
 
 type Option = {
@@ -52,19 +54,11 @@ function settings() {
 	};
 }
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		drawer: { open: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Layout, {
 		props: { columns, endpoints, fieldsets, id: "a", ...props },
 		attrs,
 		global: {
-			mocks: { $panel },
 			stubs: {
 				"k-button": Button,
 				"k-dropdown": Dropdown,
@@ -244,17 +238,17 @@ describe("k-layout", () => {
 		});
 
 		it("opens the settings", () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
 			option(wrapper, "settings").click();
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("asks before removing the layout", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			option(wrapper, "trash").click();
-			expect($panel.dialog.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("remove")).toBeUndefined();
 		});
 	});
@@ -277,11 +271,11 @@ describe("k-layout", () => {
 	// methods
 	describe("openSettings()", () => {
 		it("opens the settings drawer", () => {
-			const $panel = panel();
+			const open = vi.spyOn(window.panel.drawer, "open");
 			const attrs = { class: "a" };
-			const wrapper = mount({ attrs, settings: settings() }, {}, $panel);
+			const wrapper = mount({ attrs, settings: settings() });
 			wrapper.vm.openSettings();
-			expect($panel.drawer.open).toHaveBeenCalledWith({
+			expect(open).toHaveBeenCalledWith({
 				component: "k-form-drawer",
 				props: {
 					icon: "settings",
@@ -294,28 +288,29 @@ describe("k-layout", () => {
 		});
 
 		it("emits the changed attributes", () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
 			wrapper.vm.openSettings();
-			$panel.drawer.open.mock.calls[0][0].on.input({ class: "b" });
+			(open.mock.calls[0][0] as DrawerState).on.input({ class: "b" });
 			expect(wrapper.emitted("updateAttrs")).toStrictEqual([[{ class: "b" }]]);
 		});
 
 		it("opens the settings from the settings button", async () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
 			await buttons(wrapper)[0].trigger("click");
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("remove()", () => {
 		it("removes the layout after confirmation", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.remove();
 
-			const dialog = $panel.dialog.open.mock.calls[0][0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog).toMatchObject({
 				component: "k-remove-dialog",
 				props: { text: "field.layout.delete.confirm" }
@@ -323,7 +318,7 @@ describe("k-layout", () => {
 
 			dialog.on.submit();
 			expect(wrapper.emitted("remove")).toHaveLength(1);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 

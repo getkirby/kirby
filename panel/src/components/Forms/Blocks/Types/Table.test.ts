@@ -1,6 +1,5 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import Table from "./Table.vue";
 
 const KTable = {
@@ -21,7 +20,6 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			mixins: [preserveListeners],
 			stubs: { "k-table": KTable }
 		}
 	});

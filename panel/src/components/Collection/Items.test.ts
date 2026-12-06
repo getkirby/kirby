@@ -50,17 +50,12 @@ function items() {
 	];
 }
 
-function panel() {
-	return { drag: { start: vi.fn() } };
-}
-
-function mount(props = {}, attrs = {}, slots = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Items, {
 		props: { items: items(), ...props },
 		attrs,
 		slots,
 		global: {
-			mocks: { $panel },
 			stubs: { "k-draggable": Draggable, "k-item": ItemStub, "k-table": Table }
 		}
 	});
@@ -266,15 +261,10 @@ describe("k-items", () => {
 	// methods
 	describe("onDragStart()", () => {
 		it("starts dragging the text of an item", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ items: [{ dragText: "(link: a)", id: "a" }] },
-				{},
-				{},
-				$panel
-			);
+			const start = vi.spyOn(window.panel.drag, "start");
+			const wrapper = mount({ items: [{ dragText: "(link: a)", id: "a" }] });
 			rendered(wrapper)[0].vm.$emit("drag", new Event("dragstart"));
-			expect($panel.drag.start).toHaveBeenCalledWith("text", "(link: a)");
+			expect(start).toHaveBeenCalledWith("text", "(link: a)");
 		});
 	});
 

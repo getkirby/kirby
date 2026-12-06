@@ -18,8 +18,8 @@ function Broken(): never {
 /**
  * Mounts the boundary around a component that fails to render
  */
-async function crash(slots: Slots = {}, $panel = { debug: false }) {
-	const wrapper = mount({}, {}, { default: () => h(Broken), ...slots }, $panel);
+async function crash(slots: Slots = {}) {
+	const wrapper = mount({}, {}, { default: () => h(Broken), ...slots });
 	await wrapper.vm.$nextTick();
 	return wrapper;
 }
@@ -27,14 +27,12 @@ async function crash(slots: Slots = {}, $panel = { debug: false }) {
 function mount(
 	props = {},
 	attrs = {},
-	slots: Slots = { default: () => h("p", "Content") },
-	$panel = { debug: false }
+	slots: Slots = { default: () => h("p", "Content") }
 ) {
 	return vueMount(ErrorBoundary, {
 		props,
 		attrs,
-		slots,
-		global: { mocks: { $panel } }
+		slots
 	});
 }
 
@@ -95,13 +93,10 @@ describe("k-error-boundary", () => {
 
 		it("stops the error from propagating", async () => {
 			const errorCaptured = vi.fn();
-			const wrapper = vueMount(
-				{
-					errorCaptured,
-					render: () => h(ErrorBoundary, null, { default: () => h(Broken) })
-				},
-				{ global: { mocks: { $panel: { debug: false } } } }
-			);
+			const wrapper = vueMount({
+				errorCaptured,
+				render: () => h(ErrorBoundary, null, { default: () => h(Broken) })
+			});
 			await wrapper.vm.$nextTick();
 
 			expect(errorCaptured).not.toHaveBeenCalled();
@@ -109,7 +104,8 @@ describe("k-error-boundary", () => {
 
 		it("logs the error in debug mode", async () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			await crash({}, { debug: true });
+			window.panel.config.debug = true;
+			await crash();
 
 			expect(warn).toHaveBeenCalledWith(new Error("Broken"));
 		});

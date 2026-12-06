@@ -48,18 +48,12 @@ const TelInput = input("k-tel-input");
 const TextInput = input("k-text-input");
 const UrlInput = input("k-url-input");
 
-const events = { off: vi.fn(), on: vi.fn() };
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(LinkField, {
 		props,
 		attrs,
 		attachTo: document.body,
 		global: {
-			mocks: {
-				$events: events,
-				$panel: { view: { props: { uuid: "page://current" } } }
-			},
 			stubs: {
 				"k-button": Button,
 				"k-dropdown": Dropdown,
@@ -250,11 +244,13 @@ describe("k-link-field", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to clicks until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onOutsideClick;
-			expect(events.on).toHaveBeenCalledWith("click", handler);
+			expect(on).toHaveBeenCalledWith("click", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("click", handler);
+			expect(off).toHaveBeenCalledWith("click", handler);
 		});
 	});
 
@@ -381,6 +377,7 @@ describe("k-link-field", () => {
 
 	describe("toggle()", () => {
 		it("opens and closes the file browser", async () => {
+			window.panel.view.props.uuid = "page://current";
 			const wrapper = mount({ value: "file://a" });
 			wrapper.vm.toggle();
 			await wrapper.vm.$nextTick();

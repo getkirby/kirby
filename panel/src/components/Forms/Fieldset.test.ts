@@ -1,6 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import type { App } from "vue";
 import Fieldset from "./Fieldset.vue";
 
 const TextField = {
@@ -31,12 +30,6 @@ function inputs(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-fieldset", () => {
-	// lets $helper.isComponent() know about the field components
-	beforeEach(() => {
-		const app = { _context: { components: { "k-text-field": TextField } } };
-		vi.stubGlobal("panel", { ...window.panel, app: app as unknown as App });
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-fieldset");

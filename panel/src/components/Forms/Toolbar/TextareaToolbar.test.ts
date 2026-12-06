@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import TextareaToolbar from "./TextareaToolbar.vue";
 
@@ -41,10 +41,6 @@ function button(wrapper: ReturnType<typeof mount>, icon: string): Button {
 }
 
 describe("k-textarea-toolbar", () => {
-	beforeEach(() => {
-		vi.stubGlobal("panel", { ...window.panel, plugins: {} });
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "NAV", "k-textarea-toolbar");
@@ -145,10 +141,9 @@ describe("k-textarea-toolbar", () => {
 			const click = vi.fn(function (this: { command: (name: string) => void }) {
 				this.command("highlight");
 			});
-			vi.stubGlobal("panel", {
-				...window.panel,
-				plugins: { textareaButtons: { highlight: { click, icon: "pen" } } }
-			});
+			window.panel.plugins.textareaButtons = {
+				highlight: { click, icon: "pen" }
+			};
 			const wrapper = mount({ buttons: ["highlight"] });
 			button(wrapper, "pen").click();
 			expect(wrapper.emitted("command")).toStrictEqual([["highlight"]]);

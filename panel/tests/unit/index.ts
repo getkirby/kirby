@@ -30,9 +30,10 @@ export const it = Object.assign(vitestIt, {
 		});
 	},
 	inheritsNoAttrs(mount: Mount) {
+		// not a `data-*` attribute, which the Panel keeps on every component
 		vitestIt("does not inherit random attrs", () => {
-			const wrapper = mount({ "data-foo": "bar" });
-			expect(wrapper.attributes("data-foo")).toBeUndefined();
+			const wrapper = mount({ foo: "bar" });
+			expect(wrapper.attributes("foo")).toBeUndefined();
 		});
 	},
 	rendersAs(mount: Mount, tag: string, className?: string) {

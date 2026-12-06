@@ -5,10 +5,7 @@ import DateInput from "./DateInput.vue";
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(DateInput, {
 		props: props as never,
-		attrs,
-		global: {
-			directives: { direction: {} }
-		}
+		attrs
 	});
 }
 

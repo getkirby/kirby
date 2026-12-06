@@ -1,5 +1,6 @@
 import {
 	afterEach,
+	beforeEach,
 	describe,
 	expect,
 	it,
@@ -7,9 +8,6 @@ import {
 	vi
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import mitt from "mitt";
-import type Api from "@/api";
-import Pages from "@/api/pages";
 import PreviewView from "./PreviewView.vue";
 
 const browser = {
@@ -18,23 +16,6 @@ const browser = {
 	render: () => null
 };
 const dropdown = { methods: { close: vi.fn() }, render: () => null };
-const events = mitt();
-const panel = {
-	content: {
-		diff: () => ({}),
-		hasDiff: () => false,
-		isProcessing: false,
-		unlockBeaconRequest: vi.fn()
-	},
-	isLoading: false,
-	language: { code: "en" },
-	overlays: vi.fn((): string[] => []),
-	view: {
-		open: vi.fn(),
-		path: "/pages/photography/preview/changes",
-		refresh: vi.fn()
-	}
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewView, {
@@ -53,11 +34,6 @@ function mount(props = {}, attrs = {}) {
 			components: {
 				"k-dropdown": dropdown,
 				"k-preview-browser": browser
-			},
-			mocks: {
-				$api: { pages: Pages({} as Api) },
-				$events: events,
-				$panel: panel
 			}
 		}
 	});
@@ -80,8 +56,16 @@ function remote(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-preview-view", () => {
-	afterEach(() => {
-		events.all.clear();
+	beforeEach(() => {
+		window.panel.view.path = "/pages/photography/preview/changes";
+		window.panel.view.props = {
+			api: "pages/photography",
+			versions: { changes: {}, latest: {} }
+		};
+		vi.spyOn(window.panel.view, "open").mockResolvedValue(
+			window.panel.view.state()
+		);
+		vi.spyOn(window.panel.view, "refresh").mockResolvedValue(undefined);
 	});
 
 	// $el
@@ -101,7 +85,7 @@ describe("k-preview-view", () => {
 
 		it.each(changes)("reloads the browser on %s", (event, data) => {
 			mount({ mode: "form" });
-			events.emit(event, data);
+			window.panel.events.emit(event, data);
 
 			expect(browser.methods.reload).toHaveBeenCalledOnce();
 		});
@@ -109,7 +93,10 @@ describe("k-preview-view", () => {
 		it("announces changes to the remote preview", async () => {
 			const wrapper = mount({ mode: "form" });
 			const messages = remote(wrapper);
-			events.emit("content.save", { api: "pages/photography", language: "en" });
+			window.panel.events.emit("content.save", {
+				api: "pages/photography",
+				language: "en"
+			});
 
 			await vi.waitFor(() =>
 				expect(messages).toStrictEqual([{ on: "host:changes" }])
@@ -145,32 +132,32 @@ describe("k-preview-view", () => {
 			const wrapper = mount();
 			await wrapper.find("k-button").trigger("click");
 
-			expect(panel.view.open).toHaveBeenCalledWith("/pages/photography");
+			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/photography");
 		});
 
 		it("opens the model view on Esc", () => {
 			mount();
-			events.emit("keydown.esc");
+			window.panel.events.emit("keydown.esc");
 
-			expect(panel.view.open).toHaveBeenCalledWith("/pages/photography");
+			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/photography");
 		});
 
 		it("ignores back while overlays are open", async () => {
-			panel.overlays.mockReturnValueOnce(["dialog"]);
+			window.panel.dialog.isOpen = true;
 
 			const wrapper = mount();
 			await wrapper.find("k-button").trigger("click");
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("ignores Esc while overlays are open", () => {
-			panel.overlays.mockReturnValueOnce(["drawer"]);
+			window.panel.drawer.isOpen = true;
 
 			mount();
-			events.emit("keydown.esc");
+			window.panel.events.emit("keydown.esc");
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -178,7 +165,7 @@ describe("k-preview-view", () => {
 		it("lets the remote preview exit", async () => {
 			const wrapper = mount({ mode: "form" });
 			const messages = remote(wrapper);
-			events.emit("beforeunload", new Event("beforeunload"));
+			window.panel.events.emit("beforeunload", new Event("beforeunload"));
 
 			await vi.waitFor(() =>
 				expect(messages).toStrictEqual([{ on: "remote:exit" }])
@@ -227,7 +214,7 @@ describe("k-preview-view", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
-			expect(panel.view.open).toHaveBeenCalledWith(
+			expect(window.panel.view.open).toHaveBeenCalledWith(
 				"pages/photography+trees/preview/changes"
 			);
 		});
@@ -236,21 +223,23 @@ describe("k-preview-view", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "/" });
 
-			expect(panel.view.open).toHaveBeenCalledWith("site/preview/changes");
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"site/preview/changes"
+			);
 		});
 
 		it("ignores the current page", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography" });
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("reopens the current page when forced", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography" }, true);
 
-			expect(panel.view.open).toHaveBeenCalledWith(
+			expect(window.panel.view.open).toHaveBeenCalledWith(
 				"pages/photography/preview/changes"
 			);
 		});

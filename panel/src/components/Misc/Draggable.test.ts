@@ -10,27 +10,13 @@ type Sortable = {
 	};
 };
 
-function panel() {
-	return { drag: { start: vi.fn(), stop: vi.fn() } };
-}
-
-function mount(props = {}, attrs = {}, slots = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Draggable, {
 		props,
 		attrs,
 		slots: { default: "<p>A</p><p>B</p><p>C</p>", ...slots },
-		attachTo: document.body,
-		global: {
-			mocks: { $panel }
-		}
+		attachTo: document.body
 	});
-}
-
-// like the Panel's global mixin, which links each
-// element to the component it is the root of
-function link(wrapper: ReturnType<typeof mount>) {
-	Object.assign(wrapper.element, { __vue__: wrapper.vm });
-	return wrapper;
 }
 
 // the Sortable instance is created after a dynamic import,
@@ -97,8 +83,8 @@ describe("k-draggable", () => {
 
 		it("asks the move callback with the data of both lists", async () => {
 			const move = vi.fn(() => false);
-			const source = link(mount({ data: { name: "source" }, list: [] }));
-			const target = link(mount({ data: { name: "target" }, list: [], move }));
+			const source = mount({ data: { name: "source" }, list: [] });
+			const target = mount({ data: { name: "target" }, list: [], move });
 			const instance = await sortable(target);
 
 			// the dragged element belongs to a component with props
@@ -179,7 +165,7 @@ describe("k-draggable", () => {
 	// methods
 	describe("getInstance()", () => {
 		it("finds the draggable of an element", () => {
-			const wrapper = link(mount({ list: [] }));
+			const wrapper = mount({ list: [] });
 			expect(wrapper.vm.getInstance(wrapper.element)).toBe(wrapper.vm);
 		});
 	});
@@ -230,7 +216,7 @@ describe("k-draggable", () => {
 		});
 
 		it("adds an item from another list", async () => {
-			const source = link(mount({ list: ["x", "y"] }));
+			const source = mount({ list: ["x", "y"] });
 			const list = ["a", "b"];
 			const wrapper = mount({ list });
 			const instance = await sortable(wrapper);
@@ -262,11 +248,11 @@ describe("k-draggable", () => {
 
 	describe("end event", () => {
 		it("stops dragging", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, {}, $panel);
+			const stop = vi.spyOn(window.panel.drag, "stop");
+			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			instance.options.onEnd?.({} as never);
-			expect($panel.drag.stop).toHaveBeenCalledOnce();
+			expect(stop).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("end")).toHaveLength(1);
 		});
 	});
@@ -282,12 +268,12 @@ describe("k-draggable", () => {
 
 	describe("start event", () => {
 		it("starts dragging", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, {}, $panel);
+			const start = vi.spyOn(window.panel.drag, "start");
+			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			const event = { item: wrapper.element.firstElementChild };
 			instance.options.onStart?.(event as never);
-			expect($panel.drag.start).toHaveBeenCalledWith("data", {});
+			expect(start).toHaveBeenCalledWith("data", {});
 			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
 		});
 	});

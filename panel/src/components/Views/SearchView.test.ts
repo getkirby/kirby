@@ -1,7 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "@test/unit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { reactive } from "vue";
-import { buildUrl } from "@/helpers/url";
 import SearchView from "./SearchView.vue";
 
 const Collection = {
@@ -41,26 +39,12 @@ const Tabs = {
 
 const results = [{ id: "a", text: "A" }];
 
-function panel() {
-	return reactive({
-		isLoading: false,
-		search: vi.fn(async () => ({ pagination: { page: 1, total: 1 }, results })),
-		searcher: { isLoading: false },
-		searches: {
-			pages: { id: "pages", label: "Pages" },
-			users: { id: "users", label: "Users" }
-		},
-		url: buildUrl
-	});
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(SearchView, {
 		// no debounce, searches run after a timeout of 0
 		props: { delay: 0, ...props },
 		attrs,
 		global: {
-			mocks: { $panel },
 			stubs: {
 				"k-collection": Collection,
 				"k-header": Header,
@@ -83,6 +67,19 @@ async function searched() {
 
 describe("k-search-view", () => {
 	const url = window.location.href;
+
+	beforeEach(() => {
+		window.panel.set({
+			searches: {
+				pages: { icon: "page", id: "pages", label: "Pages" },
+				users: { icon: "users", id: "users", label: "Users" }
+			}
+		});
+		vi.spyOn(window.panel, "search").mockResolvedValue({
+			pagination: { page: 1, total: 1 },
+			results
+		});
+	});
 
 	afterEach(() => {
 		window.history.replaceState(null, "", url);
@@ -142,11 +139,10 @@ describe("k-search-view", () => {
 	describe("type prop", () => {
 		it("searches the type", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			const wrapper = mount({ type: "users" }, {}, $panel);
+			const wrapper = mount({ type: "users" });
 			await searched();
 			expect(wrapper.findComponent(Tabs).props("tab")).toBe("users");
-			expect($panel.search).toHaveBeenCalledWith("users", "kirby", {
+			expect(window.panel.search).toHaveBeenCalledWith("users", "kirby", {
 				limit: 15,
 				page: 1
 			});
@@ -154,10 +150,9 @@ describe("k-search-view", () => {
 
 		it("searches the first type for an unknown type", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			mount({ type: "files" }, {}, $panel);
+			mount({ type: "files" });
 			await searched();
-			expect($panel.search).toHaveBeenCalledWith("pages", "kirby", {
+			expect(window.panel.search).toHaveBeenCalledWith("pages", "kirby", {
 				limit: 15,
 				page: 1
 			});
@@ -211,9 +206,8 @@ describe("k-search-view", () => {
 
 		it("says while searching", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			$panel.searcher.isLoading = true;
-			const wrapper = mount({}, {}, $panel);
+			window.panel.searcher.requests = 1;
+			const wrapper = mount();
 			expect(wrapper.findComponent(Collection).props("empty")).toStrictEqual({
 				icon: "loader",
 				text: "searching…"
@@ -226,21 +220,19 @@ describe("k-search-view", () => {
 	describe("isLoading watcher", () => {
 		it("shows the Panel's loader while searching", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			mount({}, {}, $panel);
-			$panel.searcher.isLoading = true;
+			mount();
+			window.panel.searcher.requests = 1;
 			await new Promise((resolve) => setTimeout(resolve));
-			expect($panel.isLoading).toBe(true);
+			expect(window.panel.isLoading).toBe(true);
 		});
 	});
 
 	describe("query watcher", () => {
 		it("searches the first page of the query", async () => {
 			visit("query=kirby&page=3");
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const wrapper = mount();
 			await searched();
-			expect($panel.search).toHaveBeenLastCalledWith("pages", "kirby", {
+			expect(window.panel.search).toHaveBeenLastCalledWith("pages", "kirby", {
 				limit: 15,
 				page: 1
 			});
@@ -255,11 +247,10 @@ describe("k-search-view", () => {
 
 		it("searches the new query", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const wrapper = mount();
 			wrapper.findComponent(Input).vm.$emit("input", "cms");
 			await searched();
-			expect($panel.search).toHaveBeenLastCalledWith("pages", "cms", {
+			expect(window.panel.search).toHaveBeenLastCalledWith("pages", "cms", {
 				limit: 15,
 				page: 1
 			});
@@ -269,12 +260,11 @@ describe("k-search-view", () => {
 	describe("type watcher", () => {
 		it("searches the new type on the page of the URL", async () => {
 			visit("query=kirby&page=2");
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const wrapper = mount();
 			await searched();
 			await wrapper.setProps({ type: "users" } as never);
 			await searched();
-			expect($panel.search).toHaveBeenLastCalledWith("users", "kirby", {
+			expect(window.panel.search).toHaveBeenLastCalledWith("users", "kirby", {
 				limit: 15,
 				page: "1"
 			});
@@ -295,12 +285,11 @@ describe("k-search-view", () => {
 	describe("onPaginate()", () => {
 		it("searches the page of the pagination", async () => {
 			visit("query=kirby");
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const wrapper = mount();
 			await searched();
 			wrapper.findComponent(Collection).vm.$emit("paginate", { page: 2 });
 			await searched();
-			expect($panel.search).toHaveBeenLastCalledWith("pages", "kirby", {
+			expect(window.panel.search).toHaveBeenLastCalledWith("pages", "kirby", {
 				limit: 15,
 				page: 2
 			});

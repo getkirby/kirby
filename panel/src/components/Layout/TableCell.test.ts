@@ -1,7 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import type { App } from "vue";
-import preserveListeners from "@/mixins/preserveListeners";
 import TableCell from "./TableCell.vue";
 
 function preview(name: string) {
@@ -26,7 +24,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(TableCell, {
 		props: { column: {}, value: "Hello", ...props },
 		attrs,
-		global: { components, mixins: [preserveListeners] }
+		global: { components }
 	});
 }
 
@@ -44,12 +42,6 @@ function component(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-table-cell", () => {
-	// lets $helper.isComponent() know about the previews
-	beforeEach(() => {
-		const app = { _context: { components } };
-		vi.stubGlobal("panel", { ...window.panel, app: app as unknown as App });
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "TD", "k-table-cell");

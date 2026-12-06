@@ -1,15 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "@test/unit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Item from "@/components/Collection/Item.vue";
 import Link from "@/components/Navigation/Link.vue";
-import { buildUrl } from "@/helpers/url";
 import PreviewForm from "./PreviewForm.vue";
-
-const events = { off: vi.fn(), on: vi.fn() };
-const panel = {
-	config: { debug: false },
-	view: { path: "/pages/test" }
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewForm, {
@@ -22,13 +15,7 @@ function mount(props = {}, attrs = {}) {
 			tabs: [{ name: "main" }, { name: "meta" }],
 			...props
 		},
-		attrs,
-		global: {
-			mocks: {
-				$events: events,
-				$panel: panel
-			}
-		}
+		attrs
 	});
 }
 
@@ -62,6 +49,10 @@ function loaded(...urls: (string | undefined)[]) {
 const original = vi.fn();
 
 describe("k-preview-form", () => {
+	beforeEach(() => {
+		window.panel.view.path = "/pages/test";
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-preview-form");
@@ -140,23 +131,13 @@ describe("k-preview-form", () => {
 
 		it("redirects clicks on the rendered item title link", async () => {
 			const wrapper = mount();
-			const go = vi.fn();
+			const go = vi
+				.spyOn(window.panel.view, "open")
+				.mockResolvedValue(window.panel.view.state());
 			const field = vueMount(Item, {
 				props: { link: "/pages/test+child", text: "Child" },
 				global: {
-					components: { "k-link": Link },
-					mocks: {
-						$go: go,
-						$url: (path: string) => buildUrl(path, {}, "https://getkirby.com")
-					},
-					// same as the Panel's mixin in `src/index.ts`
-					mixins: [
-						{
-							mounted() {
-								this.$el.__vue__ = this;
-							}
-						}
-					]
+					components: { "k-link": Link }
 				}
 			});
 
@@ -213,14 +194,16 @@ describe("k-preview-form", () => {
 
 	describe("field.loaded event", () => {
 		it("is listened to while mounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const fixLinks = wrapper.vm.fixLinks;
 
-			expect(events.on).toHaveBeenCalledWith("field.loaded", fixLinks);
+			expect(on).toHaveBeenCalledWith("field.loaded", fixLinks);
 
 			wrapper.unmount();
 
-			expect(events.off).toHaveBeenCalledWith("field.loaded", fixLinks);
+			expect(off).toHaveBeenCalledWith("field.loaded", fixLinks);
 		});
 	});
 

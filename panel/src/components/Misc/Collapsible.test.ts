@@ -1,12 +1,7 @@
 import { describe, it, expect, onTestFinished, vi } from "@test/unit";
 import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
 import { h, ref } from "vue";
-import preserveListeners from "@/mixins/preserveListeners";
 import Collapsible from "./Collapsible.vue";
-
-function createObservers() {
-	return { resize: { observe: vi.fn(), unobserve: vi.fn() } };
-}
 
 /**
  * calculate() awaits several renders. Wait for it to finish.
@@ -64,18 +59,12 @@ async function resize(wrapper: VueWrapper, width: number) {
 function mount(
 	props: Record<string, unknown> = {},
 	attrs: Record<string, unknown> = {},
-	slots = {},
-	observers = createObservers()
+	slots = {}
 ) {
 	return vueMount(Collapsible, {
 		props,
 		attrs,
-		slots,
-		global: {
-			mocks: {
-				$panel: { observers }
-			}
-		}
+		slots
 	});
 }
 
@@ -220,9 +209,7 @@ describe("k-collapsible", () => {
 							})
 						})
 				},
-				{
-					global: { mocks: { $panel: { observers: createObservers() } } }
-				}
+				{}
 			);
 
 			const collapsible = wrapper.findComponent(Collapsible);
@@ -413,9 +400,9 @@ describe("k-collapsible", () => {
 
 	describe("observe()", () => {
 		it("registers with $panel.observers.resize on mount", () => {
-			const observers = createObservers();
-			const wrapper = mount({}, {}, {}, observers);
-			expect(observers.resize.observe).toHaveBeenCalledWith(wrapper.element);
+			const observe = vi.spyOn(window.panel.observers.resize, "observe");
+			const wrapper = mount();
+			expect(observe).toHaveBeenCalledWith(wrapper.element);
 		});
 	});
 
@@ -439,11 +426,11 @@ describe("k-collapsible", () => {
 
 	describe("unobserve()", () => {
 		it("unregisters on unmount", () => {
-			const observers = createObservers();
-			const wrapper = mount({}, {}, {}, observers);
+			const unobserve = vi.spyOn(window.panel.observers.resize, "unobserve");
+			const wrapper = mount();
 			const el = wrapper.element;
 			wrapper.unmount();
-			expect(observers.resize.unobserve).toHaveBeenCalledWith(el);
+			expect(unobserve).toHaveBeenCalledWith(el);
 		});
 
 		it("removes the resize listener on unmount", () => {
@@ -488,13 +475,7 @@ describe("k-collapsible", () => {
 	describe("click event", () => {
 		it("calls the listener once", async () => {
 			const handler = vi.fn();
-			const wrapper = vueMount(Collapsible, {
-				attrs: { onClick: handler },
-				global: {
-					mixins: [preserveListeners],
-					mocks: { $panel: { observers: createObservers() } }
-				}
-			});
+			const wrapper = mount({}, { onClick: handler });
 			await wrapper.trigger("click");
 			expect(handler).toHaveBeenCalledOnce();
 		});

@@ -26,8 +26,7 @@ function button(rect: Partial<DOMRect> = {}) {
 function mount(
 	props = {},
 	attrs = {},
-	slots: ComponentMountingOptions<typeof Dropdown>["slots"] = {},
-	mocks: Record<string, unknown> = {}
+	slots: ComponentMountingOptions<typeof Dropdown>["slots"] = {}
 ) {
 	return vueMount(Dropdown, {
 		props,
@@ -36,8 +35,7 @@ function mount(
 		attachTo: document.body,
 		data: () => ({ isOpen: true }),
 		global: {
-			components: { "k-navigate": Navigate },
-			mocks: { $panel: { direction: "ltr" }, ...mocks }
+			components: { "k-navigate": Navigate }
 		}
 	});
 }
@@ -241,13 +239,14 @@ describe("k-dropdown", () => {
 
 		it("loads the options from a dropdown URL", async () => {
 			const ready = vi.fn();
-			const $dropdown = vi.fn(
-				() => (ready: (items: unknown[]) => void) => ready([{ text: "Edit" }])
-			);
-			const wrapper = mount({ options: "pages/test" }, {}, {}, { $dropdown });
+			const openAsync = vi
+				.spyOn(window.panel.dropdown, "openAsync")
+				.mockReturnValue(((ready: (items: unknown[]) => void) =>
+					ready([{ text: "Edit" }])) as never);
+			const wrapper = mount({ options: "pages/test" });
 
 			await wrapper.vm.fetchOptions(ready);
-			expect($dropdown).toHaveBeenCalledWith("pages/test");
+			expect(openAsync).toHaveBeenCalledWith("pages/test");
 			expect(ready).toHaveBeenCalledWith([{ text: "Edit" }]);
 		});
 
@@ -310,10 +309,10 @@ describe("k-dropdown", () => {
 		});
 
 		it("emits a global click object on the event bus", () => {
-			const $events = { emit: vi.fn() };
-			const wrapper = mount({}, {}, {}, { $events });
+			const emit = vi.spyOn(window.panel.events, "emit");
+			const wrapper = mount();
 			wrapper.vm.onOptionClick({ click: { global: "edit", payload: 1 } });
-			expect($events.emit).toHaveBeenCalledWith("edit", 1);
+			expect(emit).toHaveBeenCalledWith("edit", 1);
 		});
 	});
 
@@ -413,8 +412,8 @@ describe("k-dropdown", () => {
 		});
 
 		it("mirrors the horizontal alignment for right-to-left languages", async () => {
-			const $panel = { direction: "rtl" };
-			const wrapper = await open(mount({}, {}, {}, { $panel }));
+			window.panel.translation.set({ direction: "rtl" });
+			const wrapper = await open(mount());
 			expect(wrapper.attributes("data-align-x")).toBe("end");
 			expect(wrapper.element.style.left).toBe("140px");
 		});
