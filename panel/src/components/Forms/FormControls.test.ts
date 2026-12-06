@@ -42,11 +42,11 @@ function icons(wrapper: ReturnType<typeof mount>) {
 describe("k-form-controls", () => {
 	// $el
 	describe("element", () => {
-		const changes = (attrs = {}) => mount({ hasDiff: true }, attrs);
+		const component = (attrs = {}) => mount({ hasDiff: true }, attrs);
 
-		it.rendersAs(changes, "K-BUTTON-GROUP", "k-form-controls");
-		it.acceptsClass(changes);
-		it.acceptsStyle(changes);
+		it.rendersAs(component, "K-BUTTON-GROUP", "k-form-controls");
+		it.acceptsClass(component);
+		it.acceptsStyle(component);
 
 		it("renders nothing without changes", () => {
 			const wrapper = mount();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "@test/unit";
-import { mount } from "@vue/test-utils";
+import { mount as vueMount } from "@vue/test-utils";
 import ViewButton from "./Button.vue";
 
 const Dropdown = {
@@ -8,26 +8,32 @@ const Dropdown = {
 	render: () => null
 };
 
+function mount(props = {}, attrs = {}, components = {}, $dropdown = vi.fn()) {
+	return vueMount(ViewButton, {
+		props,
+		attrs,
+		global: { components, mocks: { $dropdown } }
+	});
+}
+
 describe("k-view-button", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(ViewButton, "DIV", "k-view-button");
-		it.acceptsClass(ViewButton);
-		it.acceptsStyle(ViewButton);
+		it.rendersAs(mount, "DIV", "k-view-button");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
 	describe("options prop", () => {
 		it("renders a dropdown for an options array", () => {
-			const wrapper = mount(ViewButton, {
-				props: { options: [{ text: "Option A" }] }
-			});
+			const wrapper = mount({ options: [{ text: "Option A" }] });
 			expect(wrapper.find("k-dropdown").exists()).toBe(true);
 			expect(wrapper.find("k-button").attributes("dropdown")).toBe("true");
 		});
 
 		it("renders no dropdown without options", () => {
-			const wrapper = mount(ViewButton);
+			const wrapper = mount();
 			expect(wrapper.find("k-dropdown").exists()).toBe(false);
 			expect(wrapper.find("k-button").attributes("dropdown")).toBe("false");
 		});
@@ -35,13 +41,12 @@ describe("k-view-button", () => {
 		it("passes an options array on as-is", () => {
 			const $dropdown = vi.fn();
 			const options = [{ text: "Option A" }];
-			const wrapper = mount(ViewButton, {
-				props: { options },
-				global: {
-					components: { "k-dropdown": Dropdown },
-					mocks: { $dropdown }
-				}
-			});
+			const wrapper = mount(
+				{ options },
+				{},
+				{ "k-dropdown": Dropdown },
+				$dropdown
+			);
 			expect(wrapper.findComponent(Dropdown).props("options")).toStrictEqual(
 				options
 			);
@@ -51,13 +56,12 @@ describe("k-view-button", () => {
 		it("loads string options via $dropdown", () => {
 			const loader = vi.fn();
 			const $dropdown = vi.fn(() => loader);
-			const wrapper = mount(ViewButton, {
-				props: { options: "pages/test/buttons/open" },
-				global: {
-					components: { "k-dropdown": Dropdown },
-					mocks: { $dropdown }
-				}
-			});
+			const wrapper = mount(
+				{ options: "pages/test/buttons/open" },
+				{},
+				{ "k-dropdown": Dropdown },
+				$dropdown
+			);
 			expect($dropdown).toHaveBeenCalledWith("pages/test/buttons/open");
 			expect(wrapper.findComponent(Dropdown).props("options")).toBe(loader);
 		});
@@ -66,10 +70,11 @@ describe("k-view-button", () => {
 	// events
 	describe("action event", () => {
 		it("forwards the dropdown action", () => {
-			const wrapper = mount(ViewButton, {
-				props: { options: [{ text: "Option A" }] },
-				global: { components: { "k-dropdown": Dropdown } }
-			});
+			const wrapper = mount(
+				{ options: [{ text: "Option A" }] },
+				{},
+				{ "k-dropdown": Dropdown }
+			);
 			wrapper.findComponent(Dropdown).vm.$emit("action", "edit");
 			expect(wrapper.emitted("action")).toStrictEqual([["edit"]]);
 		});
@@ -77,21 +82,18 @@ describe("k-view-button", () => {
 
 	describe("click event", () => {
 		it("emits click without dropdown", async () => {
-			const wrapper = mount(ViewButton);
+			const wrapper = mount();
 			await wrapper.find("k-button").trigger("click");
 			expect(wrapper.emitted("click")).toHaveLength(1);
 		});
 
 		it("toggles the dropdown instead", async () => {
 			const toggle = vi.fn();
-			const wrapper = mount(ViewButton, {
-				props: { options: [{ text: "Option A" }] },
-				global: {
-					components: {
-						"k-dropdown": { template: "<div />", methods: { toggle } }
-					}
-				}
-			});
+			const wrapper = mount(
+				{ options: [{ text: "Option A" }] },
+				{},
+				{ "k-dropdown": { template: "<div />", methods: { toggle } } }
+			);
 			await wrapper.find("k-button").trigger("click");
 			expect(toggle).toHaveBeenCalled();
 			expect(wrapper.emitted("click")).toBeUndefined();

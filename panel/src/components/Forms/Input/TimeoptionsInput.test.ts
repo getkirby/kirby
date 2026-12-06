@@ -2,9 +2,10 @@ import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import TimeoptionsInput from "./TimeoptionsInput.vue";
 
-function mount(props: Record<string, unknown> = {}) {
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(TimeoptionsInput, {
-		props: props as never
+		props: props as never,
+		attrs
 	});
 }
 

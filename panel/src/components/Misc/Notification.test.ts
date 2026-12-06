@@ -22,8 +22,9 @@ function panel(notification = {}) {
 	});
 }
 
-function mount(attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}, $panel = panel()) {
 	return vueMount(Notification, {
+		props,
 		attrs,
 		global: {
 			mocks: { $panel },
@@ -47,13 +48,13 @@ describe("k-notification", () => {
 		});
 
 		it("renders nothing without an open notification", () => {
-			const wrapper = mount({}, panel({ isOpen: false }));
+			const wrapper = mount({}, {}, panel({ isOpen: false }));
 			expect(wrapper.html()).toBe("<!--v-if-->");
 		});
 
 		it("follows the notification", async () => {
 			const $panel = panel({ isOpen: false });
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			$panel.notification.isOpen = true;
 			$panel.notification.message = "Error";
 			$panel.notification.theme = "negative";
@@ -67,7 +68,7 @@ describe("k-notification", () => {
 	describe("events", () => {
 		it("closes the notification", async () => {
 			const $panel = panel();
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			await wrapper.findComponent(Button).trigger("click");
 			expect($panel.notification.close).toHaveBeenCalledOnce();
 		});

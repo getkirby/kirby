@@ -30,12 +30,10 @@ describe("k-image-frame", () => {
 
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "K-FRAME", "k-image-frame");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "K-FRAME", "k-image-frame");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 
 		it("passes props to k-frame", () => {
 			const wrapper = mount({ ratio: "16/9", theme: "positive" });

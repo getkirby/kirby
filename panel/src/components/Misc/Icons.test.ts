@@ -12,8 +12,8 @@ const $panel = {
 	}
 };
 
-function mount(attrs = {}) {
-	return vueMount(Icons, { attrs, global: { mocks: { $panel } } });
+function mount(props = {}, attrs = {}) {
+	return vueMount(Icons, { props, attrs, global: { mocks: { $panel } } });
 }
 
 describe("k-icons", () => {

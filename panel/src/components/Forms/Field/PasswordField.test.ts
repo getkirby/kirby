@@ -18,25 +18,20 @@ const Input = {
 	template: "<input />"
 };
 
-function mount(props = {}, attrs = {}) {
+function mount(props = {}, attrs = {}, slots = {}, stubs = {}) {
 	return vueMount(PasswordField, {
 		props,
 		attrs,
+		slots,
 		global: {
-			stubs: { "k-input": Input }
+			stubs: { "k-input": Input, ...stubs }
 		}
 	});
 }
 
 // a literal <k-field> tag only renders the default slot
 function field(props = {}, slots = {}) {
-	return vueMount(PasswordField, {
-		props,
-		slots,
-		global: {
-			stubs: { "k-field": Field, "k-input": Input }
-		}
-	});
+	return mount(props, {}, slots, { "k-field": Field });
 }
 
 describe("k-password-field", () => {

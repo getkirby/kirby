@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PreviewBrowser from "./PreviewBrowser.vue";
 
-function mount(site: string, props = {}, attrs = {}) {
+// the URLs of the mocked $panel, see site()
+const urls = { panel: "", site: "" };
+
+function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewBrowser, {
 		props: {
 			src: "https://getkirby.com/test",
@@ -11,15 +14,18 @@ function mount(site: string, props = {}, attrs = {}) {
 		attrs,
 		global: {
 			mocks: {
-				$panel: {
-					urls: {
-						panel: site + "/panel",
-						site
-					}
-				}
+				$panel: { urls }
 			}
 		}
 	});
+}
+
+/**
+ * Puts the site and its Panel at the given URL
+ */
+function site(url: string) {
+	urls.panel = url + "/panel";
+	urls.site = url;
 }
 
 function anchor(href: string) {
@@ -66,17 +72,16 @@ async function load(
 describe("k-preview-browser", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) => mount("https://getkirby.com", {}, attrs);
-
-		it.rendersAs(component, "DIV", "k-preview-browser");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "DIV", "k-preview-browser");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// methods
 	describe("isPanelLink()", () => {
 		it("accepts the Panel and paths inside it", () => {
-			const { vm } = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const { vm } = mount();
 
 			expect(vm.isPanelLink(anchor("https://getkirby.com/demo/panel"))).toBe(
 				true
@@ -87,7 +92,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("rejects paths that only start like the Panel path", () => {
-			const { vm } = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const { vm } = mount();
 
 			expect(vm.isPanelLink(anchor("https://getkirby.com/demo/panel-2"))).toBe(
 				false
@@ -95,7 +101,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("resolves a relative Panel URL", () => {
-			const { vm } = mount("/demo");
+			site("/demo");
+			const { vm } = mount();
 
 			expect(
 				vm.isPanelLink(anchor(location.origin + "/demo/panel/pages/notes"))
@@ -108,14 +115,16 @@ describe("k-preview-browser", () => {
 
 	describe("isSiteLink()", () => {
 		it("accepts all paths for a site in the root", () => {
-			const { vm } = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const { vm } = mount();
 
 			expect(vm.isSiteLink(anchor("https://getkirby.com"))).toBe(true);
 			expect(vm.isSiteLink(anchor("https://getkirby.com/notes"))).toBe(true);
 		});
 
 		it("accepts paths inside the subfolder", () => {
-			const { vm } = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const { vm } = mount();
 
 			expect(vm.isSiteLink(anchor("https://getkirby.com/demo"))).toBe(true);
 			expect(vm.isSiteLink(anchor("https://getkirby.com/demo/"))).toBe(true);
@@ -125,7 +134,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("rejects paths outside the subfolder", () => {
-			const { vm } = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const { vm } = mount();
 
 			expect(vm.isSiteLink(anchor("https://getkirby.com"))).toBe(false);
 			expect(vm.isSiteLink(anchor("https://getkirby.com/notes"))).toBe(false);
@@ -133,7 +143,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("rejects other origins", () => {
-			const { vm } = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const { vm } = mount();
 
 			expect(vm.isSiteLink(anchor("https://example.com"))).toBe(false);
 			expect(vm.isSiteLink(anchor("https://getkirby.com.example.com"))).toBe(
@@ -142,7 +153,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("resolves a relative site URL", () => {
-			const { vm } = mount("/demo");
+			site("/demo");
+			const { vm } = mount();
 
 			expect(vm.isSiteLink(anchor(location.origin + "/demo/notes"))).toBe(true);
 			expect(vm.isSiteLink(anchor(location.origin + "/notes"))).toBe(false);
@@ -151,7 +163,8 @@ describe("k-preview-browser", () => {
 
 	describe("onClick()", () => {
 		it("navigates for links inside the subfolder", () => {
-			const wrapper = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const wrapper = mount();
 			const link = anchor("https://getkirby.com/demo/notes");
 			const event = click(wrapper, link);
 
@@ -162,7 +175,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("only navigates the browser when pinned", () => {
-			const wrapper = mount("https://getkirby.com/demo", { isPinned: true });
+			site("https://getkirby.com/demo");
+			const wrapper = mount({ isPinned: true });
 			const link = anchor("https://getkirby.com/demo/notes");
 
 			click(wrapper, link);
@@ -173,7 +187,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("opens links outside the subfolder in a new tab", () => {
-			const wrapper = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const wrapper = mount();
 			const link = anchor("https://getkirby.com/notes");
 			const event = click(wrapper, link);
 
@@ -183,7 +198,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("opens Panel links in a new tab", () => {
-			const wrapper = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const wrapper = mount();
 			const link = anchor("https://getkirby.com/demo/panel/pages/notes");
 			const event = click(wrapper, link);
 
@@ -193,7 +209,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("opens Panel links in a new tab for a relative Panel URL", () => {
-			const wrapper = mount("/demo");
+			site("/demo");
+			const wrapper = mount();
 			const link = anchor(location.origin + "/demo/panel/pages/notes");
 			const event = click(wrapper, link);
 
@@ -203,7 +220,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("navigates for pages that only start like the Panel path", () => {
-			const wrapper = mount("https://getkirby.com/demo");
+			site("https://getkirby.com/demo");
+			const wrapper = mount();
 			const link = anchor("https://getkirby.com/demo/panel-2");
 			const event = click(wrapper, link);
 
@@ -217,7 +235,8 @@ describe("k-preview-browser", () => {
 
 	describe("onLoad()", () => {
 		it("swaps to the pending iframe once it is loaded", async () => {
-			const wrapper = mount("https://getkirby.com", { label: "Changes" });
+			site("https://getkirby.com");
+			const wrapper = mount({ label: "Changes" });
 			await wrapper.setProps({ src: "https://getkirby.com/notes" });
 
 			const iframes = wrapper.findAll("iframe");
@@ -235,7 +254,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("navigates the browser after a redirect", async () => {
-			const wrapper = mount("https://getkirby.com", {
+			site("https://getkirby.com");
+			const wrapper = mount({
 				src: "https://getkirby.com/notes?_token=a&_version=changes"
 			});
 
@@ -247,7 +267,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("keeps a redirect with the preview params", async () => {
-			const wrapper = mount("https://getkirby.com", {
+			site("https://getkirby.com");
+			const wrapper = mount({
 				src: "https://getkirby.com/notes?_token=a&_version=changes"
 			});
 
@@ -261,7 +282,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("handles a click on a link of the page once", async () => {
-			const wrapper = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const wrapper = mount();
 			const page = await load(
 				wrapper,
 				0,
@@ -277,7 +299,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("handles clicks on links added after the load", async () => {
-			const wrapper = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const wrapper = mount();
 			const page = await load(wrapper, 0, "https://getkirby.com/test");
 			const link = page.createElement("a");
 			link.href = "https://getkirby.com/notes";
@@ -291,7 +314,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("handles clicks on links that stop propagation", async () => {
-			const wrapper = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const wrapper = mount();
 			const page = await load(
 				wrapper,
 				0,
@@ -310,7 +334,8 @@ describe("k-preview-browser", () => {
 		});
 
 		it("emits the scroll event of the page", async () => {
-			const wrapper = mount("https://getkirby.com");
+			site("https://getkirby.com");
+			const wrapper = mount();
 			const page = await load(wrapper, 0, "https://getkirby.com/test");
 			const event = new Event("scroll");
 

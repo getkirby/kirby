@@ -2,11 +2,15 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Overlay from "./Overlay.vue";
 
-function mount(props = {}, attrs = {}) {
+function mount(
+	props = {},
+	attrs = {},
+	slots = { default: `<div class="k-portal"><p>Content</p></div>` }
+) {
 	return vueMount(Overlay, {
 		props,
 		attrs,
-		slots: { default: `<div class="k-portal"><p>Content</p></div>` },
+		slots,
 		attachTo: document.body
 	});
 }
@@ -58,13 +62,13 @@ describe("k-overlay", () => {
 				}
 			);
 
-			const wrapper = vueMount(Overlay, {
-				props: { visible: true },
-				slots: {
+			const wrapper = mount(
+				{ visible: true },
+				{},
+				{
 					default: `<form><button type="button">Cancel</button><button type="submit">Delete</button></form>`
-				},
-				attachTo: document.body
-			});
+				}
+			);
 			await tick();
 
 			expect(document.activeElement).toBe(

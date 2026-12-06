@@ -9,8 +9,9 @@ const Dialog = {
 	template: "<div><slot /></div>"
 };
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(BlockPasteboard, {
+		props,
 		attrs,
 		global: {
 			stubs: { "k-dialog": Dialog }

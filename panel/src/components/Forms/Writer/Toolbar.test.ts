@@ -118,9 +118,10 @@ function createEditor(
 	return editor;
 }
 
-function mount(props: Record<string, unknown> = {}) {
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(WriterToolbar, {
 		props: { editor: createEditor(), inline: false, ...props },
+		attrs,
 		global: { components: { "k-toolbar": Toolbar } }
 	});
 }
@@ -178,15 +179,9 @@ function rects(
 describe("k-writer-toolbar", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) =>
-			vueMount(WriterToolbar, {
-				props: { editor: createEditor(), inline: false },
-				attrs
-			});
-
-		it.rendersAs(component, "K-TOOLBAR", "k-writer-toolbar");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "NAV", "k-writer-toolbar");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
