@@ -35,6 +35,7 @@ class Remote
 		'encoding'  => '',
 		'file'      => null,
 		'headers'   => [],
+		'interface' => null,
 		'method'    => 'GET',
 		'progress'  => null,
 		'protocols' => CURLPROTO_HTTP | CURLPROTO_HTTPS,
@@ -221,6 +222,11 @@ class Remote
 		// add the user agent
 		if (empty($this->options['agent']) === false) {
 			$this->curlopt[CURLOPT_USERAGENT] = $this->options['agent'];
+		}
+
+		// add the network interface
+		if (empty($this->options['interface']) === false) {
+			$this->curlopt[CURLOPT_INTERFACE] = $this->options['interface'];
 		}
 
 		// do some request specific stuff
