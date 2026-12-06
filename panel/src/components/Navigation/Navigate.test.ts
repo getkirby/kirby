@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Navigate from "./Navigate.vue";
 
@@ -120,7 +120,6 @@ describe("k-navigate", () => {
 		it("stops listening to the keys", () => {
 			const wrapper = mount();
 			const remove = vi.spyOn(wrapper.element, "removeEventListener");
-			onTestFinished(() => remove.mockRestore());
 			const keydown = wrapper.vm.keydown;
 			wrapper.unmount();
 			expect(remove).toHaveBeenCalledWith("keydown", keydown);

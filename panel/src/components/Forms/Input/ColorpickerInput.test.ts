@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import ColorpickerInput from "./ColorpickerInput.vue";
 
@@ -186,7 +186,6 @@ describe("k-colorpicker-input", () => {
 			convert.mockImplementation(() => {
 				throw new Error("nope");
 			});
-			onTestFinished(() => convert.mockRestore());
 			wrapper.vm.color = { a: 0.5, h: 10, s: 0.5, v: 0.5 };
 			expect(wrapper.vm.hsl).toStrictEqual({ a: 1, h: 0, l: "0%", s: "0%" });
 		});

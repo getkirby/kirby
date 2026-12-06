@@ -128,13 +128,11 @@ function model(): NonNullable<UploadState["replacing"]> {
  */
 function picker() {
 	const inputs: HTMLInputElement[] = [];
-	const click = vi
-		.spyOn(HTMLInputElement.prototype, "click")
-		.mockImplementation(function (this: HTMLInputElement) {
-			inputs.push(this);
-		});
-
-	onTestFinished(() => click.mockRestore());
+	vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(function (
+		this: HTMLInputElement
+	) {
+		inputs.push(this);
+	});
 
 	return {
 		get input(): HTMLInputElement | undefined {

@@ -116,7 +116,6 @@ describe("HtmlString class", () => {
 			});
 			expect(warn).toHaveBeenCalledOnce();
 			expect(warn.mock.calls[0][0]).toMatch(/foo/);
-			warn.mockRestore();
 		});
 
 		it("passes class instances through untouched", () => {

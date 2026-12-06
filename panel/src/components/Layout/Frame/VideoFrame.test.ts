@@ -31,9 +31,7 @@ describe("k-video-frame", () => {
 		items = vi.spyOn(helper, "items");
 	});
 
-	afterEach(() => {
-		items.mockRestore();
-	});
+	afterEach(() => {});
 
 	// $el
 	describe("element", () => {

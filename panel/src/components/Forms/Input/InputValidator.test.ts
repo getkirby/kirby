@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { input, mounter } from "@test/unit/validator";
 import InputValidator from "./InputValidator";
 
 const mount = mounter<InputValidator>("k-input-validator-test", InputValidator);
-
-afterEach(() => {
-	vi.restoreAllMocks();
-});
 
 describe("InputValidator", () => {
 	describe("has", () => {

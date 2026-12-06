@@ -78,7 +78,6 @@ describe("panel.view", () => {
 				"",
 				"http://localhost:3000/site"
 			);
-			pushState.mockRestore();
 		});
 
 		it("should reset scroll position when path changes", async () => {
@@ -91,7 +90,6 @@ describe("panel.view", () => {
 			view.set({ path: "/site", title: "Site" });
 
 			expect(scrollTo).toHaveBeenCalledWith(0, 0);
-			scrollTo.mockRestore();
 		});
 
 		it("should not push state when URL has not changed", async () => {
@@ -103,7 +101,6 @@ describe("panel.view", () => {
 			view.set({ path: window.location.toString(), title: "Site" });
 
 			expect(pushState).not.toHaveBeenCalled();
-			pushState.mockRestore();
 		});
 	});
 });

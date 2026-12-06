@@ -231,8 +231,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should handle a drawer object with a url property", async () => {
@@ -246,8 +244,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should pass options when using a drawer object with a url property", async () => {
@@ -262,8 +258,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.objectContaining({ on: { submit: onSubmit } })
 			);
-
-			load.mockRestore();
 		});
 
 		it("should open the first tab by default", async () => {

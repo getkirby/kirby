@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import {
 	mount as vueMount,
 	type ComponentMountingOptions
@@ -105,7 +105,6 @@ describe("k-error-boundary", () => {
 
 		it("logs the error in debug mode", async () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			await crash({}, { debug: true });
 
 			expect(warn).toHaveBeenCalledWith(new Error("Broken"));
@@ -113,7 +112,6 @@ describe("k-error-boundary", () => {
 
 		it("does not log the error outside debug mode", async () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			await crash();
 
 			expect(warn).not.toHaveBeenCalled();

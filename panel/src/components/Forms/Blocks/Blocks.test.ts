@@ -426,7 +426,6 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
-			onTestFinished(() => write.mockRestore());
 			return write;
 		}
 
@@ -645,7 +644,6 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const read = vi.spyOn(wrapper.vm.$helper.clipboard, "read");
 			read.mockImplementation(() => "<p>Pasted</p>");
-			onTestFinished(() => read.mockRestore());
 		}
 
 		it("converts the clipboard into blocks after the selection", async () => {
