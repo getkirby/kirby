@@ -1,5 +1,5 @@
 import { createApp, type App } from "vue";
-import { config } from "@vue/test-utils";
+import { config, disableAutoUnmount, enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, beforeEach, vi } from "vitest";
 import Panel from "@/panel/panel";
 import Helpers from "@/helpers";
@@ -62,7 +62,24 @@ beforeEach(() => {
 			.fn()
 			.mockRejectedValue(new Error("No server available in test environment"))
 	);
+
+	// happy-dom sends beacons with its own fetch,
+	// e.g. the unlock request of an unmounted model view
+	vi.spyOn(navigator, "sendBeacon").mockReturnValue(true);
 });
+
+// the next test file collects its tests before the restore
+// of the first test, so stubbed globals must not outlast a test;
+// registered first, so that it runs after the unmount
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+// mounted components must not keep reacting (listeners,
+// observers, timers) in later tests; VTU allows enabling
+// it only once per module scope, which test files share
+disableAutoUnmount();
+enableAutoUnmount(afterEach);
 
 /**
  * Tests share one document and module scope per worker

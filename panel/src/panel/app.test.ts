@@ -14,8 +14,6 @@ describe("panel.app", () => {
 			const wrapper = render(panel);
 
 			expect(wrapper.find("k-test-view").exists()).toStrictEqual(false);
-
-			wrapper.unmount();
 		});
 
 		it("should render the current view component with its props", () => {
@@ -28,8 +26,6 @@ describe("panel.app", () => {
 			const view = wrapper.find("k-test-view");
 			expect(view.exists()).toStrictEqual(true);
 			expect(view.attributes("foo")).toStrictEqual("bar");
-
-			wrapper.unmount();
 		});
 	});
 
@@ -51,11 +47,9 @@ describe("panel.app", () => {
 			const plugin = vi.fn();
 			panel.plugins.created.push(plugin);
 
-			const wrapper = render(panel);
+			render(panel);
 
 			expect(plugin).toHaveBeenCalledOnce();
-
-			wrapper.unmount();
 		});
 
 		it("should keep registering after a broken created plugin", () => {
@@ -69,7 +63,7 @@ describe("panel.app", () => {
 				throw broken;
 			}, plugin);
 
-			const wrapper = render(panel);
+			render(panel);
 
 			expect(plugin).toHaveBeenCalledOnce();
 			expect(error).toHaveBeenCalledWith(broken);
@@ -77,32 +71,26 @@ describe("panel.app", () => {
 			// the rest of created() still runs
 			panel.events.emit("popstate");
 			expect(open).toHaveBeenCalledOnce();
-
-			wrapper.unmount();
 		});
 
 		it("should open the current location on popstate", () => {
 			const panel = Panel.create(app);
 			const open = vi.spyOn(panel, "open").mockResolvedValue(undefined);
 
-			const wrapper = render(panel);
+			render(panel);
 			panel.events.emit("popstate");
 
 			expect(open).toHaveBeenCalledWith(window.location.href);
-
-			wrapper.unmount();
 		});
 
 		it("should stop dragging on drop", () => {
 			const panel = Panel.create(app);
 			const stop = vi.spyOn(panel.drag, "stop");
 
-			const wrapper = render(panel);
+			render(panel);
 			panel.events.emit("drop");
 
 			expect(stop).toHaveBeenCalledOnce();
-
-			wrapper.unmount();
 		});
 	});
 });

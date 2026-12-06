@@ -1,13 +1,5 @@
+import { describe, expect, it, onTestFinished, vi } from "@test/unit";
 import {
-	afterEach,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
-import {
-	enableAutoUnmount,
 	flushPromises,
 	mount as vueMount,
 	type ComponentMountingOptions,
@@ -64,8 +56,6 @@ async function open(wrapper = mount(), opener: unknown = button()) {
 }
 
 describe("k-dropdown", () => {
-	enableAutoUnmount(afterEach);
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIALOG", "k-dropdown");

@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick } from "vue";
 import Drawer from "./drawer";
@@ -9,7 +9,7 @@ import Panel from "./panel";
  * the portal, like k-state-drawer does
  */
 function portal(drawer: ReturnType<typeof Drawer>) {
-	const wrapper = mount(
+	mount(
 		{
 			render: () =>
 				h(
@@ -24,8 +24,6 @@ function portal(drawer: ReturnType<typeof Drawer>) {
 		},
 		{ attachTo: document.body }
 	);
-
-	onTestFinished(() => wrapper.unmount());
 }
 
 /**

@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import html from "@/panel/html";
 import Item from "./Item.vue";
@@ -300,7 +300,6 @@ describe("k-item", () => {
 				props: { text: "Kirby", selecting: true },
 				attachTo: document.body
 			});
-			onTestFinished(() => wrapper.unmount());
 			await wrapper.trigger("click");
 
 			expect(wrapper.emitted("select")).toHaveLength(1);

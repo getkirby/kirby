@@ -154,8 +154,6 @@ describe("k-block-type-heading", () => {
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[[{ text: "Hel" }, { level: "h3", text: "lo" }]]
 			]);
-
-			wrapper.unmount();
 		});
 
 		it("splits the heading on mod+enter", () => {

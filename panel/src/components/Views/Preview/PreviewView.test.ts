@@ -73,12 +73,8 @@ function remote(wrapper: ReturnType<typeof mount>) {
 
 	wrapper.findComponent(browser).vm.$emit("open");
 
-	// the view closes its channel when the remote exits
-	onTestFinished(async () => {
-		channel.postMessage({ on: "remote:exit" });
-		await vi.waitFor(() => expect(wrapper.vm.channel).toBeNull());
-		channel.close();
-	});
+	// the view disconnects itself when it unmounts
+	onTestFinished(() => channel.close());
 
 	return messages;
 }
