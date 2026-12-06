@@ -136,6 +136,13 @@ describe("k-layout", () => {
 				options: options(wrapper)
 			});
 		});
+
+		it("toggles the options from the options button", async () => {
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await buttons(wrapper)[0].trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -293,6 +300,13 @@ describe("k-layout", () => {
 			$panel.drawer.open.mock.calls[0][0].on.input({ class: "b" });
 			expect(wrapper.emitted("updateAttrs")).toStrictEqual([[{ class: "b" }]]);
 		});
+
+		it("opens the settings from the settings button", async () => {
+			const $panel = panel();
+			const wrapper = mount({ settings: settings() }, {}, $panel);
+			await buttons(wrapper)[0].trigger("click");
+			expect($panel.drawer.open).toHaveBeenCalledOnce();
+		});
 	});
 
 	describe("remove()", () => {
@@ -314,13 +328,15 @@ describe("k-layout", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("select event", () => {
 		it("emits select on click", async () => {
 			const wrapper = mount();
 			await wrapper.trigger("click");
 			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
+	});
 
+	describe("updateColumn event", () => {
 		it("emits the changed blocks of a column", () => {
 			const wrapper = mount();
 			const blocks = [{ content: {}, id: "y", type: "text" }];
@@ -328,20 +344,6 @@ describe("k-layout", () => {
 			expect(wrapper.emitted("updateColumn")).toStrictEqual([
 				[{ blocks, column: columns[1], columnIndex: 1 }]
 			]);
-		});
-
-		it("opens the settings from the settings button", async () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
-			await buttons(wrapper)[0].trigger("click");
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
-		});
-
-		it("toggles the options from the options button", async () => {
-			const wrapper = mount();
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await buttons(wrapper)[0].trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 });

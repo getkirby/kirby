@@ -74,24 +74,6 @@ describe("k-block-selector", () => {
 		});
 	});
 
-	describe("fieldsets prop", () => {
-		it("offers all fieldsets in one group", () => {
-			const wrapper = mount();
-			expect(wrapper.findAll("details")).toHaveLength(1);
-			expect(wrapper.find("summary").text()).toBe(
-				"field.blocks.fieldsets.label"
-			);
-			expect(
-				buttons(wrapper).map((button) => button.props("text"))
-			).toStrictEqual(["Heading", "Image", "Text"]);
-		});
-
-		it("shows a box for a fieldset without icon", () => {
-			const wrapper = mount();
-			expect(buttons(wrapper)[1].props("icon")).toBe("box");
-		});
-	});
-
 	describe("fieldsetGroups prop", () => {
 		it("groups the fieldsets", () => {
 			const wrapper = mount({
@@ -110,6 +92,24 @@ describe("k-block-selector", () => {
 			expect(
 				buttons(wrapper).map((button) => button.props("text"))
 			).toStrictEqual(["Image", "Heading", "Text"]);
+		});
+	});
+
+	describe("fieldsets prop", () => {
+		it("offers all fieldsets in one group", () => {
+			const wrapper = mount();
+			expect(wrapper.findAll("details")).toHaveLength(1);
+			expect(wrapper.find("summary").text()).toBe(
+				"field.blocks.fieldsets.label"
+			);
+			expect(
+				buttons(wrapper).map((button) => button.props("text"))
+			).toStrictEqual(["Heading", "Image", "Text"]);
+		});
+
+		it("shows a box for a fieldset without icon", () => {
+			const wrapper = mount();
+			expect(buttons(wrapper)[1].props("icon")).toBe("box");
 		});
 	});
 

@@ -278,7 +278,7 @@ describe("k-colorpicker-input", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("input event", () => {
 		it("emits the color from the coordinates", () => {
 			const wrapper = mount();
 			wrapper.findComponent(Coords).vm.$emit("input", { x: 0, y: 100 });

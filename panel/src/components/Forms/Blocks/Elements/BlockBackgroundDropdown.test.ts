@@ -61,6 +61,13 @@ describe("k-block-background-dropdown", () => {
 				}
 			]);
 		});
+
+		it("toggles the dropdown on click", async () => {
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await wrapper.findComponent(Button).trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -80,14 +87,7 @@ describe("k-block-background-dropdown", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("toggles the dropdown on click", async () => {
-			const wrapper = mount();
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await wrapper.findComponent(Button).trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
-		});
-
+	describe("input event", () => {
 		it("emits the selected background", () => {
 			const wrapper = mount();
 			wrapper

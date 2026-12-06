@@ -51,7 +51,7 @@ describe("k-url-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("keeps clicks on the link from the row", async () => {
 			const wrapper = mount();
 			const click = vi.fn();

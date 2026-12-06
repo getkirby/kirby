@@ -167,7 +167,7 @@ describe("k-overlay", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("cancel event", () => {
 		it("cancels on a press on the backdrop", async () => {
 			const wrapper = mount({ visible: true });
 			await wrapper.find(".k-portal").trigger("mousedown");

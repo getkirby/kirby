@@ -85,15 +85,17 @@ describe("k-toggle-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
+		it("keeps clicks on an editable toggle from the row", async () => {
+			expect(await clickReachesRow(mount())).toBe(false);
+		});
+	});
+
+	describe("input event", () => {
 		it("emits the toggled value", () => {
 			const wrapper = mount();
 			toggle(wrapper).vm.$emit("input", false);
 			expect(wrapper.emitted("input")).toStrictEqual([[false]]);
-		});
-
-		it("keeps clicks on an editable toggle from the row", async () => {
-			expect(await clickReachesRow(mount())).toBe(false);
 		});
 	});
 });

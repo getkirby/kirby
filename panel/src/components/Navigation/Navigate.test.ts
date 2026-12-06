@@ -161,21 +161,23 @@ describe("k-navigate", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits prev before the first element", async () => {
-			const wrapper = mount();
-			wrapper.vm.focus(0);
-			await press(wrapper, "ArrowUp");
-			expect(wrapper.emitted("prev")).toHaveLength(1);
-			expect(focused(wrapper)).toBe("A");
-		});
-
+	describe("next event", () => {
 		it("emits next after the last element", async () => {
 			const wrapper = mount();
 			wrapper.vm.focus("last");
 			await press(wrapper, "ArrowDown");
 			expect(wrapper.emitted("next")).toHaveLength(1);
 			expect(focused(wrapper)).toBe("E");
+		});
+	});
+
+	describe("prev event", () => {
+		it("emits prev before the first element", async () => {
+			const wrapper = mount();
+			wrapper.vm.focus(0);
+			await press(wrapper, "ArrowUp");
+			expect(wrapper.emitted("prev")).toHaveLength(1);
+			expect(focused(wrapper)).toBe("A");
 		});
 	});
 });

@@ -144,6 +144,16 @@ describe("k-coords-input", () => {
 		});
 	});
 
+	describe("onDrag()", () => {
+		it("drags only with the main button", async () => {
+			const wrapper = mount();
+			box(wrapper);
+			const add = vi.spyOn(window, "addEventListener");
+			await wrapper.trigger("mousedown", { button: 2 });
+			expect(add).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("parse()", () => {
 		it("returns coordinates as they are", () => {
 			const value = { x: 1, y: 2 };
@@ -162,7 +172,7 @@ describe("k-coords-input", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("input event", () => {
 		it("moves by one step with an arrow key", async () => {
 			const wrapper = mount();
 			await wrapper.trigger("keydown", { key: "ArrowRight" });
@@ -219,14 +229,6 @@ describe("k-coords-input", () => {
 				new MouseEvent("mousemove", { clientX: 10, clientY: 20 })
 			);
 			expect(wrapper.emitted("input")).toStrictEqual([[{ x: 50, y: 50 }]]);
-		});
-
-		it("drags only with the main button", async () => {
-			const wrapper = mount();
-			box(wrapper);
-			const add = vi.spyOn(window, "addEventListener");
-			await wrapper.trigger("mousedown", { button: 2 });
-			expect(add).not.toHaveBeenCalled();
 		});
 
 		it("removes the value on delete", async () => {

@@ -35,15 +35,15 @@ describe("k-link-field-preview", () => {
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
-	});
 
-	describe("element of a page", () => {
-		// the model preview is rendered in a fragment
-		const component = (attrs = {}) =>
-			mount({ value: "page://a" }, attrs).findComponent(PagesPreview);
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		describe("of a page", () => {
+			// the model preview is rendered in a fragment
+			const component = (attrs = {}) =>
+				mount({ value: "page://a" }, attrs).findComponent(PagesPreview);
+			it.acceptsClass(component);
+			it.acceptsStyle(component);
+			it.inheritsNoAttrs(component);
+		});
 	});
 
 	// props
@@ -141,19 +141,21 @@ describe("k-link-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits remove from the model preview", () => {
-			const wrapper = mount({ removable: true, value: "file://a" });
-			wrapper.findComponent(FilesPreview).vm.$emit("remove", 0);
-			expect(wrapper.emitted("remove")).toStrictEqual([[0]]);
-		});
-
+	describe("click event", () => {
 		it("keeps clicks on the link from the row", async () => {
 			const wrapper = mount();
 			const click = vi.fn();
 			wrapper.element.addEventListener("click", click);
 			await wrapper.find("a").trigger("click");
 			expect(click).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("remove event", () => {
+		it("emits remove from the model preview", () => {
+			const wrapper = mount({ removable: true, value: "file://a" });
+			wrapper.findComponent(FilesPreview).vm.$emit("remove", 0);
+			expect(wrapper.emitted("remove")).toStrictEqual([[0]]);
 		});
 	});
 });
