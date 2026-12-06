@@ -8,7 +8,7 @@
 		<defs>
 			<!-- eslint-disable vue/no-v-html -->
 			<symbol
-				v-for="(icon, type) in $options.icons"
+				v-for="(icon, type) in $panel.plugins.icons"
 				:id="'icon-' + type"
 				:key="type"
 				viewBox="0 0 24 24"
@@ -26,9 +26,7 @@
  * @license   https://getkirby.com/license
  * @internal
  */
-export default {
-	icons: window.panel.plugins.icons
-};
+export default {};
 </script>
 
 <style>
