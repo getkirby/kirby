@@ -274,8 +274,8 @@ class FieldTest extends TestCase
 
 		$fields->fill(['a' => 'A']);
 
-		$this->assertTrue($fields->get('b')->isActive());
-		$this->assertFalse($fields->get('c')->isActive());
+		$this->assertFalse($fields->get('b')->isActive());
+		$this->assertTrue($fields->get('c')->isActive());
 	}
 
 	public function testIsActiveWithMissingField(): void
@@ -290,14 +290,14 @@ class FieldTest extends TestCase
 	public function testIsActiveWithMissingFieldAndStoredContent(): void
 	{
 		$fields = new Fields([
-			'b' => ['type' => 'text', 'when' => ['A' => 'A']],
+			'b' => ['type' => 'text', 'when' => ['a' => 'A']],
 			'c' => ['type' => 'text', 'when' => ['a' => '']],
 		]);
 
 		$fields->fill(['a' => 'A']);
 
-		$this->assertTrue($fields->get('b')->isActive());
-		$this->assertFalse($fields->get('c')->isActive());
+		$this->assertFalse($fields->get('b')->isActive());
+		$this->assertTrue($fields->get('c')->isActive());
 	}
 
 	public function testisHidden(): void
