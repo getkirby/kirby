@@ -10,6 +10,7 @@ use Kirby\Panel\Controller\ViewController;
 use Kirby\Panel\Model;
 use Kirby\Panel\Ui\Button\ViewButtons;
 use Kirby\Panel\Ui\View;
+use Kirby\Toolkit\A;
 
 /**
  * Controls a model view
@@ -207,9 +208,11 @@ abstract class ModelViewController extends ViewController
 			$changesContent = $changesVersion->content($language)->toArray();
 		}
 
+		$withoutValue = $fields->filter('hasValue', false)->keys();
+
 		return [
-			'latest'  => $fields->reset()->fill($latestContent)->toFormValues(),
-			'changes' => $fields->reset()->fill($changesContent)->toFormValues()
+			'latest'  => A::without($fields->reset()->fill($latestContent)->toFormValues(), $withoutValue),
+			'changes' => A::without($fields->reset()->fill($changesContent)->toFormValues(), $withoutValue)
 		];
 	}
 }
