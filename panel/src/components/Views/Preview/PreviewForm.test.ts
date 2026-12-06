@@ -29,35 +29,6 @@ function mount(props = {}, attrs = {}) {
 	});
 }
 
-type Link = HTMLAnchorElement & {
-	__vue__: { onClick: (event: Event) => void; to?: string };
-};
-
-/**
- * Creates a fake field instance with links
- * for the given urls, wrapped in item titles
- */
-function loaded(...urls: (string | undefined)[]) {
-	const $el = document.createElement("div");
-	const links = urls.map((to) => {
-		const title = document.createElement("p");
-		title.className = "k-item-title";
-
-		const link = document.createElement("a") as Link;
-		link.className = "k-link";
-		link.__vue__ = { onClick: original, to };
-
-		title.append(link);
-		$el.append(title);
-
-		return link;
-	});
-
-	return { $el, links };
-}
-
-const original = vi.fn();
-
 /**
  * Renders a field item with a link into the form,
  * like the model list fields of the form do
@@ -114,91 +85,6 @@ describe("k-preview-form", () => {
 				"/pages/test?view=changes&tab=main",
 				"/pages/test?view=changes&tab=meta"
 			]);
-		});
-	});
-
-	// methods
-	describe("fixLinks()", () => {
-		it("redirects page links to the preview form", () => {
-			const wrapper = mount();
-			const { $el, links } = loaded("/pages/test+child");
-
-			wrapper.vm.fixLinks({ $el });
-
-			const event = { preventDefault: vi.fn() };
-			links[0].__vue__.onClick(event as unknown as Event);
-
-			expect(event.preventDefault).toHaveBeenCalled();
-			expect(original).not.toHaveBeenCalled();
-			expect(wrapper.emitted("navigate")).toStrictEqual([
-				["/pages/test+child/preview/form"]
-			]);
-		});
-
-		it("redirects all page links of the element", () => {
-			const wrapper = mount();
-			const { $el, links } = loaded("/pages/a", "/pages/b");
-
-			wrapper.vm.fixLinks({ $el });
-
-			for (const link of links) {
-				link.__vue__.onClick({ preventDefault: vi.fn() } as unknown as Event);
-			}
-
-			expect(wrapper.emitted("navigate")).toStrictEqual([
-				["/pages/a/preview/form"],
-				["/pages/b/preview/form"]
-			]);
-		});
-
-		it("redirects clicks on the rendered item title link", async () => {
-			const wrapper = mount();
-			const go = vi
-				.spyOn(window.panel.view, "open")
-				.mockResolvedValue(window.panel.view.state());
-			const field = vueMount(Item, {
-				props: { link: "/pages/test+child", text: "Child" }
-			});
-
-			wrapper.vm.fixLinks(field.vm);
-			await field.find(".k-item-title > .k-link").trigger("click");
-
-			expect(go).not.toHaveBeenCalled();
-			expect(wrapper.emitted("navigate")).toStrictEqual([
-				["/pages/test+child/preview/form"]
-			]);
-		});
-
-		it("keeps links that don't point to a page view", () => {
-			const wrapper = mount();
-			const { $el, links } = loaded(
-				"/pages/test+child/files/test.jpg",
-				"/users/test",
-				undefined
-			);
-
-			wrapper.vm.fixLinks({ $el });
-
-			for (const link of links) {
-				expect(link.__vue__.onClick).toBe(original);
-
-				link.__vue__.onClick({ preventDefault: vi.fn() } as unknown as Event);
-			}
-
-			expect(original).toHaveBeenCalledTimes(3);
-			expect(wrapper.emitted("navigate")).toBeUndefined();
-		});
-
-		it("ignores links outside of item titles", () => {
-			const wrapper = mount();
-			const { $el, links } = loaded("/pages/test+child");
-
-			// move the link out of the item title
-			$el.append(links[0]);
-
-			wrapper.vm.fixLinks({ $el });
-
-			expect(links[0].__vue__.onClick).toBe(original);
 		});
 	});
 
