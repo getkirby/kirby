@@ -55,11 +55,39 @@ async function load(
 	page.body.innerHTML = html;
 
 	Object.defineProperty(page, "URL", { value: url });
+	Object.defineProperty(page, "readyState", { value: "complete" });
 	Object.defineProperty(iframe.element, "contentDocument", { value: page });
 
 	await iframe.trigger("load");
 
 	return page;
+}
+
+/**
+ * Fires the load event of an iframe with a cross-origin page,
+ * which hides its document and denies access to its window
+ */
+async function foreign(wrapper: ReturnType<typeof mount>, index: number) {
+	const iframe = wrapper.findAll("iframe")[index];
+	const window = new Proxy(
+		{},
+		{
+			get() {
+				throw new DOMException("Blocked a cross-origin frame", "SecurityError");
+			}
+		}
+	);
+
+	Object.defineProperty(iframe.element, "contentDocument", {
+		configurable: true,
+		value: null
+	});
+	Object.defineProperty(iframe.element, "contentWindow", {
+		configurable: true,
+		value: window
+	});
+
+	await iframe.trigger("load");
 }
 
 describe("k-preview-browser", () => {
@@ -151,6 +179,39 @@ describe("k-preview-browser", () => {
 
 			expect(vm.isSiteLink(anchor(location.origin + "/demo/notes"))).toBe(true);
 			expect(vm.isSiteLink(anchor(location.origin + "/notes"))).toBe(false);
+		});
+	});
+
+	describe("loadSrc()", () => {
+		it("swaps right away to the inactive iframe if it shows the page", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount();
+			await load(wrapper, 0, "https://getkirby.com/test");
+			await wrapper.setProps({ src: "https://getkirby.com/notes" });
+			await load(wrapper, 1, "https://getkirby.com/notes");
+			await wrapper.setProps({ src: "https://getkirby.com/test" });
+
+			const iframes = wrapper.findAll("iframe");
+			expect(iframes[0].attributes("src")).toBe("https://getkirby.com/test");
+			expect(iframes[0].classes()).toContain("is-active");
+		});
+
+		it("reloads a cross-origin page in the inactive iframe", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount();
+			await foreign(wrapper, 0);
+			await wrapper.setProps({ src: "https://getkirby.com/notes" });
+			await foreign(wrapper, 1);
+			await wrapper.setProps({ src: "https://getkirby.com/test" });
+
+			const iframes = wrapper.findAll("iframe");
+			const src = new URL(iframes[0].attributes("src")!);
+			expect(src.searchParams.has("_reload")).toBe(true);
+			expect(iframes[1].classes()).toContain("is-active");
+
+			await foreign(wrapper, 0);
+
+			expect(iframes[0].classes()).toContain("is-active");
 		});
 	});
 
@@ -250,6 +311,19 @@ describe("k-preview-browser", () => {
 			});
 		});
 
+		it("swaps to a pending cross-origin page once it is loaded", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount({ label: "Changes" });
+			await wrapper.setProps({ src: "https://example.com/notes" });
+			await foreign(wrapper, 1);
+
+			const iframes = wrapper.findAll("iframe");
+			expect(iframes[1].classes()).toContain("is-active");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "git-branch"
+			});
+		});
+
 		it("navigates the browser after a redirect", async () => {
 			site("https://getkirby.com");
 			const wrapper = mount({
@@ -339,6 +413,48 @@ describe("k-preview-browser", () => {
 			page.dispatchEvent(event);
 
 			expect(wrapper.emitted("scroll")).toStrictEqual([[event]]);
+		});
+	});
+
+	describe("reload()", () => {
+		it("reloads a cross-origin page", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount();
+			await foreign(wrapper, 0);
+
+			wrapper.vm.reload();
+			await wrapper.vm.$nextTick();
+
+			const iframes = wrapper.findAll("iframe");
+			const src = new URL(iframes[1].attributes("src")!);
+			expect(src.searchParams.has("_reload")).toBe(true);
+
+			await foreign(wrapper, 1);
+
+			expect(iframes[1].classes()).toContain("is-active");
+		});
+	});
+
+	describe("scrollTo()", () => {
+		it("ignores a cross-origin page", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount();
+			await foreign(wrapper, 0);
+
+			expect(() => wrapper.vm.scrollTo(200)).not.toThrow();
+		});
+	});
+
+	describe("store()", () => {
+		it("returns no scroll position for a cross-origin page", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount();
+			await foreign(wrapper, 0);
+
+			expect(wrapper.vm.store()).toStrictEqual({
+				src: "https://getkirby.com/test",
+				scroll: undefined
+			});
 		});
 	});
 });
