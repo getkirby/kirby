@@ -41,6 +41,7 @@
 
 <script>
 import { after, before, disabled } from "@/mixins/props.js";
+import { filter } from "@/helpers/object";
 
 export const props = {
 	mixins: [after, before, disabled],
@@ -69,7 +70,14 @@ export default {
 		inputProps() {
 			return {
 				...this.$props,
-				...this.$attrs
+				// class, style and data attributes belong to the root element
+				...filter(
+					this.$attrs,
+					(_, key) =>
+						key !== "class" &&
+						key !== "style" &&
+						key.startsWith("data-") === false
+				)
 			};
 		}
 	},
