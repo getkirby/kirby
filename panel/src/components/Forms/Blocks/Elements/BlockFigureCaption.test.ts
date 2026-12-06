@@ -1,21 +1,12 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Writer from "@/components/Forms/Input/WriterInput.vue";
 import BlockFigureCaption from "./BlockFigureCaption.vue";
-
-const Writer = {
-	name: "k-writer-input",
-	props: ["disabled", "inline", "marks", "spellcheck", "value"],
-	emits: ["input"],
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockFigureCaption, {
 		props: { value: "Hello", ...props },
-		attrs,
-		global: {
-			stubs: { "k-writer-input": Writer }
-		}
+		attrs
 	});
 }
 
@@ -31,7 +22,7 @@ describe("k-block-figure-caption", () => {
 		it.acceptsStyle(mount);
 
 		it("renders an inline writer without marks and spellcheck", () => {
-			expect(writer(mount()).props()).toStrictEqual({
+			expect(writer(mount()).props()).toMatchObject({
 				disabled: false,
 				inline: true,
 				marks: false,
@@ -44,14 +35,18 @@ describe("k-block-figure-caption", () => {
 	// props
 	describe("disabled prop", () => {
 		it("disables the writer", () => {
-			expect(writer(mount({ disabled: true })).props("disabled")).toBe(true);
+			expect(writer(mount({ disabled: true })).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
 	describe("marks prop", () => {
 		it("passes the marks", () => {
 			const wrapper = mount({ marks: ["bold", "italic"] });
-			expect(writer(wrapper).props("marks")).toStrictEqual(["bold", "italic"]);
+			expect(writer(wrapper).props()).toMatchObject({
+				marks: ["bold", "italic"]
+			});
 		});
 	});
 

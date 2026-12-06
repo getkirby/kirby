@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import DialogText from "@/components/Dialogs/Elements/Text.vue";
 import type { DialogState } from "@/panel/dialog";
 import Drawer from "./Drawer.vue";
 import UserTotpDrawer from "./UserTotpDrawer.vue";
@@ -16,12 +17,11 @@ function mount(props = {}, attrs = {}) {
 	});
 }
 
-// renders the text like k-text does
+/**
+ * Renders the text of the dialog
+ */
 function render(text: unknown) {
-	return vueMount(
-		{ props: ["text"], template: `<p v-safe-html="text" />` },
-		{ props: { text } }
-	);
+	return vueMount(DialogText, { props: { text: text as string } });
 }
 
 describe("k-user-totp-drawer", () => {

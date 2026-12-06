@@ -1,41 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Input from "@/components/Forms/Input.vue";
+import TextInput from "@/components/Forms/Input/TextInput.vue";
+import Header from "@/components/Layout/Header.vue";
+import Tabs from "@/components/Layout/Tabs.vue";
+import Inside from "@/components/View/Inside.vue";
 import SearchView from "./SearchView.vue";
-
-const Collection = {
-	name: "k-collection",
-	props: ["empty", "items", "pagination"],
-	emits: ["paginate"],
-	template: "<div />"
-};
-const Header = {
-	name: "k-header",
-	template: `<header><slot /><slot name="buttons" /></header>`
-};
-const Input = {
-	name: "k-input",
-	props: [
-		"ariaLabel",
-		"autofocus",
-		"icon",
-		"placeholder",
-		"spellcheck",
-		"type",
-		"value"
-	],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
-const Inside = {
-	name: "k-panel-inside",
-	template: "<div><slot /></div>"
-};
-const Tabs = {
-	name: "k-tabs",
-	props: ["tab", "tabs"],
-	template: "<nav />"
-};
 
 const results = [{ id: "a", text: "A" }];
 
@@ -46,11 +17,9 @@ function mount(props = {}, attrs = {}) {
 		attrs,
 		global: {
 			stubs: {
-				"k-collection": Collection,
-				"k-header": Header,
-				"k-input": Input,
-				"k-panel-inside": Inside,
-				"k-tabs": Tabs
+				"k-collection": true,
+				"k-panel-inside": true,
+				"k-tabs": true
 			}
 		}
 	});
@@ -92,32 +61,34 @@ describe("k-search-view", () => {
 				visit("query=kirby");
 				return mount({}, attrs);
 			},
-			"DIV",
+			Inside,
 			"k-search-view"
 		);
 
 		it("renders a search input in the header", () => {
 			visit("query=kirby");
 			const wrapper = mount();
-			expect(wrapper.find("header").text()).toBe("search");
+			expect(wrapper.findComponent(Header).text()).toBe("search");
 			expect(wrapper.findComponent(Input).classes()).toContain(
 				"k-search-view-input"
 			);
-			expect(wrapper.findComponent(Input).props()).toStrictEqual({
-				ariaLabel: "search",
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
 				autofocus: true,
 				icon: "search",
-				placeholder: "search …",
-				spellcheck: false,
 				type: "text",
 				value: "kirby"
+			});
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
+				ariaLabel: "search",
+				placeholder: "search …",
+				spellcheck: false
 			});
 		});
 
 		it("renders a tab per search type", () => {
 			visit("query=kirby");
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tabs).props()).toStrictEqual({
+			expect(wrapper.findComponent(Tabs).props()).toMatchObject({
 				tab: "pages",
 				tabs: [
 					{
@@ -165,21 +136,27 @@ describe("k-search-view", () => {
 			visit("");
 			const wrapper = mount();
 			await searched();
-			expect(wrapper.findComponent(Input).props("value")).toBe("");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({ value: "" });
 			expect(wrapper.findComponent(Collection).props("empty").text).toBe(
 				"search.min"
 			);
-			expect(wrapper.findComponent(Tabs).props("tabs")[0].link).toBe(
-				"/search/?type=pages&query="
-			);
+			expect(wrapper.findComponent(Tabs).props()).toMatchObject({
+				tabs: [
+					{ link: "/search/?type=pages&query=" },
+					{ link: "/search/?type=users&query=" }
+				]
+			});
 		});
 
 		it("encodes the query in the tab links", () => {
 			visit("query=" + encodeURIComponent("tom & jerry#1"));
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tabs).props("tabs")[0].link).toBe(
-				"/search/?type=pages&query=tom+%26+jerry%231"
-			);
+			expect(wrapper.findComponent(Tabs).props()).toMatchObject({
+				tabs: [
+					{ link: "/search/?type=pages&query=tom+%26+jerry%231" },
+					{ link: "/search/?type=users&query=tom+%26+jerry%231" }
+				]
+			});
 		});
 	});
 
@@ -212,7 +189,9 @@ describe("k-search-view", () => {
 				icon: "loader",
 				text: "searching…"
 			});
-			expect(wrapper.findComponent(Input).props("icon")).toBe("loader");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "loader"
+			});
 		});
 	});
 

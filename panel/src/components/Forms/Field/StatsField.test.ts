@@ -1,22 +1,15 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Stats from "@/components/Layout/Stats.vue";
 import Field from "../Field.vue";
 import StatsField from "./StatsField.vue";
 
-const Stats = {
-	name: "k-stats",
-	props: ["reports", "size"],
-	template: "<dl />"
-};
 const reports = [{ label: "Pages", value: "50" }];
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(StatsField, {
 		props: { reports, ...props },
-		attrs,
-		global: {
-			stubs: { "k-stats": Stats }
-		}
+		attrs
 	});
 }
 
@@ -76,16 +69,18 @@ describe("k-stats-field", () => {
 	describe("reports prop", () => {
 		it("passes the reports to the k-stats", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Stats).props("reports")).toStrictEqual(
-				reports
-			);
+			expect(wrapper.findComponent(Stats).props()).toMatchObject({
+				reports: reports
+			});
 		});
 	});
 
 	describe("size prop", () => {
 		it("passes the size to the k-stats", () => {
 			const wrapper = mount({ size: "small" });
-			expect(wrapper.findComponent(Stats).props("size")).toBe("small");
+			expect(wrapper.findComponent(Stats).props()).toMatchObject({
+				size: "small"
+			});
 		});
 	});
 });

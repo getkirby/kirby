@@ -1,29 +1,15 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import ColorFrame from "@/components/Layout/Frame/ColorFrame.vue";
+import Button from "@/components/Navigation/Button.vue";
 import BlockBackgroundDropdown from "./BlockBackgroundDropdown.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["dropdown", "size", "variant"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options"],
-	emits: ["action"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockBackgroundDropdown, {
 		props: { value: "var(--pattern)", ...props },
 		attrs,
-		global: {
-			stubs: { "k-button": Button, "k-dropdown": Dropdown }
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -36,7 +22,7 @@ describe("k-block-background-dropdown", () => {
 
 		it("renders a small dropdown button", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Button).props()).toStrictEqual({
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				dropdown: true,
 				size: "xs",
 				variant: "filled"

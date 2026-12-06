@@ -1,36 +1,42 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ArrayFieldPreview from "@/components/Forms/Previews/ArrayFieldPreview.vue";
+import DateFieldPreview from "@/components/Forms/Previews/DateFieldPreview.vue";
+import ObjectFieldPreview from "@/components/Forms/Previews/ObjectFieldPreview.vue";
+import TextFieldPreview from "@/components/Forms/Previews/TextFieldPreview.vue";
+import ToggleFieldPreview from "@/components/Forms/Previews/ToggleFieldPreview.vue";
 import TableCell from "./TableCell.vue";
 
-function preview(name: string) {
+/**
+ * A table cell type as plugins register it
+ */
+function plugin() {
 	return {
-		name,
 		props: ["column", "disabled", "field", "row", "value"],
 		emits: ["input"],
-		template: "<span />"
+		render: () => null
 	};
 }
 
-const previews = {
-	"k-array-field-preview": preview("k-array-field-preview"),
-	"k-date-field-preview": preview("k-date-field-preview"),
-	"k-object-field-preview": preview("k-object-field-preview"),
-	"k-text-field-preview": preview("k-text-field-preview")
-};
-
-// table cell types as plugins register them
 const plugins = {
-	"k-table-date-cell": preview("k-table-date-cell"),
-	"k-table-status-cell": preview("k-table-status-cell")
+	"k-table-date-cell": plugin(),
+	"k-table-status-cell": plugin()
 };
 
-const components = { ...previews, ...plugins };
+const components = {
+	"k-array-field-preview": ArrayFieldPreview,
+	"k-date-field-preview": DateFieldPreview,
+	"k-object-field-preview": ObjectFieldPreview,
+	"k-text-field-preview": TextFieldPreview,
+	"k-toggle-field-preview": ToggleFieldPreview,
+	...plugins
+};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TableCell, {
 		props: { column: {}, value: "Hello", ...props },
 		attrs,
-		global: { components: plugins, stubs: previews }
+		global: { components: plugins }
 	});
 }
 
@@ -44,7 +50,9 @@ function cell(wrapper: ReturnType<typeof mount>) {
 }
 
 function component(wrapper: ReturnType<typeof mount>) {
-	return cell(wrapper).vm.$options.name;
+	return Object.entries(components).find(([, preview]) =>
+		wrapper.findComponent(preview).exists()
+	)?.[0];
 }
 
 describe("k-table-cell", () => {
@@ -58,11 +66,8 @@ describe("k-table-cell", () => {
 		it("renders the value as text by default", () => {
 			const wrapper = mount();
 			expect(component(wrapper)).toBe("k-text-field-preview");
-			expect(cell(wrapper).props()).toStrictEqual({
+			expect(cell(wrapper).props()).toMatchObject({
 				column: {},
-				disabled: false,
-				field: undefined,
-				row: undefined,
 				value: "Hello"
 			});
 		});
@@ -93,8 +98,14 @@ describe("k-table-cell", () => {
 
 	describe("disabled prop", () => {
 		it("disables the preview", () => {
-			const wrapper = mount({ disabled: true });
-			expect(cell(wrapper).props("disabled")).toBe(true);
+			const wrapper = mount({
+				column: { type: "toggle" },
+				disabled: true,
+				value: true
+			});
+			expect(wrapper.findComponent(ToggleFieldPreview).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -135,7 +146,8 @@ describe("k-table-cell", () => {
 	describe("row prop", () => {
 		it("passes the row to the preview", () => {
 			const row = { id: "a", title: "Hello" };
-			expect(cell(mount({ row })).props("row")).toStrictEqual(row);
+			const wrapper = mount({ column: { type: "status" }, row });
+			expect(cell(wrapper).props()).toMatchObject({ row });
 		});
 	});
 
@@ -176,9 +188,9 @@ describe("k-table-cell", () => {
 
 	describe("input event", () => {
 		it("emits the edited value", () => {
-			const wrapper = mount();
-			cell(wrapper).vm.$emit("input", "Hi");
-			expect(wrapper.emitted("input")).toStrictEqual([["Hi"]]);
+			const wrapper = mount({ column: { type: "toggle" }, value: true });
+			wrapper.findComponent(ToggleFieldPreview).vm.$emit("input", false);
+			expect(wrapper.emitted("input")).toStrictEqual([[false]]);
 		});
 	});
 });

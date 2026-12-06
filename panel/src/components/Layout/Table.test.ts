@@ -1,35 +1,14 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import OptionsDropdown from "@/components/Dropdowns/OptionsDropdown.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
 import Icon from "@/components/Misc/Icon.vue";
 import SortHandle from "@/components/Misc/SortHandle.vue";
+import Pagination from "@/components/Navigation/Pagination.vue";
 import Table from "./Table.vue";
+import TableCell from "./TableCell.vue";
 
-const TableCell = {
-	props: ["value"],
-	emits: ["input"],
-	render: () => null
-};
-
-const Draggable = {
-	name: "k-draggable",
-	props: ["element", "handle", "list", "options"],
-	emits: ["change", "end"],
-	template: "<tbody><slot /></tbody>"
-};
-const OptionsDropdown = {
-	name: "k-options-dropdown",
-	props: ["options", "text"],
-	emits: ["option"],
-	template: "<button />"
-};
-const Pagination = {
-	name: "k-pagination",
-	props: ["limit", "page", "total"],
-	emits: ["paginate"],
-	template: "<nav />"
-};
-
-function mount(props = {}, attrs = {}, components = {}, slots = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Table, {
 		props: {
 			columns: { title: { label: "Title" } },
@@ -40,28 +19,12 @@ function mount(props = {}, attrs = {}, components = {}, slots = {}) {
 			...props
 		},
 		attrs,
-		slots,
-		global: {
-			stubs: {
-				"k-draggable": Draggable,
-				"k-options-dropdown": OptionsDropdown,
-				"k-pagination": Pagination,
-				...components
-			}
-		}
+		slots
 	});
 }
 
-// a cell that renders its value and takes clicks
-const Cell = {
-	name: "k-table-cell",
-	props: ["column", "disabled", "field", "id", "mobile", "row", "value"],
-	emits: ["input"],
-	template: "<td>{{ value }}</td>"
-};
-
 function cells(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(Cell);
+	return wrapper.findAllComponents(TableCell);
 }
 
 function rows(wrapper: ReturnType<typeof mount>) {
@@ -77,13 +40,13 @@ describe("k-table", () => {
 		it.inheritsNoAttrs(mount);
 
 		it("renders a header and a row per entry", () => {
-			const wrapper = mount({}, {}, { "k-table-cell": Cell });
+			const wrapper = mount();
 			expect(wrapper.findAll("thead th").map((th) => th.text())).toStrictEqual([
 				"#",
 				"Title"
 			]);
 			expect(rows(wrapper)).toHaveLength(2);
-			expect(cells(wrapper).map((cell) => cell.text())).toStrictEqual([
+			expect(cells(wrapper).map((cell) => cell.props("value"))).toStrictEqual([
 				"A",
 				"B"
 			]);
@@ -108,11 +71,7 @@ describe("k-table", () => {
 
 		it("passes the column options to the header and cells", () => {
 			const column = { align: "right", mobile: true, width: "1/4" };
-			const wrapper = mount(
-				{ columns: { title: column } },
-				{},
-				{ "k-table-cell": Cell }
-			);
+			const wrapper = mount({ columns: { title: column } });
 			const header = wrapper.find("thead th.k-table-column");
 			expect(header.attributes("data-align")).toBe("right");
 			expect(header.attributes("data-column-id")).toBe("title");
@@ -130,7 +89,7 @@ describe("k-table", () => {
 
 	describe("disabled prop", () => {
 		it("disables the table and its cells", () => {
-			const wrapper = mount({ disabled: true }, {}, { "k-table-cell": Cell });
+			const wrapper = mount({ disabled: true });
 			expect(wrapper.attributes("aria-disabled")).toBe("true");
 			expect(wrapper.find("table").attributes("data-disabled")).toBe("true");
 			expect(cells(wrapper)[0].props("disabled")).toBe(true);
@@ -161,7 +120,7 @@ describe("k-table", () => {
 	describe("fields prop", () => {
 		it("passes the field of each column to its cells", () => {
 			const fields = { title: { type: "text" } };
-			const wrapper = mount({ fields }, {}, { "k-table-cell": Cell });
+			const wrapper = mount({ fields });
 			expect(cells(wrapper)[0].props("field")).toStrictEqual({ type: "text" });
 		});
 	});
@@ -211,7 +170,7 @@ describe("k-table", () => {
 			const dropdowns = wrapper.findAllComponents(OptionsDropdown);
 			expect(wrapper.find("thead .k-table-options-column").exists()).toBe(true);
 			expect(dropdowns).toHaveLength(2);
-			expect(dropdowns[0].props()).toStrictEqual({ options, text: true });
+			expect(dropdowns[0].props()).toMatchObject({ options, text: true });
 		});
 
 		it("shows no text for a single option", () => {
@@ -248,7 +207,7 @@ describe("k-table", () => {
 			const wrapper = mount({ pagination });
 			const component = wrapper.findComponent(Pagination);
 			expect(component.classes()).toContain("k-table-pagination");
-			expect(component.props()).toStrictEqual(pagination);
+			expect(component.props()).toMatchObject(pagination);
 		});
 
 		it("renders no pagination by default", () => {
@@ -340,7 +299,7 @@ describe("k-table", () => {
 					.findAllComponents(SortHandle)
 					.map((handle) => handle.classes("k-table-sort-handle"))
 			).toStrictEqual([true, true]);
-			expect(wrapper.findComponent(Draggable).props()).toStrictEqual({
+			expect(wrapper.findComponent(Draggable).props()).toMatchObject({
 				element: "tbody",
 				handle: true,
 				list: [
@@ -413,9 +372,11 @@ describe("k-table", () => {
 	// watch
 	describe("rows watcher", () => {
 		it("renders the new rows", async () => {
-			const wrapper = mount({}, {}, { "k-table-cell": Cell });
+			const wrapper = mount();
 			await wrapper.setProps({ rows: [{ id: "c", title: "C" }] } as never);
-			expect(cells(wrapper).map((cell) => cell.text())).toStrictEqual(["C"]);
+			expect(cells(wrapper).map((cell) => cell.props("value"))).toStrictEqual([
+				"C"
+			]);
 		});
 	});
 
@@ -437,7 +398,7 @@ describe("k-table", () => {
 	// events
 	describe("cell event", () => {
 		it("is emitted on click of a cell", async () => {
-			const wrapper = mount({}, {}, { "k-table-cell": Cell });
+			const wrapper = mount();
 			await cells(wrapper)[1].trigger("click");
 			expect(wrapper.emitted("cell")).toStrictEqual([
 				[
@@ -473,17 +434,13 @@ describe("k-table", () => {
 
 	describe("input event", () => {
 		it("writes an edited cell value into its row", async () => {
-			const wrapper = mount(
-				{
-					columns: { title: {}, text: {} },
-					rows: [
-						{ id: "a", title: "A", text: "a" },
-						{ id: "b", title: "B", text: "b" }
-					]
-				},
-				{},
-				{ "k-table-cell": TableCell }
-			);
+			const wrapper = mount({
+				columns: { title: {}, text: {} },
+				rows: [
+					{ id: "a", title: "A", text: "a" },
+					{ id: "b", title: "B", text: "b" }
+				]
+			});
 			const cells = wrapper.findAllComponents(TableCell);
 			cells[3].vm.$emit("input", "Edited");
 
@@ -562,7 +519,6 @@ describe("k-table", () => {
 			const wrapper = mount(
 				{},
 				{},
-				{},
 				{
 					header: `<template #header="{ columnIndex, label }"><b>{{ label }} ({{ columnIndex }})</b></template>`
 				}
@@ -576,7 +532,6 @@ describe("k-table", () => {
 	describe("index slot", () => {
 		it("replaces the index", () => {
 			const wrapper = mount(
-				{},
 				{},
 				{},
 				{
@@ -593,7 +548,6 @@ describe("k-table", () => {
 	describe("options slot", () => {
 		it("replaces the options of each row", () => {
 			const wrapper = mount(
-				{},
 				{},
 				{},
 				{

@@ -1,38 +1,19 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import TimeInput from "../Input/TimeInput.vue";
+import Times from "../Input/TimeoptionsInput.vue";
 import TimeField from "./TimeField.vue";
-
-const Dropdown = {
-	name: "k-dropdown",
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
-const Input = {
-	name: "k-input",
-	props: ["display", "id", "step", "type", "value"],
-	emits: ["input", "submit"],
-	methods: { focus: vi.fn() },
-	template: `<div><slot name="icon" /></div>`
-};
-const Times = {
-	name: "k-timeoptions-input",
-	props: ["display", "value"],
-	emits: ["input"],
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TimeField, {
 		props,
 		attrs,
 		global: {
-			stubs: {
-				"k-dropdown": Dropdown,
-				"k-input": Input,
-				"k-timeoptions-input": Times
-			}
+			stubs: { "k-dropdown": true }
 		}
 	});
 }
@@ -47,7 +28,9 @@ describe("k-time-field", () => {
 
 		it("renders a time k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("time");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "time"
+			});
 		});
 	});
 
@@ -64,7 +47,9 @@ describe("k-time-field", () => {
 	describe("display prop", () => {
 		it("passes the display format to the input and time options", () => {
 			const wrapper = mount({ display: "HH:mm" });
-			expect(wrapper.findComponent(Input).props("display")).toBe("HH:mm");
+			expect(wrapper.findComponent(TimeInput).props()).toMatchObject({
+				display: "HH:mm"
+			});
 			expect(wrapper.findComponent(Times).props("display")).toBe("HH:mm");
 		});
 	});
@@ -91,7 +76,9 @@ describe("k-time-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "time"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("time");
+			expect(wrapper.findComponent(TimeInput).props()).toMatchObject({
+				id: "time"
+			});
 		});
 	});
 
@@ -111,7 +98,9 @@ describe("k-time-field", () => {
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "10:00:00" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("10:00:00");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "10:00:00"
+			});
 		});
 	});
 
@@ -119,17 +108,19 @@ describe("k-time-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("select()", () => {
 		it("emits the time and closes the time options", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Dropdown).vm, "close");
 			wrapper.vm.select("09:30:00");
 			expect(wrapper.emitted("input")).toStrictEqual([["09:30:00"]]);
-			expect(Dropdown.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -137,8 +128,9 @@ describe("k-time-field", () => {
 	describe("click event", () => {
 		it("toggles the time options", async () => {
 			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await wrapper.findComponent(Button).trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

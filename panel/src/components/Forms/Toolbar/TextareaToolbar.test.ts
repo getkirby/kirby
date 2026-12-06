@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import TextareaToolbar from "./TextareaToolbar.vue";
+import Toolbar from "./Toolbar.vue";
 
 type Button = {
 	click: () => void;
@@ -9,25 +10,19 @@ type Button = {
 	shortcut?: string;
 };
 
-const Toolbar = {
-	name: "k-toolbar",
-	props: ["buttons"],
-	methods: { close: vi.fn() },
-	template: "<nav />"
-};
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaToolbar, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-toolbar": Toolbar }
-		}
+		attrs
 	});
 }
 
 function layout(wrapper: ReturnType<typeof mount>): (Button | "|")[] {
-	return wrapper.findComponent(Toolbar).props("buttons");
+	const props = wrapper.findComponent(Toolbar).props() as {
+		buttons: (Button | "|")[];
+	};
+
+	return props.buttons;
 }
 
 function icons(wrapper: ReturnType<typeof mount>) {
@@ -154,8 +149,9 @@ describe("k-textarea-toolbar", () => {
 	describe("close()", () => {
 		it("closes the k-toolbar", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.close();
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 

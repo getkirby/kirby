@@ -1,18 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import FilesPreview from "./FilesFieldPreview.vue";
 import LinkFieldPreview from "./LinkFieldPreview.vue";
-
-function preview(name: string) {
-	return {
-		name,
-		props: ["removable", "value"],
-		emits: ["remove"],
-		template: "<ul />"
-	};
-}
-
-const FilesPreview = preview("k-files-field-preview");
-const PagesPreview = preview("k-pages-field-preview");
+import PagesPreview from "./PagesFieldPreview.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(LinkFieldPreview, {
@@ -20,9 +10,10 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		attrs,
 		slots,
 		global: {
+			// the model previews load their items
 			stubs: {
-				"k-files-field-preview": FilesPreview,
-				"k-pages-field-preview": PagesPreview
+				"k-files-field-preview": true,
+				"k-pages-field-preview": true
 			}
 		}
 	});
@@ -104,7 +95,7 @@ describe("k-link-field-preview", () => {
 
 		it("previews a page", () => {
 			const wrapper = mount({ value: "page://a" });
-			expect(wrapper.findComponent(PagesPreview).props()).toStrictEqual({
+			expect(wrapper.findComponent(PagesPreview).props()).toMatchObject({
 				removable: false,
 				value: ["page://a"]
 			});
@@ -112,7 +103,7 @@ describe("k-link-field-preview", () => {
 
 		it("previews a file", () => {
 			const wrapper = mount({ value: "file://a" });
-			expect(wrapper.findComponent(FilesPreview).props()).toStrictEqual({
+			expect(wrapper.findComponent(FilesPreview).props()).toMatchObject({
 				removable: false,
 				value: ["file://a"]
 			});

@@ -2,24 +2,16 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import SlugInput from "../Input/SlugInput.vue";
 import SlugField from "./SlugField.vue";
 
-const Input = {
-	name: "k-input",
-	props: ["icon", "id", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 const wizard = { field: "Title", text: "From title" };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(SlugField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -33,7 +25,9 @@ describe("k-slug-field", () => {
 
 		it("renders a slug k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("slug");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "slug"
+			});
 		});
 	});
 
@@ -41,12 +35,16 @@ describe("k-slug-field", () => {
 	describe("icon prop", () => {
 		it("defaults to url", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("icon")).toBe("url");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "url"
+			});
 		});
 
 		it("passes the icon to the k-input", () => {
 			const wrapper = mount({ icon: "page" });
-			expect(wrapper.findComponent(Input).props("icon")).toBe("page");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "page"
+			});
 		});
 	});
 
@@ -56,14 +54,18 @@ describe("k-slug-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "slug"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("slug");
+			expect(wrapper.findComponent(SlugInput).props()).toMatchObject({
+				id: "slug"
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "hello-world" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("hello-world");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "hello-world"
+			});
 		});
 	});
 
@@ -94,7 +96,9 @@ describe("k-slug-field", () => {
 		it("fills in the wizard field on click", async () => {
 			const wrapper = mount({ formData: { title: "Hello World" }, wizard });
 			await wrapper.findComponent(Button).trigger("click");
-			expect(wrapper.findComponent(Input).props("value")).toBe("Hello World");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "Hello World"
+			});
 		});
 	});
 
@@ -132,7 +136,9 @@ describe("k-slug-field", () => {
 		it("passes a new value to the k-input", async () => {
 			const wrapper = mount({ value: "hello" });
 			await wrapper.setProps({ value: "hello-world" } as never);
-			expect(wrapper.findComponent(Input).props("value")).toBe("hello-world");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "hello-world"
+			});
 		});
 	});
 
@@ -140,8 +146,9 @@ describe("k-slug-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -150,7 +157,9 @@ describe("k-slug-field", () => {
 			const wrapper = mount({ formData: { title: "Hello World" }, wizard });
 			wrapper.vm.onWizard();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(Input).props("value")).toBe("Hello World");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "Hello World"
+			});
 		});
 
 		it("keeps the value for an empty wizard field", async () => {
@@ -161,7 +170,9 @@ describe("k-slug-field", () => {
 			});
 			wrapper.vm.onWizard();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(Input).props("value")).toBe("hello");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "hello"
+			});
 		});
 
 		it("keeps the value without wizard field", async () => {
@@ -172,7 +183,9 @@ describe("k-slug-field", () => {
 			});
 			wrapper.vm.onWizard();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(Input).props("value")).toBe("hello");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "hello"
+			});
 		});
 
 		it("keeps the value when disabled", async () => {
@@ -184,7 +197,9 @@ describe("k-slug-field", () => {
 			});
 			wrapper.vm.onWizard();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(Input).props("value")).toBe("hello");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "hello"
+			});
 		});
 	});
 

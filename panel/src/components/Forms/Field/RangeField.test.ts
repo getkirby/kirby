@@ -1,23 +1,14 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import RangeInput from "../Input/RangeInput.vue";
 import RangeField from "./RangeField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["id", "max", "min", "step", "tooltip", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(RangeField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -31,7 +22,9 @@ describe("k-range-field", () => {
 
 		it("renders a range k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("range");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "range"
+			});
 		});
 	});
 
@@ -42,29 +35,37 @@ describe("k-range-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "amount"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("amount");
+			expect(wrapper.findComponent(RangeInput).props()).toMatchObject({
+				id: "amount"
+			});
 		});
 	});
 
 	describe("max prop", () => {
 		it("passes the maximum to the k-input", () => {
 			const wrapper = mount({ max: 50 });
-			expect(wrapper.findComponent(Input).props("max")).toBe(50);
+			expect(wrapper.findComponent(RangeInput).props()).toMatchObject({
+				max: 50
+			});
 		});
 	});
 
 	describe("min prop", () => {
 		it("passes the minimum to the k-input", () => {
 			const wrapper = mount({ min: 5 });
-			expect(wrapper.findComponent(Input).props("min")).toBe(5);
+			expect(wrapper.findComponent(RangeInput).props()).toMatchObject({
+				min: 5
+			});
 		});
 	});
 
 	describe("tooltip prop", () => {
 		it("passes the tooltip to the k-input", () => {
 			const wrapper = mount({ tooltip: { after: "%" } });
-			expect(wrapper.findComponent(Input).props("tooltip")).toStrictEqual({
-				after: "%"
+			expect(wrapper.findComponent(RangeInput).props()).toMatchObject({
+				tooltip: {
+					after: "%"
+				}
 			});
 		});
 	});
@@ -72,7 +73,7 @@ describe("k-range-field", () => {
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: 40 });
-			expect(wrapper.findComponent(Input).props("value")).toBe(40);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({ value: 40 });
 		});
 	});
 
@@ -80,8 +81,9 @@ describe("k-range-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

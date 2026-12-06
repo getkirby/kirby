@@ -2,7 +2,7 @@ import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Box from "@/components/Layout/Box.vue";
 import Column from "@/components/Layout/Column.vue";
-import FieldsetComponent from "./Fieldset.vue";
+import Fieldset from "./Fieldset.vue";
 import ModelForm from "./ModelForm.vue";
 
 type Field = Record<string, unknown>;
@@ -23,18 +23,10 @@ const columns = {
 	1: { width: "1/2", sticky: true, fields: { text: { type: "textarea" } } }
 };
 
-// like the real one, it emits `submit` as a component event
-const Fieldset = {
-	props: ["disabled", "fields", "value"],
-	emits: ["input", "submit"],
-	template: '<div class="k-fieldset" />'
-};
-
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(ModelForm, {
 		props: { api: "pages/test", columns, ...props },
-		attrs,
-		global: { stubs }
+		attrs
 	});
 }
 
@@ -52,12 +44,12 @@ describe("k-model-form", () => {
 			const wrapper = mount({ content: { headline: "Test" } });
 			const rendered = wrapper
 				.findAllComponents(Column)
-				.filter((column) => column.findComponent(FieldsetComponent).exists());
+				.filter((column) => column.findComponent(Fieldset).exists());
 
 			expect(rendered.length).toBe(2);
 			expect(rendered[0].props()).toMatchObject({ width: "1/2" });
 			expect(rendered[1].props()).toMatchObject({ sticky: true });
-			expect(wrapper.findAllComponents(FieldsetComponent).length).toBe(2);
+			expect(wrapper.findAllComponents(Fieldset).length).toBe(2);
 		});
 	});
 
@@ -78,7 +70,7 @@ describe("k-model-form", () => {
 
 			expect(wrapper.attributes("data-locked")).toBe("true");
 
-			const fieldsets = wrapper.findAllComponents(FieldsetComponent);
+			const fieldsets = wrapper.findAllComponents(Fieldset);
 			expect(fieldsets).toHaveLength(2);
 
 			for (const fieldset of fieldsets) {
@@ -93,7 +85,7 @@ describe("k-model-form", () => {
 
 			expect(wrapper.attributes("data-locked")).toBe("false");
 
-			const fieldsets = wrapper.findAllComponents(FieldsetComponent);
+			const fieldsets = wrapper.findAllComponents(Fieldset);
 			expect(fieldsets).toHaveLength(2);
 
 			for (const fieldset of fieldsets) {
@@ -190,7 +182,7 @@ describe("k-model-form", () => {
 	// events
 	describe("input event", () => {
 		it("passes on the input of a fieldset", () => {
-			const wrapper = mount({}, {}, { "k-fieldset": Fieldset });
+			const wrapper = mount();
 			wrapper.findComponent(Fieldset).vm.$emit("input", { title: "A" });
 			expect(wrapper.emitted("input")).toStrictEqual([[{ title: "A" }]]);
 		});
@@ -198,7 +190,7 @@ describe("k-model-form", () => {
 
 	describe("submit event", () => {
 		it("submits the form and the fieldsets", () => {
-			const wrapper = mount({}, {}, { "k-fieldset": Fieldset });
+			const wrapper = mount();
 			const event = new Event("submit", { cancelable: true });
 
 			wrapper.find("form").element.dispatchEvent(event);

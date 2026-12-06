@@ -10,8 +10,6 @@ import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
 import FileListField from "./FileListField.vue";
 
-const Collection = { props: ["items"], template: "<div />" };
-
 let get: MockInstance;
 
 const upload = { api: "pages/test/files", template: "image" };
@@ -31,7 +29,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			stubs: { "k-collection": Collection }
+			stubs: { "k-collection": true }
 		}
 	});
 }

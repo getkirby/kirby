@@ -2,24 +2,16 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Empty from "@/components/Collection/Empty.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import TagsInput from "../Input/TagsInput.vue";
 import TagsField from "./TagsField.vue";
 
-const Input = {
-	name: "k-input",
-	props: ["accept", "id", "options", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 const options = [{ text: "Alpha", value: "a" }];
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TagsField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -33,7 +25,9 @@ describe("k-tags-field", () => {
 
 		it("renders a tags k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("tags");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "tags"
+			});
 		});
 	});
 
@@ -41,10 +35,10 @@ describe("k-tags-field", () => {
 	describe("accept prop", () => {
 		it("passes accept and options to the k-input", () => {
 			const wrapper = mount({ accept: "options", options });
-			expect(wrapper.findComponent(Input).props("accept")).toBe("options");
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual(
+			expect(wrapper.findComponent(TagsInput).props()).toMatchObject({
+				accept: "options",
 				options
-			);
+			});
 		});
 	});
 
@@ -67,39 +61,42 @@ describe("k-tags-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "tags"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("tags");
+			expect(wrapper.findComponent(TagsInput).props()).toMatchObject({
+				id: "tags"
+			});
 		});
 	});
 
 	describe("options prop", () => {
 		it("keeps a value without option as custom tag when accepting all", () => {
 			const wrapper = mount({ accept: "all", options, value: ["a", "b"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual(
+			expect(wrapper.findComponent(TagsInput).props()).toMatchObject({
 				options
-			);
+			});
 		});
 
 		it("adds an option for a value without option when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options, value: ["a", "b"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				...options,
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(TagsInput).props()).toMatchObject({
+				options: [...options, { text: "[unknown]", value: "b" }]
+			});
 		});
 
 		it("renders the input for a value without options when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options: [], value: ["b"] });
 			expect(wrapper.findComponent(Empty).exists()).toBe(false);
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(TagsInput).props()).toMatchObject({
+				options: [{ text: "[unknown]", value: "b" }]
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: ["a"] });
-			expect(wrapper.findComponent(Input).props("value")).toStrictEqual(["a"]);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: ["a"]
+			});
 		});
 	});
 
@@ -125,8 +122,9 @@ describe("k-tags-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

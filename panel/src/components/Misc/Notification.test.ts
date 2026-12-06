@@ -1,22 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import Notification from "./Notification.vue";
 
-const Button = {
-	name: "k-button",
-	props: ["icon"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-
 function mount(props = {}, attrs = {}) {
-	return vueMount(Notification, {
-		props,
-		attrs,
-		global: {
-			stubs: { "k-button": Button }
-		}
-	});
+	return vueMount(Notification, { props, attrs });
 }
 
 describe("k-notification", () => {
@@ -38,7 +26,9 @@ describe("k-notification", () => {
 			const wrapper = mount();
 			expect(wrapper.attributes("data-theme")).toBe("positive");
 			expect(wrapper.find("p").text()).toBe("Saved");
-			expect(wrapper.findComponent(Button).props("icon")).toBe("cancel");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "cancel"
+			});
 		});
 
 		it("renders nothing without an open notification", () => {

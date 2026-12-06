@@ -9,17 +9,13 @@ import {
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
+import Collection from "@/components/Collection/Collection.vue";
 import Field from "../Field.vue";
 import ModelListField from "./ModelListField.vue";
 
 let dropdown: MockInstance;
 let emit: MockInstance;
 let get: MockInstance;
-
-const Collection = {
-	props: ["empty", "items"],
-	template: "<div />"
-};
 
 const state = {
 	columns: { title: { label: "Title", type: "url" } },
@@ -59,7 +55,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			stubs: { "k-collection": Collection }
+			stubs: { "k-collection": true }
 		}
 	});
 }
@@ -68,7 +64,11 @@ function mount(props = {}, attrs = {}) {
  * The entries passed to the collection
  */
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Collection).props("items");
+	return (
+		wrapper.findComponent(Collection).props() as {
+			items?: { selectable: boolean; sortable: boolean }[];
+		}
+	).items!;
 }
 
 /**
@@ -287,7 +287,7 @@ describe("k-model-list-field", () => {
 			const collection = wrapper.findComponent(Collection);
 			const validator = wrapper.find("k-validator");
 
-			expect(collection.props("items")).toStrictEqual([]);
+			expect(collection.props()).toMatchObject({ items: [] });
 			expect(collection.props("empty")).toStrictEqual({
 				icon: "loader",
 				text: "loading"

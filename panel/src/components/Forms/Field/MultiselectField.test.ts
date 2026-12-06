@@ -2,25 +2,16 @@ import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Empty from "@/components/Collection/Empty.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import MultiselectInput from "../Input/MultiselectInput.vue";
 import MultiselectField from "./MultiselectField.vue";
 
-const Input = {
-	name: "k-input",
-	props: ["options"],
-	emits: ["input"],
-	template: "<div />"
-};
 const options = [{ text: "A", value: "a" }];
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(MultiselectField, {
 		props: { options, ...props },
-		attrs,
-		global: {
-			stubs: {
-				"k-input": Input
-			}
-		}
+		attrs
 	});
 }
 
@@ -37,17 +28,16 @@ describe("k-multiselect-field", () => {
 	describe("options prop", () => {
 		it("passes the options to the input", () => {
 			const wrapper = mount({ value: ["a"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual(
+			expect(wrapper.findComponent(MultiselectInput).props()).toMatchObject({
 				options
-			);
+			});
 		});
 
 		it("adds an option for a value without option", () => {
 			const wrapper = mount({ value: ["a", "b"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				...options,
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(MultiselectInput).props()).toMatchObject({
+				options: [...options, { text: "[unknown]", value: "b" }]
+			});
 		});
 
 		it("renders an empty state without options when accepting only options", () => {
@@ -59,9 +49,9 @@ describe("k-multiselect-field", () => {
 		it("renders the input for a value without options when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options: [], value: ["b"] });
 			expect(wrapper.findComponent(Empty).exists()).toBe(false);
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(MultiselectInput).props()).toMatchObject({
+				options: [{ text: "[unknown]", value: "b" }]
+			});
 		});
 
 		it("renders the input without options when accepting all", () => {

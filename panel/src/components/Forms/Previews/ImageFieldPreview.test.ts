@@ -1,29 +1,21 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ItemImage from "@/components/Collection/ItemImage.vue";
 import ImageFieldPreview from "./ImageFieldPreview.vue";
-
-const ItemImage = {
-	name: "k-item-image",
-	props: ["image"],
-	template: "<span />"
-};
 
 const image = { src: "a.jpg", url: "/media/a.jpg" };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ImageFieldPreview, {
 		props: { value: image, ...props },
-		attrs,
-		global: {
-			stubs: { "k-item-image": ItemImage }
-		}
+		attrs
 	});
 }
 
 describe("k-image-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "SPAN", "k-image-field-preview");
+		it.rendersAs(mount, ItemImage, "k-image-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -33,9 +25,9 @@ describe("k-image-field-preview", () => {
 	describe("value prop", () => {
 		it("shows the image", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(ItemImage).props("image")).toStrictEqual(
+			expect(wrapper.findComponent(ItemImage).props()).toMatchObject({
 				image
-			);
+			});
 		});
 
 		it("renders nothing without value", () => {

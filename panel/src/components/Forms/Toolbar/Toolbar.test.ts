@@ -1,23 +1,16 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Toolbar from "./Toolbar.vue";
 
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options", "theme"],
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div />"
-};
 const bold = { click: vi.fn(), icon: "bold", label: "Bold" };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(Toolbar, {
 		props: { buttons: [bold], ...props },
 		attrs,
-		global: {
-			stubs: { "k-dropdown": Dropdown }
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -113,8 +106,12 @@ describe("k-toolbar", () => {
 					{ ...bold, dropdown: [{}] }
 				]
 			});
+			const [first, second] = wrapper
+				.findAllComponents(Dropdown)
+				.map((dropdown) => vi.spyOn(dropdown.vm, "close"));
 			wrapper.vm.close();
-			expect(Dropdown.methods.close).toHaveBeenCalledTimes(2);
+			expect(first).toHaveBeenCalledOnce();
+			expect(second).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -128,8 +125,9 @@ describe("k-toolbar", () => {
 
 		it("toggles the dropdown of the button", async () => {
 			const wrapper = mount({ buttons: [{ ...bold, dropdown: [{}] }] });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await wrapper.findComponent(Button).trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 			expect(bold.click).not.toHaveBeenCalled();
 		});
 	});

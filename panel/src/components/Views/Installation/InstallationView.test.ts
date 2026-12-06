@@ -1,23 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Fieldset from "@/components/Forms/Fieldset.vue";
+import Button from "@/components/Navigation/Button.vue";
+import Outside from "@/components/View/Outside.vue";
 import InstallationView from "./InstallationView.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["icon", "link", "size", "text", "theme", "type", "variant"],
-	emits: ["click"],
-	template: `<button :type="type" @click="$emit('click', $event)" />`
-};
-const Fieldset = {
-	name: "k-fieldset",
-	props: ["fields", "value"],
-	emits: ["input"],
-	template: "<fieldset />"
-};
-const Outside = {
-	name: "k-panel-outside",
-	template: "<div><slot /></div>"
-};
 
 const translations = [
 	{ text: "English", value: "en" },
@@ -29,11 +15,7 @@ function mount(props = {}, attrs = {}) {
 		props: { isInstallable: true, isOk: true, translations, ...props },
 		attrs,
 		global: {
-			stubs: {
-				"k-button": Button,
-				"k-fieldset": Fieldset,
-				"k-panel-outside": Outside
-			}
+			stubs: { "k-panel-outside": true }
 		}
 	});
 }
@@ -45,7 +27,7 @@ describe("k-installation-view", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-installation-view");
+		it.rendersAs(mount, Outside, "k-installation-view");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
@@ -64,9 +46,9 @@ describe("k-installation-view", () => {
 				"password",
 				"language"
 			]);
-			expect(fieldset.props("fields").language.options).toStrictEqual(
-				translations
-			);
+			expect(fieldset.props()).toMatchObject({
+				fields: { language: { options: translations } }
+			});
 			expect(fieldset.props("value")).toStrictEqual({
 				email: "",
 				language: "en",

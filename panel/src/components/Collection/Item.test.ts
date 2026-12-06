@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import OptionsDropdown from "@/components/Dropdowns/OptionsDropdown.vue";
 import SortHandle from "@/components/Misc/SortHandle.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Link from "@/components/Navigation/Link.vue";
@@ -7,18 +8,11 @@ import html from "@/panel/html";
 import Item from "./Item.vue";
 import ItemImage from "./ItemImage.vue";
 
-const OptionsDropdown = {
-	props: ["options"],
-	emits: ["option"],
-	render: () => null
-};
-
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Item, {
 		props,
 		attrs,
 		slots,
-		global: { stubs: { "k-options-dropdown": OptionsDropdown } },
 		// a checkbox only fires change when it is in the document
 		attachTo: document.body
 	});
@@ -68,16 +62,8 @@ describe("k-item", () => {
 
 	describe("image prop", () => {
 		it("shows the image in the layout", () => {
-			const ItemImage = {
-				name: "k-item-image",
-				props: ["image", "layout"],
-				template: "<figure />"
-			};
-			const wrapper = vueMount(Item, {
-				props: { image: { icon: "page" }, layout: "cards" },
-				global: { stubs: { "k-item-image": ItemImage } }
-			});
-			expect(wrapper.findComponent(ItemImage).props()).toStrictEqual({
+			const wrapper = mount({ image: { icon: "page" }, layout: "cards" });
+			expect(wrapper.findComponent(ItemImage).props()).toMatchObject({
 				image: { icon: "page" },
 				layout: "cards"
 			});

@@ -1,21 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import ModelsFieldPreview from "./ModelsFieldPreview.vue";
-
-const Tags = {
-	name: "k-tags-field-preview",
-	props: ["removable", "value"],
-	emits: ["remove"],
-	template: "<ul />"
-};
+import Tags from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ModelsFieldPreview, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-tags-field-preview": Tags }
-		}
+		attrs
 	});
 }
 
@@ -29,7 +20,7 @@ describe("k-models-field-preview", () => {
 
 		it("renders the tags preview", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tags).props()).toStrictEqual({
+			expect(wrapper.findComponent(Tags).props()).toMatchObject({
 				removable: false,
 				value: []
 			});

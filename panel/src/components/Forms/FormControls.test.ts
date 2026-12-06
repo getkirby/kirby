@@ -1,27 +1,18 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import DropdownItem from "@/components/Dropdowns/DropdownItem.vue";
+import Button from "@/components/Navigation/Button.vue";
 import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
 import type { DialogState } from "@/panel/dialog";
 import FormControls from "./FormControls.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["click", "disabled", "icon", "size", "text", "theme", "title"],
-	template: `<button @click="click?.()"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	methods: { toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(FormControls, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-button": Button, "k-dropdown": Dropdown }
+			stubs: { "k-dropdown": true }
 		}
 	});
 }
@@ -31,7 +22,9 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 }
 
 function icons(wrapper: ReturnType<typeof mount>) {
-	return buttons(wrapper).map((button) => button.props("icon"));
+	return buttons(wrapper).map(
+		(button) => (button.props() as { icon?: string }).icon
+	);
 }
 
 describe("k-form-controls", () => {
@@ -61,7 +54,7 @@ describe("k-form-controls", () => {
 		it("offers to discard or save the changes", () => {
 			const wrapper = mount({ hasDiff: true });
 			expect(icons(wrapper)).toStrictEqual(["undo", "check", "dots"]);
-			expect(buttons(wrapper)[1].props("text")).toBe("save");
+			expect(buttons(wrapper)[1].props()).toMatchObject({ text: "save" });
 			expect(wrapper.find("p").text()).toBe("form.unsaved");
 		});
 	});
@@ -85,9 +78,11 @@ describe("k-form-controls", () => {
 	describe("isProcessing prop", () => {
 		it("disables the buttons and shows a loader", () => {
 			const wrapper = mount({ hasDiff: true, isProcessing: true });
-			expect(buttons(wrapper).every((button) => button.props("disabled"))).toBe(
-				true
-			);
+			expect(
+				buttons(wrapper).every(
+					(button) => (button.props() as { disabled?: boolean }).disabled
+				)
+			).toBe(true);
 			expect(icons(wrapper)[1]).toBe("loader");
 		});
 	});
@@ -119,7 +114,7 @@ describe("k-form-controls", () => {
 	describe("size prop", () => {
 		it("defaults to sm", () => {
 			const wrapper = mount({ hasDiff: true });
-			expect(buttons(wrapper)[0].props("size")).toBe("sm");
+			expect(buttons(wrapper)[0].props()).toMatchObject({ size: "sm" });
 		});
 	});
 
@@ -156,14 +151,16 @@ describe("k-form-controls", () => {
 
 		it("toggles the details with the options button", async () => {
 			const wrapper = mount({ hasDiff: true });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await buttons(wrapper)[2].trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the details with the lock button", async () => {
 			const wrapper = mount({ isLocked: true });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await buttons(wrapper)[0].trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

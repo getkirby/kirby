@@ -8,47 +8,14 @@ import {
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Empty from "@/components/Collection/Empty.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
 import type { DialogState } from "@/panel/dialog";
+import LayoutComponent from "./Layout.vue";
 import Layouts from "./Layouts.vue";
 
 type Block = { content: Record<string, unknown>; id: string; type: string };
 type Column = { blocks: Block[]; id: string; width: string };
 type Layout = { attrs: Record<string, unknown>; columns: Column[]; id: string };
-
-const Draggable = {
-	name: "k-draggable",
-	props: ["handle", "list"],
-	emits: ["sort"],
-	template: "<div><slot /></div>"
-};
-const LayoutStub = {
-	name: "k-layout",
-	props: [
-		"attrs",
-		"columns",
-		"disabled",
-		"endpoints",
-		"fieldsetGroups",
-		"fieldsets",
-		"id",
-		"isSelected",
-		"layouts",
-		"settings"
-	],
-	emits: [
-		"append",
-		"change",
-		"copy",
-		"duplicate",
-		"paste",
-		"prepend",
-		"remove",
-		"select",
-		"updateAttrs",
-		"updateColumn"
-	],
-	template: `<section class="k-layout" />`
-};
 
 const fieldsets = { text: { name: "Text", type: "text" } };
 const layouts = [["1/1"], ["1/2", "1/2"]];
@@ -86,14 +53,12 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			stubs: { "k-draggable": Draggable, "k-layout": LayoutStub }
-		}
+		global: { stubs: { "k-blocks": true } }
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(LayoutStub);
+	return wrapper.findAllComponents(LayoutComponent);
 }
 
 function ids(list: { id: string }[] | undefined) {
@@ -148,10 +113,10 @@ describe("k-layouts", () => {
 			const wrapper = mount({ value });
 			const draggable = wrapper.findComponent(Draggable);
 			expect(draggable.classes()).toContain("k-layouts");
-			expect(draggable.props()).toStrictEqual({ handle: true, list: value });
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"a",
-				"b"
+			expect(draggable.props()).toMatchObject({ handle: true, list: value });
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "a" },
+				{ id: "b" }
 			]);
 		});
 
@@ -193,7 +158,7 @@ describe("k-layouts", () => {
 	describe("disabled prop", () => {
 		it("disables the layouts", () => {
 			const wrapper = mount({ disabled: true });
-			expect(items(wrapper)[0].props("disabled")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ disabled: true });
 		});
 
 		it("adds no layout from the empty state", async () => {
@@ -215,9 +180,7 @@ describe("k-layouts", () => {
 		it("passes the groups to each layout", () => {
 			const fieldsetGroups = { text: { label: "Text", sets: ["text"] } };
 			const wrapper = mount({ fieldsetGroups });
-			expect(items(wrapper)[0].props("fieldsetGroups")).toStrictEqual(
-				fieldsetGroups
-			);
+			expect(items(wrapper)[0].props()).toMatchObject({ fieldsetGroups });
 		});
 	});
 
@@ -225,7 +188,7 @@ describe("k-layouts", () => {
 		it("passes the settings to each layout", () => {
 			const settings = { tabs: {} };
 			const wrapper = mount({ settings });
-			expect(items(wrapper)[0].props("settings")).toStrictEqual(settings);
+			expect(items(wrapper)[0].props()).toMatchObject({ settings });
 		});
 	});
 
@@ -234,9 +197,10 @@ describe("k-layouts", () => {
 		it("selects a layout on select", async () => {
 			const wrapper = mount();
 			await items(wrapper)[1].vm.$emit("select");
-			expect(
-				items(wrapper).map((item) => item.props("isSelected"))
-			).toStrictEqual([false, true]);
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ isSelected: false },
+				{ isSelected: true }
+			]);
 		});
 	});
 
@@ -245,8 +209,8 @@ describe("k-layouts", () => {
 		it("renders a new value", async () => {
 			const wrapper = mount();
 			await wrapper.setProps({ value: [rows()[1]] } as never);
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"b"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "b" }
 			]);
 		});
 	});

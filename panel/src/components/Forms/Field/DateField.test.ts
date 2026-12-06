@@ -1,55 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import Calendar from "../Input/CalendarInput.vue";
+import DateInput from "../Input/DateInput.vue";
+import TimeInput from "../Input/TimeInput.vue";
+import Times from "../Input/TimeoptionsInput.vue";
 import DateField from "./DateField.vue";
-
-const Calendar = {
-	name: "k-calendar-input",
-	props: ["max", "min", "value"],
-	emits: ["input"],
-	template: "<div />"
-};
-const Dropdown = {
-	name: "k-dropdown",
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
-const Input = {
-	name: "k-input",
-	props: [
-		"disabled",
-		"display",
-		"icon",
-		"max",
-		"min",
-		"required",
-		"step",
-		"type",
-		"value"
-	],
-	emits: ["input", "submit"],
-	methods: { focus: vi.fn() },
-	template: `<div :class="'input-' + type"><slot name="icon" /></div>`
-};
-const Times = {
-	name: "k-timeoptions-input",
-	props: ["display", "value"],
-	emits: ["input"],
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(DateField, {
 		props,
 		attrs,
 		global: {
-			stubs: {
-				"k-calendar-input": Calendar,
-				"k-dropdown": Dropdown,
-				"k-input": Input,
-				"k-timeoptions-input": Times
-			}
+			stubs: { "k-dropdown": true }
 		}
 	});
 }
@@ -80,9 +46,10 @@ describe("k-date-field", () => {
 	describe("calendar prop", () => {
 		it("offers a calendar by default", () => {
 			const wrapper = mount({ max: "2022-12-31", min: "2022-01-01" });
-			const calendar = wrapper.findComponent(Calendar);
-			expect(calendar.props("max")).toBe("2022-12-31");
-			expect(calendar.props("min")).toBe("2022-01-01");
+			expect(wrapper.findComponent(Calendar).props()).toMatchObject({
+				max: "2022-12-31",
+				min: "2022-01-01"
+			});
 			expect(inputs(wrapper)[0].findComponent(Button).props()).toMatchObject({
 				title: "date.select"
 			});
@@ -114,8 +81,12 @@ describe("k-date-field", () => {
 				max: "2024-09-19 18:00:00",
 				value: "2024-09-19 15:00:00"
 			});
-			expect(inputs(wrapper)[0].props("max")).toBe("2024-09-19 18:00:00");
-			expect(inputs(wrapper)[1].props("max")).toBe("18:00:00");
+			expect(inputs(wrapper)[0].findComponent(DateInput).props()).toMatchObject(
+				{ max: "2024-09-19 18:00:00" }
+			);
+			expect(inputs(wrapper)[1].findComponent(TimeInput).props()).toMatchObject(
+				{ max: "18:00:00" }
+			);
 		});
 
 		it("passes no time to the time input on another day", () => {
@@ -123,7 +94,9 @@ describe("k-date-field", () => {
 				max: "2024-09-30 18:00:00",
 				value: "2024-09-20 15:00:00"
 			});
-			expect(inputs(wrapper)[1].props("max")).toBeUndefined();
+			expect(inputs(wrapper)[1].findComponent(TimeInput).props()).toMatchObject(
+				{ max: undefined }
+			);
 		});
 	});
 
@@ -133,8 +106,12 @@ describe("k-date-field", () => {
 				min: "2024-09-19 14:16:10",
 				value: "2024-09-19 15:00:00"
 			});
-			expect(inputs(wrapper)[0].props("min")).toBe("2024-09-19 14:16:10");
-			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
+			expect(inputs(wrapper)[0].findComponent(DateInput).props()).toMatchObject(
+				{ min: "2024-09-19 14:16:10" }
+			);
+			expect(inputs(wrapper)[1].findComponent(TimeInput).props()).toMatchObject(
+				{ min: "14:16:10" }
+			);
 		});
 
 		it("passes no time to the time input on another day", () => {
@@ -142,7 +119,9 @@ describe("k-date-field", () => {
 				min: "2024-09-19 14:16:10",
 				value: "2024-09-20 15:00:00"
 			});
-			expect(inputs(wrapper)[1].props("min")).toBeUndefined();
+			expect(inputs(wrapper)[1].findComponent(TimeInput).props()).toMatchObject(
+				{ min: undefined }
+			);
 		});
 
 		it("passes its time once the date moves onto its day", async () => {
@@ -152,7 +131,9 @@ describe("k-date-field", () => {
 			});
 			inputs(wrapper)[0].vm.$emit("input", "2024-09-19");
 			await wrapper.vm.$nextTick();
-			expect(inputs(wrapper)[1].props("min")).toBe("14:16:10");
+			expect(inputs(wrapper)[1].findComponent(TimeInput).props()).toMatchObject(
+				{ min: "14:16:10" }
+			);
 		});
 	});
 
@@ -162,9 +143,10 @@ describe("k-date-field", () => {
 			expect(
 				wrapper.find(".k-date-field-body").attributes("data-has-time")
 			).toBe("true");
-			expect(inputs(wrapper).map((input) => input.props("type"))).toStrictEqual(
-				["date", "time"]
-			);
+			expect(inputs(wrapper).map((input) => input.props())).toMatchObject([
+				{ type: "date" },
+				{ type: "time" }
+			]);
 		});
 
 		it("passes the time options to the time input", () => {
@@ -173,9 +155,11 @@ describe("k-date-field", () => {
 				time: { display: "HH:mm", icon: "alarm", step }
 			});
 			const time = inputs(wrapper)[1];
-			expect(time.props("display")).toBe("HH:mm");
-			expect(time.props("icon")).toBe("alarm");
-			expect(time.props("step")).toStrictEqual(step);
+			expect(time.props()).toMatchObject({ icon: "alarm" });
+			expect(time.findComponent(TimeInput).props()).toMatchObject({
+				display: "HH:mm",
+				step
+			});
 		});
 
 		it("adds no time input when turned off", () => {
@@ -205,8 +189,8 @@ describe("k-date-field", () => {
 	describe("value prop", () => {
 		it("passes the date and time parts to the inputs", () => {
 			const wrapper = mount({ value: "2022-03-04 05:06:07" });
-			expect(inputs(wrapper)[0].props("value")).toBe("2022-03-04");
-			expect(inputs(wrapper)[1].props("value")).toBe("05:06:07");
+			expect(inputs(wrapper)[0].props()).toMatchObject({ value: "2022-03-04" });
+			expect(inputs(wrapper)[1].props()).toMatchObject({ value: "05:06:07" });
 		});
 	});
 
@@ -234,8 +218,8 @@ describe("k-date-field", () => {
 		it("passes the new parts to the inputs", async () => {
 			const wrapper = mount({ value: "2022-03-04 05:06:07" });
 			await wrapper.setProps({ value: "2023-04-05 06:07:08" } as never);
-			expect(inputs(wrapper)[0].props("value")).toBe("2023-04-05");
-			expect(inputs(wrapper)[1].props("value")).toBe("06:07:08");
+			expect(inputs(wrapper)[0].props()).toMatchObject({ value: "2023-04-05" });
+			expect(inputs(wrapper)[1].props()).toMatchObject({ value: "06:07:08" });
 		});
 	});
 
@@ -243,8 +227,9 @@ describe("k-date-field", () => {
 	describe("focus()", () => {
 		it("focuses the date input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(inputs(wrapper)[0].vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -300,8 +285,12 @@ describe("k-date-field", () => {
 	describe("onTimesInput()", () => {
 		it("closes the time options and emits the time", () => {
 			const wrapper = mount({ value: "2022-03-04 05:06:07" });
+			const close = vi.spyOn(
+				inputs(wrapper)[1].findComponent(Dropdown).vm,
+				"close"
+			);
 			wrapper.vm.onTimesInput("09:30:00");
-			expect(Dropdown.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("input")).toStrictEqual([["2022-03-04 09:30:00"]]);
 		});
 	});
@@ -347,14 +336,22 @@ describe("k-date-field", () => {
 	describe("click event", () => {
 		it("toggles the calendar", async () => {
 			const wrapper = mount();
+			const toggle = vi.spyOn(
+				inputs(wrapper)[0].findComponent(Dropdown).vm,
+				"toggle"
+			);
 			await inputs(wrapper)[0].findComponent(Button).trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the time options", async () => {
 			const wrapper = mount();
+			const toggle = vi.spyOn(
+				inputs(wrapper)[1].findComponent(Dropdown).vm,
+				"toggle"
+			);
 			await inputs(wrapper)[1].findComponent(Button).trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

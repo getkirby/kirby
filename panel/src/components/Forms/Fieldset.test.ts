@@ -3,15 +3,9 @@ import { mount as vueMount } from "@vue/test-utils";
 import Box from "@/components/Layout/Box.vue";
 import Column from "@/components/Layout/Column.vue";
 import Grid from "@/components/Layout/Grid.vue";
+import SlugField from "./Field/SlugField.vue";
+import TextField from "./Field/TextField.vue";
 import Fieldset from "./Fieldset.vue";
-
-const TextField = {
-	name: "k-text-field",
-	props: ["disabled", "formData", "label", "name", "value"],
-	emits: ["focus", "input", "submit"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 
 const fields = {
 	title: { label: "Title", type: "text" },
@@ -21,10 +15,7 @@ const fields = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Fieldset, {
 		props: { fields, value: { subtitle: "B", title: "A" }, ...props },
-		attrs,
-		global: {
-			stubs: { "k-text-field": TextField }
-		}
+		attrs
 	});
 }
 
@@ -51,16 +42,19 @@ describe("k-fieldset", () => {
 	describe("disabled prop", () => {
 		it("disables all fields", () => {
 			const wrapper = mount({ disabled: true });
-			expect(
-				inputs(wrapper).map((input) => input.props("disabled"))
-			).toStrictEqual([true, true]);
+			expect(inputs(wrapper).map((input) => input.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true }
+			]);
 		});
 
 		it("disables a single field", () => {
 			const wrapper = mount({
 				fields: { ...fields, title: { ...fields.title, disabled: true } }
 			});
-			const disabled = inputs(wrapper).map((input) => input.props("disabled"));
+			const disabled = inputs(wrapper).map(
+				(input) => (input.props() as { disabled?: boolean }).disabled
+			);
 			expect(disabled.map((state) => state === true)).toStrictEqual([
 				true,
 				false
@@ -71,10 +65,11 @@ describe("k-fieldset", () => {
 	describe("fields prop", () => {
 		it("renders a field component for each field", () => {
 			const wrapper = mount();
-			expect(inputs(wrapper).map((input) => input.props("name"))).toStrictEqual(
-				["title", "subtitle"]
-			);
-			expect(inputs(wrapper)[0].props("label")).toBe("Title");
+			expect(inputs(wrapper).map((input) => input.props())).toMatchObject([
+				{ name: "title" },
+				{ name: "subtitle" }
+			]);
+			expect(inputs(wrapper)[0].props()).toMatchObject({ label: "Title" });
 		});
 
 		it("sets the width of the column", () => {
@@ -106,12 +101,11 @@ describe("k-fieldset", () => {
 
 	describe("value prop", () => {
 		it("passes the values to the fields", () => {
-			const wrapper = mount();
+			const wrapper = mount({ fields: { ...fields, slug: { type: "slug" } } });
 			const [title] = inputs(wrapper);
-			expect(title.props("value")).toBe("A");
-			expect(title.props("formData")).toStrictEqual({
-				subtitle: "B",
-				title: "A"
+			expect(title.props()).toMatchObject({ value: "A" });
+			expect(wrapper.findComponent(SlugField).props()).toMatchObject({
+				formData: { subtitle: "B", title: "A" }
 			});
 		});
 	});
@@ -176,7 +170,7 @@ describe("k-fieldset", () => {
 		it("emits the focus of a field", () => {
 			const wrapper = mount();
 			const event = new FocusEvent("focus");
-			inputs(wrapper)[0].vm.$emit("focus", event);
+			inputs(wrapper)[0].element.dispatchEvent(event);
 			expect(wrapper.emitted("focus")).toStrictEqual([
 				[event, fields.title, "title"]
 			]);
@@ -196,9 +190,10 @@ describe("k-fieldset", () => {
 	describe("submit event", () => {
 		it("emits the submit of a field", () => {
 			const wrapper = mount();
-			inputs(wrapper)[0].vm.$emit("submit", "A");
+			const event = new Event("submit");
+			inputs(wrapper)[0].element.dispatchEvent(event);
 			expect(wrapper.emitted("submit")).toStrictEqual([
-				["A", fields.title, "title"]
+				[event, fields.title, "title"]
 			]);
 		});
 	});

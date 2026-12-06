@@ -7,26 +7,9 @@ import {
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import VideoFrame from "@/components/Layout/Frame/VideoFrame.vue";
+import Figure from "../Elements/BlockFigure.vue";
 import Video from "./Video.vue";
-
-const Figure = {
-	name: "k-block-figure",
-	props: [
-		"caption",
-		"captionMarks",
-		"disabled",
-		"emptyIcon",
-		"emptyText",
-		"isEmpty"
-	],
-	emits: ["open", "update"],
-	template: "<figure><slot /></figure>"
-};
-const VideoFrame = {
-	name: "k-video-frame",
-	props: ["controls", "element", "file", "poster", "url"],
-	template: "<div />"
-};
 
 const file = "file://a";
 let get: MockInstance;
@@ -38,9 +21,7 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			stubs: { "k-block-figure": Figure, "k-video-frame": VideoFrame }
-		}
+		global: { stubs: { "k-video-frame": true } }
 	});
 }
 
@@ -59,11 +40,11 @@ describe("k-block-type-video", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE", "k-block-type-video-figure");
+		it.rendersAs(mount, Figure, "k-block-type-video-figure");
 		it.inheritsNoAttrs(mount);
 
 		it("renders a figure with a video placeholder", () => {
-			expect(figure(mount()).props()).toStrictEqual({
+			expect(figure(mount()).props()).toMatchObject({
 				caption: undefined,
 				captionMarks: true,
 				disabled: false,
@@ -77,7 +58,7 @@ describe("k-block-type-video", () => {
 	// props
 	describe("content prop", () => {
 		it("embeds an external video", () => {
-			expect(frame(mount()).props()).toStrictEqual({
+			expect(frame(mount()).props()).toMatchObject({
 				controls: undefined,
 				element: "div",
 				file: undefined,
@@ -103,7 +84,7 @@ describe("k-block-type-video", () => {
 			expect(get).toHaveBeenCalledWith("items/files", {
 				query: { items: "file://p" }
 			});
-			expect(frame(wrapper).props()).toStrictEqual({
+			expect(frame(wrapper).props()).toMatchObject({
 				controls: true,
 				element: "div",
 				file,
@@ -123,7 +104,7 @@ describe("k-block-type-video", () => {
 			await flushPromises();
 
 			expect(get).not.toHaveBeenCalled();
-			expect(frame(wrapper).props("poster")).toBeUndefined();
+			expect(frame(wrapper).props()).toMatchObject({ poster: undefined });
 		});
 
 		it("is empty without url", () => {
@@ -177,7 +158,9 @@ describe("k-block-type-video", () => {
 			cat.resolve({ items: [{ url: "/media/cat.jpg" }] });
 			await flushPromises();
 
-			expect(frame(wrapper).props("poster")).toBe("/media/dog.jpg");
+			expect(frame(wrapper).props()).toMatchObject({
+				poster: "/media/dog.jpg"
+			});
 		});
 	});
 

@@ -1,24 +1,15 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import TextInput from "../Input/TextInput.vue";
 import TextField from "./TextField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["id", "placeholder", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn(), select: vi.fn() },
-	template: "<input />"
-};
 
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(TextField, {
 		props,
 		attrs,
-		slots,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		slots
 	});
 }
 
@@ -58,7 +49,9 @@ describe("k-text-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "title"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("title");
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
+				id: "title"
+			});
 		});
 	});
 
@@ -74,14 +67,18 @@ describe("k-text-field", () => {
 	describe("placeholder prop", () => {
 		it("passes the placeholder to the k-input", () => {
 			const wrapper = mount({ placeholder: "Title …" });
-			expect(wrapper.findComponent(Input).props("placeholder")).toBe("Title …");
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
+				placeholder: "Title …"
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "abc" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("abc");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "abc"
+			});
 		});
 	});
 
@@ -89,17 +86,23 @@ describe("k-text-field", () => {
 	describe("inputType computed", () => {
 		it("uses the text input by default", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("text");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "text"
+			});
 		});
 
 		it("uses the input of a registered type", () => {
 			const wrapper = mount({ type: "email" });
-			expect(wrapper.findComponent(Input).props("type")).toBe("email");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "email"
+			});
 		});
 
 		it("falls back to the text input for an unknown type", () => {
 			const wrapper = mount({ type: "unknown" });
-			expect(wrapper.findComponent(Input).props("type")).toBe("text");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "text"
+			});
 		});
 	});
 
@@ -107,16 +110,18 @@ describe("k-text-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("select()", () => {
 		it("selects the value of the k-input", () => {
 			const wrapper = mount();
+			const select = vi.spyOn(wrapper.findComponent(Input).vm, "select");
 			wrapper.vm.select();
-			expect(Input.methods.select).toHaveBeenCalledOnce();
+			expect(select).toHaveBeenCalledOnce();
 		});
 	});
 

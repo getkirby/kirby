@@ -1,32 +1,10 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Input from "../../Input.vue";
+import ListInput from "../../Input/ListInput.vue";
+import WriterInput from "../../Input/WriterInput.vue";
+import type Editor from "../../Writer/Editor";
 import List from "./List.vue";
-
-// the writer sits inside the list input inside k-input
-const Writer = {
-	name: "k-writer-input",
-	data: () => ({ isCursorAtEnd: false, isCursorAtStart: false }),
-	methods: {
-		getSplitContent: vi.fn(() => [
-			"<ul><li><p>A</p></li><li><p></p></li></ul>",
-			"<ul><li><p></p></li><li><p>B</p></li></ul>"
-		])
-	},
-	template: "<div />"
-};
-const ListInput = {
-	name: "k-list-input",
-	components: { Writer },
-	template: `<Writer ref="input" />`
-};
-const Input = {
-	name: "k-input",
-	components: { ListInput },
-	props: ["disabled", "keys", "marks", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: `<div><ListInput ref="input" /></div>`
-};
 
 const fieldset = {
 	tabs: { content: { fields: { text: { marks: ["bold"] } } } }
@@ -39,10 +17,7 @@ function mount(props = {}, attrs = {}) {
 			fieldset,
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -50,22 +25,30 @@ function input(wrapper: ReturnType<typeof mount>) {
 	return wrapper.findComponent(Input);
 }
 
+// the writer sits inside the list input inside k-input
 function writer(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Writer);
+	return wrapper.findComponent(WriterInput);
+}
+
+function editor(wrapper: ReturnType<typeof mount>) {
+	return writer(wrapper).vm.editor as unknown as Editor;
 }
 
 describe("k-block-type-list", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-type-list-input");
+		it.rendersAs(mount, Input, "k-block-type-list-input");
 		it.inheritsNoAttrs(mount);
 
 		it("renders a list input", () => {
-			expect(input(mount()).props()).toMatchObject({
+			const wrapper = mount();
+			expect(input(wrapper).props()).toMatchObject({
 				disabled: false,
-				marks: ["bold"],
 				type: "list",
 				value: "<ul><li><p>A</p></li><li><p>B</p></li></ul>"
+			});
+			expect(wrapper.findComponent(ListInput).props()).toMatchObject({
+				marks: ["bold"]
 			});
 		});
 	});
@@ -73,19 +56,24 @@ describe("k-block-type-list", () => {
 	// props
 	describe("disabled prop", () => {
 		it("disables the input", () => {
-			expect(input(mount({ disabled: true })).props("disabled")).toBe(true);
+			expect(input(mount({ disabled: true })).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
 	// computed
 	describe("isSplitable computed", () => {
 		it("is splitable with the cursor in the middle", () => {
-			expect(mount().vm.isSplitable).toBe(true);
+			const wrapper = mount();
+			editor(wrapper).setSelection(4, 4);
+			expect(wrapper.vm.isSplitable).toBe(true);
 		});
 
 		it("is not splitable with the cursor at the end", () => {
 			const wrapper = mount();
-			writer(wrapper).vm.isCursorAtEnd = true;
+			const end = editor(wrapper).selectionAtEnd.head;
+			editor(wrapper).setSelection(end, end);
 			expect(wrapper.vm.isSplitable).toBe(false);
 		});
 	});
@@ -93,7 +81,10 @@ describe("k-block-type-list", () => {
 	describe("keys computed", () => {
 		it("splits the list on mod+enter", () => {
 			const wrapper = mount();
-			input(wrapper).props("keys")["Mod-Enter"]();
+			const { keys } = wrapper.findComponent(ListInput).props() as {
+				keys: Record<string, () => void>;
+			};
+			keys["Mod-Enter"]();
 			expect(wrapper.emitted("split")).toHaveLength(1);
 		});
 	});
@@ -194,7 +185,12 @@ describe("k-block-type-list", () => {
 
 	describe("split()", () => {
 		it("splits into two lists without the empty items at the cut", () => {
-			const wrapper = mount();
+			const wrapper = mount({
+				content: {
+					text: "<ul><li><p>A</p></li><li><p></p></li><li><p>B</p></li></ul>"
+				}
+			});
+			editor(wrapper).setSelection(8, 8);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[

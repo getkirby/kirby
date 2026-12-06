@@ -2,23 +2,14 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import UrlInput from "../Input/UrlInput.vue";
 import UrlField from "./UrlField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["id", "placeholder", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: '<div><slot name="icon" /></div>'
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UrlField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -32,7 +23,9 @@ describe("k-url-field", () => {
 
 		it("renders a url k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("url");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "url"
+			});
 		});
 	});
 
@@ -59,7 +52,9 @@ describe("k-url-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "website"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("website");
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				id: "website"
+			});
 		});
 	});
 
@@ -94,9 +89,9 @@ describe("k-url-field", () => {
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
-			expect(wrapper.findComponent(Input).props("value")).toBe(
-				"https://getkirby.com"
-			);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "https://getkirby.com"
+			});
 		});
 	});
 
@@ -127,8 +122,9 @@ describe("k-url-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
