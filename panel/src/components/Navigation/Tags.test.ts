@@ -25,6 +25,9 @@ function texts(wrapper: ReturnType<typeof mount>) {
 describe("k-tags", () => {
 	// $el
 	describe("element", () => {
+		it.rendersAs(mount, Navigate);
+		it.inheritsNoAttrs(mount);
+
 		it("renders the k-draggable tags in a k-navigate", () => {
 			const wrapper = mount();
 			expect(wrapper.findComponent(Navigate).exists()).toBe(true);

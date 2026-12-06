@@ -19,6 +19,7 @@ describe("k-input", () => {
 		it.rendersAs(mount, "DIV", "k-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// events

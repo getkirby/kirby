@@ -21,6 +21,8 @@ describe("k-code", () => {
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 
 		it("wraps a pre.k-code", () => {
 			const wrapper = mount();

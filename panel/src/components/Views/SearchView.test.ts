@@ -56,14 +56,14 @@ describe("k-search-view", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(
-			(attrs = {}) => {
-				visit("query=kirby");
-				return mount({}, attrs);
-			},
-			Inside,
-			"k-search-view"
-		);
+		const component = (attrs = {}) => {
+			visit("query=kirby");
+			return mount({}, attrs);
+		};
+
+		it.rendersAs(component, Inside, "k-search-view");
+		it.acceptsClass(component);
+		it.acceptsStyle(component);
 
 		it("renders a search input in the header", () => {
 			visit("query=kirby");
