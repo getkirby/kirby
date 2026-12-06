@@ -267,7 +267,9 @@ class Remote
 		// start a curl request
 		$this->curl = curl_init();
 
-		curl_setopt_array($this->curl, $this->curlopt);
+		if (curl_setopt_array($this->curl, $this->curlopt) === false) {
+			throw new Exception(curl_error($this->curl), curl_errno($this->curl));
+		}
 
 		$this->content      = curl_exec($this->curl);
 		$this->info         = curl_getinfo($this->curl);
