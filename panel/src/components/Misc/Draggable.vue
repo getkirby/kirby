@@ -91,7 +91,6 @@ export default {
 				fallbackClass: "k-sortable-fallback",
 				forceFallback: true,
 				fallbackOnBody: true,
-				scroll: document.querySelector(".k-panel-main"),
 				...this.options
 			};
 		}

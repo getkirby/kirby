@@ -287,10 +287,14 @@ export default {
 			}
 
 			let regex;
+			// brackets and parentheses inside a link must be balanced
+			// (like in KirbyTags and Parsedown) so two links aren't read as one
 			if (this.$panel.config.kirbytext) {
-				regex = /^\(link:\s*(?<url>.*?)(?:\s*text:\s*(?<text>.*?))?\)$/is;
+				regex =
+					/^\(link:\s*(?<url>(?:[^()]|\([^()]*\))*?)(?:\s*text:\s*(?<text>(?:[^()]|\([^()]*\))*?))?\)$/i;
 			} else {
-				regex = /^(\[(?<text>.*?)\]\((?<url>.*?)\))|(<(?<link>.*?)>)$/is;
+				regex =
+					/^(?:\[(?<text>(?:[^[\]]|\[[^[\]]*\])*?)\]\((?<url>(?:[^()]|\([^()]*\))*?)\)|<(?<link>[^<>]*?)>)$/i;
 			}
 
 			const matches = regex.exec(selection);

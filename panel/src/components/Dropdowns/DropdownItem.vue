@@ -31,9 +31,6 @@ export default {
 	methods: {
 		focus() {
 			this.$refs.button.focus();
-		},
-		tab() {
-			this.$refs.button.tab();
 		}
 	}
 };

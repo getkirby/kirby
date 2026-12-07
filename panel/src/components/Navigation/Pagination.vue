@@ -171,14 +171,18 @@ export default {
 		 * @public
 		 */
 		prev() {
-			this.goTo(this.page - 1);
+			if (this.start > 1) {
+				this.goTo(this.page - 1);
+			}
 		},
 		/**
 		 * Go to the next page
 		 * @public
 		 */
 		next() {
-			this.goTo(this.page + 1);
+			if (this.end < this.total) {
+				this.goTo(this.page + 1);
+			}
 		}
 	}
 };

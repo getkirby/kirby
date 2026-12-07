@@ -186,9 +186,6 @@ export default {
 		}
 	},
 	methods: {
-		open() {
-			this.$refs.options.open();
-		},
 		/**
 		 * @deprecated 6.1.0 `k-draggable` sorts with the arrow keys
 		 */

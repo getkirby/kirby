@@ -249,7 +249,8 @@ class Collection extends BaseCollection
 
 		foreach ($keys as $key) {
 			if (is_array($key) === true) {
-				return $this->not(...$key);
+				$collection = $collection->not(...$key);
+				continue;
 			}
 
 			if ($key instanceof BaseCollection) {

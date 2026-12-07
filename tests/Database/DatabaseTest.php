@@ -254,6 +254,17 @@ class DatabaseTest extends TestCase
 		$this->assertSame('SELECT * FROM "users"', $this->database->lastQuery());
 	}
 
+	public function testLastQueryAndResultWithoutQuery(): void
+	{
+		$database = new Database([
+			'database' => ':memory:',
+			'type'     => 'sqlite'
+		]);
+
+		$this->assertNull($database->lastQuery());
+		$this->assertNull($database->lastResult());
+	}
+
 	public function testLastResult(): void
 	{
 		$result = $this->database->table('users')->select('*')->all();
