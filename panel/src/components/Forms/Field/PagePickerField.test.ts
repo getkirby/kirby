@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type Api from "@/api";
+import files from "@/api/files";
 import PagePickerField from "./PagePickerField.vue";
 
 // registered globally in the Panel
 const Collection = { props: ["empty"], template: "<div />" };
 
-const api = { get: vi.fn() };
+const api = { files: files({} as Api), get: vi.fn() };
 const dialog = { close: vi.fn(), open: vi.fn() };
 const events = { off: vi.fn(), on: vi.fn() };
 const panel = { api, dialog };

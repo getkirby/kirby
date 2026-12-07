@@ -420,6 +420,13 @@ class PagePickerFieldTest extends TestCase
 		$this->assertSame($expected, $field->toFormValue());
 	}
 
+	public function testToId(): void
+	{
+		$field = $this->field('pagepicker');
+		$this->assertSame('@abc', $field->toId('@abc'));
+		$this->assertSame('page://abc', $field->toId('page://abc'));
+	}
+
 	public function testToModel(): void
 	{
 		$field = $this->field('pagepicker');

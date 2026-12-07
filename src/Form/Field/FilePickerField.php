@@ -10,6 +10,7 @@ use Kirby\Form\Mixin;
 use Kirby\Panel\Controller\Dialog\FilePickerDialogController;
 use Kirby\Panel\Ui\Item\FileItem;
 use Kirby\Reflection\Attributes\Prop;
+use Kirby\Uuid\Uuids;
 
 /**
  * Filepicker field
@@ -129,6 +130,19 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 		}
 
 		return $store;
+	}
+
+	/**
+	 * Restores the UUID shortcut that the Panel
+	 * sends for files (e.g. `@abc` to `file://abc`)
+	 */
+	public function toId(string $id): string
+	{
+		if (Uuids::enabled() === true && str_starts_with($id, '@') === true) {
+			return 'file://' . substr($id, 1);
+		}
+
+		return $id;
 	}
 
 	/**

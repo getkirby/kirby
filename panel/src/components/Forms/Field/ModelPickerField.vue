@@ -170,7 +170,7 @@ export default {
 			if (missing.length) {
 				const newItems = await this.$panel.api.get(
 					this.endpoints.field + "/items",
-					{ items: missing }
+					{ items: missing.map((id) => this.$panel.api.files.id(id)) }
 				);
 
 				// Combine existing and new items in the correct order
@@ -223,7 +223,7 @@ export default {
 
 			this.$panel.dialog.open(this.endpoints.field + "/picker", {
 				query: {
-					value: this.value
+					value: this.value.map((id) => this.$panel.api.files.id(id))
 				},
 				on: {
 					drop: this.hasDropzone ? this.drop : undefined,

@@ -254,6 +254,52 @@ class FilePickerFieldTest extends TestCase
 		$this->assertFalse($api[1]['link']);
 	}
 
+	public function testApiItemsWithUuidShortcut(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'options' => ['api.allowImpersonation' => true],
+			'site' => [
+				'children' => [
+					[
+						'slug' => 'test',
+						'files' => [
+							[
+								'filename' => 'a.jpg',
+								'content' => ['uuid'  => 'my-a'],
+							],
+						],
+						'blueprint' => [
+							'title' => 'Test',
+							'name' => 'test',
+							'fields' => [
+								'gallery' => [
+									'type' => 'filepicker',
+								]
+							]
+						]
+					]
+				]
+			],
+			'request' => [
+				'query' => [
+					'items' => '@my-a,@does-not-exist'
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+		$api = $app->api()->call('pages/test/fields/gallery/items');
+
+		$this->assertCount(2, $api);
+		$this->assertSame('test/a.jpg', $api[0]['id']);
+		$this->assertSame('file://my-a', $api[0]['uuid']);
+		$this->assertSame('file://does-not-exist', $api[1]['id']);
+		$this->assertSame('file://does-not-exist', $api[1]['uuid']);
+	}
+
 	public function testDialogs(): void
 	{
 		$field = $this->field('filepicker', [
@@ -554,6 +600,30 @@ class FilePickerFieldTest extends TestCase
 		$file  = $this->app->file('test/a.jpg');
 		$this->assertSame('id', $field->store());
 		$this->assertSame('filename', $field->store($file));
+	}
+
+	public function testToId(): void
+	{
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+
+		$this->assertSame('file://abc', $field->toId('@abc'));
+		$this->assertSame('file://abc', $field->toId('file://abc'));
+		$this->assertSame('test/a.jpg', $field->toId('test/a.jpg'));
+	}
+
+	public function testToIdWithoutUuids(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				]
+			]
+		]);
+
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+
+		$this->assertSame('@a.jpg', $field->toId('@a.jpg'));
 	}
 
 	public function testToModel(): void

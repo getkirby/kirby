@@ -106,6 +106,7 @@ abstract class ModelPickerField extends InputField
 					return A::map(
 						$ids,
 						function ($id) use ($field): array {
+							$id    = $field->toId($id);
 							$model = $field->toModel($id);
 
 							// keep a model that does not exist (anymore)
@@ -257,6 +258,14 @@ abstract class ModelPickerField extends InputField
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Normalizes an ID that the Panel sent with a request
+	 */
+	public function toId(string $id): string
+	{
+		return $id;
 	}
 
 	/**

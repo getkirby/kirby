@@ -151,7 +151,7 @@ class Batch {
 			>(this.endpoint, {
 				query: {
 					...this.query,
-					items: chunk.join(",")
+					items: chunk.map((id) => window.panel.api.files.id(id)).join(",")
 				}
 			});
 
