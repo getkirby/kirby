@@ -146,6 +146,18 @@ class SystemTest extends AreaTestCase
 		$this->assertSame([], $props['exceptions']);
 		$this->assertSame([], $props['plugins']);
 		$this->assertSame([
+			'headline' => 'Ready for Kirby 99999?',
+			'issues'   => [
+				[
+					'id'    => 'ready',
+					'icon'  => 'check',
+					'text'  => 'No known issues',
+					'theme' => 'positive'
+				]
+			],
+			'link'     => 'https://getkirby.com/releases/99999'
+		], $props['upgrade']);
+		$this->assertSame([
 			[
 				'text'  => 'This is a very important announcement!',
 				'kirby' => '*',
@@ -443,6 +455,126 @@ class SystemTest extends AreaTestCase
 
 		$this->assertSame($expected, $view['props']['plugins']);
 		$this->assertSame([], $view['props']['exceptions']);
+		$this->assertSame([
+			[
+				'id'    => 'plugin-getkirby/private',
+				'link'  => null,
+				'text'  => 'Could not check if the getkirby/private plugin supports Kirby 99999',
+				'icon'  => 'question',
+				'theme' => 'passive'
+			],
+			[
+				'id'    => 'plugin-getkirby/public',
+				'link'  => 'https://plugins.getkirby.com/getkirby/public',
+				'text'  => 'Update the getkirby/public plugin to 88888.8.8 for Kirby 99999 support',
+				'icon'  => 'info',
+				'theme' => 'info'
+			],
+			[
+				'id'    => 'plugin-getkirby/unknown',
+				'link'  => null,
+				'text'  => 'Could not check if the getkirby/unknown plugin supports Kirby 99999',
+				'icon'  => 'question',
+				'theme' => 'passive'
+			]
+		], $view['props']['upgrade']['issues']);
+	}
+
+	public function testViewWithCompatiblePlugin(): void
+	{
+		App::plugin('getkirby/public', [
+			'info' => [
+				'version' => '88888.0.0'
+			]
+		]);
+
+		$this->login();
+
+		$view = $this->view('system');
+
+		$this->assertSame([
+			[
+				'id'    => 'ready',
+				'icon'  => 'check',
+				'text'  => 'No known issues',
+				'theme' => 'positive'
+			]
+		], $view['props']['upgrade']['issues']);
+	}
+
+	public function testViewWithIncompatiblePlugin(): void
+	{
+		App::plugin('getkirby/public', [
+			'info' => [
+				'version' => '88889.0.0'
+			]
+		]);
+
+		$this->login();
+
+		$view = $this->view('system');
+
+		$this->assertSame([
+			[
+				'id'   => 'plugin-getkirby/public',
+				'link' => 'https://plugins.getkirby.com/getkirby/public',
+				'text' => 'The getkirby/public plugin does not support Kirby 99999 yet'
+			]
+		], $view['props']['upgrade']['issues']);
+	}
+
+	public function testViewWithUnsupportedPhp(): void
+	{
+		$this->login();
+
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => '99999.9.9',
+			'versions' => [
+				'99999.*' => [
+					'php' => '<5.0'
+				]
+			]
+		]);
+
+		$view = $this->view('system');
+		$php  = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
+
+		$this->assertSame([
+			[
+				'id'   => 'php',
+				'link' => 'https://getkirby.com/docs/guide/quickstart#requirements',
+				'text' => 'Kirby 99999 does not support your PHP version ' . $php
+			]
+		], $view['props']['upgrade']['issues']);
+	}
+
+	public function testViewWithUnsupportedPhpDebug(): void
+	{
+		$this->app([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		$this->login();
+
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'latest'   => '99999.9.9',
+			'versions' => [
+				'99999.*' => [
+					'php' => 'invalid'
+				]
+			]
+		]);
+
+		$view = $this->view('system');
+
+		$this->assertContains(
+			'Error comparing version constraint for Kirby while checking PHP support: Could not parse version constraint invalid: Invalid version string "invalid"',
+			$view['props']['exceptions']
+		);
 	}
 
 	public function testViewWithPluginsDebug(): void
@@ -554,6 +686,23 @@ class SystemTest extends AreaTestCase
 		));
 	}
 
+	public function testViewWithSecurityOnlyUpdateCheck(): void
+	{
+		$this->app([
+			'options' => [
+				'updates' => [
+					'kirby' => 'security'
+				]
+			]
+		]);
+
+		$this->login();
+
+		$view = $this->view('system');
+
+		$this->assertNull($view['props']['upgrade']);
+	}
+
 	public function testViewWithoutUpdateCheck(): void
 	{
 		$this->app([
@@ -628,5 +777,6 @@ class SystemTest extends AreaTestCase
 			]
 		], $props['plugins']);
 		$this->assertSame([], $props['exceptions']);
+		$this->assertNull($props['upgrade']);
 	}
 }
