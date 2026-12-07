@@ -116,10 +116,14 @@ export default {
 			this.$refs.input?.focus();
 		},
 		onDown() {
-			this.select(Math.min(this.selected + 1, this.results.length - 1));
+			this.select(Math.min(this.selected + 1, (this.results?.length ?? 0) - 1));
 		},
 		onEnter() {
-			this.$emit("navigate", this.results[this.selected] ?? this.results[0]);
+			const result = this.results?.[this.selected] ?? this.results?.[0];
+
+			if (result) {
+				this.$emit("navigate", result);
+			}
 		},
 		onUp() {
 			this.select(Math.max(this.selected - 1, -1));
