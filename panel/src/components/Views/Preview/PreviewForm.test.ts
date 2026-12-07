@@ -261,6 +261,35 @@ describe("k-preview-form", () => {
 			]);
 		});
 
+		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
+			"keeps page links clicked with %s",
+			(key) => {
+				const wrapper = mount();
+				const link = item(wrapper, "/pages/test+child");
+
+				// read whether the click got prevented, then prevent it
+				// so that jsdom doesn't try to open the link
+				let prevented: boolean | undefined;
+				const body = wrapper.find(".k-preview-form-body").element;
+				body.addEventListener("click", (e) => {
+					prevented = e.defaultPrevented;
+					e.preventDefault();
+				});
+
+				link.element.dispatchEvent(
+					new MouseEvent("click", {
+						bubbles: true,
+						cancelable: true,
+						[key]: true
+					})
+				);
+
+				expect(prevented).toBe(false);
+				expect(go).not.toHaveBeenCalled();
+				expect(wrapper.emitted("navigate")).toBeUndefined();
+			}
+		);
+
 		it("keeps links that don't point to a page view", async () => {
 			const wrapper = mount();
 

@@ -97,6 +97,16 @@ export default {
 		 * for links to pages in the field items
 		 */
 		onClick(event) {
+			// keep opening links in a new tab or window
+			if (
+				event.altKey === true ||
+				event.ctrlKey === true ||
+				event.metaKey === true ||
+				event.shiftKey === true
+			) {
+				return;
+			}
+
 			const link = event.target.closest(".k-item-title > a.k-link");
 			const base = this.$helper.url.base().href;
 
