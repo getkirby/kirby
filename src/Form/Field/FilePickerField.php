@@ -74,21 +74,6 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 		];
 	}
 
-	/**
-	 * Checks if the file belongs to the field's model
-	 */
-	protected function isOwnFile(File $file): bool
-	{
-		$model  = $this->model();
-		$parent = $file->parent();
-
-		// only compare parent and model if they are of the same type
-		// (e.g. `File::is()` and `User::is()` only accept their own type)
-		return
-			$parent::class === $model::class &&
-			$parent->is($model) === true;
-	}
-
 	public function parent(): string
 	{
 		return $this->parentModel()->apiUrl(true);
@@ -139,7 +124,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 		if (
 			$store === 'id' &&
 			$model instanceof File &&
-			$this->isOwnFile($model) === true
+			$this->isOwnModel($model->parent()) === true
 		) {
 			return 'filename';
 		}
@@ -154,7 +139,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 	{
 		return (new FileItem(
 			file:               $model,
-			dragTextIsAbsolute: $this->isOwnFile($model) === false,
+			dragTextIsAbsolute: $this->isOwnModel($model->parent()) === false,
 			image:              $this->image(),
 			info:               $this->info(),
 			layout:             $this->layout(),

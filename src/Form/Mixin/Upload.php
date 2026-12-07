@@ -6,6 +6,7 @@ use Closure;
 use Kirby\Api\Api;
 use Kirby\Blueprint\FileBlueprint;
 use Kirby\Cms\File;
+use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Cms\User;
@@ -52,13 +53,22 @@ trait Upload
 			return [];
 		}
 
-		$model = $this->model();
-
-		if ($parent::class !== $model::class || $parent->is($model) === false) {
+		if ($this->isOwnModel($parent) === false) {
 			return [];
 		}
 
 		return [$uploads['blueprint'] ?? 'default'];
+	}
+
+	/**
+	 * Checks if the given model is the field's own model
+	 * (`File::is()` and `User::is()` only accept their own type)
+	 * @since 6.0.2
+	 */
+	protected function isOwnModel(ModelWithContent $model): bool
+	{
+		$own = $this->model();
+		return $model::class === $own::class && $model->is($own) === true;
 	}
 
 	/**

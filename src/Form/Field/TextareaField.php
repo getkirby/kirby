@@ -120,18 +120,10 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 		File $file,
 		ModelWithContent $parent
 	): array {
-		$model = $this->model();
-
-		// only compare parent and model if they are of the same type
-		// (e.g. `File::is()` and `User::is()` only accept their own type)
-		$isRelative =
-			$parent::class === $model::class &&
-			$parent->is($model) === true;
-
 		return [
 			'filename' => $file->filename(),
 			'dragText' => $file->panel()->dragText(
-				absolute: $isRelative === false
+				absolute: $this->isOwnModel($parent) === false
 			),
 		];
 	}
