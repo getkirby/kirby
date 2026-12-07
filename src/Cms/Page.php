@@ -11,6 +11,7 @@ use Kirby\Exception\NotFoundException;
 use Kirby\Guards\PageGuards;
 use Kirby\Http\Response;
 use Kirby\Panel\Page as Panel;
+use Kirby\Template\Stack;
 use Kirby\Template\Template;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\BlockCollectionAccess;
@@ -942,7 +943,13 @@ class Page extends ModelWithContent
 		$versionId   = VersionId::from($versionId);
 
 		// try to get the page from cache
-		if ($data === [] && $this->isCacheable($versionId) === true) {
+		// (nested renders skip the pages cache as their stack
+		// placeholders and pushes only resolve in the outermost render)
+		if (
+			$data === [] &&
+			Stack::isRendering() === false &&
+			$this->isCacheable($versionId) === true
+		) {
 			$cache       = $kirby->cache('pages');
 			$cacheId     = $this->cacheId($contentType, $versionId);
 			$result      = $cache->get($cacheId);
