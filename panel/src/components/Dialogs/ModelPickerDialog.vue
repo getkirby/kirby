@@ -190,7 +190,7 @@ export default {
 				query: {
 					...this.payload,
 					search: this.query,
-					value: this.selected,
+					value: this.selected.map((id) => this.$panel.api.files.id(id)),
 					...options
 				}
 			});

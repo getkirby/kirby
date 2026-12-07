@@ -6,6 +6,8 @@ use Kirby\Cms\File;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Panel\Collector\FilesCollector;
 use Kirby\Panel\Ui\Item\FileItem;
+use Kirby\Toolkit\A;
+use Kirby\Uuid\Uuids;
 
 /**
  * Controls the Panel dialog for selecting files
@@ -107,5 +109,20 @@ class FilePickerDialogController extends ModelPickerDialogController
 		}
 
 		return $this->model::CLASS_ALIAS . '.files.sorted';
+	}
+
+	/**
+	 * IDs of the currently selected files with the UUID shortcut
+	 * that the Panel sends restored (e.g. `@abc` to `file://abc`)
+	 */
+	protected function value(): array
+	{
+		return A::map(parent::value(), function (string $id): string {
+			if (Uuids::enabled() === true && str_starts_with($id, '@') === true) {
+				return 'file://' . substr($id, 1);
+			}
+
+			return $id;
+		});
 	}
 }
