@@ -146,6 +146,14 @@ class UpdateStatusTest extends TestCase
 		$this->assertSame('alert', $this->updateStatus()->icon());
 	}
 
+	public function testIsSecurityOnly(): void
+	{
+		$app = $this->app();
+
+		$this->assertFalse((new UpdateStatus($app, false, []))->isSecurityOnly());
+		$this->assertTrue((new UpdateStatus($app, true, []))->isSecurityOnly());
+	}
+
 	public function testLabel(): void
 	{
 		$this->assertSame(

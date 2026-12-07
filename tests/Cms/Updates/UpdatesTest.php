@@ -205,6 +205,14 @@ class UpdatesTest extends TestCase
 		$this->assertFalse($this->updates('5.6.4')->isEndOfLife());
 	}
 
+	public function testIsSecurityOnly(): void
+	{
+		$app = $this->app('77777.6.0');
+
+		$this->assertFalse((new Updates($app, false, []))->isSecurityOnly());
+		$this->assertTrue((new Updates($app, true, []))->isSecurityOnly());
+	}
+
 	public function testIsUnreleased(): void
 	{
 		$this->assertTrue($this->updates('7.0.0')->isUnreleased());

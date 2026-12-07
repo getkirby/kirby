@@ -305,6 +305,14 @@ readonly class Updates
 	}
 
 	/**
+	 * Checks if the update check is limited to security updates
+	 */
+	public function isSecurityOnly(): bool
+	{
+		return $this->securityOnly;
+	}
+
+	/**
 	 * Checks if the installed version is
 	 * newer than the latest release
 	 */

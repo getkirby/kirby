@@ -210,7 +210,11 @@ class SystemViewController extends ViewController
 		$updates = $this->updates;
 		$latest  = $updates?->latestVersion();
 
-		if ($updates?->hasMajor() !== true || $latest === null) {
+		if (
+			$updates?->hasMajor() !== true ||
+			$updates->isSecurityOnly() === true ||
+			$latest === null
+		) {
 			return null;
 		}
 

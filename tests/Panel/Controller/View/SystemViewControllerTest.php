@@ -599,6 +599,20 @@ class SystemViewControllerTest extends TestCase
 		], $controller->upgrade()['issues']);
 	}
 
+	public function testUpgradeWithSecurityOnlyUpdates(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'updates' => [
+					'kirby' => 'security'
+				]
+			]
+		]);
+
+		$controller = new SystemViewController();
+		$this->assertNull($controller->upgrade());
+	}
+
 	public function testUpgradeWithUnknownPlugin(): void
 	{
 		App::plugin(name: 'getkirby/unknown', extends: [], info: ['version' => '1.0.0']);
