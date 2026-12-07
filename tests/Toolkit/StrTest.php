@@ -622,6 +622,11 @@ class StrTest extends TestCase
 		$this->assertSame('Foo bar 42', Str::label('fooBar.42'));
 	}
 
+	public function testLabelWithInvalidUtf8(): void
+	{
+		$this->assertSame('Foow?rld', Str::label("fooW\xf6rld"));
+	}
+
 	public function testLength(): void
 	{
 		$this->assertSame(0, Str::length(''));
@@ -641,6 +646,13 @@ class StrTest extends TestCase
 		$this->assertSame('test', Str::ltrim(' test'));
 		$this->assertSame('test', Str::ltrim('  test'));
 		$this->assertSame('jpg', Str::ltrim('test.jpg', 'test.'));
+		$this->assertSame('test', Str::ltrim('test', ''));
+	}
+
+	public function testLtrimWithManyRepetitions(): void
+	{
+		$this->assertSame('test', Str::ltrim(str_repeat(' ', 1000000) . 'test'));
+		$this->assertSame('test', Str::ltrim(str_repeat('ab', 1000000) . 'test', 'ab'));
 	}
 
 	public function testMatch(): void
@@ -977,6 +989,16 @@ class StrTest extends TestCase
 		$this->assertSame('test', Str::rtrim('test '));
 		$this->assertSame('test', Str::rtrim('test  '));
 		$this->assertSame('test', Str::rtrim('test.jpg', '.jpg'));
+		$this->assertSame('test', Str::rtrim('test', ''));
+	}
+
+	public function testRtrimWithManyRepetitions(): void
+	{
+		$this->assertSame('test', Str::rtrim('test' . str_repeat(' ', 1000000)));
+		$this->assertSame('test', Str::rtrim('test' . str_repeat('ab', 1000000), 'ab'));
+
+		$string = 'test' . str_repeat(' ', 100000) . 'test';
+		$this->assertSame($string, Str::rtrim($string));
 	}
 
 	public function testSafeTemplate(): void
@@ -1313,6 +1335,11 @@ class StrTest extends TestCase
 		$this->assertSame('', Str::snake(null));
 	}
 
+	public function testSnakeWithInvalidUtf8(): void
+	{
+		$this->assertSame('hello w?rld', Str::snake("Hello W\xf6rld"));
+	}
+
 	public function testSplit(): void
 	{
 		// default separator
@@ -1560,6 +1587,15 @@ class StrTest extends TestCase
 		$this->assertSame($expected, Str::template($input, $data, $options));
 	}
 
+	public function testTemplateWithLongPlaceholder(): void
+	{
+		$string = '{' . str_repeat('a', 1000000);
+		$this->assertSame($string, Str::template($string));
+
+		$string = '{' . str_repeat('a', 1000000) . '}';
+		$this->assertSame($string, Str::template($string));
+	}
+
 	public function testToBytes(): void
 	{
 		$this->assertSame(0, Str::toBytes(''));
@@ -1687,6 +1723,11 @@ class StrTest extends TestCase
 		$this->assertSame('Omelette du&nbsp;fromage.', Str::widont('Omelette du fromage.'));
 		$this->assertSame('Omelette du&nbsp;fromage?', Str::widont('Omelette du fromage?'));
 		$this->assertSame('Omelette du&nbsp;fromage&nbsp;?', Str::widont('Omelette du fromage ?'));
+	}
+
+	public function testWidontWithInvalidUtf8(): void
+	{
+		$this->assertSame("Hello W\xf6rld", Str::widont("Hello W\xf6rld"));
 	}
 
 	public function testWrap(): void
