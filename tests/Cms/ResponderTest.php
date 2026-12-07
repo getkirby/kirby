@@ -376,6 +376,23 @@ class ResponderTest extends TestCase
 		);
 	}
 
+	public function testHeadersMergesCustomVaryCaseInsensitive(): void
+	{
+		$responder = new Responder();
+		$responder->usesCookie('foo');
+		$responder->vary('Accept');
+		$responder->header('vary', 'Accept-Encoding');
+		$responder->header('Cache-Control', 'public');
+
+		$this->assertSame(
+			[
+				'Vary'          => 'Cookie, Accept, Accept-Encoding',
+				'Cache-Control' => 'public'
+			],
+			$responder->headers()
+		);
+	}
+
 	public function testIsPrivate(): void
 	{
 		$responder = new Responder();
@@ -544,11 +561,14 @@ class ResponderTest extends TestCase
 	public function testVary(): void
 	{
 		$responder = new Responder();
+		$this->assertSame([], $responder->vary());
 		$this->assertSame($responder, $responder->vary('Accept'));
+		$this->assertSame(['Accept'], $responder->vary());
 		$this->assertSame(['Vary' => 'Accept'], $responder->headers());
 
 		// values are merged without duplicates
 		$responder->vary('accept', 'Accept-Language');
+		$this->assertSame(['Accept', 'Accept-Language'], $responder->vary());
 		$this->assertSame(['Vary' => 'Accept, Accept-Language'], $responder->headers());
 
 		// setting the header directly does not drop the values

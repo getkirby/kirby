@@ -4,9 +4,9 @@ namespace Kirby\Cms;
 
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Mime;
-use Kirby\Http\Header;
 use Kirby\Http\Response as HttpResponse;
 use Kirby\Http\Uri;
+use Kirby\Http\Vary;
 use Kirby\Http\VolatileHeaders;
 use Kirby\Toolkit\Str;
 use Stringable;
@@ -270,24 +270,22 @@ class Responder implements Stringable
 			$injectedHeaders = [...$injectedHeaders, ...Cors::headers()];
 
 			// merge the injected and custom Vary values
+			// (no matter how the custom header is cased)
 			// instead of letting one override the other
-			$vary = Header::vary(
-				implode(', ', $vary),
-				$injectedHeaders['Vary'] ?? null,
-				implode(', ', $this->vary),
-				$this->headers['Vary'] ?? null
+			$headers = $this->headers;
+			$vary    = Vary::merge(
+				$vary,
+				Vary::pull($injectedHeaders),
+				$this->vary,
+				Vary::pull($headers)
 			);
 
-			if ($vary === null) {
-				// lazily inject (never override custom headers)
-				return [...$injectedHeaders, ...$this->headers];
+			if ($vary !== []) {
+				$injectedHeaders['Vary'] = implode(', ', $vary);
 			}
 
-			$injectedHeaders['Vary'] = $vary;
-
-			// lazily inject (never override custom headers,
-			// except for the already merged Vary values)
-			return [...$injectedHeaders, ...$this->headers, 'Vary' => $vary];
+			// lazily inject (never override custom headers)
+			return [...$injectedHeaders, ...$headers];
 		}
 
 		$this->headers = $headers;
@@ -488,22 +486,22 @@ class Responder implements Stringable
 	}
 
 	/**
-	 * Adds one or multiple values to the `Vary` header;
-	 * they are kept separately from the custom headers
-	 * and merged with all other `Vary` values, so they
-	 * cannot be overridden by setting the header directly
+	 * Getter for the additional `Vary` values and setter
+	 * to add one or multiple values; they are kept separately
+	 * from the custom headers and merged with all other `Vary`
+	 * values, so they cannot be overridden by setting the
+	 * header directly
 	 * @since 6.0.0
 	 *
-	 * @return $this
+	 * @return list<string>|$this
 	 */
-	public function vary(string ...$values): static
+	public function vary(string ...$values): array|static
 	{
-		$vary = Header::vary(...$this->vary, ...$values);
-
-		if ($vary !== null) {
-			$this->vary = explode(', ', $vary);
+		if ($values === []) {
+			return $this->vary;
 		}
 
+		$this->vary = Vary::merge($this->vary, $values);
 		return $this;
 	}
 

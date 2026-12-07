@@ -71,8 +71,7 @@ class VolatileHeaders
 
 		foreach ($cors as $name => $value) {
 			if ($name === 'Vary') {
-				$vary = array_map(trim(...), explode(',', $value));
-				$this->append($name, $vary, $volatile);
+				$this->append($name, Vary::merge($value), $volatile);
 				continue;
 			}
 
@@ -88,35 +87,6 @@ class VolatileHeaders
 	public function mark(string $name, array|null $values = null): void
 	{
 		$this->append($name, $values, $this->headers);
-	}
-
-	/**
-	 * Normalizes a comma-separated list of Vary values
-	 * into a unique array without empty entries
-	 *
-	 * @return list<string>
-	 */
-	protected function normalizeVaryValues(string $value): array
-	{
-		$values = A::map(explode(',', $value), trim(...));
-		$values = A::filter($values, static fn (string $entry) => $entry !== '');
-
-		return array_values(array_unique($values));
-	}
-
-	/**
-	 * Returns the Vary values with the provided entries removed
-	 *
-	 * @return list<string>
-	 */
-	protected function removeVaryValues(array $values, array $remove): array
-	{
-		$remove = A::map($remove, strtolower(...));
-
-		return array_values(A::filter(
-			$values,
-			static fn ($value) => in_array(strtolower($value), $remove, true) === false
-		));
 	}
 
 	/**
@@ -143,16 +113,9 @@ class VolatileHeaders
 	 */
 	protected function stripVaryHeader(array $headers, array $values): array
 	{
-		if (isset($headers['Vary']) === false) {
-			return $headers;
-		}
+		$remaining = Vary::remove(Vary::pull($headers), $values);
 
-		$current   = $this->normalizeVaryValues($headers['Vary']);
-		$remaining = $this->removeVaryValues($current, $values);
-
-		if ($remaining === []) {
-			unset($headers['Vary']);
-		} else {
+		if ($remaining !== []) {
 			$headers['Vary'] = implode(', ', $remaining);
 		}
 

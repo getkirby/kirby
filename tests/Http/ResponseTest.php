@@ -451,6 +451,16 @@ class ResponseTest extends TestCase
 		$response = new Response();
 		$response->setHeaderFallbacks(['Vary' => 'Cookie']);
 		$this->assertSame(['Vary' => 'Cookie'], $response->headers());
+
+		// no matter how the header names are cased
+		$response = new Response([
+			'headers' => ['vary' => 'Accept-Encoding, cookie']
+		]);
+		$response->setHeaderFallbacks(['VARY' => 'Cookie, Origin']);
+		$this->assertSame(
+			['Vary' => 'Cookie, Origin, Accept-Encoding'],
+			$response->headers()
+		);
 	}
 
 	public function testToArray(): void

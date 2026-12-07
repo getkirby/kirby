@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Closure;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Http\Vary;
 use Kirby\Toolkit\Str;
 
 /**
@@ -66,11 +67,10 @@ class Cors
 				: $allowHeaders;
 
 			// preflight response varies by requested headers
-			if (isset($headers['Vary']) === true) {
-				$headers['Vary'] .= ', Access-Control-Request-Headers';
-			} else {
-				$headers['Vary'] = 'Access-Control-Request-Headers';
-			}
+			$headers['Vary'] = implode(', ', Vary::merge(
+				$headers['Vary'] ?? null,
+				'Access-Control-Request-Headers'
+			));
 		}
 	}
 
