@@ -98,6 +98,10 @@ class PageRenderTest extends ModelTestCase
 						'template' => 'stack-inner'
 					],
 					[
+						'slug'     => 'stack-layout',
+						'template' => 'stack-layout'
+					],
+					[
 						'slug'     => 'stack-outer',
 						'template' => 'stack-outer'
 					],
@@ -522,6 +526,21 @@ class PageRenderTest extends ModelTestCase
 		$value = $cache->retrieve('stack-inner.latest.html');
 		$this->assertInstanceOf(Value::class, $value);
 		$this->assertSame($html, $value->value()['html']);
+	}
+
+	public function testRenderCacheNestedWithStackCachedInner(): void
+	{
+		$cache = $this->app->cache('pages');
+
+		// a direct render of the inner page gets cached
+		$this->app->page('stack-inner')->render();
+		$this->assertInstanceOf(Value::class, $cache->retrieve('stack-inner.latest.html'));
+
+		// the nested render must not use the cached inner page,
+		// otherwise its pushes would not reach the outer stack
+		$html = $this->app->page('stack-layout')->render();
+		$this->assertStringNotContainsString('<!--kirby-stack:', $html);
+		$this->assertStringStartsWith('<head><link rel="stylesheet" href="inner.css"></head>', $html);
 	}
 
 	public function testRenderController(): void

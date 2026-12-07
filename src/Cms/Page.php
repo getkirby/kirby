@@ -943,7 +943,13 @@ class Page extends ModelWithContent
 		$versionId   = VersionId::from($versionId);
 
 		// try to get the page from cache
-		if ($data === [] && $this->isCacheable($versionId) === true) {
+		// (nested renders skip the pages cache as their stack
+		// placeholders and pushes only resolve in the outermost render)
+		if (
+			$data === [] &&
+			Stack::isRendering() === false &&
+			$this->isCacheable($versionId) === true
+		) {
 			$cache       = $kirby->cache('pages');
 			$cacheId     = $this->cacheId($contentType, $versionId);
 			$result      = $cache->get($cacheId);
@@ -1000,16 +1006,9 @@ class Page extends ModelWithContent
 				], 'html');
 			});
 
-			// cache the result, but not while the page is rendered
-			// inside another render as the HTML might still contain
-			// stack placeholders that only get replaced once the
-			// outermost render has finished
+			// cache the result
 			$response = $kirby->response();
-			if (
-				$cache !== null &&
-				$response->cache() === true &&
-				Stack::isRendering() === false
-			) {
+			if ($cache !== null && $response->cache() === true) {
 				$cache->set($cacheId, [
 					'html'        => $html,
 					'response'    => $response->toCacheArray(),
