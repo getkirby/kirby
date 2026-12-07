@@ -331,6 +331,14 @@ class RemoteTest extends TestCase
 		], $request->curlopt[CURLOPT_HTTPHEADER]);
 	}
 
+	public function testOptionsInterface(): void
+	{
+		$request = Remote::get('https://getkirby.com', [
+			'interface' => 'eth0'
+		]);
+		$this->assertSame('eth0', $request->curlopt[CURLOPT_INTERFACE]);
+	}
+
 	public function testOptionsProtocols(): void
 	{
 		// default: only HTTP and HTTPS
