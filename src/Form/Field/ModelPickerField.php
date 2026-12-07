@@ -49,6 +49,14 @@ abstract class ModelPickerField extends InputField
 	protected string|null $info = null;
 
 	/**
+	 * The number of selected items that will be displayed on a single page.
+	 * Afterwards pagination kicks in. All items are shown if not set.
+	 * @since 6.0.2
+	 */
+	#[Prop]
+	protected int|null $limit = null;
+
+	/**
 	 * Whether each item should be clickable
 	 */
 	#[Prop]
@@ -61,7 +69,7 @@ abstract class ModelPickerField extends InputField
 	protected bool $multiple = true;
 
 	/**
-	 * Additional picker dialog props { image, layout, size }
+	 * Additional picker dialog props { image, layout, limit, size }
 	 * @since 6.0.0
 	 */
 	#[Prop(export: false)]
@@ -196,6 +204,14 @@ abstract class ModelPickerField extends InputField
 			'cards', 'cardlets' => $this->layout,
 			default             => 'list'
 		};
+	}
+
+	/**
+	 * @since 6.0.2
+	 */
+	public function limit(): int|null
+	{
+		return $this->limit;
 	}
 
 	public function link(): bool

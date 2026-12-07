@@ -22,6 +22,7 @@
 				<k-collection
 					v-bind="collection"
 					v-on="!disabled ? { empty: open } : {}"
+					@paginate="onPaginate"
 					@sort="onSort"
 					@sort-change="$emit('change', $event)"
 				>
@@ -55,6 +56,11 @@ export default {
 	props: {
 		empty: String,
 		info: String,
+		/**
+		 * Number of selected items per page, all on one page if not set
+		 * @since 6.0.2
+		 */
+		limit: Number,
 		link: Boolean,
 		max: Number,
 		min: Number,
@@ -74,6 +80,7 @@ export default {
 	emits: ["change", "input"],
 	data() {
 		return {
+			page: 1,
 			selected: []
 		};
 	},
@@ -96,6 +103,7 @@ export default {
 				items: this.selected,
 				layout: this.layout,
 				link: this.link,
+				pagination: this.pagination,
 				size: this.size,
 				sortable: !this.disabled && this.selected.length > 1,
 				theme: this.disabled ? "disabled" : null
@@ -105,6 +113,17 @@ export default {
 			return false;
 		},
 		/**
+		 * IDs of the selected models on the current page
+		 */
+		ids() {
+			if (this.pagination === false) {
+				return this.value;
+			}
+
+			const { limit, offset } = this.pagination;
+			return this.value.slice(offset, offset + limit);
+		},
+		/**
 		 * Type of the picked models (`file`, `page` or `user`),
 		 * used to remove deleted models from the value
 		 */
@@ -112,11 +131,27 @@ export default {
 			return null;
 		},
 		more() {
-			return !this.max || this.max > this.selected.length;
+			return !this.max || this.max > this.value.length;
+		},
+		pagination() {
+			if (!this.limit) {
+				return false;
+			}
+
+			// stay on the last page when items are removed from it
+			const pages = Math.max(1, Math.ceil(this.value.length / this.limit));
+			const page = Math.min(this.page, pages);
+
+			return {
+				limit: this.limit,
+				offset: (page - 1) * this.limit,
+				page,
+				total: this.value.length
+			};
 		}
 	},
 	watch: {
-		value: {
+		ids: {
 			handler: "fetch",
 			immediate: true
 		},
@@ -142,7 +177,7 @@ export default {
 
 			// Loop through IDs to find out
 			// which new items we need to fetch data for
-			for (const id of this.value) {
+			for (const id of this.ids) {
 				const item = this.selected.find((item) => this.isItem(item, id));
 
 				if (item) {
@@ -210,11 +245,15 @@ export default {
 				this.removeById(...ids);
 			}
 		},
+		onPaginate(pagination) {
+			this.page = pagination.page;
+		},
 		onSort(items) {
-			this.$emit(
-				"input",
-				items.map((file) => file.uuid ?? file.id)
-			);
+			const ids = items.map((file) => file.uuid ?? file.id);
+			const offset = this.pagination.offset ?? 0;
+
+			// only the items of the current page can be sorted
+			this.$emit("input", this.value.toSpliced(offset, ids.length, ...ids));
 		},
 		open() {
 			if (this.disabled) {
@@ -241,7 +280,8 @@ export default {
 			});
 		},
 		remove(index) {
-			this.$emit("input", this.value.toSpliced(index, 1));
+			const offset = this.pagination.offset ?? 0;
+			this.$emit("input", this.value.toSpliced(offset + index, 1));
 		},
 		removeById(...ids) {
 			const value = this.value.filter((item) => ids.includes(item) === false);

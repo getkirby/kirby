@@ -388,6 +388,7 @@ class FilePickerDialogControllerTest extends TestCase
 		$this->assertSame('list', $props['layout']);
 		$this->assertNull($props['max']);
 		$this->assertTrue($props['multiple']);
+		$this->assertSame(20, $props['pagination']['limit']);
 		$this->assertNull($props['size']);
 		$this->assertSame([], $props['value']);
 	}

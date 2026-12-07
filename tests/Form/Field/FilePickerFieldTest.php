@@ -488,6 +488,7 @@ class FilePickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Filepicker',
 			'layout'      => 'list',
+			'limit'       => null,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,

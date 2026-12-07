@@ -152,6 +152,21 @@ describe("k-filepicker-field", () => {
 			expect($panel.content.update).toHaveBeenCalledOnce();
 		});
 
+		it("keeps the files of other pages", async () => {
+			api.get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
+			const wrapper = mount({
+				limit: 1,
+				multiple: true,
+				uploads: {},
+				value: ["file://a", "file://b"]
+			});
+			await flushPromises();
+			await wrapper.vm.uploadOptions.on.done([{ id: "c", uuid: "file://c" }]);
+			expect(wrapper.emitted("input")).toStrictEqual([
+				[["file://a", "file://b", "file://c"]]
+			]);
+		});
+
 		it("replaces the selection for a single file", async () => {
 			api.get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
 			const wrapper = mount({

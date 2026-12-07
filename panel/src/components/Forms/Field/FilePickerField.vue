@@ -55,19 +55,20 @@ export default {
 				url: this.$panel.urls.api + "/" + this.endpoints.field + "/upload",
 				on: {
 					done: async (files) => {
-						if (this.multiple === false) {
-							this.selected = [];
-						}
+						// the selection only holds the items of the current page
+						const value = this.multiple === false ? [] : [...this.value];
 
 						for (const file of files) {
-							if (this.selected.findIndex((f) => this.isItem(f, file)) === -1) {
+							if (value.some((id) => this.isItem(file, id)) === false) {
+								value.push(file.uuid ?? file.id);
+
+								// recycled by `fetch()` instead of loading it again
 								this.selected.push(file);
 							}
 						}
 
 						// send the input event
 						// the content object gets updated
-						const value = this.selected.map((file) => file.uuid ?? file.id);
 						this.$emit("input", value);
 
 						// the `$panel.content.update()` event sends

@@ -28,7 +28,7 @@ class UserPickerDialogController extends ModelPickerDialogController
 		array|string|false|null $image = [],
 		string|null $info = null,
 		string $layout = 'list',
-		public int|null $limit = null,
+		public int $limit = 20,
 		int|null $max = null,
 		bool $multiple = true,
 		public string|null $query = null,

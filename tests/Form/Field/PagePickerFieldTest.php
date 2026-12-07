@@ -370,6 +370,7 @@ class PagePickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Pagepicker',
 			'layout'      => 'list',
+			'limit'       => null,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,

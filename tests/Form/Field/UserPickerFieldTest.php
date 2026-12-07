@@ -264,6 +264,7 @@ class UserPickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Userpicker',
 			'layout'      => 'list',
+			'limit'       => null,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,
