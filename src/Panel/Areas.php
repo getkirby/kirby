@@ -77,7 +77,7 @@ class Areas extends Collection
 		// Disable the language area for single-language installations
 		// This does not check for installed languages. Otherwise you'd
 		// not be able to add the first language through the view
-		if ($kirby->option('languages') !== true) {
+		if ($kirby->option('languages', false) === false) {
 			unset($areas['languages']);
 		}
 

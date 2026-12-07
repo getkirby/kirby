@@ -3,6 +3,7 @@
 namespace Kirby\Panel;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Areas::class)]
 class AreasTest extends TestCase
@@ -141,5 +142,39 @@ class AreasTest extends TestCase
 
 		$this->assertTrue($areas->has('todos'));
 		$this->assertCount(8, $areas);
+	}
+
+	public static function languagesOptionProvider(): array
+	{
+		return [
+			'true'  => [true, true],
+			'array' => [['detect' => true], true],
+			'false' => [false, false],
+			'null'  => [null, false],
+		];
+	}
+
+	#[DataProvider('languagesOptionProvider')]
+	public function testForWithLanguagesOption(
+		mixed $option,
+		bool $expected
+	): void {
+		$this->app = $this->app->clone([
+			'options' => [
+				'languages' => $option
+			],
+			'users' => [
+				[
+					'email' => 'test@getkirby.com',
+					'role'  => 'admin'
+				]
+			]
+		]);
+
+		$this->app->impersonate('test@getkirby.com');
+
+		$areas = Areas::for($this->app);
+
+		$this->assertSame($expected, $areas->has('languages'));
 	}
 }
