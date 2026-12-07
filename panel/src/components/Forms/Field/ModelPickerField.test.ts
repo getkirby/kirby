@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { reactive } from "vue";
+import type Api from "@/api";
+import files from "@/api/files";
 import ModelPickerField from "./ModelPickerField.vue";
 
 // renders the options slot of each item like the real collection
@@ -13,7 +15,7 @@ const Collection = {
 
 function panel() {
 	return reactive({
-		api: { get: vi.fn() },
+		api: { files: files({} as Api), get: vi.fn() },
 		language: { code: "en" }
 	});
 }

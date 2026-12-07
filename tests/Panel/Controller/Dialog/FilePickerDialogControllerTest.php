@@ -410,6 +410,47 @@ class FilePickerDialogControllerTest extends TestCase
 		$this->assertSame(['test.jpg'], $props['value']);
 	}
 
+	public function testPropsWithValueShortcut(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'value' => '@a,file://b,test.jpg',
+				],
+			],
+		]);
+
+		$controller = new FilePickerDialogController(
+			model: $this->app->site()
+		);
+
+		$props = $controller->props();
+		$this->assertSame(['file://a', 'file://b', 'test.jpg'], $props['value']);
+	}
+
+	public function testPropsWithValueShortcutWithoutUuids(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				]
+			],
+			'request' => [
+				'query' => [
+					'value' => '@test.jpg',
+				],
+			],
+		]);
+
+		$controller = new FilePickerDialogController(
+			model: $this->app->site()
+		);
+
+		$props = $controller->props();
+		$this->assertSame(['@test.jpg'], $props['value']);
+	}
+
 	public function testQuery(): void
 	{
 		$controller = new FilePickerDialogController(

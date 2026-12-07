@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type Api from "@/api";
+import files from "@/api/files";
 import items from "./items";
 
 function mockPanel(responder: (query: Record<string, unknown>) => unknown) {
@@ -8,6 +10,7 @@ function mockPanel(responder: (query: Record<string, unknown>) => unknown) {
 	);
 
 	window.panel = {
+		api: { files: files({} as Api) },
 		get,
 		error: vi.fn(),
 		language: { code: null }
@@ -38,6 +41,15 @@ describe("$helper.items()", () => {
 		expect(get).toHaveBeenCalledTimes(1);
 		expect(get.mock.calls[0][1].query.items).toBe("a,b,c");
 		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }, { id: "c" }]);
+	});
+
+	it("should send file UUIDs in their short form", async () => {
+		const get = mockPanel(() => ({ items: [{ id: "a" }, { id: "b" }] }));
+
+		const results = await items("items/files", ["file://a", "page://b"]);
+
+		expect(get.mock.calls[0][1].query.items).toBe("@a,page://b");
+		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }]);
 	});
 
 	it("should keep calls with different options apart", async () => {
@@ -231,6 +243,7 @@ describe("$helper.items()", () => {
 		const get = vi.fn(async () => await promise);
 
 		window.panel = {
+			api: { files: files({} as Api) },
 			get,
 			language: { code: null }
 		} as unknown as typeof window.panel;
@@ -254,6 +267,7 @@ describe("$helper.items()", () => {
 		const get = vi.fn(async () => await promise);
 
 		window.panel = {
+			api: { files: files({} as Api) },
 			get,
 			language: { code: "en" }
 		} as unknown as typeof window.panel;
