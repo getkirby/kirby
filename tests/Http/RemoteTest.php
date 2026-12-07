@@ -82,6 +82,18 @@ class RemoteTest extends TestCase
 		);
 	}
 
+	public function testFetchInvalidCurlOption(): void
+	{
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(CURLE_BAD_FUNCTION_ARGUMENT);
+
+		Remote::get('file://' . __FILE__, [
+			'protocols' => CURLPROTO_FILE,
+			'test'      => false,
+			'timeout'   => -1
+		]);
+	}
+
 	public function testFetchLeavesNoReferenceCycle(): void
 	{
 		$request   = Remote::get('https://getkirby.com');
