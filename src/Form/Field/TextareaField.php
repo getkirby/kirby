@@ -4,7 +4,9 @@ namespace Kirby\Form\Field;
 
 use Kirby\Api\Api;
 use Kirby\Cms\File;
-use Kirby\Cms\ModelWithContent;
+use Kirby\Cms\Page;
+use Kirby\Cms\Site;
+use Kirby\Cms\User;
 use Kirby\Form\Interface\ProvidesAcceptedFileBlueprints;
 use Kirby\Form\Mixin;
 use Kirby\Panel\Controller\Dialog\FilePickerDialogController;
@@ -118,7 +120,7 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 	 */
 	public function uploadResponse(
 		File $file,
-		ModelWithContent $parent
+		Page|Site|User $parent
 	): array {
 		return [
 			'filename' => $file->filename(),
