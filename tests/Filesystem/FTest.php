@@ -1232,6 +1232,27 @@ class FTest extends TestCase
 		}
 	}
 
+	public function testWriteFallsBackWhenOwnerDiffers(): void
+	{
+		F::write($this->test, 'old content');
+
+		$inode = fileinode($this->test);
+
+		// another user owns the file, e.g. after a deployment
+		FileTest::$mocks['fileowner'] = fn ($file) => str_contains($file, '.kirby-') ? 1 : 2;
+
+		try {
+			$this->assertTrue(F::write($this->test, 'new content'));
+			$this->assertSame('new content', F::read($this->test));
+			$this->assertSame($inode, fileinode($this->test));
+
+			// the temporary file must not stay behind
+			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
+
 	public function testWriteFallsBackWhenRenameFails(): void
 	{
 		FileTest::$block = ['rename'];

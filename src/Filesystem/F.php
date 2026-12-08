@@ -1115,7 +1115,8 @@ class F
 	/**
 	 * Creates a new file. An existing file is replaced in one step via a
 	 * temporary file and `rename()`, so a parallel reader never sees it
-	 * empty or half-written; appending changes the file in place.
+	 * empty or half-written. Appending and files of another owner or group
+	 * change in place.
 	 *
 	 * @param $file The path for the new file
 	 * @param $content Either a string, an object or an array. Arrays and objects will be serialized.
@@ -1163,8 +1164,18 @@ class F
 		}
 
 		try {
-			// `tempnam()` silently falls back to the system temp directory
-			if (dirname($tmp) !== realpath($directory)) {
+			// `tempnam()` silently falls back to the system temp directory;
+			// a replacement would also lose the owner and group of the file
+			if (
+				dirname($tmp) !== realpath($directory) ||
+				(
+					is_file($file) === true &&
+					(
+						fileowner($tmp) !== fileowner($file) ||
+						filegroup($tmp) !== filegroup($file)
+					)
+				)
+			) {
 				return static::put($file, $content);
 			}
 

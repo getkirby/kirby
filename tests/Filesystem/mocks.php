@@ -30,6 +30,11 @@ function file_put_contents($file, $content, ...$args)
 	return blockMethod('file_put_contents', [$file, $content, ...$args]);
 }
 
+function fileowner($file)
+{
+	return blockMethod('fileowner', [$file]);
+}
+
 function rename($old, $new)
 {
 	return blockMethod('rename', [$old, $new]);
