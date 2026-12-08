@@ -452,6 +452,11 @@ export default {
 					input: (value) => {
 						const index = this.findIndex(item);
 
+						// the row is gone, e.g. because the rows got replaced
+						if (index === -1) {
+							return;
+						}
+
 						// update the prev/next navigation
 						// in case the updated input changed its sorting position
 						this.$panel.drawer.props.next = index < this.items.length - 1;
@@ -615,10 +620,22 @@ export default {
 				return [];
 			}
 
+			const ids = new Set();
+
 			value = value.map((row) => {
+				let id = row._id;
+
+				// generate a new id for rows without one
+				// or with one that is already used by another row
+				if ((id ?? "") === "" || ids.has(id) === true) {
+					id = this.$helper.uuid();
+				}
+
+				ids.add(id);
+
 				return {
 					...row,
-					_id: row._id ?? this.$helper.uuid()
+					_id: id
 				};
 			});
 
