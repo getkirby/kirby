@@ -627,6 +627,8 @@ class VTest extends TestCase
 			['mailto:test@getkirby.com?cc=', false],
 			['mailto:test@getkirby.com?bcc=a@getkirby.com,%20b@getkirby.com', false],
 			['mailto:test@getkirby.com#top', false],
+			['mailto://evil.com/test@getkirby.com', false],
+			['mailto://user:pass@evil.com:25/test@getkirby.com', false],
 			['mailto:', false],
 			['mailto:?subject=Hi', false],
 			['mailto:test', false],
