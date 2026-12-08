@@ -172,6 +172,8 @@ readonly class Upload
 				continue;
 			}
 
+			$source = null;
+
 			try {
 				if ($upload['error'] !== 0) {
 					static::error($upload['error']);
@@ -211,9 +213,10 @@ readonly class Upload
 				};
 			} catch (Exception $e) {
 				$errors[$upload['name']] = $e->getMessage();
-
-				// clean up file from system tmp directory
-				F::unlink($upload['tmp_name']);
+			} finally {
+				// PHP doesn't clean up moved uploads: remove
+				// the file unless the callback moved it away
+				F::unlink($source ?? $upload['tmp_name']);
 			}
 
 			if ($this->single === true) {
@@ -292,6 +295,9 @@ readonly class Upload
 			fopen($source, 'r'),
 			fopen($tmpRoot, 'a')
 		);
+
+		// PHP doesn't clean up moved uploads
+		F::unlink($source);
 
 		// clear file stat cache so the following call to `F::size`
 		// really returns the updated file size
