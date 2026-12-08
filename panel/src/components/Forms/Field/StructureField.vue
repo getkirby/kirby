@@ -420,7 +420,7 @@ export default {
 		 * in the structure form with field `field` focused
 		 * @public
 		 * @param {object} item
-		 * @param {string} field
+		 * @param {string} [field]
 		 */
 		open(item, field, replace = false) {
 			const index = this.findIndex(item);
