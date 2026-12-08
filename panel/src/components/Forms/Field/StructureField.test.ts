@@ -94,6 +94,33 @@ describe("k-structure-field", () => {
 			expect(wrapper.vm.items).toStrictEqual([{ _id: "uuid", title: "A" }]);
 		});
 
+		it("replaces duplicate ids", () => {
+			const wrapper = mount({
+				value: [
+					{ _id: "a", title: "A" },
+					{ _id: "a", title: "B" },
+					{ _id: "", title: "C" }
+				]
+			});
+
+			expect(rows(wrapper)).toStrictEqual([
+				{ _id: "a", title: "A" },
+				{ _id: "uuid", title: "B" },
+				{ _id: "uuid", title: "C" }
+			]);
+		});
+
+		it("keeps the key order of the rows", () => {
+			const wrapper = mount({
+				value: [{ title: "A", _id: "a" }, { title: "B" }]
+			});
+
+			expect(rows(wrapper).map((row) => Object.keys(row))).toStrictEqual([
+				["title", "_id"],
+				["title", "_id"]
+			]);
+		});
+
 		it("syncs rows that are updated in place", async () => {
 			// a new row gets added in the block drawer and its items
 			// are passed on as value to the field in the block preview
@@ -248,6 +275,22 @@ describe("k-structure-field", () => {
 				]
 			]);
 			expect($panel.drawer.open).toHaveBeenCalledOnce();
+		});
+	});
+
+	describe("open()", () => {
+		it("ignores drawer input for a row that is gone", async () => {
+			const $panel = panel();
+			const wrapper = mount({ value: [{ _id: "a", title: "A" }] }, {}, $panel);
+
+			wrapper.vm.open(rows(wrapper)[0]);
+			const { on } = $panel.drawer.open.mock.calls[0][0];
+
+			await wrapper.setProps({ value: [{ _id: "b", title: "B" }] });
+			on.input({ _id: "a", title: "Edited" });
+
+			expect(rows(wrapper)).toStrictEqual([{ _id: "b", title: "B" }]);
+			expect(wrapper.emitted("input")).toBeUndefined();
 		});
 	});
 
