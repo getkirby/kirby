@@ -14,6 +14,55 @@ class UserRolesTest extends ModelTestCase
 		return $this->app->user($email)->roles()->values(fn ($role) => $role->id());
 	}
 
+	public function testAssignableRolesBy(): void
+	{
+		$uuid = uuid();
+
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				[
+					'name'        => 'editor-' . $uuid,
+					'permissions' => [
+						'user'  => ['changeRole' => true],
+						'users' => ['changeRole' => false]
+					]
+				],
+				['name' => 'guest-' . $uuid]
+			],
+			'users' => [
+				[
+					'email' => 'admin@getkirby.com',
+					'role'  => 'admin'
+				],
+				[
+					'email' => 'editor@getkirby.com',
+					'role'  => 'editor-' . $uuid
+				],
+				[
+					'email' => 'guest@getkirby.com',
+					'role'  => 'guest-' . $uuid
+				]
+			]
+		]);
+
+		$admin  = $this->app->user('admin@getkirby.com');
+		$editor = $this->app->user('editor@getkirby.com');
+		$guest  = $this->app->user('guest@getkirby.com');
+
+		$ids = fn (Roles $roles): array => $roles->values(fn ($role) => $role->id());
+
+		// the given editor is checked, not the admin who is logged in
+		$this->app->impersonate('admin@getkirby.com');
+		$this->assertSame(['editor-' . $uuid, 'guest-' . $uuid], $ids($editor->assignableRolesBy($editor)));
+		$this->assertSame(['guest-' . $uuid], $ids($guest->assignableRolesBy($editor)));
+
+		// the given admin is checked, not the editor who is logged in
+		$this->app->impersonate('editor@getkirby.com');
+		$this->assertSame(['guest-' . $uuid], $ids($guest->roles()));
+		$this->assertSame(['admin', 'editor-' . $uuid, 'guest-' . $uuid], $ids($guest->assignableRolesBy($admin)));
+	}
+
 	public function testRoles(): void
 	{
 		$uuid = uuid();

@@ -124,11 +124,11 @@ class UserValidators extends ModelValidators
 
 	/**
 	 * Validates that the role can be assigned to the user
-	 * by the currently authenticated user
+	 * by the user of the validators
 	 */
 	public function validateAssignableRole(string $role): void
 	{
-		if ($this->model->roles()->find($role) instanceof Role === false) {
+		if ($this->model->assignableRolesBy($this->user)->find($role) instanceof Role === false) {
 			$this->error(
 				key: 'user.role.invalid'
 			);
@@ -177,7 +177,7 @@ class UserValidators extends ModelValidators
 
 	/**
 	 * Validates that the role can be given to a new user
-	 * by the currently authenticated user. The very first
+	 * by the user of the validators. The very first
 	 * user of an installation must always be an admin.
 	 */
 	public function validateCreatableRole(string $role): void
@@ -194,7 +194,7 @@ class UserValidators extends ModelValidators
 
 		if (
 			in_array($role, ['', 'default', 'nobody'], true) === false &&
-			$this->model->kirby()->roles()->canBeCreated()->find($role) instanceof Role === false
+			$this->model->kirby()->roles()->canBeCreatedBy($this->user)->find($role) instanceof Role === false
 		) {
 			$this->error(
 				key: 'user.role.invalid'
@@ -293,7 +293,7 @@ class UserValidators extends ModelValidators
 
 	/**
 	 * Validates that the role exists at all. This does not
-	 * check if the currently authenticated user is allowed to
+	 * check if the user of the validators is allowed to
 	 * give it to someone. Use `::validateAssignableRole()` for that.
 	 */
 	public function validateRole(string $role): void

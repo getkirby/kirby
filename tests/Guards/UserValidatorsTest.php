@@ -57,6 +57,45 @@ class UserValidatorsTest extends ModelTestCase
 		$this->assertNull($validators->validateAssignableRole('editor'));
 	}
 
+	public function testAssignableRoleBy(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor', 'permissions' => ['users' => false]],
+				['name' => 'manager']
+			]
+		]);
+
+		$admin  = $this->app->user('admin@getkirby.com');
+		$editor = $this->app->user('editor@getkirby.com');
+
+		// the editor who is logged in may not assign the role,
+		// but the admin of the validators may
+		$this->app->impersonate('editor@getkirby.com');
+
+		$validators = new UserValidators(
+			model: $editor,
+			user: $admin
+		);
+
+		$this->assertNull($validators->validateAssignableRole('manager'));
+
+		// the admin who is logged in may assign the role,
+		// but the editor of the validators may not
+		$this->app->impersonate('admin@getkirby.com');
+
+		$validators = new UserValidators(
+			model: $editor,
+			user: $editor
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode('error.user.role.invalid');
+
+		$validators->validateAssignableRole('manager');
+	}
+
 	public function testAssignableRoleWithInvalidRole(): void
 	{
 		$validators = $this->validators();
@@ -150,6 +189,46 @@ class UserValidatorsTest extends ModelTestCase
 		$validators = $this->validators();
 
 		$this->assertNull($validators->validateCreatableRole('editor'));
+	}
+
+	public function testCreatableRoleBy(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor', 'permissions' => ['users' => false]],
+				['name' => 'manager']
+			]
+		]);
+
+		$admin  = $this->app->user('admin@getkirby.com');
+		$editor = $this->app->user('editor@getkirby.com');
+		$model  = new User(['email' => 'new@getkirby.com']);
+
+		// the editor who is logged in may not create the role,
+		// but the admin of the validators may
+		$this->app->impersonate('editor@getkirby.com');
+
+		$validators = new UserValidators(
+			model: $model,
+			user: $admin
+		);
+
+		$this->assertNull($validators->validateCreatableRole('manager'));
+
+		// the admin who is logged in may create the role,
+		// but the editor of the validators may not
+		$this->app->impersonate('admin@getkirby.com');
+
+		$validators = new UserValidators(
+			model: $model,
+			user: $editor
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode('error.user.role.invalid');
+
+		$validators->validateCreatableRole('manager');
 	}
 
 	public function testCreatableRoleForFirstUser(): void

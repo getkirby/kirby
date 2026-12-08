@@ -38,6 +38,9 @@ class RolesTest extends TestCase
 		$this->assertInstanceOf(Roles::class, $roles);
 		$this->assertCount(2, $roles);
 
+		// no authenticated user
+		$this->assertCount(0, $roles->canBeChanged());
+
 		$app->impersonate('editor@getkirby.com');
 		$canBeChanged = $roles->canBeChanged();
 		$this->assertCount(1, $canBeChanged);
@@ -116,6 +119,9 @@ class RolesTest extends TestCase
 		$this->assertInstanceOf(Roles::class, $roles);
 		$this->assertCount(2, $roles);
 
+		// no authenticated user
+		$this->assertCount(0, $roles->canBeCreated());
+
 		$app->impersonate('editor@getkirby.com');
 		$canBeCreated = $roles->canBeCreated();
 		$this->assertCount(1, $canBeCreated);
@@ -123,6 +129,39 @@ class RolesTest extends TestCase
 		$app->impersonate('admin@getkirby.com');
 		$canBeCreated = $roles->canBeCreated();
 		$this->assertCount(2, $canBeCreated);
+	}
+
+	public function testCanBeCreatedBy(): void
+	{
+		$app = new App([
+			'roots' => ['index' => '/dev/null'],
+			'users' => [
+				[
+					'email' => 'admin@getkirby.com',
+					'role'  => 'admin'
+				],
+				[
+					'email' => 'editor@getkirby.com',
+					'role'  => 'editor'
+				]
+			],
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor'],
+			]
+		]);
+
+		$roles = $app->roles();
+
+		// the given editor is checked, not the admin who is logged in
+		$app->impersonate('admin@getkirby.com');
+		$canBeCreated = $roles->canBeCreatedBy($app->user('editor@getkirby.com'));
+		$this->assertSame(['editor'], $canBeCreated->keys());
+
+		// the given admin is checked, not the editor who is logged in
+		$app->impersonate('editor@getkirby.com');
+		$canBeCreated = $roles->canBeCreatedBy($app->user('admin@getkirby.com'));
+		$this->assertSame(['admin', 'editor'], $canBeCreated->keys());
 	}
 
 	public function testCanBeCreatedWithInaccessibleRole(): void
