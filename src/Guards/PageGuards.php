@@ -169,11 +169,11 @@ class PageGuards extends ModelGuards
 		// files and subpages get deleted with the page, so check them
 		// upfront instead of failing halfway through the deletion
 		foreach ($this->model->files() as $file) {
-			$this->guards($file)->ensureExecutable('delete');
+			$file->guards()->withUser($this->user)->ensureExecutable('delete');
 		}
 
 		foreach ($this->model->childrenAndDrafts() as $child) {
-			$this->guards($child)->ensureExecutable('delete', true);
+			$child->guards()->withUser($this->user)->ensureExecutable('delete', true);
 		}
 	}
 

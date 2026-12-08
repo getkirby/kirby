@@ -165,26 +165,6 @@ abstract class ModelGuards
 	}
 
 	/**
-	 * Returns the guards of another model, e.g. a child page,
-	 * bound to the same user as these guards. For another user,
-	 * the model's guards class is rebuilt with `model` and `user`.
-	 * @since 6.1.0
-	 */
-	protected function guards(Model $model): ModelGuards
-	{
-		$guards = $model->guards();
-
-		if ($guards->user() === $this->user) {
-			return $guards;
-		}
-
-		return new ($guards::class)(
-			model: $model,
-			user: $this->user
-		);
-	}
-
-	/**
 	 * Non-throwing counterpart of `::ensureAvailable()`
 	 *
 	 * @param $default Used if the action has no permission rule
@@ -239,5 +219,22 @@ abstract class ModelGuards
 	public function validators(): ModelValidators
 	{
 		return $this->validators;
+	}
+
+	/**
+	 * Returns a copy of the guards that is bound to the given
+	 * user instead.
+	 * @since 6.1.0
+	 */
+	public function withUser(User $user): static
+	{
+		if ($user === $this->user) {
+			return $this;
+		}
+
+		return new static(
+			model: $this->model,
+			user: $user
+		);
 	}
 }
