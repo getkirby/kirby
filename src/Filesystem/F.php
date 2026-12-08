@@ -1116,7 +1116,8 @@ class F
 	 * Creates a new file. An existing file is replaced in one step via a
 	 * temporary file and `rename()`, so a parallel reader never sees it
 	 * empty or half-written. Appending and files of another owner or group
-	 * change in place.
+	 * change in place. The replacement doesn't wait for `F::update()` locks:
+	 * change such files only with `F::update()`.
 	 *
 	 * @param $file The path for the new file
 	 * @param $content Either a string, an object or an array. Arrays and objects will be serialized.
