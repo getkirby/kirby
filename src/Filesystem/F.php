@@ -1163,6 +1163,11 @@ class F
 		}
 
 		try {
+			// `tempnam()` silently falls back to the system temp directory
+			if (dirname($tmp) !== realpath($directory)) {
+				return static::put($file, $content);
+			}
+
 			if (file_put_contents($tmp, $content) === false) {
 				return false;
 			}

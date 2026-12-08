@@ -1261,6 +1261,32 @@ class FTest extends TestCase
 		}
 	}
 
+	public function testWriteFallsBackWhenTemporaryFileIsElsewhere(): void
+	{
+		F::write($this->test, 'old content');
+
+		$inode = fileinode($this->test);
+		$other = static::TMP . '-elsewhere';
+
+		Dir::make($other);
+
+		// `tempnam()` creates the file in the system temp directory
+		// when it cannot create it in the given directory
+		FileTest::$mocks['tempnam'] = fn ($directory, $prefix) => \tempnam($other, $prefix);
+
+		try {
+			$this->assertTrue(F::write($this->test, 'new content'));
+			$this->assertSame('new content', F::read($this->test));
+			$this->assertSame($inode, fileinode($this->test));
+
+			// the temporary file must not stay behind
+			$this->assertSame([], array_values(array_diff(scandir($other), ['.', '..'])));
+		} finally {
+			FileTest::$mocks = [];
+			Dir::remove($other);
+		}
+	}
+
 	public function testWriteKeepsFileMode(): void
 	{
 		F::write($this->test, 'old content');
