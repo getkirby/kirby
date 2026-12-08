@@ -219,12 +219,13 @@ export default {
 		},
 		/**
 		 * Returns the time of a boundary, but only for its own day:
-		 * the date input already keeps the date within the boundaries
+		 * the date input already keeps the date within the boundaries,
+		 * and a date without a time includes all of its day
 		 * @param {string|undefined} boundary ISO string
 		 * @returns {string|undefined}
 		 */
 		timeBoundary(boundary) {
-			const dt = this.$library.dayjs.iso(boundary);
+			const dt = this.$library.dayjs.iso(boundary, "datetime");
 
 			if (dt === null || dt.toISO("date") !== this.iso.date) {
 				return undefined;

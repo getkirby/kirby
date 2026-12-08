@@ -38,7 +38,8 @@ class DateField extends DateTimeField
 	protected string|null $icon = 'calendar';
 
 	/**
-	 * Latest date, which can be selected/saved (Y-m-d)
+	 * Latest date, which can be selected/saved (Y-m-d).
+	 * A date without a time includes all of its day.
 	 */
 	#[Prop]
 	protected string|null $max = null;
@@ -106,6 +107,14 @@ class DateField extends DateTimeField
 
 	public function max(): string|null
 	{
+		// a date without a time includes all of its day
+		if (
+			$this->time() !== false &&
+			Date::optional($this->max)?->format('Y-m-d') === $this->max
+		) {
+			return $this->max . ' 23:59:59';
+		}
+
 		return $this->boundary($this->max);
 	}
 
