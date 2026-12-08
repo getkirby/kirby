@@ -35,6 +35,8 @@ class Roles extends Collection
 	 * which roles are available for a specific user,
 	 * use `$user->assignableRoles()` without additional filters.
 	 *
+	 * @deprecated 6.1.0 Use `$user->assignableRoles()` to get the roles that can be assigned to a specific user
+	 *
 	 * @return $this|static
 	 */
 	public function canBeChanged(): static
