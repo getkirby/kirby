@@ -19,7 +19,7 @@
 						data-mobile="true"
 						class="k-table-index-column"
 					>
-						#
+						<template v-if="index !== false">#</template>
 					</th>
 
 					<th
@@ -104,7 +104,11 @@
 									class="k-table-index"
 									type="loader"
 								/>
-								<div v-else class="k-table-index" v-text="index + rowIndex" />
+								<div
+									v-else-if="index !== false"
+									class="k-table-index"
+									v-text="index + rowIndex"
+								/>
 							</slot>
 
 							<k-sort-handle
@@ -349,6 +353,10 @@ export default {
 		indexWidth() {
 			if (this.hasIndexColumn === false) {
 				return null;
+			}
+
+			if (this.index === false) {
+				return "1ch";
 			}
 
 			const length = Math.max(this.values?.length ?? 0, 1);
@@ -643,7 +651,11 @@ export default {
 .k-table
 	tr[data-sortable="true"]:is(:hover, :has(.k-sort-handle:focus-visible))
 	.k-table-index-column
-	.k-sort-handle {
+	.k-sort-handle,
+.k-table
+	tr[data-sortable="true"]
+	.k-table-index-column
+	.k-sort-handle:only-child {
 	opacity: 1;
 }
 

@@ -52,13 +52,22 @@ trait Upload
 			return [];
 		}
 
-		$model = $this->model();
-
-		if ($parent::class !== $model::class || $parent->is($model) === false) {
+		if ($this->isOwnModel($parent) === false) {
 			return [];
 		}
 
 		return [$uploads['blueprint'] ?? 'default'];
+	}
+
+	/**
+	 * Checks if the given model is the field's own model
+	 * (`File::is()` and `User::is()` only accept their own type)
+	 * @since 6.0.2
+	 */
+	protected function isOwnModel(File|Page|Site|User $model): bool
+	{
+		$own = $this->model();
+		return $model::class === $own::class && $model->is($own) === true;
 	}
 
 	/**

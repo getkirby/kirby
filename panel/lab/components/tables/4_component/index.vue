@@ -36,6 +36,23 @@
 				:sortable="true"
 			></k-table>
 		</k-lab-example>
+		<k-lab-example label="Index: false">
+			<k-table
+				:columns="columns"
+				:index="false"
+				:options="options"
+				:rows="rows"
+			></k-table>
+		</k-lab-example>
+		<k-lab-example label="Index: false (but sortable: true)">
+			<k-table
+				:columns="columns"
+				:index="false"
+				:options="options"
+				:rows="rows"
+				:sortable="true"
+			></k-table>
+		</k-lab-example>
 		<k-lab-example label="Theme: skeleton">
 			<k-table :columns="columns" :rows="skeleton"></k-table>
 		</k-lab-example>

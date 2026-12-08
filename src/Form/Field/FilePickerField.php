@@ -123,7 +123,8 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 		// if the file belongs to the current model
 		if (
 			$store === 'id' &&
-			$model?->parent()->is($this->model()) === true
+			$model instanceof File &&
+			$this->isOwnModel($model->parent()) === true
 		) {
 			return 'filename';
 		}
@@ -138,7 +139,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 	{
 		return (new FileItem(
 			file:               $model,
-			dragTextIsAbsolute: $model->parent()->is($this->model()) === false,
+			dragTextIsAbsolute: $this->isOwnModel($model->parent()) === false,
 			image:              $this->image(),
 			info:               $this->info(),
 			layout:             $this->layout(),

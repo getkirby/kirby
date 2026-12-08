@@ -354,6 +354,23 @@ describe("k-table", () => {
 		it("keeps the index column for the handles", () => {
 			const wrapper = mount({ index: false, sortable: true });
 			expect(wrapper.find("table").attributes("data-indexed")).toBe("true");
+			expect(wrapper.find("thead .k-table-index-column").text()).toBe("");
+			expect(wrapper.findAll("k-sort-handle")).toHaveLength(2);
+			expect(wrapper.find(".k-table-index").exists()).toBe(false);
+
+			// the handle is alone in its cell and therefore always visible
+			const cell = wrapper.find("tbody td.k-table-index-column");
+			expect(cell.element.children).toHaveLength(1);
+		});
+
+		it("keeps the handle column narrow for many rows", () => {
+			const wrapper = mount({
+				index: false,
+				rows: Array.from({ length: 11 }, (_, id) => ({ id })),
+				sortable: true
+			});
+			const style = (wrapper.find("table").element as HTMLElement).style;
+			expect(style.getPropertyValue("--table-index-width")).toBe("1ch");
 		});
 
 		it("keeps rows that are not sortable in place", () => {
