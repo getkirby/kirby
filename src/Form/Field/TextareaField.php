@@ -117,6 +117,7 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 	/**
 	 * Returns the data for an uploaded file
 	 * to be inserted into the textarea
+	 * @since 6.0.2
 	 */
 	public function uploadResponse(
 		File $file,
