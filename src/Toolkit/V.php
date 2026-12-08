@@ -386,6 +386,7 @@ class V
 
 		if (
 			($uri['scheme'] ?? null) !== 'mailto' ||
+			isset($uri['host']) === true ||
 			isset($uri['fragment']) === true ||
 			static::email(rawurldecode($uri['path'] ?? '')) === false
 		) {
