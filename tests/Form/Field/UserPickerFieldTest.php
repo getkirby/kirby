@@ -175,6 +175,11 @@ class UserPickerFieldTest extends TestCase
 		$dialogs = $field->dialogs();
 		$dialog  = $dialogs['picker']();
 		$this->assertInstanceOf(UserPickerDialogController::class, $dialog);
+		$this->assertSame(20, $dialog->limit);
+
+		$field  = $this->field('userpicker', ['limit' => 5]);
+		$dialog = $field->dialogs()['picker']();
+		$this->assertSame(5, $dialog->limit);
 	}
 
 	public function testEmpty(): void
@@ -264,6 +269,7 @@ class UserPickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Userpicker',
 			'layout'      => 'list',
+			'limit'       => 20,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,

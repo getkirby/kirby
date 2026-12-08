@@ -264,6 +264,15 @@ class FilePickerFieldTest extends TestCase
 		$dialogs = $field->dialogs();
 		$dialog  = $dialogs['picker']();
 		$this->assertInstanceOf(FilePickerDialogController::class, $dialog);
+		$this->assertSame(20, $dialog->limit);
+
+		$field = $this->field('filepicker', [
+			'model' => $this->model(),
+			'limit' => 5
+		]);
+
+		$dialog = $field->dialogs()['picker']();
+		$this->assertSame(5, $dialog->limit);
 	}
 
 	public function testDialogsWithInvalidParent(): void
@@ -489,6 +498,7 @@ class FilePickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Filepicker',
 			'layout'      => 'list',
+			'limit'       => 20,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,

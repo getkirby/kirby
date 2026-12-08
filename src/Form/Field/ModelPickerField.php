@@ -26,6 +26,7 @@ abstract class ModelPickerField extends InputField
 {
 	use Mixin\ItemLayout;
 	use Mixin\ItemSize;
+	use Mixin\Limit;
 	use Mixin\Max;
 	use Mixin\Min;
 

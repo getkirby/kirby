@@ -65,6 +65,7 @@ class FilePickerField extends ModelPickerField implements ProvidesAcceptedFileBl
 				'hasSearch' => $this->search(),
 				'image'     => $this->image(),
 				'info'      => $this->info(),
+				'limit'     => $this->limit(),
 				'max'       => $this->max(),
 				'multiple'  => $this->multiple(),
 				'query'     => $this->pickerQuery(),

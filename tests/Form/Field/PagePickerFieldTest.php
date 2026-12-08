@@ -254,6 +254,15 @@ class PagePickerFieldTest extends TestCase
 		$dialogs = $field->dialogs();
 		$dialog  = $dialogs['picker']();
 		$this->assertInstanceOf(PagePickerDialogController::class, $dialog);
+		$this->assertSame(20, $dialog->limit);
+
+		$field = $this->field('pagepicker', [
+			'model' => $this->model(),
+			'limit' => 5
+		]);
+
+		$dialog = $field->dialogs()['picker']();
+		$this->assertSame(5, $dialog->limit);
 	}
 
 	public function testEmpty(): void
@@ -370,6 +379,7 @@ class PagePickerFieldTest extends TestCase
 			'info'        => null,
 			'label'       => 'Pagepicker',
 			'layout'      => 'list',
+			'limit'       => 20,
 			'link'        => true,
 			'max'         => null,
 			'min'         => null,
