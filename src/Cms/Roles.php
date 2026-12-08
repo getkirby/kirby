@@ -33,7 +33,7 @@ class Roles extends Collection
 	 *
 	 * Use with `$kirby->roles()`. For retrieving
 	 * which roles are available for a specific user,
-	 * use `$user->roles()` without additional filters.
+	 * use `$user->assignableRoles()` without additional filters.
 	 *
 	 * @return $this|static
 	 */

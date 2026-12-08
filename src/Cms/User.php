@@ -142,6 +142,16 @@ class User extends ModelWithContent
 	}
 
 	/**
+	 * Like `::assignableRolesBy()`, but returns the roles that the
+	 * authenticated user may assign to this user via a role change
+	 * @since 6.1.0
+	 */
+	public function assignableRoles(): Roles
+	{
+		return $this->assignableRolesBy(User::ensure());
+	}
+
+	/**
 	 * Returns the roles that the given user
 	 * may assign to this user via a role change.
 	 *
@@ -710,12 +720,14 @@ class User extends ModelWithContent
 	}
 
 	/**
-	 * Like `::assignableRolesBy()`, but returns the roles that the
-	 * authenticated user may assign to this user via a role change
+	 * Returns the roles that the authenticated user
+	 * may assign to this user via a role change
+	 *
+	 * @deprecated 6.1.0 Use `$user->assignableRoles()` instead
 	 */
 	public function roles(): Roles
 	{
-		return $this->assignableRolesBy(User::ensure());
+		return $this->assignableRoles();
 	}
 
 	/**

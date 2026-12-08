@@ -39,7 +39,7 @@ return [
 
 			return $role;
 		},
-		'roles'       => fn (User $user) => $user->roles(),
+		'roles'       => fn (User $user) => $user->assignableRoles(),
 		'username'    => fn (User $user) => $user->username(),
 		'uuid'        => fn (User $user) => $user->uuid()?->toString()
 	],

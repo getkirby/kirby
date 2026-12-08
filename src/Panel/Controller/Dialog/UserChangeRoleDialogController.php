@@ -22,7 +22,7 @@ class UserChangeRoleDialogController extends UserDialogController
 		return new FormDialog(
 			fields: [
 				'role' => Field::role(
-					roles: $this->user->roles(),
+					roles: $this->user->assignableRoles(),
 					props: [
 						'label'    => $this->i18n('user.changeRole.select'),
 						'required' => true,

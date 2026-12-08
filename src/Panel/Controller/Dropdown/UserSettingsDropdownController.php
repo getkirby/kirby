@@ -62,7 +62,7 @@ class UserSettingsDropdownController extends ModelSettingsDropdownController
 			'dialog'   => $url . '/changeRole',
 			'icon'     => 'bolt',
 			'text'     => $this->i18n('user.changeRole'),
-			'disabled' => $this->isDisabledOption('changeRole') || $this->model->roles()->count() < 2
+			'disabled' => $this->isDisabledOption('changeRole') || $this->model->assignableRoles()->count() < 2
 		];
 
 		$options[] = [

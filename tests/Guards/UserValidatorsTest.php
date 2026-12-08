@@ -123,7 +123,7 @@ class UserValidatorsTest extends ModelTestCase
 
 		$model = $this->app->user('editor@getkirby.com');
 
-		$this->assertCount(0, $model->roles());
+		$this->assertCount(0, $model->assignableRoles());
 
 		$validators = new UserValidators(
 			model: $model,
