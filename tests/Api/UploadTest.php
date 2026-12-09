@@ -79,6 +79,22 @@ class UploadTest extends TestCase
 		])->processChunk($source, $filename);
 	}
 
+	/**
+	 * Upload that moves the file like `move_uploaded_file()`,
+	 * so the source path changes (unlike in debug mode)
+	 */
+	protected function mover(array $api = []): Upload
+	{
+		return new readonly class (api: $this->api($api)) extends Upload {
+			public function source(string $source, string $filename): string
+			{
+				$target = dirname($source) . '/' . uniqid() . '.' . $filename;
+				rename($source, $target);
+				return $target;
+			}
+		};
+	}
+
 	public function testChunkId(): void
 	{
 		$this->assertSame('abcd', Upload::chunkId('abcd'));
@@ -264,6 +280,8 @@ class UploadTest extends TestCase
 		$this->assertNull($upload->processChunk($source, basename($source)));
 		$this->assertFileDoesNotExist($dir . '/test.md');
 		$this->assertFileExists($dir . '/abcd-test.md');
+		$this->assertSame('abcdef', F::read($dir . '/abcd-test.md'));
+		$this->assertFileDoesNotExist($source);
 	}
 
 	public function testProcessChunkIdRemoveUnallowedCharacters(): void
@@ -323,6 +341,7 @@ class UploadTest extends TestCase
 		$this->assertFileExists($file);
 		$this->assertFileDoesNotExist($dir . '/abcd-test.md');
 		$this->assertSame('abcdef', F::read($file));
+		$this->assertFileDoesNotExist($source);
 	}
 
 	public function testProcessError(): void
@@ -421,6 +440,67 @@ class UploadTest extends TestCase
 				'bar.txt' => ['filename' => 'bar.txt'],
 			]
 		], $data);
+	}
+
+	public function testProcessRemovesSourceOnError(): void
+	{
+		F::write($tmp = static::TMP . '/abc', 'test');
+
+		$upload = $this->mover([
+			'requestMethod' => 'POST',
+			'requestData' => [
+				'files' => [
+					[
+						'name'     => 'test.txt',
+						'tmp_name' => $tmp,
+						'size'     => 4,
+						'error'    => 0
+					]
+				]
+			]
+		]);
+
+		$data = $upload->process(function ($source) {
+			throw new Exception('Rejected');
+		});
+
+		$this->assertSame([
+			'status'  => 'error',
+			'message' => 'Rejected'
+		], $data);
+		$this->assertSame([], Dir::files(static::TMP));
+	}
+
+	public function testProcessRemovesUnusedSource(): void
+	{
+		F::write($tmp = static::TMP . '/abc', 'test');
+
+		$upload = $this->mover([
+			'requestMethod' => 'POST',
+			'requestData' => [
+				'files' => [
+					[
+						'name'     => 'test.txt',
+						'tmp_name' => $tmp,
+						'size'     => 4,
+						'error'    => 0
+					]
+				]
+			]
+		]);
+
+		// the callback copies the source instead of moving it
+		$data = $upload->process(function ($source, $filename) {
+			F::copy($source, static::TMP . '/copy/' . $filename);
+			return ['filename' => $filename];
+		});
+
+		$this->assertSame([
+			'status' => 'ok',
+			'data'   => ['filename' => 'test.txt']
+		], $data);
+		$this->assertSame([], Dir::files(static::TMP));
+		$this->assertSame('test', F::read(static::TMP . '/copy/test.txt'));
 	}
 
 	public function testProcessSingle(): void
@@ -535,6 +615,44 @@ class UploadTest extends TestCase
 		], $response);
 
 		$this->assertFileDoesNotExist($dir . '/abcd-test.md');
+	}
+
+	public function testProcessWithChunkRejected(): void
+	{
+		$upload = function (int $offset, string $content) {
+			F::write($tmp = static::TMP . '/chunk', $content);
+
+			return $this->mover([
+				'requestMethod' => 'POST',
+				'requestData' => [
+					'headers' => [
+						'Upload-Length' => 6,
+						'Upload-Offset' => $offset,
+						'Upload-Id'     => 'abcd'
+					],
+					'files' => [
+						[
+							'name'     => 'test.md',
+							'tmp_name' => $tmp,
+							'size'     => 3,
+							'error'    => 0
+						]
+					]
+				]
+			])->process(function () {
+				throw new Exception('Rejected');
+			});
+		};
+
+		$dir = static::TMP . '/site/cache/.uploads';
+
+		$this->assertSame(['status' => 'ok', 'data' => null], $upload(0, 'abc'));
+		$this->assertSame([], Dir::files(static::TMP));
+
+		// the callback rejects the completed file
+		$this->assertSame(['status' => 'error', 'message' => 'Rejected'], $upload(3, 'def'));
+		$this->assertSame([], Dir::files(static::TMP));
+		$this->assertSame([], Dir::files($dir));
 	}
 
 	public function testResponse(): void
