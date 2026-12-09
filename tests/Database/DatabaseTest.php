@@ -193,6 +193,33 @@ class DatabaseTest extends TestCase
 		$this->assertTrue($database->validateTable('posts'));
 	}
 
+	public function testDropAndRecreateTable(): void
+	{
+		$this->assertTrue($this->database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			],
+			'title' => [
+				'type' => 'varchar'
+			]
+		]));
+		$this->assertTrue($this->database->validateColumn('posts', 'title'));
+
+		$this->assertTrue($this->database->dropTable('posts'));
+		$this->assertFalse($this->database->validateColumn('posts', 'title'));
+
+		$this->assertTrue($this->database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			],
+			'headline' => [
+				'type' => 'varchar'
+			]
+		]));
+		$this->assertTrue($this->database->validateColumn('posts', 'headline'));
+		$this->assertFalse($this->database->validateColumn('posts', 'title'));
+	}
+
 	public function testDropTable(): void
 	{
 		$this->assertTrue($this->database->dropTable('users'));
