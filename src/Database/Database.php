@@ -232,7 +232,10 @@ class Database
 		}
 
 		// update cache
-		if (in_array($table, $this->tables ?? [], true) !== true) {
+		if (
+			$this->tables !== null &&
+			in_array($table, $this->tables, true) !== true
+		) {
 			$this->tables[] = $table;
 		}
 

@@ -174,6 +174,25 @@ class DatabaseTest extends TestCase
 		]));
 	}
 
+	public function testCreateTableWithUnloadedTables(): void
+	{
+		$database = new Database([
+			'database' => ':memory:',
+			'type'     => 'sqlite'
+		]);
+
+		$database->execute('CREATE TABLE "users" ("id" INTEGER PRIMARY KEY)');
+
+		$this->assertTrue($database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			]
+		]));
+
+		$this->assertTrue($database->validateTable('users'));
+		$this->assertTrue($database->validateTable('posts'));
+	}
+
 	public function testDropTable(): void
 	{
 		$this->assertTrue($this->database->dropTable('users'));
