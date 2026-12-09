@@ -61,7 +61,9 @@ export default class Link extends Anchor<{ target?: string }> {
 			inclusive: false,
 			parseDOM: [
 				{
-					tag: "a[href]:not([href^='mailto:'])",
+					// also parses `mailto:` links, unless the email mark
+					// is enabled and claims them first (higher priority)
+					tag: "a[href]",
 					getAttrs: (dom) => {
 						const href = dom.getAttribute("href");
 

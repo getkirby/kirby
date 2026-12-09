@@ -168,7 +168,7 @@ class Html extends Xml
 	): string|null {
 		// HTML supports boolean attributes without values
 		if (is_array($name) === false && is_bool($value) === true) {
-			return $value === true ? strtolower($name) : null;
+			return $value === true ? $before . strtolower($name) . $after : null;
 		}
 
 		// HTML attribute names are case-insensitive
@@ -290,7 +290,7 @@ class Html extends Xml
 			return str_replace($search, $values, $string);
 		}
 
-		return htmlentities($string, ENT_QUOTES, 'utf-8');
+		return htmlentities($string, ENT_QUOTES | ENT_SUBSTITUTE, 'utf-8');
 	}
 
 	/**

@@ -20,10 +20,7 @@ const ImageFrame = {
 	template: "<div />"
 };
 
-const images = [
-	{ id: "a", url: "/media/a.jpg" },
-	{ id: "b", url: "/media/b.jpg" }
-];
+const images = ["file://a", "file://b"];
 const storage = "kirby.galleryBlock.pages/a/fields/blocks.b1";
 
 function mount(props = {}, attrs = {}) {
@@ -73,6 +70,16 @@ describe("k-block-type-gallery", () => {
 				{ cover: undefined, file: images[1], ratio: "1/1" }
 			]);
 			expect(wrapper.findComponent(Background).exists()).toBe(true);
+		});
+
+		it("keeps the frame of each image when the images are reordered", async () => {
+			const wrapper = mount();
+			const [a, b] = frames(wrapper).map((frame) => frame.vm);
+			await wrapper.setProps({
+				content: { images: ["file://b", "file://a"] }
+			} as never);
+			expect(frames(wrapper)[0].vm).toBe(b);
+			expect(frames(wrapper)[1].vm).toBe(a);
 		});
 
 		it("crops the images to the ratio", () => {

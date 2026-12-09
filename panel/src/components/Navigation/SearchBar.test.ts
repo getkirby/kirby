@@ -271,6 +271,14 @@ describe("k-search-bar", () => {
 			expect(wrapper.emitted("navigate")).toStrictEqual([[results[0]]]);
 		});
 
+		it("ignores the arrow keys and enter before the first search", async () => {
+			const wrapper = mount();
+			await input(wrapper).trigger("keydown", { key: "ArrowDown" });
+			await input(wrapper).trigger("keydown", { key: "Enter" });
+			expect(wrapper.vm.selected).toBe(-1);
+			expect(wrapper.emitted("navigate")).toBeUndefined();
+		});
+
 		it("clears the selection when the mouse leaves the results", async () => {
 			const wrapper = mount({ results });
 			wrapper.vm.select(0);

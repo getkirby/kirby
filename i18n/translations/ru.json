@@ -547,7 +547,7 @@
 	"license.code.help": "Вставьте код лицензии, который вы получили Email после покупки.",
 	"license.code.label": "Код лицензии",
 	"license.remove.text": "<p>Удаление лицензии сотрет файл лицензии с этого сайта. После этого сайт можно активировать другим ключом или повторно зарегистрировать прежний ключ, если домен не изменился.</p><p>Для смены домена лицензии обратитесь к команде Kirby. <a href='https://getkirby.com/license'>Подробнее &rarr;</a></p>",
-	"license.status": "License status",
+	"license.status": "Статус лицензии",
 	"license.status.active.info": "Включает обновления до {date}",
 	"license.status.active.label": "Действительная лицензия",
 	"license.status.acknowledged.info": "Вы подтвердили соответствие <a href=\"https://getkirby.com/license/free-licenses\">условиям бесплатной лицензии</a>",
@@ -582,7 +582,7 @@
 	"lock.unsaved.empty": "Несохраненных изменений нет",
 	"lock.unsaved.files": "Несохраненные файлы",
 	"lock.unsaved.pages": "Несохраненные страницы",
-	"lock.unsaved.site": "Unsaved site",
+	"lock.unsaved.site": "Несохраненный сайт",
 	"lock.unsaved.users": "Несохраненные аккаунты",
 	"lock.isLocked": "Несохраненные изменения {email}",
 	"lock.unlock": "Разблокировать",
@@ -811,7 +811,7 @@
 	"theme.dark": "Темная тема",
 	"theme.automatic": "Как в системе",
 
-	"time.select": "Select a time",
+	"time.select": "Выберите время",
 
 	"title": "Название",
 	"today": "Сегодня",

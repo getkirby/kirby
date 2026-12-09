@@ -53,7 +53,7 @@ export default {
 	},
 	data() {
 		return {
-			query: new URLSearchParams(window.location.search).get("query"),
+			query: new URLSearchParams(window.location.search).get("query") ?? "",
 			pagination: {},
 			results: []
 		};
@@ -85,9 +85,11 @@ export default {
 			for (const id in this.$panel.searches) {
 				const type = this.$panel.searches[id];
 
+				const params = new URLSearchParams({ type: id, query: this.query });
+
 				tabs.push({
 					label: type.label,
-					link: "/search/?type=" + id + "&query=" + this.query,
+					link: "/search/?" + params,
 					name: id
 				});
 			}

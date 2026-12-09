@@ -98,6 +98,8 @@ class HelperFunctionsTest extends TestCase
 		$this->assertFalse(csrf(null));
 		$this->assertFalse(csrf(false));
 		$this->assertFalse(csrf(123));
+		$this->assertFalse(csrf([]));
+		$this->assertFalse(csrf([$token]));
 		$this->assertFalse(csrf('some invalid string'));
 		$this->assertSame($token, $session->get('kirby.csrf'));
 

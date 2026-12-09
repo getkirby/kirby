@@ -115,6 +115,17 @@ describe("k-breadcrumb", () => {
 			).toStrictEqual([false, false, false, "page"]);
 		});
 
+		it("marks the last crumb before the crumbs are measured", () => {
+			const wrapper = mount();
+			expect(buttons(wrapper).at(-1)?.props("current")).toBe("page");
+		});
+
+		it("marks the last crumb when the others are collapsed", () => {
+			const wrapper = mount({}, {}, collapsible(1, true));
+			expect(buttons(wrapper)[0].props("current")).toBe(false);
+			expect(buttons(wrapper).at(-1)?.props("current")).toBe("page");
+		});
+
 		it("disables crumbs without link, click, dialog or drawer", () => {
 			const wrapper = mount({
 				crumbs: [

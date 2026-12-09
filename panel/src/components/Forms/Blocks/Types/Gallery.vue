@@ -15,7 +15,7 @@
 				</li>
 			</template>
 			<template v-else>
-				<li v-for="image in content.images" :key="image.id">
+				<li v-for="image in content.images" :key="image">
 					<k-image-frame
 						:cover="crop"
 						:file="image"

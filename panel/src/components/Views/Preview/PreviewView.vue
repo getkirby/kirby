@@ -279,6 +279,11 @@ export default {
 		this.$events.off("page.changeTitle", this.onChanges);
 		this.$events.off("page.sort", this.onChanges);
 		this.$events.off("file.sort", this.onChanges);
+
+		// the remote preview cannot follow without this view
+		this.announce("remote:exit");
+		this.channel?.close();
+		this.channel = null;
 	},
 	methods: {
 		browserProps(mode) {
@@ -306,8 +311,11 @@ export default {
 				return;
 			}
 
-			this.announce("remote:exit");
 			this.$panel.view.open(this.link);
+		},
+		onBeforeUnload(e) {
+			ModelView.methods.onBeforeUnload.call(this, e);
+			this.announce("remote:exit");
 		},
 		onChanges() {
 			Preview.methods.onChanges.call(this);
@@ -331,10 +339,6 @@ export default {
 					return this.reload();
 				}
 			});
-
-			window.addEventListener("beforeunload", () =>
-				this.announce("remote:exit")
-			);
 		},
 		onScroll(source, target) {
 			if (this.isScrollSyncing) {

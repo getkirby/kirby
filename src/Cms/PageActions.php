@@ -608,8 +608,9 @@ trait PageActions
 				// so it can be converted to integer below
 				$format = $mode === 'date' ? 'Ymd' : 'YmdHi';
 				$field  = $this->content('default')->get('date');
-				$date   = $field->isEmpty() ? 'now' : $field;
-				return (int)date($format, strtotime($date));
+				$time   = (int)$field->toDate(fallback: 'now');
+
+				return (int)date($format, $time);
 			case 'default':
 
 				$max = $this
@@ -769,6 +770,12 @@ trait PageActions
 				// remove the uuid cache for this page
 				$page->uuid()?->clear(true);
 
+				// only sorting numbers that reflect the position
+				// depend on the siblings in the old and new parent
+				$resort =
+					$page->isListed() === true &&
+					$page->blueprint()->num() === 'default';
+
 				// move drafts into the drafts folder of the parent
 				$newRoot = match ($page->isDraft()) {
 					true  => $parent->root() . '/_drafts/' . $page->dirname(),
@@ -783,6 +790,22 @@ trait PageActions
 				// media folder is bound to the page id, which just changed
 				Dir::remove($page->mediaRoot());
 
+				// remove from the old siblings
+				ModelState::update(
+					method: 'remove',
+					current: $page,
+				);
+
+				if ($resort === true) {
+					$page->resortSiblingsAfterUnlisting();
+
+					// the new parent can be located in one of the
+					// resorted siblings, which changes its root
+					if ($parent instanceof Page) {
+						$parent = $page->kirby()->page($parent->id()) ?? $parent;
+					}
+				}
+
 				// flush all collection caches to be sure that
 				// the new child is included afterwards
 				$parent->purge();
@@ -794,6 +817,12 @@ trait PageActions
 					throw new LogicException(
 						key: 'page.move.notFound'
 					);
+				}
+
+				if ($resort === true) {
+					$num     = $newPage->createNum();
+					$newPage = $newPage->changeNum($num);
+					$newPage->resortSiblingsAfterListing($num);
 				}
 
 				$newPage->uuid()?->populate(recursive: true);

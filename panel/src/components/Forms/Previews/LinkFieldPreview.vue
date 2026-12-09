@@ -6,7 +6,7 @@
 			:class="$attrs.class"
 			:removable="removable"
 			:style="$attrs.style"
-			:value="[value]"
+			:value="[uuid]"
 			@remove="$emit('remove', $event)"
 		/>
 		<slot v-else name="placeholder" />
@@ -56,6 +56,13 @@ export default {
 		},
 		isLink() {
 			return ["url", "email", "tel"].includes(this.currentType);
+		},
+		uuid() {
+			if (this.currentType === "file") {
+				return this.$helper.link.getFileUUID(this.value);
+			}
+
+			return this.$helper.link.getPageUUID(this.value);
 		}
 	}
 };

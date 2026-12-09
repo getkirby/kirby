@@ -89,9 +89,15 @@ class Batch {
 	 * and creates it, if it does not exist yet
 	 */
 	static for(endpoint: string, query: Query): Batch {
-		// sort query, so that same options share a batch, no matter the order
+		// sort query, so that same options share a batch, no matter the order;
+		// the request is sent in the current language, so each language
+		// needs its own batch
 		const key =
-			endpoint + "/" + JSON.stringify(query, Object.keys(query).sort());
+			endpoint +
+			"/" +
+			window.panel.language.code +
+			"/" +
+			JSON.stringify(query, Object.keys(query).sort());
 		let batch = batches.get(key);
 
 		if (batch === undefined) {

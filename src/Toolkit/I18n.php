@@ -94,7 +94,7 @@ class I18n
 	 */
 	public static function fallbacks(): array
 	{
-		if (is_callable(static::$fallback) === true) {
+		if (static::$fallback instanceof Closure) {
 			static::$fallback = (static::$fallback)();
 		}
 
@@ -171,7 +171,6 @@ class I18n
 		if (is_array($fallback) === true) {
 			$replace  = $fallback;
 			$fallback = null;
-			$locale   = null;
 		}
 
 		$template = static::translate($key, $fallback, $locale);
@@ -357,8 +356,8 @@ class I18n
 	{
 		$locale ??= static::locale();
 
-		if ($translation = static::$translations[$locale] ?? null) {
-			return $translation;
+		if (isset(static::$translations[$locale]) === true) {
+			return static::$translations[$locale];
 		}
 
 		if (static::$load instanceof Closure) {
@@ -366,11 +365,7 @@ class I18n
 		}
 
 		// try to use language code, e.g. `es` when locale is `es_ES`
-		if ($translation = static::$translations[Str::before($locale, '_')] ?? null) {
-			return $translation;
-		}
-
-		return static::$translations[$locale] = [];
+		return static::$translations[Str::before($locale, '_')] ?? [];
 	}
 
 	/**

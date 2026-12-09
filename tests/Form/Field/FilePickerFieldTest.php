@@ -7,6 +7,7 @@ use Kirby\Api\Api;
 use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\Page;
+use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Panel\Controller\Dialog\FilePickerDialogController;
@@ -554,6 +555,72 @@ class FilePickerFieldTest extends TestCase
 		$file  = $this->app->file('test/a.jpg');
 		$this->assertSame('id', $field->store());
 		$this->assertSame('filename', $field->store($file));
+	}
+
+	public function testStoreWithFileOfOtherModelType(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				]
+			]
+		]);
+
+		$user = new User(['email' => 'test@getkirby.com']);
+		$file = new File(['filename' => 'a.jpg', 'parent' => $user]);
+
+		// user file in a page field
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+		$this->assertSame('id', $field->store($file));
+
+		// page file in a file field
+		$field = $this->field('filepicker', [
+			'model' => $this->app->file('test/b.jpg')
+		]);
+		$this->assertSame('id', $field->store($this->app->file('test/a.jpg')));
+	}
+
+	public function testToItem(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				]
+			]
+		]);
+
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+		$item  = $field->toItem($this->app->file('test/a.jpg'));
+		$this->assertSame('(image: a.jpg)', $item['dragText']);
+	}
+
+	public function testToItemWithFileOfOtherModelType(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				]
+			]
+		]);
+
+		$user = new User(['email' => 'test@getkirby.com']);
+		$file = new File(['filename' => 'a.jpg', 'parent' => $user]);
+
+		// user file in a page field
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+		$item  = $field->toItem($file);
+		$this->assertSame('(image: ' . $file->url() . ')', $item['dragText']);
+
+		// page file in a file field
+		$file  = $this->app->file('test/a.jpg');
+		$field = $this->field('filepicker', [
+			'model' => $this->app->file('test/b.jpg')
+		]);
+		$item  = $field->toItem($file);
+		$this->assertSame('(image: ' . $file->url() . ')', $item['dragText']);
 	}
 
 	public function testToModel(): void

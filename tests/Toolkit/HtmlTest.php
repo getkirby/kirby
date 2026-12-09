@@ -74,12 +74,24 @@ class HtmlTest extends TestCase
 	{
 		$attr = Html::attr(['test' => 'test'], null, null, ' ');
 		$this->assertSame('test="test" ', $attr);
+
+		$attr = Html::attr('required', true, null, ' ');
+		$this->assertSame('required ', $attr);
+
+		$attr = Html::attr('required', false, null, ' ');
+		$this->assertNull($attr);
 	}
 
 	public function testAttrWithBeforeValue(): void
 	{
 		$attr = Html::attr(['test' => 'test'], null, ' ');
 		$this->assertSame(' test="test"', $attr);
+
+		$attr = Html::attr('required', true, ' ');
+		$this->assertSame(' required', $attr);
+
+		$attr = Html::attr('required', false, ' ');
+		$this->assertNull($attr);
 	}
 
 	public function testAttrWithCustomXmlEntities(): void
@@ -267,6 +279,12 @@ class HtmlTest extends TestCase
 
 		$this->assertSame('', Html::encode(''));
 		$this->assertSame('', Html::encode(null));
+	}
+
+	public function testEncodeInvalidUtf8(): void
+	{
+		$this->assertSame("Caf\u{FFFD} &amp; more", Html::encode("Caf\xe9 & more"));
+		$this->assertSame("<p>Caf\u{FFFD}</p>", Html::tag('p', "Caf\xe9"));
 	}
 
 	public function testEntities(): void

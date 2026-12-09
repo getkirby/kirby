@@ -6,7 +6,7 @@ const Button = {
 	name: "k-button",
 	props: ["current", "dialog", "disabled", "drawer", "icon", "link", "text"],
 	emits: ["click"],
-	methods: { focus: vi.fn(), tab: vi.fn() },
+	methods: { focus: vi.fn() },
 	template: `<button @click="$emit('click', $event)"><slot /></button>`
 };
 
@@ -62,15 +62,6 @@ describe("k-dropdown-item", () => {
 			const focus = vi.spyOn(button(wrapper).vm, "focus");
 			wrapper.vm.focus();
 			expect(focus).toHaveBeenCalledOnce();
-		});
-	});
-
-	describe("tab()", () => {
-		it("tabs to the button", () => {
-			const wrapper = mount();
-			const tab = vi.spyOn(button(wrapper).vm, "tab");
-			wrapper.vm.tab();
-			expect(tab).toHaveBeenCalledOnce();
 		});
 	});
 

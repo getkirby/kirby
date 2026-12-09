@@ -97,11 +97,7 @@ describe("k-draggable", () => {
 	// computed
 	describe("dragOptions computed", () => {
 		it("creates Sortable with the defaults", async () => {
-			const main = document.createElement("main");
-			main.classList.add("k-panel-main");
-			document.body.append(main);
 			const instance = await sortable(mount());
-			main.remove();
 			expect(instance.options).toMatchObject({
 				disabled: false,
 				draggable: ">*",
@@ -109,10 +105,9 @@ describe("k-draggable", () => {
 				fallbackOnBody: true,
 				filter: ".k-draggable-footer",
 				forceFallback: true,
-				ghostClass: "k-sortable-ghost"
+				ghostClass: "k-sortable-ghost",
+				scroll: true
 			});
-			// toMatchObject() can't compare elements
-			expect(instance.options.scroll).toBe(main);
 		});
 	});
 

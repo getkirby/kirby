@@ -200,7 +200,12 @@ class Validations
 			// https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern#overview
 			$pattern = '^(?:' . $pattern . ')$';
 
-			if (V::match($value, '/' . $pattern . '/i') === false) {
+			// escape unescaped slashes (preceded by an even number
+			// of backslashes), which would otherwise end the regex early
+			$pattern = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\/', $pattern);
+
+			// match by characters, not bytes, like the browser does
+			if (V::match($value, '/' . $pattern . '/iu') === false) {
 				throw new InvalidArgumentException(
 					message: V::message('match')
 				);

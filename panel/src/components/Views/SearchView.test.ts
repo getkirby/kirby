@@ -138,6 +138,44 @@ describe("k-search-view", () => {
 		});
 	});
 
+	describe("query", () => {
+		it("starts empty without a query in the URL", async () => {
+			visit("");
+			const errors: unknown[] = [];
+			const wrapper = vueMount(SearchView, {
+				props: { delay: 0 },
+				global: {
+					config: { errorHandler: (error) => errors.push(error) },
+					mocks: { $panel: panel() },
+					stubs: {
+						"k-collection": Collection,
+						"k-header": Header,
+						"k-input": Input,
+						"k-panel-inside": Inside,
+						"k-tabs": Tabs
+					}
+				}
+			});
+			await searched();
+			expect(errors).toStrictEqual([]);
+			expect(wrapper.findComponent(Input).props("value")).toBe("");
+			expect(wrapper.findComponent(Collection).props("empty").text).toBe(
+				"search.min"
+			);
+			expect(wrapper.findComponent(Tabs).props("tabs")[0].link).toBe(
+				"/search/?type=pages&query="
+			);
+		});
+
+		it("encodes the query in the tab links", () => {
+			visit("query=" + encodeURIComponent("tom & jerry#1"));
+			const wrapper = mount();
+			expect(wrapper.findComponent(Tabs).props("tabs")[0].link).toBe(
+				"/search/?type=pages&query=tom+%26+jerry%231"
+			);
+		});
+	});
+
 	// props
 	describe("type prop", () => {
 		it("searches the type", async () => {
