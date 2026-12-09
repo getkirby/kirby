@@ -152,6 +152,19 @@ class UploadTest extends TestCase
 		$this->assertFileDoesNotExist($b);
 	}
 
+	public function testCleanTmpDirLiteralAsterisk(): void
+	{
+		$dir = static::TMP . '/site/cache/.uploads';
+		F::write($a = $dir . '/abcd-a*.md', '');
+		F::write($b = $dir . '/abcd-a (1).md', '');
+		touch($a, time() - 86400 - 1);
+
+		Upload::cleanTmpDir();
+
+		$this->assertFileDoesNotExist($a);
+		$this->assertFileExists($b);
+	}
+
 	public function testError(): void
 	{
 		$this->expectException(Exception::class);

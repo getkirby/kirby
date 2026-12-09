@@ -92,7 +92,7 @@ readonly class Upload
 			// remove any file that hasn't been altered
 			// in the last 24 hours
 			if (F::modified($file) < time() - 86400) {
-				F::remove($file);
+				F::unlink($file);
 			}
 		}
 
@@ -307,7 +307,7 @@ readonly class Upload
 		// source path for the file back to the API upload method;
 		// a unique component keeps two uploads that share a filename
 		// under different ids from converging on one path
-		F::remove($metaRoot);
+		F::unlink($metaRoot);
 
 		$source = $dir . '/' . uniqid('', true) . '-' . $filename;
 		rename($tmpRoot, $source);
