@@ -182,11 +182,6 @@ export default {
 				}
 			];
 		}
-	},
-	methods: {
-		open() {
-			this.$refs.options.open();
-		}
 	}
 };
 </script>

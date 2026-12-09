@@ -219,6 +219,16 @@ describe("k-pagination", () => {
 			).toStrictEqual([3, 1]);
 		});
 
+		it("ignores the arrow keys at the ends", async () => {
+			const first = mount({ page: 1 });
+			await first.trigger("keydown", { key: "ArrowLeft" });
+			const last = mount({ page: 3 });
+			await last.trigger("keydown", { key: "ArrowRight" });
+			await flushPromises();
+			expect(first.emitted("paginate")).toBeUndefined();
+			expect(last.emitted("paginate")).toBeUndefined();
+		});
+
 		it("toggles the page selector", async () => {
 			const wrapper = mount({ details: true });
 			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");

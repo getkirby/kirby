@@ -5,6 +5,7 @@ import PicklistDropdown from "./PicklistDropdown.vue";
 const Dropdown = {
 	name: "k-dropdown",
 	props: ["alignX", "disabled", "navigate"],
+	emits: ["close"],
 	methods: { close: vi.fn(), open: vi.fn(), toggle: vi.fn() },
 	template: "<div><slot /></div>"
 };
@@ -110,6 +111,12 @@ describe("k-picklist-dropdown", () => {
 			const wrapper = mount();
 			picklist(wrapper).vm.$emit("create", "c");
 			expect(wrapper.emitted("create")).toStrictEqual([["c"]]);
+		});
+
+		it("emits close when the dropdown closes", () => {
+			const wrapper = mount();
+			dropdown(wrapper).vm.$emit("close");
+			expect(wrapper.emitted("close")).toStrictEqual([[]]);
 		});
 
 		it("closes on escape", () => {

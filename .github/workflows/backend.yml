@@ -4,10 +4,12 @@ on:
   # only the long-lived base branches run on push, so that their caches
   # are seeded for the pull requests targeting them; feature/fix branches
   # are covered by the pull_request event instead, which can restore caches
-  # from its base branch and keeps the same commit from running twice
+  # from its base branch and keeps the same commit from running twice.
+  # main and release branches are covered by the release workflow instead,
+  # which calls this one (running both would cancel each other via the
+  # shared concurrency group)
   push:
     branches:
-      - "main"
       - "develop-patch"
       - "develop-minor"
       - "v*/develop"
@@ -21,6 +23,9 @@ on:
       - "!panel/**"
       - "!scripts/**"
   pull_request:
+    branches-ignore:
+      - "main"
+      - "release/**"
     paths: *backend-paths
   workflow_call:
   workflow_dispatch:

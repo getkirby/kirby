@@ -23,7 +23,7 @@
 					v-for="(crumb, index) in visible(offset)"
 					:key="crumb.link ?? index"
 				>
-					<k-button v-bind="button(crumb, index === offset - 1)" />
+					<k-button v-bind="button(crumb, crumb === crumbs.at(-1))" />
 				</li>
 			</template>
 		</k-collapsible>

@@ -801,6 +801,30 @@ class FTest extends TestCase
 		$this->assertTrue(is_link($b));
 	}
 
+	public function testRemoveLiteralAsterisk(): void
+	{
+		F::write($a = static::TMP . '/a*.jpg', '');
+		F::write($b = static::TMP . '/a (1).jpg', '');
+		F::write($c = static::TMP . '/a.jpg', '');
+
+		$this->assertTrue(F::remove($a));
+
+		$this->assertFileDoesNotExist($a);
+		$this->assertFileExists($b);
+		$this->assertFileExists($c);
+	}
+
+	public function testRemoveLiteralAsteriskLink(): void
+	{
+		symlink(static::TMP . '/missing.jpg', $a = static::TMP . '/a*.jpg');
+		F::write($b = static::TMP . '/a (1).jpg', '');
+
+		$this->assertTrue(F::remove($a));
+
+		$this->assertTrue(is_link($a));
+		$this->assertFileExists($b);
+	}
+
 	public function testRename(): void
 	{
 		F::write($origin = static::TMP . '/a.txt', 'test');

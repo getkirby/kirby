@@ -652,7 +652,7 @@ class Str
 
 		// add a space before every uppercase character by matching
 		// all characters that are not Unicode lowercase or numbers
-		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match) => ' ' . $match[0], $value);
+		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match) => ' ' . $match[0], $value) ?? $value;
 
 		// add a space before every first number
 		$value = preg_replace('/([^\d])(\d)/', '$1 $2', $value);
@@ -694,7 +694,20 @@ class Str
 		string $string,
 		string $trim = ' '
 	): string {
-		return preg_replace('!^(' . preg_quote($trim) . ')+!', '', $string);
+		if ($trim === '') {
+			return $string;
+		}
+
+		$length = strlen($trim);
+		$offset = 0;
+
+		// no regex, as long runs of the trim string
+		// would exceed the PCRE backtrack limit
+		while (substr($string, $offset, $length) === $trim) {
+			$offset += $length;
+		}
+
+		return substr($string, $offset);
 	}
 
 	/**
@@ -1026,7 +1039,23 @@ class Str
 		string $string,
 		string $trim = ' '
 	): string {
-		return preg_replace('!(' . preg_quote($trim) . ')+$!', '', $string);
+		if ($trim === '') {
+			return $string;
+		}
+
+		$length = strlen($trim);
+		$end    = strlen($string);
+
+		// no regex, as long runs of the trim string
+		// would exceed the PCRE backtrack limit
+		while (
+			$end >= $length &&
+			substr($string, $end - $length, $length) === $trim
+		) {
+			$end -= $length;
+		}
+
+		return substr($string, 0, $end);
 	}
 
 	/**
@@ -1301,8 +1330,9 @@ class Str
 		$value ??= '';
 
 		if (ctype_lower($value) === false) {
-			$value = preg_replace('/\s+/u', '', ucwords($value));
-			$value = preg_replace('/(.)(?=[A-Z])/u', '$1' . $delimiter, $value);
+			$value = ucwords($value);
+			$value = preg_replace('/\s+/u', '', $value) ?? $value;
+			$value = preg_replace('/(.)(?=[A-Z])/u', '$1' . $delimiter, $value) ?? $value;
 			$value = static::lower($value);
 		}
 		return $value;
@@ -1423,6 +1453,8 @@ class Str
 
 		$string ??= '';
 
+		// the string stays unchanged if a long line after an
+		// opening brace exceeds the PCRE backtrack limit
 		return preg_replace_callback(
 			'!' . $start . '(.*?)' . $end . '!',
 			function (array $match) use ($data, $fallback, $callback) {
@@ -1458,7 +1490,7 @@ class Str
 				return $result ?? $match[0];
 			},
 			$string
-		);
+		) ?? $string;
 	}
 
 	/**
@@ -1623,7 +1655,7 @@ class Str
 			'|(\S)\s(\S?)$|u',
 			fn ($matches) => $matches[1] . '&nbsp;' . $matches[2],
 			$string
-		);
+		) ?? $string;
 
 		// Replace space between last two words
 		return preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches) {
@@ -1631,7 +1663,7 @@ class Str
 				$matches[2] = str_replace('-', '&#8209;', $matches[2]);
 			}
 			return '&nbsp;' . $matches[2];
-		}, $string);
+		}, $string) ?? $string;
 	}
 
 	/**

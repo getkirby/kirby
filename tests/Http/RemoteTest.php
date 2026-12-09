@@ -82,6 +82,18 @@ class RemoteTest extends TestCase
 		);
 	}
 
+	public function testFetchInvalidCurlOption(): void
+	{
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(CURLE_BAD_FUNCTION_ARGUMENT);
+
+		Remote::get('file://' . __FILE__, [
+			'protocols' => CURLPROTO_FILE,
+			'test'      => false,
+			'timeout'   => -1
+		]);
+	}
+
 	public function testFetchLeavesNoReferenceCycle(): void
 	{
 		$request   = Remote::get('https://getkirby.com');
@@ -347,6 +359,14 @@ class RemoteTest extends TestCase
 			'Accept: application/json',
 			'Accept-Charset: utf8'
 		], $request->curlopt[CURLOPT_HTTPHEADER]);
+	}
+
+	public function testOptionsInterface(): void
+	{
+		$request = Remote::get('https://getkirby.com', [
+			'interface' => 'eth0'
+		]);
+		$this->assertSame('eth0', $request->curlopt[CURLOPT_INTERFACE]);
 	}
 
 	public function testOptionsProtocols(): void

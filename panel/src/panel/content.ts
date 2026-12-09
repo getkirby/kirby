@@ -1,6 +1,6 @@
-import { computed, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
 import RequestError from "@/errors/RequestError";
-import { isAbortError } from "@/helpers/error";
+import lane from "@/helpers/lane";
 import { isObject, length } from "@/helpers/object";
 import throttle from "@/helpers/throttle";
 import Dialog from "./dialog";
@@ -63,17 +63,20 @@ export default function Content(panel: Panel) {
 		return diff;
 	});
 
+	// content requests run one after another: the server would
+	// still finish a request that the browser aborted
+	const requests = lane();
+
+	// content requests that are running or waiting
+	const pending = ref(0);
+
 	const content = reactive({
 		/**
-		 * Cancel any scheduled or ongoing save requests
+		 * Cancel any scheduled save requests
 		 */
 		cancelSaving(): void {
 			// cancel any scheduled save requests
 			this.saveLazy.cancel();
-
-			// ensure to abort unfinished previous save request
-			// to avoid race conditions with older content
-			this.saveAbortController?.abort();
 		},
 
 		dialog: undefined as ReturnType<typeof Dialog> | undefined,
@@ -108,7 +111,11 @@ export default function Content(panel: Panel) {
 				throw new Error("Cannot discard locked changes");
 			}
 
-			// Cancel any ongoing save requests.
+			// the editor might open another view
+			// while the request waits for its turn
+			env = this.env(env);
+
+			// Cancel any scheduled save requests.
 			// The discard request will throw those
 			// changes away anyway.
 			this.cancelSaving();
@@ -120,7 +127,9 @@ export default function Content(panel: Panel) {
 				await this.request("discard", {}, env);
 
 				// update the props for the current view
-				this.versions().changes = { ...this.version("latest") };
+				if (this.isCurrent(env) === true) {
+					this.versions().changes = { ...this.version("latest") };
+				}
 
 				this.emit("discard", {}, env);
 			} catch (error) {
@@ -168,6 +177,15 @@ export default function Content(panel: Panel) {
 		 */
 		hasDiff(env?: Partial<Env>): boolean {
 			return length(this.diff(env)) > 0;
+		},
+
+		/**
+		 * Whether content requests are running or waiting
+		 *
+		 * @since 6.1.0
+		 */
+		isBusy(): boolean {
+			return pending.value > 0;
 		},
 
 		/**
@@ -265,7 +283,11 @@ export default function Content(panel: Panel) {
 				throw new Error("Cannot publish content from another view");
 			}
 
-			// Cancel any ongoing save requests.
+			// the editor might open another view
+			// while the request waits for its turn
+			env = this.env(env);
+
+			// Cancel any scheduled save requests.
 			// The publish request will submit the
 			// latest state of the form again.
 			this.cancelSaving();
@@ -281,7 +303,9 @@ export default function Content(panel: Panel) {
 				this.dialog?.close();
 
 				// update the props for the current view
-				this.versions().latest = { ...this.version("changes") };
+				if (this.isCurrent(env) === true) {
+					this.versions().latest = { ...this.version("changes") };
+				}
 
 				this.emit("publish", { values }, env);
 			} catch (error) {
@@ -298,30 +322,42 @@ export default function Content(panel: Panel) {
 
 		/**
 		 * Simplified request handler for all content API requests
+		 *
+		 * @returns Whether the request has been sent, `false` when
+		 * a newer one replaced it before it was sent
 		 */
 		async request(
-			method: "discard" | "publish" | "save" = "save",
+			method: "discard" | "publish" | "save" | "unlock" = "save",
 			values: Record<string, unknown> = {},
 			env?: Partial<Env>
-		): Promise<void> {
+		): Promise<boolean> {
 			const { api, language } = this.env(env);
 
 			const options: RequestInit & { silent?: boolean } = {
 				headers: language !== null ? { "x-language": language } : {}
 			};
 
-			if (method === "save") {
-				options.signal = this.saveAbortController?.signal;
+			if (method === "save" || method === "unlock") {
 				options.silent = true;
 			}
 
-			// await the response so the request method call isn't
-			// resolved before the content is actually persisted
-			await panel.api.post(
-				api + "/changes/" + method,
-				values,
-				options as Record<string, unknown>
-			);
+			pending.value++;
+
+			// a waiting request is replaced by a newer one of the
+			// same kind for the same view, saves send the whole form
+			try {
+				// await the response so the request method call isn't
+				// resolved before the content is actually persisted
+				return await requests(`${method}:${api}:${language}`, () =>
+					panel.api.post(
+						api + "/changes/" + method,
+						values,
+						options as Record<string, unknown>
+					)
+				);
+			} finally {
+				pending.value--;
+			}
 		},
 
 		/**
@@ -333,15 +369,16 @@ export default function Content(panel: Panel) {
 			values: Record<string, unknown> = {},
 			env?: Partial<Env>
 		): Promise<boolean> {
-			// ensure to abort unfinished previous save request
-			// to avoid race conditions with older content
+			// cancel any scheduled save requests,
+			// this one carries the latest values
 			this.cancelSaving();
 
-			// create a new abort controller
-			this.saveAbortController = new AbortController();
-
 			try {
-				await this.request("save", values, env);
+				// a newer save request has taken over
+				// and will write the latest state instead
+				if ((await this.request("save", values, env)) === false) {
+					return false;
+				}
 
 				// close the dialog if it is still open
 				this.dialog?.close();
@@ -355,18 +392,6 @@ export default function Content(panel: Panel) {
 
 				return true;
 			} catch (error) {
-				// handle aborted requests silently. A newer save request
-				// has taken over and will write the latest state instead.
-				if (isAbortError(error) === true) {
-					return false;
-				}
-
-				// processing must not be interrupted for aborted
-				// requests because the follow-up request is already
-				// in progress and setting the state to false here
-				// would be wrong
-				this.isProcessing = false;
-
 				// handle locked states
 				if (isLockRequestError(error) === true) {
 					this.lockDialog(error.details);
@@ -384,11 +409,6 @@ export default function Content(panel: Panel) {
 		saveLazy: undefined! as ReturnType<
 			typeof throttle<[Record<string, unknown>?, Partial<Env>?]>
 		>,
-
-		/**
-		 * @internal
-		 */
-		saveAbortController: undefined as AbortController | undefined,
 
 		/**
 		 * Releases the content lock without discarding changes.
@@ -423,6 +443,13 @@ export default function Content(panel: Panel) {
 		 * guarantee delivery even when the page is being closed.
 		 */
 		unlockBeaconRequest(env?: Partial<Env>): void {
+			// unlock after the running and waiting content requests,
+			// a save that finishes later would lock the view again
+			if (this.isBusy() === true) {
+				this.unlockPostRequest(env).catch(() => {});
+				return;
+			}
+
 			const { api, language } = this.env(env);
 
 			this.cancelSaving();
@@ -449,18 +476,9 @@ export default function Content(panel: Panel) {
 		 * as a regular API request
 		 */
 		async unlockPostRequest(env?: Partial<Env>): Promise<void> {
-			const { api, language } = this.env(env);
-
 			this.cancelSaving();
 
-			await panel.api.post(
-				api + "/changes/unlock",
-				{},
-				{
-					headers: language !== null ? { "x-language": language } : {},
-					silent: true
-				}
-			);
+			await this.request("unlock", {}, env);
 		},
 
 		/**

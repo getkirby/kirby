@@ -420,7 +420,7 @@ export default {
 		 * in the structure form with field `field` focused
 		 * @public
 		 * @param {object} item
-		 * @param {string} field
+		 * @param {string} [field]
 		 */
 		open(item, field, replace = false) {
 			const index = this.findIndex(item);
@@ -451,6 +451,11 @@ export default {
 				on: {
 					input: (value) => {
 						const index = this.findIndex(item);
+
+						// the row is gone, e.g. because the rows got replaced
+						if (index === -1) {
+							return;
+						}
 
 						// update the prev/next navigation
 						// in case the updated input changed its sorting position
@@ -615,10 +620,22 @@ export default {
 				return [];
 			}
 
+			const ids = new Set();
+
 			value = value.map((row) => {
+				let id = row._id;
+
+				// generate a new id for rows without one
+				// or with one that is already used by another row
+				if ((id ?? "") === "" || ids.has(id) === true) {
+					id = this.$helper.uuid();
+				}
+
+				ids.add(id);
+
 				return {
-					_id: row._id ?? this.$helper.uuid(),
-					...row
+					...row,
+					_id: id
 				};
 			});
 

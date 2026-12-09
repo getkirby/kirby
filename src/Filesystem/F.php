@@ -831,7 +831,12 @@ class F
 	 */
 	public static function remove(string $file): bool
 	{
-		if (str_contains($file, '*') === true) {
+		// a `*` only acts as glob if no file or link has that literal name
+		if (
+			str_contains($file, '*') === true &&
+			file_exists($file) === false &&
+			is_link($file) === false
+		) {
 			foreach (glob($file) as $f) {
 				static::remove($f);
 			}

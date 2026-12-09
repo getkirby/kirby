@@ -1,5 +1,5 @@
 <template>
-	<div class="k-preview-form">
+	<div class="k-preview-form" @click.capture="onClick">
 		<header class="k-preview-form-header">
 			<k-model-tabs
 				:diff="diff"
@@ -72,16 +72,12 @@ export default {
 			});
 		}
 	},
-	created() {
-		this.$events.on("field.loaded", this.fixLinks);
-	},
-	unmounted() {
-		this.$events.off("field.loaded", this.fixLinks);
-	},
 	methods: {
 		/**
 		 * Overwrites all links to page views in the field
 		 * to open the corresponding page preview view instead
+		 *
+		 * @deprecated 6.1.0 Links to page views are handled by `onClick()`
 		 */
 		fixLinks(element) {
 			const links = element.$el.querySelectorAll(".k-item-title > .k-link");
@@ -94,6 +90,37 @@ export default {
 						this.$emit("navigate", url + "/preview/form");
 					};
 				}
+			}
+		},
+		/**
+		 * Opens the preview form instead of the page view
+		 * for links to pages in the field items
+		 */
+		onClick(event) {
+			// keep opening links in a new tab or window
+			if (
+				event.altKey === true ||
+				event.ctrlKey === true ||
+				event.metaKey === true ||
+				event.shiftKey === true
+			) {
+				return;
+			}
+
+			const link = event.target.closest(".k-item-title > a.k-link");
+			const base = this.$helper.url.base().href;
+
+			if (link?.href.startsWith(base) !== true) {
+				return;
+			}
+
+			// the Panel path of the link, e.g. `/pages/a`
+			const path = "/" + link.href.slice(base.length);
+
+			// a prevented click keeps k-link from routing
+			if (/^\/pages\/[^/]+$/.test(path) === true) {
+				event.preventDefault();
+				this.$emit("navigate", path + "/preview/form");
 			}
 		}
 	}

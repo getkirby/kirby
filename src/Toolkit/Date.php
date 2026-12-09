@@ -320,7 +320,16 @@ class Date extends DateTime implements Stringable
 			return (int)$this->format('m');
 		}
 
-		$this->setDate($this->year(), $month, $this->day());
+		// keep the day within the new month (e.g. Jan 31 → Feb 28)
+		$day = $this->day();
+
+		$this->setDate($this->year(), $month, 1);
+		$this->setDate(
+			$this->year(),
+			$this->month(),
+			min($day, (int)$this->format('t'))
+		);
+
 		return $this->month();
 	}
 
@@ -614,7 +623,16 @@ class Date extends DateTime implements Stringable
 			return (int)$this->format('Y');
 		}
 
-		$this->setDate($year, $this->month(), $this->day());
+		// keep the day within the month (e.g. Feb 29 → Feb 28)
+		$day = $this->day();
+
+		$this->setDate($year, $this->month(), 1);
+		$this->setDate(
+			$year,
+			$this->month(),
+			min($day, (int)$this->format('t'))
+		);
+
 		return $this->year();
 	}
 }

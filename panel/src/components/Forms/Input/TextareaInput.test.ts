@@ -388,10 +388,24 @@ describe("k-textarea-input", () => {
 			});
 		});
 
+		it("reads a KirbyText link with parentheses", async () => {
+			expect(await parse("(link: a.pdf text: Get (PDF))")).toStrictEqual({
+				href: "a.pdf",
+				title: "Get (PDF)"
+			});
+		});
+
 		it("reads a Markdown link", async () => {
 			expect(await parse("[A](a.de)", false)).toStrictEqual({
 				href: "a.de",
 				title: "A"
+			});
+		});
+
+		it("reads a Markdown link with brackets and parentheses", async () => {
+			expect(await parse("[![A](a.jpg)](a.de/(b))", false)).toStrictEqual({
+				href: "a.de/(b)",
+				title: "![A](a.jpg)"
 			});
 		});
 
@@ -413,6 +427,41 @@ describe("k-textarea-input", () => {
 			expect(await parse("see [A](a.de) here", false)).toStrictEqual({
 				href: null,
 				title: "see [A](a.de) here"
+			});
+		});
+
+		it("uses text after a Markdown link as title", async () => {
+			expect(await parse("[A](a.de) here", false)).toStrictEqual({
+				href: null,
+				title: "[A](a.de) here"
+			});
+		});
+
+		it("uses text before an autolink as title", async () => {
+			expect(await parse("see <a.de>", false)).toStrictEqual({
+				href: null,
+				title: "see <a.de>"
+			});
+		});
+
+		it("uses two KirbyText links as title", async () => {
+			expect(await parse("(link: a.de) and (link: b.de)")).toStrictEqual({
+				href: null,
+				title: "(link: a.de) and (link: b.de)"
+			});
+		});
+
+		it("uses two Markdown links as title", async () => {
+			expect(await parse("[A](a.de) and [B](b.de)", false)).toStrictEqual({
+				href: null,
+				title: "[A](a.de) and [B](b.de)"
+			});
+		});
+
+		it("uses two autolinks as title", async () => {
+			expect(await parse("<a.de> or <b.de>", false)).toStrictEqual({
+				href: null,
+				title: "<a.de> or <b.de>"
 			});
 		});
 	});

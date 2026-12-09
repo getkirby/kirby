@@ -4,7 +4,9 @@ namespace Kirby\Form\Field;
 
 use Kirby\Api\Api;
 use Kirby\Cms\File;
-use Kirby\Cms\ModelWithContent;
+use Kirby\Cms\Page;
+use Kirby\Cms\Site;
+use Kirby\Cms\User;
 use Kirby\Form\Interface\ProvidesAcceptedFileBlueprints;
 use Kirby\Form\Mixin;
 use Kirby\Panel\Controller\Dialog\FilePickerDialogController;
@@ -60,14 +62,9 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 					$api = $this;
 
 					return $field->upload(
-						$api,
-						$field->uploads(),
-						fn (File $file, ModelWithContent $parent) => [
-							'filename' => $file->filename(),
-							'dragText' => $file->panel()->dragText(
-								absolute: $field->model()->is($parent) === false
-							),
-						]
+						api: $api,
+						params: $field->uploads(),
+						map: $field->uploadResponse(...)
 					);
 					// @codeCoverageIgnoreEnd
 				}
@@ -115,5 +112,22 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 	public function size(): string|null
 	{
 		return $this->size;
+	}
+
+	/**
+	 * Returns the data for an uploaded file
+	 * to be inserted into the textarea
+	 * @since 6.0.2
+	 */
+	public function uploadResponse(
+		File $file,
+		Page|Site|User $parent
+	): array {
+		return [
+			'filename' => $file->filename(),
+			'dragText' => $file->panel()->dragText(
+				absolute: $this->isOwnModel($parent) === false
+			),
+		];
 	}
 }
