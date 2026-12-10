@@ -1,5 +1,4 @@
 import {
-	afterEach,
 	beforeEach,
 	describe,
 	expect,
@@ -30,8 +29,6 @@ describe("k-video-frame", () => {
 	beforeEach(() => {
 		items = vi.spyOn(helper, "items");
 	});
-
-	afterEach(() => {});
 
 	// $el
 	describe("element", () => {

@@ -3,14 +3,12 @@ import { mount as vueMount } from "@vue/test-utils";
 import preserveListeners from "@/mixins/preserveListeners";
 import Fields from "./Fields.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Fields, {
+		props: { tabs: {}, ...props },
 		attrs,
 		global: {
 			mixins: [preserveListeners]
-		},
-		props: {
-			tabs: {}
 		}
 	});
 }
@@ -26,7 +24,7 @@ describe("k-block-type-fields", () => {
 	describe("copy event", () => {
 		it("is not emitted for a native copy event in the form", () => {
 			const onCopy = vi.fn();
-			const wrapper = mount({ onCopy });
+			const wrapper = mount({}, { onCopy });
 
 			wrapper
 				.find(".k-block-type-fields-form")
@@ -39,7 +37,7 @@ describe("k-block-type-fields", () => {
 	describe("paste event", () => {
 		it("is not emitted for a native paste event in the form", () => {
 			const onPaste = vi.fn();
-			const wrapper = mount({ onPaste });
+			const wrapper = mount({}, { onPaste });
 
 			wrapper
 				.find(".k-block-type-fields-form")

@@ -4,22 +4,22 @@ import Empty from "./Empty.vue";
 
 function mount(
 	props: Record<string, unknown> = {},
-	attrs: Record<string, unknown> = {}
+	attrs: Record<string, unknown> = {},
+	slots = {}
 ) {
 	return vueMount(Empty, {
 		props,
-		attrs
+		attrs,
+		slots
 	});
 }
 
 describe("k-empty", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "K-BOX", "k-empty");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "K-BOX", "k-empty");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
@@ -105,17 +105,20 @@ describe("k-empty", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders slotted content", () => {
-			const wrapper = vueMount(Empty, {
-				slots: { default: "<span>Custom empty message</span>" }
-			});
+			const wrapper = mount(
+				{},
+				{},
+				{ default: "<span>Custom empty message</span>" }
+			);
 			expect(wrapper.find("span").text()).toBe("Custom empty message");
 		});
 
 		it("prefers slot content over text prop", () => {
-			const wrapper = vueMount(Empty, {
-				props: { text: "fallback text" },
-				slots: { default: "Slot content" }
-			});
+			const wrapper = mount(
+				{ text: "fallback text" },
+				{},
+				{ default: "Slot content" }
+			);
 			expect(wrapper.text()).toBe("Slot content");
 		});
 	});

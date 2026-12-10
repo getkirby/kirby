@@ -3,9 +3,10 @@ import { mount as vueMount } from "@vue/test-utils";
 import Link from "@/components/Navigation/Link.vue";
 import Stat from "./Stat.vue";
 
-function mount(props = {}, mocks = {}) {
+function mount(props = {}, attrs = {}, mocks = {}) {
 	return vueMount(Stat, {
 		props,
+		attrs,
 		global: {
 			components: { "k-link": Link },
 			mocks
@@ -16,9 +17,9 @@ function mount(props = {}, mocks = {}) {
 describe("k-stat", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(Stat, "DIV", "k-stat");
-		it.acceptsClass(Stat);
-		it.acceptsStyle(Stat);
+		it.rendersAs(mount, "DIV", "k-stat");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
@@ -48,6 +49,7 @@ describe("k-stat", () => {
 			const open = vi.fn();
 			const wrapper = mount(
 				{ dialog: "pages/create" },
+				{},
 				{ $panel: { dialog: { open } } }
 			);
 			await wrapper.trigger("click");
@@ -65,6 +67,7 @@ describe("k-stat", () => {
 			const open = vi.fn();
 			const wrapper = mount(
 				{ drawer: "pages/preview" },
+				{},
 				{ $panel: { drawer: { open } } }
 			);
 			await wrapper.trigger("click");

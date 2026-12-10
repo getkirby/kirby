@@ -39,11 +39,11 @@ describe("k-link-field-preview", () => {
 
 	describe("element of a page", () => {
 		// the model preview is rendered in a fragment
-		const page = (attrs = {}) =>
+		const component = (attrs = {}) =>
 			mount({ value: "page://a" }, attrs).findComponent(PagesPreview);
-		it.acceptsClass(page);
-		it.acceptsStyle(page);
-		it.inheritsNoAttrs(page);
+		it.acceptsClass(component);
+		it.acceptsStyle(component);
+		it.inheritsNoAttrs(component);
 	});
 
 	// props

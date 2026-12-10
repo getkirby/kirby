@@ -11,10 +11,7 @@ const SubmitInput = {
 	template: "<input />"
 };
 
-function mount(
-	attrs: Record<string, unknown> = {},
-	{ props = {}, slots = {} } = {}
-) {
+function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 	return vueMount(Input, {
 		props: { type: "text", ...props },
 		attrs,
@@ -50,7 +47,7 @@ describe("k-input", () => {
 	])("%s event", (event, listener) => {
 		it("calls the listener once", async () => {
 			const handler = vi.fn();
-			const wrapper = mount({ [listener]: handler });
+			const wrapper = mount({}, { [listener]: handler });
 			await wrapper.find("input").trigger(event);
 			expect(handler).toHaveBeenCalledOnce();
 		});
@@ -64,7 +61,7 @@ describe("k-input", () => {
 		});
 
 		it("focuses the first input of the default slot", async () => {
-			const wrapper = mount({}, { slots: { default: "<textarea />" } });
+			const wrapper = mount({}, {}, { default: "<textarea />" });
 			await wrapper.find(".k-input-element").trigger("click");
 			expect(document.activeElement).toBe(wrapper.find("textarea").element);
 		});
@@ -72,7 +69,8 @@ describe("k-input", () => {
 		it("keeps the focus on the clicked input", async () => {
 			const wrapper = mount(
 				{},
-				{ slots: { default: '<input class="a" /><input class="b" />' } }
+				{},
+				{ default: '<input class="a" /><input class="b" />' }
 			);
 			await wrapper.find(".b").trigger("click");
 			expect(document.activeElement).toBe(wrapper.find(".b").element);
@@ -97,7 +95,7 @@ describe("k-input", () => {
 
 	describe("submit event", () => {
 		it("emits the submit of the inner input", () => {
-			const wrapper = mount({}, { props: { type: "submit" } });
+			const wrapper = mount({ type: "submit" });
 			wrapper.findComponent(SubmitInput).vm.$emit("submit", "foo");
 			expect(wrapper.emitted("submit")).toStrictEqual([["foo"]]);
 		});

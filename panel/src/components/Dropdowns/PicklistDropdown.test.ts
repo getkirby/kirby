@@ -25,6 +25,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(PicklistDropdown, {
 		props: { options, ...props },
 		attrs,
+		attachTo: document.body,
 		global: {
 			stubs: { "k-dropdown": Dropdown, "k-picklist-input": PicklistInput }
 		}
@@ -128,13 +129,7 @@ describe("k-picklist-dropdown", () => {
 
 		it("keeps clicks in the dropdown from the page", async () => {
 			const onClick = vi.fn();
-			const wrapper = vueMount(PicklistDropdown, {
-				props: { options },
-				attachTo: document.body,
-				global: {
-					stubs: { "k-dropdown": Dropdown, "k-picklist-input": PicklistInput }
-				}
-			});
+			const wrapper = mount();
 			document.body.addEventListener("click", onClick);
 			await picklist(wrapper).trigger("click");
 			await dropdown(wrapper).trigger("click");

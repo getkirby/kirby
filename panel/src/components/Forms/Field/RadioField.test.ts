@@ -25,12 +25,10 @@ function mount(props = {}, attrs = {}) {
 describe("k-radio-field", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) => mount({}, attrs);
-
-		it.rendersAs(component, "K-FIELD", "k-radio-field");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "K-FIELD", "k-radio-field");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// props

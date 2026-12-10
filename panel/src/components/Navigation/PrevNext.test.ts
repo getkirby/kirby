@@ -7,10 +7,7 @@ import PrevNext from "./PrevNext.vue";
  * Returns the buttons rendered by the real button group
  */
 function buttons(props = {}) {
-	const wrapper = vueMount(PrevNext, {
-		props,
-		global: { components: { "k-button-group": ButtonGroup } }
-	});
+	const wrapper = mount(props, {}, { "k-button-group": ButtonGroup });
 
 	return wrapper.findAll("k-button").map((button) => ({
 		disabled: button.attributes("disabled"),
@@ -19,36 +16,31 @@ function buttons(props = {}) {
 	}));
 }
 
-function mount(attrs = {}) {
-	return vueMount(PrevNext, {
-		props: { prev: { link: "/prev" } },
-		attrs
-	});
+function mount(props = {}, attrs = {}, components = {}) {
+	return vueMount(PrevNext, { props, attrs, global: { components } });
 }
 
 describe("k-prev-next", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-BUTTON-GROUP", "k-prev-next");
-		it.acceptsClass(mount);
-		it.acceptsStyle(mount);
+		const component = (attrs = {}) => mount({ prev: { link: "/prev" } }, attrs);
+
+		it.rendersAs(component, "K-BUTTON-GROUP", "k-prev-next");
+		it.acceptsClass(component);
+		it.acceptsStyle(component);
 
 		it("does not render when both prev and next are disabled", () => {
-			const wrapper = vueMount(PrevNext);
+			const wrapper = mount();
 			expect(wrapper.find("k-button-group").exists()).toBe(false);
 		});
 
 		it("renders when prev is enabled", () => {
-			const wrapper = vueMount(PrevNext, {
-				props: { prev: { link: "/prev" } }
-			});
+			const wrapper = mount({ prev: { link: "/prev" } });
 			expect(wrapper.find("k-button-group").exists()).toBe(true);
 		});
 
 		it("renders when next is enabled", () => {
-			const wrapper = vueMount(PrevNext, {
-				props: { next: { link: "/next" } }
-			});
+			const wrapper = mount({ next: { link: "/next" } });
 			expect(wrapper.find("k-button-group").exists()).toBe(true);
 		});
 	});

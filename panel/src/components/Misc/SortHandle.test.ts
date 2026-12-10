@@ -2,8 +2,9 @@ import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import SortHandle from "./SortHandle.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(SortHandle, {
+		props,
 		attrs
 	});
 }
