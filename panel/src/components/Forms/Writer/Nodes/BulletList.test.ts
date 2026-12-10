@@ -3,16 +3,19 @@ import {
 	applyInputRule,
 	createSchemaWithNodes,
 	hasNode,
-	toHTML
+	toHTML,
+	typeAt
 } from "@test/unit/editor";
 import utils from "../Utils";
 import BulletList from "./BulletList";
 import ListItem from "./ListItem";
+import OrderedList from "./OrderedList";
 
 const node = new BulletList();
 const schema = createSchemaWithNodes({
 	listItem: new ListItem().schema,
-	bulletList: node.schema
+	bulletList: node.schema,
+	orderedList: new OrderedList().schema
 });
 const context = { type: schema.nodes.bulletList, schema, utils };
 
@@ -61,12 +64,12 @@ describe("BulletList node", () => {
 		});
 
 		it("converts the surrounding list when '- ' is typed", () => {
-			const listInputRule = vi.fn(utils.listInputRule);
-			node.inputRules({ ...context, utils: { ...utils, listInputRule } });
-			expect(listInputRule).toHaveBeenCalledWith(
-				/^\s*([-+*])\s$/,
-				schema.nodes.bulletList
+			const state = typeAt(
+				schema,
+				node.inputRules(context),
+				'<ol start="3"><li><p>-|</p></li></ol>'
 			);
+			expect(toHTML(schema, state!.doc)).toBe("<ul><li><p></p></li></ul>");
 		});
 	});
 

@@ -9,11 +9,13 @@ import {
 	typeAt
 } from "@test/unit/editor";
 import utils from "../Utils";
+import BulletList from "./BulletList";
 import ListItem from "./ListItem";
 import OrderedList from "./OrderedList";
 
 const node = new OrderedList();
 const schema = createSchemaWithNodes({
+	bulletList: new BulletList().schema,
 	listItem: new ListItem().schema,
 	orderedList: node.schema
 });
@@ -97,13 +99,14 @@ describe("OrderedList node", () => {
 			);
 		});
 
-		it("converts the surrounding list when '1. ' is typed", () => {
-			const listInputRule = vi.fn(utils.listInputRule);
-			node.inputRules({ ...context, utils: { ...utils, listInputRule } });
-			expect(listInputRule).toHaveBeenCalledWith(
-				/^(\d+)\.\s$/,
-				schema.nodes.orderedList,
-				expect.any(Function)
+		it("converts the surrounding list when '3. ' is typed", () => {
+			const state = typeAt(
+				schema,
+				node.inputRules(context),
+				"<ul><li><p>3.|</p></li></ul>"
+			);
+			expect(toHTML(schema, state!.doc)).toBe(
+				'<ol start="3"><li><p></p></li></ol>'
 			);
 		});
 	});
