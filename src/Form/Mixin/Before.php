@@ -20,6 +20,7 @@ trait Before
 
 	public function before(): string|null
 	{
-		return $this->stringTemplateI18n($this->before);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->before, safe: false);
 	}
 }

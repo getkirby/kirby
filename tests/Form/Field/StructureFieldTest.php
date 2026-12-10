@@ -269,6 +269,23 @@ class StructureFieldTest extends TestCase
 			'empty' => ['en' => 'Test', 'de' => 'Töst']
 		]);
 		$this->assertSame('Test', $field->empty());
+
+		// string template is not escaped
+		$field = $this->field('structure', [
+			'empty'  => 'About {{ page.title }}',
+			'fields' => [
+				'text' => [
+					'type' => 'text'
+				]
+			],
+			'model'  => new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			])
+		]);
+		$this->assertSame('About Tom & Jerry', $field->empty());
 	}
 
 	public function testFillWithInvalidRows(): void
