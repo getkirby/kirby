@@ -23,7 +23,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-flag-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "BUTTON", "k-flag-field-preview");
+		it.rendersAs(mount, Button, "k-flag-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

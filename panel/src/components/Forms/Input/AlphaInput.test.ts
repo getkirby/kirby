@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import AlphaInput from "./AlphaInput.vue";
+import RangeInput from "./RangeInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(AlphaInput, {
@@ -18,7 +19,7 @@ function range(wrapper: ReturnType<typeof mount>) {
 describe("k-alpha-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-alpha-input");
+		it.rendersAs(mount, RangeInput, "k-alpha-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

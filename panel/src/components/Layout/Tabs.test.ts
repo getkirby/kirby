@@ -37,7 +37,7 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 describe("k-tabs", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-tabs");
+		it.rendersAs(mount, Collapsible, "k-tabs");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 

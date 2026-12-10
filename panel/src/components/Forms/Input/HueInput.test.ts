@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import HueInput from "./HueInput.vue";
+import RangeInput from "./RangeInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(HueInput, {
@@ -18,7 +19,7 @@ function range(wrapper: ReturnType<typeof mount>) {
 describe("k-hue-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-hue-input");
+		it.rendersAs(mount, RangeInput, "k-hue-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
