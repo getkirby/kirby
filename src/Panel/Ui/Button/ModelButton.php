@@ -97,7 +97,8 @@ class ModelButton extends Button
 
 	public function text(): string|null
 	{
-		return $this->stringTemplateI18n($this->text);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->text, safe: false);
 	}
 
 	public function theme(): string|null
@@ -107,6 +108,7 @@ class ModelButton extends Button
 
 	public function title(): string|null
 	{
-		return $this->stringTemplateI18n($this->title);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->title, safe: false);
 	}
 }

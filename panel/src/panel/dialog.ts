@@ -105,6 +105,11 @@ export default function Dialog(panel: Panel) {
 			nextTick(() => this.focus());
 
 			return state;
+		},
+
+		get value(): Record<string, unknown> {
+			const value = this.props.value as Record<string, unknown> | undefined;
+			return value ?? {};
 		}
 	});
 }
