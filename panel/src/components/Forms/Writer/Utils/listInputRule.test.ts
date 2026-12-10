@@ -27,6 +27,13 @@ const schema = createSchemaWithNodes({
 		content: "paragraph block*",
 		parseDOM: [{ tag: "li", context: "todoList/", priority: 60 }],
 		toDOM: () => ["li", 0]
+	},
+	// block of a plugin that only allows bullet lists
+	aside: {
+		content: "bulletList",
+		group: "block",
+		parseDOM: [{ tag: "aside" }],
+		toDOM: () => ["aside", 0]
 	}
 });
 
@@ -105,6 +112,10 @@ describe("listInputRule", () => {
 
 	it("ignores lists with other items", () => {
 		expect(typeHTML("<menu><li><p>1.|</p></li></menu>")).toBeNull();
+	});
+
+	it("ignores lists whose parent doesn't allow the type", () => {
+		expect(typeHTML("<aside><ul><li><p>1.|</p></li></ul></aside>")).toBeNull();
 	});
 
 	it("ignores further paragraphs of an item", () => {

@@ -24,12 +24,15 @@ export default function listInputRule(
 		}
 
 		const list = $start.node(depth);
+		const parent = $start.node(depth - 1);
+		const index = $start.index(depth - 1);
 
 		if (
 			list.type === type ||
 			list.childCount !== 1 ||
 			$start.index(depth + 1) !== 0 ||
-			type.validContent(list.content) === false
+			type.validContent(list.content) === false ||
+			parent.canReplaceWith(index, index + 1, type) === false
 		) {
 			return null;
 		}
