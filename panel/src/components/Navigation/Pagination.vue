@@ -1,8 +1,9 @@
 <template>
 	<k-button-group
 		v-if="pages > 1"
+		:class="['k-pagination', $attrs.class]"
+		:style="$attrs.style"
 		layout="collapsed"
-		class="k-pagination"
 		@keydown.left="prev"
 		@keydown.right="next"
 	>
@@ -80,6 +81,7 @@
  * @license   https://getkirby.com/license
  */
 export default {
+	inheritAttrs: false,
 	props: {
 		/**
 		 * Show/hide the details display with the page selector

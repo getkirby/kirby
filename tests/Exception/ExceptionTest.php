@@ -387,4 +387,27 @@ class ExceptionTest extends TestCase
 		);
 		$this->assertSame('An error occurred', $exception->getMessage());
 	}
+
+	public function testTranslationThatIsNoString(): void
+	{
+		I18n::$locale = 'test';
+		I18n::$translations = [
+			'test' => [
+				'error.general' => fn () => 'Some general error',
+				'error.plural'  => [
+					'one'  => 'One error',
+					'many' => 'Many errors'
+				]
+			]
+		];
+
+		$exception = new Exception(
+			key: 'plural',
+			fallback: 'Some fallback'
+		);
+		$this->assertSame('Some fallback', $exception->getMessage());
+
+		$exception = new Exception(key: 'plural');
+		$this->assertSame('An error occurred', $exception->getMessage());
+	}
 }

@@ -173,8 +173,7 @@ export default {
 			return {
 				disabled: this.isSortable === false,
 				handle: true,
-				list: this.entries,
-				sort: this.isSortable
+				list: this.entries
 			};
 		},
 		/**
