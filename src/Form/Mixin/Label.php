@@ -25,6 +25,7 @@ trait Label
 			return Str::label($this->name());
 		}
 
-		return $this->stringTemplateI18n($this->label);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->label, safe: false);
 	}
 }

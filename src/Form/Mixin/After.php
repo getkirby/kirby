@@ -20,6 +20,7 @@ trait After
 
 	public function after(): string|null
 	{
-		return $this->stringTemplateI18n($this->after);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->after, safe: false);
 	}
 }

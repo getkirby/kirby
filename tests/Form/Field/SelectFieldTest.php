@@ -2,6 +2,7 @@
 
 namespace Kirby\Form\Field;
 
+use Kirby\Cms\Page;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SelectField::class)]
@@ -236,6 +237,24 @@ class SelectFieldTest extends TestCase
 		]);
 
 		$this->assertSame(['a', 'c'], array_column($field->options(), 'value'));
+	}
+
+	public function testPlaceholder(): void
+	{
+		$field = $this->field('select');
+		$this->assertSame('—', $field->placeholder());
+
+		// string template is not escaped
+		$field = $this->field('select', [
+			'model'       => new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			]),
+			'placeholder' => 'About {{ page.title }}'
+		]);
+		$this->assertSame('About Tom & Jerry', $field->placeholder());
 	}
 
 	public function testProps(): void
