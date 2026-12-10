@@ -33,7 +33,7 @@ class Zip
 	/**
 	 * Adds a file or folder (with all its contents);
 	 * the name `''` puts a folder's contents at the root.
-	 * Symlinks inside folders are skipped.
+	 * Symlinks inside folders and the archive itself are skipped.
 	 *
 	 * @throws NotFoundException If the path does not exist
 	 * @throws InvalidArgumentException If an entry name is invalid or used twice
@@ -51,6 +51,7 @@ class Zip
 		$name    = trim($name ?? basename($root), '/');
 		$paths   = [$name => $root];
 		$entries = [];
+		$target  = realpath($this->root);
 
 		if (is_dir($root) === true) {
 			$paths += $this->folder($root, $name);
@@ -58,6 +59,12 @@ class Zip
 
 		foreach ($paths as $entry => $path) {
 			$entry = ltrim((string)$entry, '/');
+
+			// an older version of the archive itself,
+			// e.g. when it is saved inside the archived folder
+			if ($path === $target) {
+				continue;
+			}
 
 			// the folder itself when its contents go to the root
 			if ($entry === '' && is_dir($path) === true) {

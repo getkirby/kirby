@@ -129,6 +129,23 @@ class ZipTest extends TestCase
 		(new Zip(static::TMP . '/a.zip'))->add($path);
 	}
 
+	public function testAddTarget(): void
+	{
+		F::write(static::TMP . '/folder/a.txt', 'a');
+		F::write($to = static::TMP . '/folder/folder.zip', 'old');
+
+		// an older version of the archive is skipped
+		$zip = new Zip($to);
+		$zip->add(static::TMP . '/folder');
+		$zip->add($to);
+
+		$this->assertTrue($zip->save(overwrite: true));
+		$this->assertSame([
+			'folder/'      => '',
+			'folder/a.txt' => 'a'
+		], $this->unzipped($to));
+	}
+
 	public function testExtract(): void
 	{
 		F::write(static::TMP . '/folder/a.txt', 'a');
