@@ -56,6 +56,7 @@ describe("k-pagination", () => {
 		it.rendersAs(mount, "DIV", "k-pagination");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 
 		it("renders a collapsed group with prev and next", () => {
 			const wrapper = mount();
