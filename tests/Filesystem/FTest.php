@@ -1403,6 +1403,43 @@ class FTest extends TestCase
 		}
 	}
 
+	public function testWriteWhenFileVanishes(): void
+	{
+		// another process deletes the file right before
+		// its owner or its group is read
+		$mocks = [
+			'owner' => function (string $file): int|false {
+				@\unlink($this->test);
+				return \fileowner($file);
+			},
+			'group' => function (string $file): int|false {
+				$owner = \fileowner($file);
+
+				if ($file === $this->test) {
+					\unlink($file);
+				}
+
+				return $owner;
+			}
+		];
+
+		try {
+			foreach ($mocks as $mock) {
+				F::write($this->test, 'old content');
+
+				FileTest::$mocks['fileowner'] = $mock;
+
+				// must not trigger a warning for the missing file
+				$this->assertTrue(F::write($this->test, 'new content'));
+				$this->assertSame('new content', F::read($this->test));
+
+				FileTest::$mocks = [];
+			}
+		} finally {
+			FileTest::$mocks = [];
+		}
+	}
+
 	public function testWriteWithDanglingSymlink(): void
 	{
 		$target = static::TMP . '/missing.txt';

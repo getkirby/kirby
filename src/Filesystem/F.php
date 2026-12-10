@@ -1167,13 +1167,14 @@ class F
 		try {
 			// `tempnam()` silently falls back to the system temp directory;
 			// a replacement would also lose the owner and group of the file
+			// (`@` because another process can delete the file in the meantime)
 			if (
 				dirname($tmp) !== realpath($directory) ||
 				(
 					is_file($file) === true &&
 					(
-						fileowner($tmp) !== fileowner($file) ||
-						filegroup($tmp) !== filegroup($file)
+						fileowner($tmp) !== @fileowner($file) ||
+						filegroup($tmp) !== @filegroup($file)
 					)
 				)
 			) {
