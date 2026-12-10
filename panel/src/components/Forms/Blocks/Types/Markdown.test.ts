@@ -83,7 +83,7 @@ describe("k-block-type-markdown", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("update event", () => {
 		it("updates the text", () => {
 			const wrapper = mount({ content: { foo: "bar", text: "# Hello" } });
 			input(wrapper).vm.$emit("input", "# Hi");

@@ -62,10 +62,7 @@ describe("k-notification", () => {
 			expect(wrapper.attributes("data-theme")).toBe("negative");
 			expect(wrapper.find("p").text()).toBe("Error");
 		});
-	});
 
-	// events
-	describe("events", () => {
 		it("closes the notification", async () => {
 			const $panel = panel();
 			const wrapper = mount({}, {}, $panel);

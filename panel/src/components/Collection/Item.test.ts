@@ -185,6 +185,21 @@ describe("k-item", () => {
 		});
 	});
 
+	describe("selecting prop", () => {
+		it("marks the item as selectable while selecting", () => {
+			const wrapper = mount({ selecting: true });
+			expect(wrapper.attributes("data-selecting")).toBe("true");
+			expect(wrapper.attributes("data-selectable")).toBe("true");
+			expect(wrapper.find(".k-item-options-checkbox").exists()).toBe(true);
+		});
+
+		it("renders no select input by default", () => {
+			const wrapper = mount();
+			expect(wrapper.attributes("data-selecting")).toBe("false");
+			expect(wrapper.find("input").exists()).toBe(false);
+		});
+	});
+
 	describe("selectmode prop", () => {
 		it("renders a checkbox by default", () => {
 			const wrapper = mount({ selecting: true });
@@ -206,21 +221,6 @@ describe("k-item", () => {
 		it("renders a sort handle when true", () => {
 			const wrapper = mount({ sortable: true });
 			expect(wrapper.find("k-sort-handle").exists()).toBe(true);
-		});
-	});
-
-	describe("selecting prop", () => {
-		it("marks the item as selectable while selecting", () => {
-			const wrapper = mount({ selecting: true });
-			expect(wrapper.attributes("data-selecting")).toBe("true");
-			expect(wrapper.attributes("data-selectable")).toBe("true");
-			expect(wrapper.find(".k-item-options-checkbox").exists()).toBe(true);
-		});
-
-		it("renders no select input by default", () => {
-			const wrapper = mount();
-			expect(wrapper.attributes("data-selecting")).toBe("false");
-			expect(wrapper.find("input").exists()).toBe(false);
 		});
 	});
 
@@ -367,23 +367,11 @@ describe("k-item", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("emits click when not selecting", async () => {
 			const wrapper = mount({ text: "Kirby" });
 			await wrapper.trigger("click");
 			expect(wrapper.emitted("click")).toHaveLength(1);
-		});
-
-		it("emits drag when dragged", async () => {
-			const wrapper = mount({ text: "Kirby" });
-			await wrapper.trigger("dragstart");
-			expect(wrapper.emitted("drag")).toHaveLength(1);
-		});
-
-		it("emits select when the select input changes", async () => {
-			const wrapper = mount({ selecting: true });
-			await wrapper.find("input").trigger("change");
-			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
 
 		it("keeps clicks on the select input from the item", async () => {
@@ -392,6 +380,22 @@ describe("k-item", () => {
 			wrapper.element.addEventListener("click", onClick);
 			await wrapper.find(".k-item-options-checkbox").trigger("click");
 			expect(onClick).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("drag event", () => {
+		it("emits drag when dragged", async () => {
+			const wrapper = mount({ text: "Kirby" });
+			await wrapper.trigger("dragstart");
+			expect(wrapper.emitted("drag")).toHaveLength(1);
+		});
+	});
+
+	describe("select event", () => {
+		it("emits select when the select input changes", async () => {
+			const wrapper = mount({ selecting: true });
+			await wrapper.find("input").trigger("change");
+			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
 	});
 

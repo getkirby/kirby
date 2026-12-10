@@ -57,7 +57,15 @@ describe("k-block-pasteboard", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("cancel event", () => {
+		it("emits cancel", () => {
+			const wrapper = mount();
+			wrapper.findComponent(Dialog).vm.$emit("cancel");
+			expect(wrapper.emitted("cancel")).toHaveLength(1);
+		});
+	});
+
+	describe("paste event", () => {
 		it("closes and emits the paste event", async () => {
 			const wrapper = mount();
 			const event = new Event("paste", { cancelable: true });
@@ -68,13 +76,9 @@ describe("k-block-pasteboard", () => {
 			);
 			expect(wrapper.emitted("paste")).toStrictEqual([[event]]);
 		});
+	});
 
-		it("emits cancel", () => {
-			const wrapper = mount();
-			wrapper.findComponent(Dialog).vm.$emit("cancel");
-			expect(wrapper.emitted("cancel")).toHaveLength(1);
-		});
-
+	describe("submit event", () => {
 		it("emits submit", () => {
 			const wrapper = mount();
 			wrapper.findComponent(Dialog).vm.$emit("submit");

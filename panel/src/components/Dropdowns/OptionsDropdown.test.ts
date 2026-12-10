@@ -79,6 +79,16 @@ describe("k-options-dropdown", () => {
 				"a"
 			);
 		});
+
+		it("toggles the options", async () => {
+			const wrapper = mount();
+			const toggleOptions = vi.spyOn(
+				wrapper.findComponent(Dropdown).vm,
+				"toggle"
+			);
+			await toggle(wrapper).trigger("click");
+			expect(toggleOptions).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -241,17 +251,7 @@ describe("k-options-dropdown", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("toggles the options", async () => {
-			const wrapper = mount();
-			const toggleOptions = vi.spyOn(
-				wrapper.findComponent(Dropdown).vm,
-				"toggle"
-			);
-			await toggle(wrapper).trigger("click");
-			expect(toggleOptions).toHaveBeenCalledOnce();
-		});
-
+	describe("option event", () => {
 		it("emits the action of an option", () => {
 			const wrapper = mount();
 			wrapper.findComponent(Dropdown).vm.$emit("action", "edit", options[0], 0);

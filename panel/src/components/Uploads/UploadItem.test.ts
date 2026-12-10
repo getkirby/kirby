@@ -173,7 +173,7 @@ describe("k-upload-item", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("rename event", () => {
 		it("emits the new name", () => {
 			const wrapper = mount();
 			input(wrapper).vm.$emit("input", "portrait");

@@ -121,7 +121,7 @@ describe("k-block-figure", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open on click of the empty button", async () => {
 			const wrapper = mount({ isEmpty: true });
 			await wrapper.findComponent(Button).trigger("click");
@@ -133,7 +133,9 @@ describe("k-block-figure", () => {
 			await wrapper.find(".k-block-figure-container").trigger("dblclick");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
+	});
 
+	describe("update event", () => {
 		it("emits the changed caption", () => {
 			const wrapper = mount({ caption: "Hello" });
 			wrapper.findComponent(Caption).vm.$emit("input", "Hi");

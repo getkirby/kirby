@@ -251,7 +251,7 @@ describe("k-block-type-list", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("update event", () => {
 		it("updates the text", () => {
 			const wrapper = mount();
 			input(wrapper).vm.$emit("input", "<ul><li><p>C</p></li></ul>");

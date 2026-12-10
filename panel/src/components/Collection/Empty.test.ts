@@ -69,7 +69,8 @@ describe("k-empty", () => {
 		});
 	});
 
-	describe("attrs", () => {
+	// methods
+	describe("attrs()", () => {
 		it("always sets theme to empty", () => {
 			const wrapper = mount();
 			expect(wrapper.attributes("theme")).toBe("empty");

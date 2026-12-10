@@ -100,14 +100,7 @@ describe("k-layout-column", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the changed blocks", () => {
-			const wrapper = mount();
-			const value = [blocks[0]];
-			wrapper.findComponent(Blocks).vm.$emit("input", value);
-			expect(wrapper.emitted("input")).toStrictEqual([[value]]);
-		});
-
+	describe("dblclick event", () => {
 		it("adds a block at the end on double click", async () => {
 			const wrapper = mount();
 			const spy = choose(wrapper);
@@ -120,6 +113,15 @@ describe("k-layout-column", () => {
 			const spy = choose(wrapper);
 			await wrapper.findComponent(Blocks).trigger("dblclick");
 			expect(spy).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("input event", () => {
+		it("emits the changed blocks", () => {
+			const wrapper = mount();
+			const value = [blocks[0]];
+			wrapper.findComponent(Blocks).vm.$emit("input", value);
+			expect(wrapper.emitted("input")).toStrictEqual([[value]]);
 		});
 	});
 });

@@ -27,6 +27,39 @@ describe("k-upload-item-preview", () => {
 	});
 
 	// props
+	describe("back prop", () => {
+		it("sets the back of the image", () => {
+			const wrapper = mount({ back: "white" });
+			expect(wrapper.find("k-image-frame").attributes("back")).toBe("white");
+		});
+
+		it("sets the back of the icon", () => {
+			const wrapper = mount({ back: "white", type: "text/plain" });
+			expect(wrapper.find("k-icon-frame").attributes("back")).toBe("white");
+		});
+	});
+
+	describe("color prop", () => {
+		it("replaces the color of the icon", () => {
+			const wrapper = mount({ color: "blue-500", type: "text/plain" });
+			expect(wrapper.find("k-icon-frame").attributes("color")).toBe("blue-500");
+		});
+	});
+
+	describe("cover prop", () => {
+		it("fits the image", () => {
+			const wrapper = mount({ cover: false });
+			expect(wrapper.find("k-image-frame").attributes("cover")).toBe("false");
+		});
+	});
+
+	describe("icon prop", () => {
+		it("replaces the icon", () => {
+			const wrapper = mount({ icon: "document", type: "text/plain" });
+			expect(wrapper.find("k-icon-frame").attributes("icon")).toBe("document");
+		});
+	});
+
 	describe("type prop", () => {
 		it.each([
 			"image/jpeg",
@@ -64,39 +97,6 @@ describe("k-upload-item-preview", () => {
 		it("shows a file icon without type", () => {
 			const frame = mount({ type: undefined }).find("k-icon-frame");
 			expect(frame.attributes("icon")).toBe("file");
-		});
-	});
-
-	describe("back prop", () => {
-		it("sets the back of the image", () => {
-			const wrapper = mount({ back: "white" });
-			expect(wrapper.find("k-image-frame").attributes("back")).toBe("white");
-		});
-
-		it("sets the back of the icon", () => {
-			const wrapper = mount({ back: "white", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("back")).toBe("white");
-		});
-	});
-
-	describe("color prop", () => {
-		it("replaces the color of the icon", () => {
-			const wrapper = mount({ color: "blue-500", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("color")).toBe("blue-500");
-		});
-	});
-
-	describe("cover prop", () => {
-		it("fits the image", () => {
-			const wrapper = mount({ cover: false });
-			expect(wrapper.find("k-image-frame").attributes("cover")).toBe("false");
-		});
-	});
-
-	describe("icon prop", () => {
-		it("replaces the icon", () => {
-			const wrapper = mount({ icon: "document", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("icon")).toBe("document");
 		});
 	});
 });

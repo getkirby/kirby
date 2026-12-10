@@ -144,13 +144,15 @@ describe("k-block-type-gallery", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open on double click of the images", async () => {
 			const wrapper = mount();
 			await wrapper.find("ul").trigger("dblclick");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
+	});
 
+	describe("update event", () => {
 		it("updates the caption", () => {
 			const wrapper = mount({ content: { caption: "Hello", images } });
 			wrapper.findComponent(Caption).vm.$emit("input", "Hi");
