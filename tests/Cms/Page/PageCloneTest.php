@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Content\ImmutableMemoryStorage;
 use Kirby\Data\Data;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -23,6 +24,48 @@ class PageCloneTest extends ModelTestCase
 		$this->assertSame($original->content()->toArray(), $clone->content()->toArray());
 		$this->assertNotSame($original->storage(), $clone->storage());
 		$this->assertInstanceOf($original->storage()::class, $clone->storage());
+	}
+
+	public function testCloneOutdatedPage(): void
+	{
+		$this->app->impersonate('kirby');
+
+		Data::write($file = static::TMP . '/content/test/default.txt', [
+			'title' => 'Old'
+		]);
+
+		$page = $this->app->page('test');
+		$page->update(['title' => 'New']);
+
+		$clone = $page->clone();
+
+		// the clone must not remove the content from disk
+		$this->assertInstanceOf(ImmutableMemoryStorage::class, $clone->storage());
+		$this->assertFileExists($file);
+		$this->assertSame('New', Data::read($file)['title']);
+	}
+
+	public function testCloneOutdatedPageWithTranslations(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->app->impersonate('kirby');
+
+		Data::write($fileEN = static::TMP . '/content/test/default.en.txt', [
+			'title' => 'Old EN'
+		]);
+
+		Data::write($fileDE = static::TMP . '/content/test/default.de.txt', [
+			'title' => 'Old DE'
+		]);
+
+		$page = $this->app->page('test');
+		$page->update(['title' => 'New EN'], 'en');
+		$page->clone();
+
+		$this->assertFileExists($fileEN);
+		$this->assertFileExists($fileDE);
+		$this->assertSame('New EN', Data::read($fileEN)['title']);
+		$this->assertSame('Old DE', Data::read($fileDE)['title']);
 	}
 
 	public function testCloneWithContentOnDisk(): void
