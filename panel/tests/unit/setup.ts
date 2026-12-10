@@ -20,6 +20,9 @@ declare global {
 
 globalThis.app ??= createApp({});
 
+// read once, as every read of the module namespace runs its getters
+const registry = Object.entries(components);
+
 /**
  * Mounts components with the app's components, plugins and
  * mixins (see `src/index.ts`) and a fresh Panel for each test.
@@ -42,7 +45,7 @@ config.global.plugins = [
 		// like `@/config/components`, which can't be installed
 		// per mount, as it defines custom elements for the window
 		install(app: App) {
-			for (const [name, component] of Object.entries(components)) {
+			for (const [name, component] of registry) {
 				app.component(name, component);
 			}
 		}
@@ -62,8 +65,25 @@ config.global.plugins = [
 config.global.renderStubDefaultSlot = true;
 config.plugins.createStubs = ({ name, component }) => stub(component, name);
 
+/**
+ * The test's Panel is created on first use,
+ * as most tests outside of components don't need one
+ */
+let current: Panel | undefined;
+
+Object.defineProperty(globalThis, "panel", {
+	configurable: true,
+	get() {
+		current ??= Panel.create(app);
+		return current;
+	},
+	set(value: Panel) {
+		current = value;
+	}
+});
+
 beforeEach(() => {
-	Panel.create(app);
+	current = undefined;
 });
 
 /**
