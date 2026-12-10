@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PasswordInput from "./PasswordInput.vue";
+import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PasswordInput, {
@@ -14,7 +15,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-password-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "INPUT", "k-password-input");
+		it.rendersAs(mount, StringInput, "k-password-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

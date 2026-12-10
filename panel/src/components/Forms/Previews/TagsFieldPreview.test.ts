@@ -36,7 +36,7 @@ function texts(wrapper: ReturnType<typeof mount>) {
 describe("k-tags-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "UL", "k-tags-field-preview");
+		it.rendersAs(mount, Collapsible, "k-tags-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

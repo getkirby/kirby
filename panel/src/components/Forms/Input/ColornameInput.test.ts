@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import ColornameInput from "./ColornameInput.vue";
+import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}, attachTo: HTMLElement = document.body) {
 	return vueMount(ColornameInput, {
@@ -13,7 +14,7 @@ function mount(props = {}, attrs = {}, attachTo: HTMLElement = document.body) {
 describe("k-colorname-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "INPUT", "k-colorname-input");
+		it.rendersAs(mount, StringInput, "k-colorname-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

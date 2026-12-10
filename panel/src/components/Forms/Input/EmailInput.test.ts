@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import EmailInput from "./EmailInput.vue";
+import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(EmailInput, {
@@ -14,7 +15,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-email-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "INPUT", "k-email-input");
+		it.rendersAs(mount, StringInput, "k-email-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

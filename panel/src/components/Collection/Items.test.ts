@@ -28,7 +28,7 @@ function rendered(wrapper: ReturnType<typeof mount>) {
 describe("k-items", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-items");
+		it.rendersAs(mount, Draggable, "k-items");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
