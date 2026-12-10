@@ -22,7 +22,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 // the Sortable instance is created after a dynamic import,
 // which can take longer than a tick before the module is cached
 async function sortable(wrapper: ReturnType<typeof mount>) {
-	await vi.waitUntil(() => wrapper.vm.sortable !== null);
+	await vi.waitUntil(() => wrapper.vm.sortable !== null, { interval: 1 });
 	return wrapper.vm.sortable as unknown as Sortable;
 }
 
