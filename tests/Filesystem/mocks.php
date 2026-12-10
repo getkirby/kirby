@@ -25,14 +25,24 @@ function file_get_contents($file, ...$args)
 	return blockMethod('file_get_contents', [$file, ...$args]);
 }
 
-function file_put_contents($file, $content)
+function file_put_contents($file, $content, ...$args)
 {
-	return blockMethod('file_put_contents', [$file, $content]);
+	return blockMethod('file_put_contents', [$file, $content, ...$args]);
+}
+
+function fileowner($file)
+{
+	return blockMethod('fileowner', [$file]);
 }
 
 function rename($old, $new)
 {
 	return blockMethod('rename', [$old, $new]);
+}
+
+function tempnam($directory, $prefix)
+{
+	return blockMethod('tempnam', [$directory, $prefix]);
 }
 
 function copy($old, $new)
