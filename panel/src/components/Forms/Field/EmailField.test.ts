@@ -2,23 +2,14 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import EmailInput from "../Input/EmailInput.vue";
 import EmailField from "./EmailField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["id", "placeholder", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: '<div><slot name="icon" /></div>'
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(EmailField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -32,7 +23,9 @@ describe("k-email-field", () => {
 
 		it("renders an email k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("email");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "email"
+			});
 		});
 	});
 
@@ -59,7 +52,9 @@ describe("k-email-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "email"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("email");
+			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+				id: "email"
+			});
 		});
 	});
 
@@ -94,9 +89,9 @@ describe("k-email-field", () => {
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "mail@example.com" });
-			expect(wrapper.findComponent(Input).props("value")).toBe(
-				"mail@example.com"
-			);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "mail@example.com"
+			});
 		});
 	});
 
@@ -117,8 +112,9 @@ describe("k-email-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

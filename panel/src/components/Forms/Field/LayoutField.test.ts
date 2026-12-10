@@ -1,33 +1,11 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "@/components/Navigation/Button.vue";
 import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
 import Field from "../Field.vue";
+import Layouts from "../Layouts/Layouts.vue";
 import LayoutField from "./LayoutField.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["autofocus", "icon", "text", "title"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
-const Layouts = {
-	name: "k-layouts",
-	props: ["fieldsets", "value"],
-	emits: ["input"],
-	methods: {
-		copy: vi.fn(),
-		pasteboard: vi.fn(),
-		removeAll: vi.fn(),
-		select: vi.fn()
-	},
-	template: "<div />"
-};
 
 const fieldsets = { text: { name: "Text", type: "text" } };
 const layouts = [{ columns: [], id: "a" }];
@@ -37,11 +15,7 @@ function mount(props = {}, attrs = {}) {
 		props: { fieldsets, value: layouts, ...props },
 		attrs,
 		global: {
-			stubs: {
-				"k-button": Button,
-				"k-dropdown": Dropdown,
-				"k-layouts": Layouts
-			}
+			stubs: { "k-dropdown": true, "k-layouts": true }
 		}
 	});
 }
@@ -62,7 +36,7 @@ describe("k-layout-field", () => {
 			const [add] = wrapper
 				.findComponent(ButtonGroup)
 				.findAllComponents(Button);
-			expect(add.props("autofocus")).toBe(true);
+			expect(add.props()).toMatchObject({ autofocus: true });
 		});
 	});
 
@@ -103,9 +77,9 @@ describe("k-layout-field", () => {
 	describe("value prop", () => {
 		it("passes the layouts to the k-layouts", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Layouts).props("value")).toStrictEqual(
-				layouts
-			);
+			expect(wrapper.findComponent(Layouts).props()).toMatchObject({
+				value: layouts
+			});
 		});
 	});
 
@@ -128,14 +102,18 @@ describe("k-layout-field", () => {
 
 		it("runs the option on the k-layouts", () => {
 			const wrapper = mount();
+			const vm = wrapper.findComponent(Layouts).vm;
+			const copy = vi.spyOn(vm, "copy");
+			const pasteboard = vi.spyOn(vm, "pasteboard");
+			const removeAll = vi.spyOn(vm, "removeAll");
 			for (const option of wrapper.vm.options) {
 				if (typeof option !== "string") {
 					option.click();
 				}
 			}
-			expect(Layouts.methods.copy).toHaveBeenCalledOnce();
-			expect(Layouts.methods.pasteboard).toHaveBeenCalledOnce();
-			expect(Layouts.methods.removeAll).toHaveBeenCalledOnce();
+			expect(copy).toHaveBeenCalledOnce();
+			expect(pasteboard).toHaveBeenCalledOnce();
+			expect(removeAll).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -143,26 +121,29 @@ describe("k-layout-field", () => {
 	describe("click event", () => {
 		it("adds a layout at the start with the header button", async () => {
 			const wrapper = mount();
+			const select = vi.spyOn(wrapper.findComponent(Layouts).vm, "select");
 			const [add] = wrapper
 				.findComponent(ButtonGroup)
 				.findAllComponents(Button);
 			await add.trigger("click");
-			expect(Layouts.methods.select).toHaveBeenCalledWith(0);
+			expect(select).toHaveBeenCalledWith(0);
 		});
 
 		it("adds a layout at the end with the footer button", async () => {
 			const wrapper = mount();
+			const select = vi.spyOn(wrapper.findComponent(Layouts).vm, "select");
 			await wrapper.find("footer").findComponent(Button).trigger("click");
-			expect(Layouts.methods.select).toHaveBeenCalledWith(1);
+			expect(select).toHaveBeenCalledWith(1);
 		});
 
 		it("toggles the options", async () => {
 			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			const [, dots] = wrapper
 				.findComponent(ButtonGroup)
 				.findAllComponents(Button);
 			await dots.trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

@@ -1,23 +1,14 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import NumberInput from "../Input/NumberInput.vue";
 import NumberField from "./NumberField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["id", "max", "min", "step", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(NumberField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -31,7 +22,9 @@ describe("k-number-field", () => {
 
 		it("renders a number k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("number");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "number"
+			});
 		});
 	});
 
@@ -42,35 +35,43 @@ describe("k-number-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "amount"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("amount");
+			expect(wrapper.findComponent(NumberInput).props()).toMatchObject({
+				id: "amount"
+			});
 		});
 	});
 
 	describe("max prop", () => {
 		it("passes the maximum to the k-input", () => {
 			const wrapper = mount({ max: 50 });
-			expect(wrapper.findComponent(Input).props("max")).toBe(50);
+			expect(wrapper.findComponent(NumberInput).props()).toMatchObject({
+				max: 50
+			});
 		});
 	});
 
 	describe("min prop", () => {
 		it("passes the minimum to the k-input", () => {
 			const wrapper = mount({ min: 5 });
-			expect(wrapper.findComponent(Input).props("min")).toBe(5);
+			expect(wrapper.findComponent(NumberInput).props()).toMatchObject({
+				min: 5
+			});
 		});
 	});
 
 	describe("step prop", () => {
 		it("passes the step to the k-input", () => {
 			const wrapper = mount({ step: 0.5 });
-			expect(wrapper.findComponent(Input).props("step")).toBe(0.5);
+			expect(wrapper.findComponent(NumberInput).props()).toMatchObject({
+				step: 0.5
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: 12 });
-			expect(wrapper.findComponent(Input).props("value")).toBe(12);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({ value: 12 });
 		});
 	});
 
@@ -78,8 +79,9 @@ describe("k-number-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

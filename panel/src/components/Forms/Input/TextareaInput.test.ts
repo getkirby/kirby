@@ -1,26 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Toolbar from "@/components/Forms/Toolbar/TextareaToolbar.vue";
 import { library } from "@/libraries";
 import type { DialogState } from "@/panel/dialog";
 import TextareaInput from "./TextareaInput.vue";
-
-const Toolbar = {
-	name: "k-textarea-toolbar",
-	props: ["buttons", "disabled", "uploads"],
-	emits: ["command"],
-	methods: { close: vi.fn(), shortcut: vi.fn() },
-	template: "<nav />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaInput, {
 		props: { endpoints: { field: "pages/a/fields/text" }, ...props },
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			stubs: { "k-textarea-toolbar": Toolbar }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -77,14 +67,16 @@ describe("k-textarea-input", () => {
 	describe("buttons prop", () => {
 		it("shows the toolbar by default", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Toolbar).props("buttons")).toBe(true);
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				buttons: true
+			});
 		});
 
 		it("passes the buttons to the toolbar", () => {
 			const wrapper = mount({ buttons: ["bold"] });
-			expect(wrapper.findComponent(Toolbar).props("buttons")).toStrictEqual([
-				"bold"
-			]);
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				buttons: ["bold"]
+			});
 		});
 
 		it("hides the toolbar when turned off", () => {
@@ -151,8 +143,8 @@ describe("k-textarea-input", () => {
 	describe("uploads prop", () => {
 		it("passes the uploads to the toolbar", () => {
 			const wrapper = mount({ uploads: { template: "image" } });
-			expect(wrapper.findComponent(Toolbar).props("uploads")).toStrictEqual({
-				template: "image"
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				uploads: { template: "image" }
 			});
 		});
 	});
@@ -384,16 +376,18 @@ describe("k-textarea-input", () => {
 	describe("onShortcut()", () => {
 		it("passes the key to the toolbar", () => {
 			const wrapper = mount();
+			const shortcut = vi.spyOn(wrapper.findComponent(Toolbar).vm, "shortcut");
 			const event = new KeyboardEvent("keydown", { key: "b" });
 			wrapper.vm.onShortcut(event);
-			expect(Toolbar.methods.shortcut).toHaveBeenCalledWith("b", event);
+			expect(shortcut).toHaveBeenCalledWith("b", event);
 		});
 
 		it("ignores the modifier key itself", () => {
 			const wrapper = mount();
+			const shortcut = vi.spyOn(wrapper.findComponent(Toolbar).vm, "shortcut");
 			wrapper.vm.onShortcut(new KeyboardEvent("keydown", { key: "Meta" }));
 			wrapper.vm.onShortcut(new KeyboardEvent("keydown", { key: "Control" }));
-			expect(Toolbar.methods.shortcut).not.toHaveBeenCalled();
+			expect(shortcut).not.toHaveBeenCalled();
 		});
 	});
 
@@ -589,8 +583,9 @@ describe("k-textarea-input", () => {
 	describe("click event", () => {
 		it("closes the toolbar dropdowns", async () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			await wrapper.find("textarea").trigger("click");
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -633,13 +628,14 @@ describe("k-textarea-input", () => {
 			"passes %s shortcuts to the toolbar",
 			async (key) => {
 				const wrapper = mount();
+				const shortcut = vi.spyOn(
+					wrapper.findComponent(Toolbar).vm,
+					"shortcut"
+				);
 				await wrapper
 					.find("textarea")
 					.trigger("keydown", { key: "b", [key + "Key"]: true });
-				expect(Toolbar.methods.shortcut).toHaveBeenCalledWith(
-					"b",
-					expect.any(KeyboardEvent)
-				);
+				expect(shortcut).toHaveBeenCalledWith("b", expect.any(KeyboardEvent));
 			}
 		);
 	});

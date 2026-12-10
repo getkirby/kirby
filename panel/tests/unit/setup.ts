@@ -11,6 +11,7 @@ import preserveDataAttrs from "@/mixins/preserveDataAttrs";
 import preserveListeners from "@/mixins/preserveListeners";
 import Legacy from "@/panel/legacy";
 import Panel from "@/panel/panel";
+import { stub } from "./stubs";
 
 declare global {
 	var app: App;
@@ -21,7 +22,8 @@ globalThis.app ??= createApp({});
 
 /**
  * Mounts components with the app's components, plugins and
- * mixins (see `src/index.ts`) and a fresh Panel for each test
+ * mixins (see `src/index.ts`) and a fresh Panel for each test.
+ * Stubs keep the props and events of the real component.
  */
 config.global.mixins = [
 	preserveDataAttrs,
@@ -57,6 +59,8 @@ config.global.plugins = [
 	SafeHtml,
 	Legacy
 ];
+config.global.renderStubDefaultSlot = true;
+config.plugins.createStubs = ({ name, component }) => stub(component, name);
 
 beforeEach(() => {
 	Panel.create(app);

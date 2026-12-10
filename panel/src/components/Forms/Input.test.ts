@@ -1,12 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Input from "./Input.vue";
-
-// stands in for the input types that emit `submit`
-const SubmitInput = {
-	emits: ["input", "submit"],
-	template: "<input />"
-};
+import TextareaInput from "./Input/TextareaInput.vue";
 
 function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 	return vueMount(Input, {
@@ -14,10 +9,7 @@ function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 		attrs,
 		slots,
 		// focus only works on connected elements
-		attachTo: document.body,
-		global: {
-			components: { "k-submit-input": SubmitInput }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -85,8 +77,8 @@ describe("k-input", () => {
 
 	describe("submit event", () => {
 		it("emits the submit of the inner input", () => {
-			const wrapper = mount({ type: "submit" });
-			wrapper.findComponent(SubmitInput).vm.$emit("submit", "foo");
+			const wrapper = mount({ type: "textarea" });
+			wrapper.findComponent(TextareaInput).vm.$emit("submit", "foo");
 			expect(wrapper.emitted("submit")).toStrictEqual([["foo"]]);
 		});
 	});

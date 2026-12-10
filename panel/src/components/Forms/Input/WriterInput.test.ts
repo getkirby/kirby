@@ -2,25 +2,15 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import type { DialogState } from "@/panel/dialog";
 import type Editor from "../Writer/Editor";
+import Toolbar from "../Writer/Toolbar.vue";
 import WriterInput from "./WriterInput.vue";
-
-const Toolbar = {
-	name: "k-writer-toolbar",
-	props: ["editor", "inline", "marks"],
-	emits: ["command"],
-	methods: { close: vi.fn() },
-	template: "<nav />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(WriterInput, {
 		props,
 		attrs,
 		// the editor needs a connected element
-		attachTo: document.body,
-		global: {
-			stubs: { "k-writer-toolbar": Toolbar }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -209,7 +199,8 @@ describe("k-writer-input", () => {
 			const toolbar = wrapper.findComponent(Toolbar);
 			expect(toolbar.props("editor")).toBe(editor(wrapper));
 			expect(toolbar.props("inline")).toBe(true);
-			expect(toolbar.props("marks")).toBeUndefined();
+			// leaves the toolbar its default marks
+			expect(wrapper.vm.toolbarOptions.marks).toBeUndefined();
 		});
 
 		it("offers the custom set of marks in the toolbar", async () => {
@@ -323,14 +314,16 @@ describe("k-writer-input", () => {
 	describe("onBlur()", () => {
 		it("closes the toolbar for a click outside", async () => {
 			const wrapper = await ready();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.onBlur({ target: document.body });
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the toolbar open for a click inside", async () => {
 			const wrapper = await ready();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.onBlur({ target: editable(wrapper).element });
-			expect(Toolbar.methods.close).not.toHaveBeenCalled();
+			expect(close).not.toHaveBeenCalled();
 		});
 	});
 

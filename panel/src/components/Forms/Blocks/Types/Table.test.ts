@@ -1,12 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import KTable from "@/components/Layout/Table.vue";
 import Table from "./Table.vue";
-
-const KTable = {
-	name: "k-table",
-	props: ["columns", "empty", "rows"],
-	template: "<table />"
-};
 
 const fields = { name: { type: "text" }, role: { type: "text" } };
 const rows = [{ name: "Ada", role: "Engineer" }];
@@ -18,10 +13,7 @@ function mount(props = {}, attrs = {}) {
 			fieldset: { tabs: { content: { fields: { rows: { fields } } } } },
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-table": KTable }
-		}
+		attrs
 	});
 }
 
@@ -32,13 +24,13 @@ function table(wrapper: ReturnType<typeof mount>) {
 describe("k-block-type-table", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "TABLE", "k-block-type-table-preview");
+		it.rendersAs(mount, KTable, "k-block-type-table-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders the rows with the fields as columns", () => {
-			expect(table(mount()).props()).toStrictEqual({
+			expect(table(mount()).props()).toMatchObject({
 				columns: fields,
 				empty: "field.structure.empty",
 				rows

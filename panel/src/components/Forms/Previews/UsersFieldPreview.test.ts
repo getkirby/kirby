@@ -1,21 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import UsersFieldPreview from "./UsersFieldPreview.vue";
-
-const Tags = {
-	name: "k-tags-field-preview",
-	props: ["removable", "value"],
-	emits: ["remove"],
-	template: "<ul />"
-};
+import Tags from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UsersFieldPreview, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-tags-field-preview": Tags }
-		}
+		attrs
 	});
 }
 

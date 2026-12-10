@@ -7,11 +7,10 @@ import {
 	type MockInstance
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
 import Dropzone from "@/components/Layout/Dropzone.vue";
 import Field from "../Field.vue";
 import FilePickerField from "./FilePickerField.vue";
-
-const Collection = { props: ["empty", "items"], template: "<div />" };
 
 let get: MockInstance;
 
@@ -25,7 +24,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			stubs: { "k-collection": Collection }
+			stubs: { "k-collection": true }
 		}
 	});
 }

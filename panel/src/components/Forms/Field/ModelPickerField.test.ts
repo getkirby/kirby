@@ -1,16 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Field from "../Field.vue";
 import ModelPickerField from "./ModelPickerField.vue";
-
-// renders the options slot of each item like the real collection
-const Collection = {
-	props: ["items"],
-	emits: ["sort"],
-	template:
-		'<div><slot v-for="(_, index) in items" name="options" :index="index" /></div>'
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ModelPickerField, {
@@ -20,7 +13,6 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			stubs: { "k-collection": Collection },
 			mocks: {
 				// the abstract base leaves `emptyProps` to its subclasses
 				emptyProps: {}
@@ -33,7 +25,8 @@ function mount(props = {}, attrs = {}) {
  * The items passed to the collection
  */
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Collection).props("items");
+	return (wrapper.findComponent(Collection).props() as { items?: unknown })
+		.items;
 }
 
 describe("k-model-picker-field", () => {
@@ -162,7 +155,10 @@ describe("k-model-picker-field", () => {
 			await flushPromises();
 			await wrapper
 				.findComponent(Collection)
-				.findAllComponents(Button)[1]
+				.findAllComponents(Button)
+				.filter(
+					(button) => (button.props() as { icon?: string }).icon === "remove"
+				)[1]
 				.trigger("click");
 
 			expect(wrapper.emitted("input")).toStrictEqual([[["a", "c"]]]);

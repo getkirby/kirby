@@ -1,20 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dialog from "@/components/Dialogs/Dialog.vue";
+import Button from "@/components/Navigation/Button.vue";
 import Headline from "@/components/Text/Headline.vue";
 import BlockSelector from "./BlockSelector.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "size", "text"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Dialog = {
-	name: "k-dialog",
-	props: ["cancelButton", "size", "submitButton", "visible"],
-	emits: ["cancel", "submit"],
-	template: "<div><slot /></div>"
-};
 
 const fieldsets = {
 	heading: { icon: "title", name: "Heading", type: "heading" },
@@ -26,9 +15,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(BlockSelector, {
 		props: { fieldsets, ...props },
 		attrs,
-		global: {
-			stubs: { "k-button": Button, "k-dialog": Dialog }
-		}
+		global: { stubs: { "k-dialog": true } }
 	});
 }
 
@@ -39,7 +26,7 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 describe("k-block-selector", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-selector");
+		it.rendersAs(mount, Dialog, "k-block-selector");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -66,9 +53,11 @@ describe("k-block-selector", () => {
 	describe("disabledFieldsets prop", () => {
 		it("disables the fieldsets", () => {
 			const wrapper = mount({ disabledFieldsets: ["text"] });
-			expect(
-				buttons(wrapper).map((button) => button.props("disabled"))
-			).toStrictEqual([false, false, true]);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ disabled: false },
+				{ disabled: false },
+				{ disabled: true }
+			]);
 		});
 	});
 
@@ -87,9 +76,11 @@ describe("k-block-selector", () => {
 			);
 			expect(groups[0].element.open).toBe(false);
 			expect(groups[1].element.open).toBe(true);
-			expect(
-				buttons(wrapper).map((button) => button.props("text"))
-			).toStrictEqual(["Image", "Heading", "Text"]);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ text: "Image" },
+				{ text: "Heading" },
+				{ text: "Text" }
+			]);
 		});
 	});
 
@@ -100,14 +91,16 @@ describe("k-block-selector", () => {
 			expect(wrapper.find("summary").text()).toBe(
 				"field.blocks.fieldsets.label"
 			);
-			expect(
-				buttons(wrapper).map((button) => button.props("text"))
-			).toStrictEqual(["Heading", "Image", "Text"]);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ text: "Heading" },
+				{ text: "Image" },
+				{ text: "Text" }
+			]);
 		});
 
 		it("shows a box for a fieldset without icon", () => {
 			const wrapper = mount();
-			expect(buttons(wrapper)[1].props("icon")).toBe("box");
+			expect(buttons(wrapper)[1].props()).toMatchObject({ icon: "box" });
 		});
 	});
 
@@ -126,7 +119,9 @@ describe("k-block-selector", () => {
 	describe("size prop", () => {
 		it("passes the size to the dialog", () => {
 			const wrapper = mount({ size: "large" });
-			expect(wrapper.findComponent(Dialog).props("size")).toBe("large");
+			expect(wrapper.findComponent(Dialog).props()).toMatchObject({
+				size: "large"
+			});
 		});
 	});
 

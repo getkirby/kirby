@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { defineComponent, type PropType } from "vue";
 import Button from "@/components/Navigation/Button.vue";
 import LanguagesDropdown from "./LanguagesDropdown.vue";
 
@@ -11,32 +10,17 @@ const languages: Language[] = [
 	{ code: "de", current: false, text: "Deutsch" }
 ];
 
-/**
- * Renders the `item` slot for each option, like k-dropdown
- */
-const Dropdown = defineComponent({
-	props: { options: Array as PropType<Language[]> },
-	render() {
-		return this.options?.map((item, index) =>
-			this.$slots.item?.({ item, index })
-		);
-	}
-});
-
 function mount(props = {}, attrs = {}) {
-	return vueMount(LanguagesDropdown, {
-		props,
-		attrs,
-		global: {
-			stubs: { "k-dropdown": Dropdown }
-		}
-	});
+	return vueMount(LanguagesDropdown, { props, attrs });
 }
 
 /**
  * Clicks the dropdown item of a language
  */
 async function select(wrapper: ReturnType<typeof mount>, code: string) {
+	// the dropdown renders its items only while open
+	await wrapper.findComponent(Button).trigger("click");
+	await flushPromises();
 	const index = languages.findIndex((language) => language.code === code);
 	await wrapper.findAll(".k-languages-dropdown-item")[index].trigger("click");
 	await flushPromises();
@@ -58,8 +42,10 @@ describe("k-languages-dropdown", () => {
 
 	// props
 	describe("options prop", () => {
-		it("renders an item for each language", () => {
+		it("renders an item for each language", async () => {
 			const wrapper = mount({ options: "languages" });
+			await wrapper.findComponent(Button).trigger("click");
+			await flushPromises();
 			const codes = wrapper
 				.findAll(".k-languages-dropdown-item-code")
 				.map((code) => code.text());

@@ -1,25 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Input from "@/components/Forms/Input.vue";
+import SelectInput from "@/components/Forms/Input/SelectInput.vue";
+import TextareaInput from "@/components/Forms/Input/TextareaInput.vue";
 import Code from "./Code.vue";
-
-const Input = {
-	name: "k-input",
-	props: [
-		"buttons",
-		"disabled",
-		"font",
-		"icon",
-		"options",
-		"placeholder",
-		"required",
-		"spellcheck",
-		"type",
-		"value"
-	],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 
 const languages = [
 	{ text: "CSS", value: "css" },
@@ -44,10 +28,7 @@ function mount(props = {}, attrs = {}) {
 			fieldset,
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -62,17 +43,18 @@ describe("k-block-type-code", () => {
 		it.inheritsNoAttrs(mount);
 
 		it("renders a monospace textarea for the code", () => {
-			expect(inputs(mount())[0].props()).toStrictEqual({
-				buttons: false,
+			const wrapper = mount();
+			expect(inputs(wrapper)[0].props()).toMatchObject({
 				disabled: false,
-				font: "monospace",
-				icon: undefined,
-				options: undefined,
-				placeholder: "Your code …",
-				required: undefined,
-				spellcheck: false,
+				icon: false,
 				type: "textarea",
 				value: "<?php"
+			});
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				buttons: false,
+				font: "monospace",
+				placeholder: "Your code …",
+				spellcheck: false
 			});
 		});
 
@@ -85,10 +67,12 @@ describe("k-block-type-code", () => {
 			expect(select.props()).toMatchObject({
 				disabled: false,
 				icon: "code",
-				options: languages,
-				required: true,
 				type: "select",
 				value: "php"
+			});
+			expect(wrapper.findComponent(SelectInput).props()).toMatchObject({
+				options: languages,
+				required: true
 			});
 		});
 	});
@@ -97,9 +81,10 @@ describe("k-block-type-code", () => {
 	describe("disabled prop", () => {
 		it("disables both inputs", () => {
 			const wrapper = mount({ disabled: true });
-			expect(
-				inputs(wrapper).map((input) => input.props("disabled"))
-			).toStrictEqual([true, true]);
+			expect(inputs(wrapper).map((input) => input.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true }
+			]);
 		});
 	});
 

@@ -2,16 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { helper } from "@/helpers";
+import Table from "@/components/Layout/Table.vue";
 import type { DialogState } from "@/panel/dialog";
 import Field from "../Field.vue";
 import StructureField from "./StructureField.vue";
-
-const Table = {
-	name: "k-table",
-	props: ["fields", "pagination", "rows"],
-	emits: ["input", "option", "paginate"],
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(StructureField, {
@@ -22,10 +16,7 @@ function mount(props = {}, attrs = {}) {
 			},
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-table": Table }
-		}
+		attrs
 	});
 }
 
@@ -232,7 +223,7 @@ describe("k-structure-field", () => {
 			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount({ value: [{ _id: "a", title: "A" }] });
 			const table = wrapper.findComponent(Table);
-			table.vm.$emit("option", "duplicate", table.props("rows")[0]);
+			table.vm.$emit("option", "duplicate", table.props("rows")?.[0]);
 
 			expect(wrapper.emitted("input")).toStrictEqual([
 				[
@@ -253,7 +244,7 @@ describe("k-structure-field", () => {
 			const closeDrawer = vi.spyOn(window.panel.drawer, "close");
 			const wrapper = mount({ value: [{ _id: "a" }, { _id: "b" }] });
 			const table = wrapper.findComponent(Table);
-			table.vm.$emit("option", "remove", table.props("rows")[0]);
+			table.vm.$emit("option", "remove", table.props("rows")?.[0]);
 
 			expect(wrapper.emitted("input")).toBeUndefined();
 
@@ -271,11 +262,11 @@ describe("k-structure-field", () => {
 			table.vm.$emit("paginate", { page: 2 });
 			await nextTick();
 
-			table.vm.$emit("option", "remove", table.props("rows")[0]);
+			table.vm.$emit("option", "remove", table.props("rows")?.[0]);
 			confirm(open);
 			await nextTick();
 
-			expect(table.props("pagination").page).toBe(1);
+			expect(table.props()).toMatchObject({ pagination: { page: 1 } });
 			expect(table.props("rows")).toStrictEqual([{ _id: "a" }]);
 		});
 	});

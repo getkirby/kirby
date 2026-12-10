@@ -3,21 +3,10 @@ import { mount as vueMount } from "@vue/test-utils";
 import Tag from "@/components/Navigation/Tag.vue";
 import ArrayFieldPreview from "./ArrayFieldPreview.vue";
 
-// renders the tags of the default slot like `k-collapsible` does
-// when everything fits, which happy-dom cannot measure
-const Collapsible = {
-	name: "k-collapsible",
-	props: ["element"],
-	template: `<ul><slot :offset="Infinity" /></ul>`
-};
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(ArrayFieldPreview, {
 		props: { value: [{ a: 1 }, { a: 2 }], ...props },
-		attrs,
-		global: {
-			stubs: { "k-collapsible": Collapsible }
-		}
+		attrs
 	});
 }
 

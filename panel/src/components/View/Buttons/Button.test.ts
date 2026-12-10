@@ -1,19 +1,14 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import ViewButton from "./Button.vue";
 
-const Dropdown = {
-	props: ["options"],
-	emits: ["action"],
-	render: () => null
-};
-
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(ViewButton, {
 		props,
 		attrs,
-		global: { stubs }
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -28,11 +23,7 @@ describe("k-view-button", () => {
 	// props
 	describe("options prop", () => {
 		it("renders a dropdown for an options array", () => {
-			const wrapper = mount(
-				{ options: [{ text: "Option A" }] },
-				{},
-				{ "k-dropdown": Dropdown }
-			);
+			const wrapper = mount({ options: [{ text: "Option A" }] });
 			expect(wrapper.findComponent(Dropdown).exists()).toBe(true);
 			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				dropdown: true
@@ -40,7 +31,7 @@ describe("k-view-button", () => {
 		});
 
 		it("renders no dropdown without options", () => {
-			const wrapper = mount({}, {}, { "k-dropdown": Dropdown });
+			const wrapper = mount();
 			expect(wrapper.findComponent(Dropdown).exists()).toBe(false);
 			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				dropdown: false
@@ -50,7 +41,7 @@ describe("k-view-button", () => {
 		it("passes an options array on as-is", () => {
 			const openAsync = vi.spyOn(window.panel.dropdown, "openAsync");
 			const options = [{ text: "Option A" }];
-			const wrapper = mount({ options }, {}, { "k-dropdown": Dropdown });
+			const wrapper = mount({ options });
 			expect(wrapper.findComponent(Dropdown).props("options")).toStrictEqual(
 				options
 			);
@@ -62,11 +53,7 @@ describe("k-view-button", () => {
 			const openAsync = vi
 				.spyOn(window.panel.dropdown, "openAsync")
 				.mockReturnValue(loader as never);
-			const wrapper = mount(
-				{ options: "pages/test/buttons/open" },
-				{},
-				{ "k-dropdown": Dropdown }
-			);
+			const wrapper = mount({ options: "pages/test/buttons/open" });
 			expect(openAsync).toHaveBeenCalledWith("pages/test/buttons/open");
 			expect(wrapper.findComponent(Dropdown).props("options")).toBe(loader);
 		});
@@ -75,11 +62,7 @@ describe("k-view-button", () => {
 	// events
 	describe("action event", () => {
 		it("forwards the dropdown action", () => {
-			const wrapper = mount(
-				{ options: [{ text: "Option A" }] },
-				{},
-				{ "k-dropdown": Dropdown }
-			);
+			const wrapper = mount({ options: [{ text: "Option A" }] });
 			wrapper.findComponent(Dropdown).vm.$emit("action", "edit");
 			expect(wrapper.emitted("action")).toStrictEqual([["edit"]]);
 		});
@@ -93,12 +76,8 @@ describe("k-view-button", () => {
 		});
 
 		it("toggles the dropdown instead", async () => {
-			const toggle = vi.fn();
-			const wrapper = mount(
-				{ options: [{ text: "Option A" }] },
-				{},
-				{ "k-dropdown": { template: "<div />", methods: { toggle } } }
-			);
+			const wrapper = mount({ options: [{ text: "Option A" }] });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await wrapper.findComponent(Button).trigger("click");
 			expect(toggle).toHaveBeenCalled();
 			expect(wrapper.emitted("click")).toBeUndefined();

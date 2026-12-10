@@ -1,33 +1,14 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
+import Input from "../Input.vue";
+import WriterInput from "../Input/WriterInput.vue";
 import WriterField from "./WriterField.vue";
-
-const Input = {
-	name: "k-input",
-	props: [
-		"after",
-		"before",
-		"icon",
-		"id",
-		"inline",
-		"marks",
-		"nodes",
-		"type",
-		"value"
-	],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(WriterField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -41,7 +22,9 @@ describe("k-writer-field", () => {
 
 		it("renders a writer k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("writer");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "writer"
+			});
 		});
 	});
 
@@ -49,10 +32,11 @@ describe("k-writer-field", () => {
 	describe("after prop", () => {
 		it("passes the text after to the k-input", () => {
 			const wrapper = mount({ after: "after", before: "before", icon: "text" });
-			const input = wrapper.findComponent(Input);
-			expect(input.props("after")).toBe("after");
-			expect(input.props("before")).toBe("before");
-			expect(input.props("icon")).toBe("text");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				after: "after",
+				before: "before",
+				icon: "text"
+			});
 		});
 	});
 
@@ -78,24 +62,29 @@ describe("k-writer-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "text"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("text");
+			expect(wrapper.findComponent(WriterInput).props()).toMatchObject({
+				id: "text"
+			});
 		});
 	});
 
 	describe("marks prop", () => {
 		it("passes the editor options to the k-input", () => {
 			const wrapper = mount({ inline: true, marks: ["bold"], nodes: false });
-			const input = wrapper.findComponent(Input);
-			expect(input.props("inline")).toBe(true);
-			expect(input.props("marks")).toStrictEqual(["bold"]);
-			expect(input.props("nodes")).toBe(false);
+			expect(wrapper.findComponent(WriterInput).props()).toMatchObject({
+				inline: true,
+				marks: ["bold"],
+				nodes: false
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "<p>Hello</p>" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("<p>Hello</p>");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "<p>Hello</p>"
+			});
 		});
 	});
 
@@ -111,8 +100,9 @@ describe("k-writer-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

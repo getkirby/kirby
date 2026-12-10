@@ -1,20 +1,10 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Draggable from "@/components/Misc/Draggable.vue";
+import Navigate from "./Navigate.vue";
 import Tag from "./Tag.vue";
 import Tags from "./Tags.vue";
 
-const Draggable = {
-	name: "k-draggable",
-	props: ["element", "list", "options"],
-	emits: ["end"],
-	template: `<div><slot /><slot name="footer" /></div>`
-};
-const Navigate = {
-	name: "k-navigate",
-	props: ["axis", "select"],
-	methods: { move: vi.fn() },
-	template: "<div><slot /></div>"
-};
 const options = [
 	{ text: "Alpha", value: "a" },
 	{ text: "Beta", value: "b" }
@@ -24,10 +14,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Tags, {
 		props,
 		attrs,
-		slots,
-		global: {
-			stubs: { "k-draggable": Draggable, "k-navigate": Navigate }
-		}
+		slots
 	});
 }
 
@@ -210,14 +197,16 @@ describe("k-tags", () => {
 	describe("focus()", () => {
 		it("moves to the last tag by default", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.focus();
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
+			expect(move).toHaveBeenCalledWith("last");
 		});
 
 		it("moves to the given tag", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.focus("first");
-			expect(Navigate.methods.move).toHaveBeenCalledWith("first");
+			expect(move).toHaveBeenCalledWith("first");
 		});
 	});
 
@@ -250,22 +239,25 @@ describe("k-tags", () => {
 
 		it("moves to the previous tag", () => {
 			const wrapper = mount({ value: ["a", "b"] });
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.remove(1);
-			expect(Navigate.methods.move).toHaveBeenCalledWith("prev");
+			expect(move).toHaveBeenCalledWith("prev");
 		});
 
 		it("moves to the end when removing the last tag", () => {
 			const wrapper = mount({ value: ["a"] });
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.remove(0);
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
+			expect(move).toHaveBeenCalledWith("last");
 		});
 	});
 
 	describe("select()", () => {
 		it("moves to the last tag", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.select();
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
+			expect(move).toHaveBeenCalledWith("last");
 		});
 	});
 

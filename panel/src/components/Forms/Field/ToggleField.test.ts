@@ -1,23 +1,13 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Field from "../Field.vue";
+import ToggleInput from "../Input/ToggleInput.vue";
 import ToggleField from "./ToggleField.vue";
-
-const Input = {
-	name: "k-toggle-input",
-	props: ["disabled", "id", "text", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<label />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ToggleField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-toggle-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -31,7 +21,7 @@ describe("k-toggle-field", () => {
 
 		it("renders a k-toggle-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).exists()).toBe(true);
+			expect(wrapper.findComponent(ToggleInput).exists()).toBe(true);
 		});
 	});
 
@@ -39,7 +29,9 @@ describe("k-toggle-field", () => {
 	describe("disabled prop", () => {
 		it("passes the disabled state to the k-toggle-input", () => {
 			const wrapper = mount({ disabled: true });
-			expect(wrapper.findComponent(Input).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(ToggleInput).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -49,24 +41,27 @@ describe("k-toggle-field", () => {
 			expect(wrapper.findComponent(Field).props()).toMatchObject({
 				input: "visible"
 			});
-			expect(wrapper.findComponent(Input).props("id")).toBe("visible");
+			expect(wrapper.findComponent(ToggleInput).props()).toMatchObject({
+				id: "visible"
+			});
 		});
 	});
 
 	describe("text prop", () => {
 		it("passes the text to the k-toggle-input", () => {
 			const wrapper = mount({ text: ["Hidden", "Visible"] });
-			expect(wrapper.findComponent(Input).props("text")).toStrictEqual([
-				"Hidden",
-				"Visible"
-			]);
+			expect(wrapper.findComponent(ToggleInput).props()).toMatchObject({
+				text: ["Hidden", "Visible"]
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-toggle-input", () => {
 			const wrapper = mount({ value: true });
-			expect(wrapper.findComponent(Input).props("value")).toBe(true);
+			expect(wrapper.findComponent(ToggleInput).props()).toMatchObject({
+				value: true
+			});
 		});
 	});
 
@@ -74,8 +69,9 @@ describe("k-toggle-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-toggle-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(ToggleInput).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -83,7 +79,7 @@ describe("k-toggle-field", () => {
 	describe("input event", () => {
 		it("emits the value of the k-toggle-input", () => {
 			const wrapper = mount();
-			wrapper.findComponent(Input).vm.$emit("input", true);
+			wrapper.findComponent(ToggleInput).vm.$emit("input", true);
 			expect(wrapper.emitted("input")).toStrictEqual([[true]]);
 		});
 	});

@@ -1,21 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Blocks from "@/components/Forms/Blocks/Blocks.vue";
 import LayoutColumn from "./LayoutColumn.vue";
-
-const Blocks = {
-	name: "k-blocks",
-	props: [
-		"disabled",
-		"endpoints",
-		"fieldsetGroups",
-		"fieldsets",
-		"group",
-		"value"
-	],
-	emits: ["input"],
-	methods: { choose: vi.fn() },
-	template: "<div />"
-};
 
 const blocks = [
 	{ content: {}, id: "x", type: "text" },
@@ -28,9 +14,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(LayoutColumn, {
 		props: { blocks, endpoints, fieldsets, id: "a1", ...props },
 		attrs,
-		global: {
-			stubs: { "k-blocks": Blocks }
-		}
+		global: { stubs: { "k-blocks": true } }
 	});
 }
 
@@ -53,7 +37,7 @@ describe("k-layout-column", () => {
 
 		it("renders the blocks of the layout group", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Blocks).props()).toStrictEqual({
+			expect(wrapper.findComponent(Blocks).props()).toMatchObject({
 				disabled: false,
 				endpoints,
 				fieldsetGroups: undefined,
@@ -68,7 +52,9 @@ describe("k-layout-column", () => {
 	describe("disabled prop", () => {
 		it("disables the blocks", () => {
 			const wrapper = mount({ disabled: true });
-			expect(wrapper.findComponent(Blocks).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(Blocks).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -76,9 +62,9 @@ describe("k-layout-column", () => {
 		it("passes the groups to the blocks", () => {
 			const fieldsetGroups = { text: { label: "Text", sets: ["text"] } };
 			const wrapper = mount({ fieldsetGroups });
-			expect(
-				wrapper.findComponent(Blocks).props("fieldsetGroups")
-			).toStrictEqual(fieldsetGroups);
+			expect(wrapper.findComponent(Blocks).props()).toMatchObject({
+				fieldsetGroups
+			});
 		});
 	});
 

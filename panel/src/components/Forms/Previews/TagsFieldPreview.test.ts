@@ -1,35 +1,29 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { defineComponent, h } from "vue";
+import Collapsible from "@/components/Misc/Collapsible.vue";
 import Tag from "@/components/Navigation/Tag.vue";
 import TagsFieldPreview from "./TagsFieldPreview.vue";
 
 /**
- * Stands in for `k-collapsible`, which cannot measure without
+ * Sets up `k-collapsible`, which cannot measure without
  * a layout: hands over the given offset and renders the
  * fallback when the tags are collapsed
  */
-function collapsible(offset = Infinity, collapsed = false) {
-	return defineComponent({
-		name: "k-collapsible",
-		props: { element: { type: String, default: "div" } },
-		setup(props, { attrs, slots }) {
-			return () =>
-				h(props.element, attrs, [
-					...(slots.default?.({ offset }) ?? []),
-					...(collapsed ? (slots.fallback?.({ offset }) ?? []) : [])
-				]);
-		}
-	});
+async function collapsible(
+	wrapper: ReturnType<typeof mount>,
+	offset: number,
+	collapsed = false
+) {
+	await wrapper
+		.findComponent(Collapsible)
+		.setData({ isCollapsed: collapsed, offset });
+	return wrapper;
 }
 
-function mount(props = {}, attrs = {}, stub = collapsible()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(TagsFieldPreview, {
 		props: { value: ["Design", "Development", "Photography"], ...props },
-		attrs,
-		global: {
-			stubs: { "k-collapsible": stub }
-		}
+		attrs
 	});
 }
 
@@ -56,19 +50,19 @@ describe("k-tags-field-preview", () => {
 			]);
 		});
 
-		it("counts the tags that don't fit", () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
+		it("counts the tags that don't fit", async () => {
+			const wrapper = await collapsible(mount(), 1, true);
 			expect(texts(wrapper)).toStrictEqual(["Design", "+2"]);
 			expect(wrapper.find(".k-tags-field-preview-more").exists()).toBe(true);
 		});
 
-		it("keeps the first tag next to the counter when none fits", () => {
-			const wrapper = mount({}, {}, collapsible(0, true));
+		it("keeps the first tag next to the counter when none fits", async () => {
+			const wrapper = await collapsible(mount(), 0, true);
 			expect(texts(wrapper)).toStrictEqual(["Design", "+2"]);
 		});
 
-		it("has no counter for a single tag", () => {
-			const wrapper = mount({ value: ["Design"] }, {}, collapsible(0, true));
+		it("has no counter for a single tag", async () => {
+			const wrapper = await collapsible(mount({ value: ["Design"] }), 0, true);
 			expect(texts(wrapper)).toStrictEqual(["Design"]);
 			expect(wrapper.find(".k-tags-field-preview-more").exists()).toBe(false);
 		});

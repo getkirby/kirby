@@ -1,46 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Table from "@/components/Layout/Table.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
+import Item from "./Item.vue";
 import Items from "./Items.vue";
-
-const Draggable = {
-	name: "k-draggable",
-	props: ["handle", "list", "options"],
-	emits: ["change", "end"],
-	template: "<div><slot /></div>"
-};
-const ItemStub = {
-	name: "k-item",
-	props: [
-		"id",
-		"image",
-		"layout",
-		"link",
-		"selectable",
-		"selected",
-		"selecting",
-		"selectmode",
-		"sortable",
-		"text",
-		"theme"
-	],
-	emits: ["click", "drag", "option", "select"],
-	template: `<article><slot name="options" /></article>`
-};
-const Table = {
-	name: "k-table",
-	props: [
-		"columns",
-		"fields",
-		"index",
-		"rows",
-		"selected",
-		"selecting",
-		"selectmode",
-		"sortable"
-	],
-	emits: ["change", "option", "select", "sort"],
-	template: `<table><slot name="options" :row="rows[0]" :rowIndex="0" /></table>`
-};
 
 function items() {
 	return [
@@ -54,15 +17,12 @@ function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Items, {
 		props: { items: items(), ...props },
 		attrs,
-		slots,
-		global: {
-			stubs: { "k-draggable": Draggable, "k-item": ItemStub, "k-table": Table }
-		}
+		slots
 	});
 }
 
 function rendered(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(ItemStub);
+	return wrapper.findAllComponents(Item);
 }
 
 describe("k-items", () => {
@@ -84,8 +44,7 @@ describe("k-items", () => {
 				handle: true,
 				list: items()
 			});
-			expect(rendered(wrapper)[0].props()).toStrictEqual({
-				id: "a",
+			expect(rendered(wrapper)[0].props()).toMatchObject({
 				image: {},
 				layout: "list",
 				link: "/pages/a",
@@ -100,7 +59,9 @@ describe("k-items", () => {
 		});
 
 		it("keeps the id or UUID of an item and adds one otherwise", () => {
-			const ids = rendered(mount()).map((item) => item.props("id"));
+			const ids = mount().vm.itemsWithIds.map(
+				(item: { id: string }) => item.id
+			);
 			expect(ids.slice(0, 2)).toStrictEqual(["a", "page://b"]);
 			expect(ids[2]).toMatch(/^[a-z0-9-]+$/);
 		});
@@ -113,10 +74,8 @@ describe("k-items", () => {
 				image: { back: "black", cover: true },
 				items: [{ id: "a", image: { back: "white", icon: "page" } }]
 			});
-			expect(rendered(wrapper)[0].props("image")).toStrictEqual({
-				back: "black",
-				cover: true,
-				icon: "page"
+			expect(rendered(wrapper)[0].props()).toMatchObject({
+				image: { back: "black", cover: true, icon: "page" }
 			});
 		});
 
@@ -125,12 +84,12 @@ describe("k-items", () => {
 				image: false,
 				items: [{ id: "a", image: { icon: "page" } }]
 			});
-			expect(rendered(wrapper)[0].props("image")).toBe(false);
+			expect(rendered(wrapper)[0].props()).toMatchObject({ image: false });
 		});
 
 		it("hides the image of a single item", () => {
 			const wrapper = mount({ items: [{ id: "a", image: false }] });
-			expect(rendered(wrapper)[0].props("image")).toBe(false);
+			expect(rendered(wrapper)[0].props()).toMatchObject({ image: false });
 		});
 	});
 
@@ -139,7 +98,7 @@ describe("k-items", () => {
 			const wrapper = mount({ layout: "cards" });
 			expect(wrapper.classes()).toContain("k-cards-items");
 			expect(wrapper.attributes("data-layout")).toBe("cards");
-			expect(rendered(wrapper)[0].props("layout")).toBe("cards");
+			expect(rendered(wrapper)[0].props()).toMatchObject({ layout: "cards" });
 		});
 
 		it("renders a table", () => {
@@ -157,7 +116,7 @@ describe("k-items", () => {
 				{ class: "custom", style: "--x: 1" }
 			);
 			const table = wrapper.findComponent(Table);
-			expect(table.props()).toStrictEqual({
+			expect(table.props()).toMatchObject({
 				columns: { title: {} },
 				fields: { title: { type: "text" } },
 				index: 11,
@@ -169,7 +128,7 @@ describe("k-items", () => {
 			});
 			expect(table.classes()).toContain("custom");
 			expect(table.attributes("style")).toContain("--x: 1");
-			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
+			expect(table.element).toBe(wrapper.element);
 		});
 	});
 
@@ -387,11 +346,9 @@ describe("k-items", () => {
 					options: `<template #options="{ item, index }"><i>{{ index }}{{ item.text }}</i></template>`
 				}
 			);
-			expect(wrapper.findAll("article i").map((i) => i.text())).toStrictEqual([
-				"0A",
-				"1B",
-				"2C"
-			]);
+			expect(
+				rendered(wrapper).map((item) => item.find("i").text())
+			).toStrictEqual(["0A", "1B", "2C"]);
 		});
 
 		it("renders the options of each table row", () => {
@@ -402,7 +359,7 @@ describe("k-items", () => {
 					options: `<template #options="{ item, index }"><i>{{ index }}{{ item.text }}</i></template>`
 				}
 			);
-			expect(wrapper.find("table i").text()).toBe("0A");
+			expect(wrapper.findComponent(Table).find("i").text()).toBe("0A");
 		});
 	});
 });

@@ -10,80 +10,17 @@ import {
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Empty from "@/components/Collection/Empty.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
 import type { DialogState } from "@/panel/dialog";
+import KBlock from "./Block.vue";
 import Blocks from "./Blocks.vue";
+import TextType from "./Types/Text.vue";
 
 type Block = {
 	content: Record<string, unknown>;
 	id: string;
 	isHidden?: boolean;
 	type: string;
-};
-
-const Editor = {
-	name: "BlockEditor",
-	methods: { merge: vi.fn() },
-	template: "<span />"
-};
-const BlockStub = {
-	name: "k-block",
-	components: { BlockEditor: Editor },
-	props: [
-		"content",
-		"disabled",
-		"fieldset",
-		"id",
-		"isBatched",
-		"isFull",
-		"isHidden",
-		"isLastSelected",
-		"isMergable",
-		"isSelected",
-		"next",
-		"prev",
-		"type"
-	],
-	emits: [
-		"append",
-		"choose-to-append",
-		"choose-to-convert",
-		"choose-to-prepend",
-		"click",
-		"close",
-		"copy",
-		"duplicate",
-		"focus",
-		"hide",
-		"merge",
-		"open",
-		"paste",
-		"prepend",
-		"remove",
-		"remove-selected",
-		"select-down",
-		"select-up",
-		"show",
-		"sort-down",
-		"sort-up",
-		"split",
-		"update"
-	],
-	methods: {
-		collapse: vi.fn(),
-		expand: vi.fn(),
-		focus: vi.fn(),
-		isCollapsed: vi.fn(() => false),
-		isCollapsible: vi.fn(() => true),
-		isExpandable: vi.fn(() => true),
-		open: vi.fn()
-	},
-	template: `<div class="k-block"><BlockEditor ref="editor" /></div>`
-};
-const Draggable = {
-	name: "k-draggable",
-	props: ["data", "group", "handle", "list", "move"],
-	emits: ["sort"],
-	template: "<div><slot /></div>"
 };
 
 function fields(...names: string[]) {
@@ -125,15 +62,12 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		attachTo: document.body,
-		global: {
-			stubs: { "k-block": BlockStub, "k-draggable": Draggable }
-		}
+		attachTo: document.body
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(BlockStub);
+	return wrapper.findAllComponents(KBlock);
 }
 
 function ids(list: Block[] | undefined) {
@@ -184,7 +118,11 @@ describe("k-blocks", () => {
 	describe("disabled prop", () => {
 		it("disables the blocks", () => {
 			const wrapper = mount({ disabled: true });
-			expect(items(wrapper).every((item) => item.props("disabled"))).toBe(true);
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true },
+				{ disabled: true }
+			]);
 			expect(wrapper.attributes("data-disabled")).toBe("true");
 		});
 	});
@@ -204,9 +142,9 @@ describe("k-blocks", () => {
 	describe("fieldsets prop", () => {
 		it("passes the fieldset of each block", () => {
 			const wrapper = mount();
-			expect(items(wrapper)[2].props("fieldset")).toStrictEqual(
-				fieldsets.image
-			);
+			expect(items(wrapper)[2].props()).toMatchObject({
+				fieldset: fieldsets.image
+			});
 		});
 
 		it("explains missing fieldsets", () => {
@@ -228,10 +166,10 @@ describe("k-blocks", () => {
 	describe("value prop", () => {
 		it("renders a block for each value", () => {
 			const wrapper = mount();
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"a",
-				"b",
-				"c"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "a" },
+				{ id: "b" },
+				{ id: "c" }
 			]);
 		});
 
@@ -239,7 +177,7 @@ describe("k-blocks", () => {
 			const value = blocks();
 			value[1].isHidden = true;
 			const wrapper = mount({ value });
-			expect(items(wrapper)[1].props("isHidden")).toBe(true);
+			expect(items(wrapper)[1].props()).toMatchObject({ isHidden: true });
 		});
 	});
 
@@ -274,7 +212,7 @@ describe("k-blocks", () => {
 
 		it("is full at the maximum", () => {
 			const wrapper = mount({ max: 3 });
-			expect(items(wrapper)[0].props("isFull")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ isFull: true });
 		});
 	});
 
@@ -303,8 +241,8 @@ describe("k-blocks", () => {
 		it("renders the blocks of a new value", async () => {
 			const wrapper = mount();
 			await wrapper.setProps({ value: [blocks()[2]] } as never);
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"c"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "c" }
 			]);
 		});
 	});
@@ -335,9 +273,10 @@ describe("k-blocks", () => {
 
 		it("focuses the first block with autofocus", () => {
 			vi.useFakeTimers();
-			mount({ autofocus: true });
+			const wrapper = mount({ autofocus: true });
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			vi.advanceTimersByTime(100);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -345,17 +284,21 @@ describe("k-blocks", () => {
 	describe("add()", () => {
 		it("inserts a new block of the type and focuses it", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.vm, "focus");
 			await wrapper.vm.add("heading", 1);
 			await flushPromises();
 			expect(get).toHaveBeenCalledWith("pages/a/fields/text/fieldsets/heading");
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ id: "new" })
+			);
 		});
 
 		it("opens a new block that is no wysiwyg block", async () => {
+			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount();
 			await wrapper.vm.add("image", 3);
-			expect(BlockStub.methods.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("appends a new block", async () => {
@@ -413,8 +356,13 @@ describe("k-blocks", () => {
 	describe("collapseAll()", () => {
 		it("collapses each block", () => {
 			const wrapper = mount();
+			const collapse = items(wrapper).map((item) =>
+				vi.spyOn(item.vm, "collapse")
+			);
 			wrapper.vm.collapseAll();
-			expect(BlockStub.methods.collapse).toHaveBeenCalledTimes(3);
+			expect(collapse.map((spy) => spy.mock.calls.length)).toStrictEqual([
+				1, 1, 1
+			]);
 		});
 	});
 
@@ -487,8 +435,11 @@ describe("k-blocks", () => {
 	describe("expandAll()", () => {
 		it("expands each block", () => {
 			const wrapper = mount();
+			const expand = items(wrapper).map((item) => vi.spyOn(item.vm, "expand"));
 			wrapper.vm.expandAll();
-			expect(BlockStub.methods.expand).toHaveBeenCalledTimes(3);
+			expect(expand.map((spy) => spy.mock.calls.length)).toStrictEqual([
+				1, 1, 1
+			]);
 		});
 	});
 
@@ -507,16 +458,18 @@ describe("k-blocks", () => {
 	describe("focus()", () => {
 		it("selects and focuses the block", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[1].vm, "focus");
 			wrapper.vm.focus(blocks()[1]);
 			expect(wrapper.vm.selected).toStrictEqual(["b"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("selects and focuses the first block without block", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			wrapper.vm.focus();
 			expect(wrapper.vm.selected).toStrictEqual(["a"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -531,7 +484,13 @@ describe("k-blocks", () => {
 
 	describe("isCollapsible()", () => {
 		it("asks the blocks", () => {
-			const wrapper = mount();
+			// text blocks with a collapsible preview
+			const wrapper = mount({
+				fieldsets: {
+					...fieldsets,
+					text: { ...fieldsets.text, preview: "fields" }
+				}
+			});
 			expect(wrapper.vm.isCollapsible()).toBe(true);
 			expect(wrapper.vm.isExpandable()).toBe(true);
 			expect(wrapper.vm.isFullyCollapsed()).toBe(false);
@@ -542,11 +501,10 @@ describe("k-blocks", () => {
 	describe("merge()", () => {
 		it("merges the selected blocks into the first one", async () => {
 			const wrapper = mount();
+			const merge = vi.spyOn(wrapper.findComponent(TextType).vm, "merge");
 			selection(wrapper, ["b", "a"]);
 			await wrapper.vm.merge();
-			expect(
-				ids(Editor.methods.merge.mock.calls[0][0] as Block[])
-			).toStrictEqual(["a", "b"]);
+			expect(ids(merge.mock.calls[0][0] as Block[])).toStrictEqual(["a", "b"]);
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c"]);
 		});
 	});
@@ -799,7 +757,7 @@ describe("k-blocks", () => {
 			expect(
 				items(wrapper).map((item) => item.props("isLastSelected"))
 			).toStrictEqual([false, true, false]);
-			expect(items(wrapper)[0].props("isBatched")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ isBatched: true });
 		});
 	});
 
@@ -816,9 +774,10 @@ describe("k-blocks", () => {
 	describe("sort()", () => {
 		it("moves the block and keeps the focus on it", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			await wrapper.vm.sort(blocks()[0], 0, 1);
 			expect(ids(lastInput(wrapper))).toStrictEqual(["b", "a", "c"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the first block at the top", async () => {
@@ -829,7 +788,7 @@ describe("k-blocks", () => {
 
 		it("sorts the block down and up", async () => {
 			const wrapper = mount();
-			items(wrapper)[1].vm.$emit("sort-down");
+			items(wrapper)[1].vm.$emit("sortDown");
 			await flushPromises();
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c", "b"]);
 		});

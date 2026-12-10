@@ -1,48 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { defineComponent, h } from "vue";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Collapsible from "@/components/Misc/Collapsible.vue";
+import Button from "@/components/Navigation/Button.vue";
 import Tabs from "./Tabs.vue";
-
-/**
- * Stands in for `k-collapsible`, which cannot measure without
- * a layout: hands over the given offset and renders the
- * fallback when the tabs are collapsed
- */
-function collapsible(offset = Infinity, collapsed = false) {
-	return defineComponent({
-		name: "k-collapsible",
-		props: { element: { type: String, default: "div" } },
-		setup(props, { attrs, slots }) {
-			return () =>
-				h(props.element, attrs, [
-					...(slots.default?.({ offset }) ?? []),
-					...(collapsed ? (slots.fallback?.({ offset }) ?? []) : [])
-				]);
-		}
-	});
-}
-
-const Button = {
-	name: "k-button",
-	props: [
-		"badge",
-		"current",
-		"icon",
-		"link",
-		"name",
-		"text",
-		"title",
-		"variant"
-	],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
 
 const tabs = [
 	{ label: "Content", link: "/content", name: "content" },
@@ -50,18 +11,23 @@ const tabs = [
 	{ link: "/seo", name: "seo", text: "SEO" }
 ];
 
-function mount(props = {}, attrs = {}, stub = collapsible()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Tabs, {
 		props: { tab: "settings", tabs, ...props },
 		attrs,
-		global: {
-			stubs: {
-				"k-button": Button,
-				"k-collapsible": stub,
-				"k-dropdown": Dropdown
-			}
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
+}
+
+/**
+ * `k-collapsible` cannot measure without a layout:
+ * collapses it after the given number of tabs
+ */
+async function collapse(wrapper: ReturnType<typeof mount>, offset: number) {
+	await wrapper
+		.findComponent(Collapsible)
+		.setData({ isCollapsed: true, offset });
+	return wrapper;
 }
 
 function buttons(wrapper: ReturnType<typeof mount>) {
@@ -77,10 +43,10 @@ describe("k-tabs", () => {
 
 		it("renders a button per tab", () => {
 			const wrapper = mount();
-			expect(buttons(wrapper).map((button) => button.text())).toStrictEqual([
-				"Content",
-				"Settings",
-				"SEO"
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ text: "Content" },
+				{ text: "Settings" },
+				{ text: "SEO" }
 			]);
 			expect(buttons(wrapper)[0].classes()).toContain("k-tabs-button");
 			expect(buttons(wrapper)[0].props()).toMatchObject({
@@ -91,8 +57,8 @@ describe("k-tabs", () => {
 			});
 		});
 
-		it("moves the tabs that don't fit into a dropdown", () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
+		it("moves the tabs that don't fit into a dropdown", async () => {
+			const wrapper = await collapse(mount(), 1);
 			const more = buttons(wrapper)[1];
 			expect(buttons(wrapper)).toHaveLength(2);
 			expect(more.classes()).toContain("k-tabs-dropdown-button");
@@ -102,22 +68,19 @@ describe("k-tabs", () => {
 				title: "more",
 				variant: "dimmed"
 			});
-			expect(
-				wrapper
-					.findComponent(Dropdown)
-					.props("options")
-					.map((option: { name: string }) => option.name)
-			).toStrictEqual(["settings", "seo"]);
-			expect(wrapper.findComponent(Dropdown).props("alignX")).toBe("end");
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
+				alignX: "end",
+				options: [{ name: "settings" }, { name: "seo" }]
+			});
 		});
 
-		it("doesn't mark the dropdown without the current tab in it", () => {
-			const wrapper = mount({ tab: "content" }, {}, collapsible(1, true));
-			expect(buttons(wrapper)[1].props("current")).toBe(false);
+		it("doesn't mark the dropdown without the current tab in it", async () => {
+			const wrapper = await collapse(mount({ tab: "content" }), 1);
+			expect(buttons(wrapper)[1].props()).toMatchObject({ current: false });
 		});
 
 		it("toggles the dropdown", async () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
+			const wrapper = await collapse(mount(), 1);
 			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await buttons(wrapper)[1].trigger("click");
 			expect(toggle).toHaveBeenCalledOnce();
@@ -128,14 +91,16 @@ describe("k-tabs", () => {
 	describe("tab prop", () => {
 		it("marks the current tab", () => {
 			const wrapper = mount();
-			expect(
-				buttons(wrapper).map((button) => button.props("current"))
-			).toStrictEqual([false, true, false]);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ current: false },
+				{ current: true },
+				{ current: false }
+			]);
 		});
 
 		it("marks the first tab without a matching tab", () => {
 			const wrapper = mount({ tab: "unknown" });
-			expect(buttons(wrapper)[0].props("current")).toBe(true);
+			expect(buttons(wrapper)[0].props()).toMatchObject({ current: true });
 		});
 	});
 
@@ -155,9 +120,8 @@ describe("k-tabs", () => {
 
 		it("turns a number or string into a badge", () => {
 			const wrapper = mount();
-			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
-				text: 3,
-				theme: "passive"
+			expect(buttons(wrapper)[1].props()).toMatchObject({
+				badge: { text: 3, theme: "passive" }
 			});
 		});
 
@@ -165,15 +129,14 @@ describe("k-tabs", () => {
 			const wrapper = mount({
 				tabs: [tabs[0], { badge: { text: "!", theme: "negative" }, name: "a" }]
 			});
-			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
-				text: "!",
-				theme: "negative"
+			expect(buttons(wrapper)[1].props()).toMatchObject({
+				badge: { text: "!", theme: "negative" }
 			});
 		});
 
 		it("drops a disabled badge", () => {
 			const wrapper = mount({ tabs: [tabs[0], { badge: false, name: "a" }] });
-			expect(buttons(wrapper)[1].props("badge")).toBeUndefined();
+			expect(buttons(wrapper)[1].props()).toMatchObject({ badge: undefined });
 		});
 
 		it("leaves the badges of the tabs untouched", () => {
@@ -186,9 +149,8 @@ describe("k-tabs", () => {
 	describe("theme prop", () => {
 		it("themes the badges", () => {
 			const wrapper = mount({ theme: "notice" });
-			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
-				text: 3,
-				theme: "notice"
+			expect(buttons(wrapper)[1].props()).toMatchObject({
+				badge: { text: 3, theme: "notice" }
 			});
 		});
 
@@ -197,9 +159,8 @@ describe("k-tabs", () => {
 				tabs: [tabs[0], { badge: { text: "!" }, name: "a" }]
 			});
 			await wrapper.setProps({ theme: "notice" });
-			expect(buttons(wrapper)[1].props("badge")).toStrictEqual({
-				text: "!",
-				theme: "notice"
+			expect(buttons(wrapper)[1].props()).toMatchObject({
+				badge: { text: "!", theme: "notice" }
 			});
 		});
 	});

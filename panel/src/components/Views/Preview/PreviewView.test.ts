@@ -8,16 +8,11 @@ import {
 	vi
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Panel from "@/components/View/Panel.vue";
+import PreviewBrowser from "./PreviewBrowser.vue";
 import PreviewView from "./PreviewView.vue";
-
-const browser = {
-	emits: ["open"],
-	methods: { reload: vi.fn() },
-	render: () => null
-};
-const dropdown = { methods: { close: vi.fn() }, render: () => null };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewView, {
@@ -34,8 +29,9 @@ function mount(props = {}, attrs = {}) {
 		attrs,
 		global: {
 			stubs: {
-				"k-dropdown": dropdown,
-				"k-preview-browser": browser
+				"k-dropdown": true,
+				"k-page-tree": true,
+				"k-preview-browser": true
 			}
 		}
 	});
@@ -49,7 +45,7 @@ function remote(wrapper: ReturnType<typeof mount>) {
 	const channel = new BroadcastChannel("preview$photography");
 	channel.addEventListener("message", (e) => messages.push(e.data));
 
-	wrapper.findComponent(browser).vm.$emit("open");
+	wrapper.findComponent(PreviewBrowser).vm.$emit("open");
 
 	// the view disconnects itself when it unmounts
 	onTestFinished(() => channel.close());
@@ -86,10 +82,14 @@ describe("k-preview-view", () => {
 		] as const;
 
 		it.each(changes)("reloads the browser on %s", (event, data) => {
-			mount({ mode: "form" });
+			const wrapper = mount({ mode: "form" });
+			const reload = vi.spyOn(
+				wrapper.findComponent(PreviewBrowser).vm,
+				"reload"
+			);
 			window.panel.events.emit(event, data);
 
-			expect(browser.methods.reload).toHaveBeenCalledOnce();
+			expect(reload).toHaveBeenCalledOnce();
 		});
 
 		it("announces changes to the remote preview", async () => {
@@ -207,9 +207,10 @@ describe("k-preview-view", () => {
 	describe("onTreeNavigate()", () => {
 		it("closes the tree dropdown", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Dropdown).vm, "close");
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
-			expect(dropdown.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("opens the preview of the selected page", () => {

@@ -1,21 +1,13 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Tag from "@/components/Navigation/Tag.vue";
 import { HtmlString } from "@/panel/html";
 import TagFieldPreview from "./TagFieldPreview.vue";
-
-const Tag = {
-	name: "k-tag",
-	props: ["text", "theme"],
-	template: "<span />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TagFieldPreview, {
 		props: { value: "Design", ...props },
-		attrs,
-		global: {
-			stubs: { "k-tag": Tag }
-		}
+		attrs
 	});
 }
 
@@ -35,7 +27,7 @@ describe("k-tag-field-preview", () => {
 
 		it("renders the value as a light tag", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tag).props()).toStrictEqual({
+			expect(wrapper.findComponent(Tag).props()).toMatchObject({
 				text: "Design",
 				theme: "light"
 			});

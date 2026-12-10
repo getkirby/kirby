@@ -1,31 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Browser from "./Browser.vue";
+import Button from "./Button.vue";
 import FileBrowser from "./FileBrowser.vue";
-
-const Browser = {
-	name: "k-browser",
-	props: ["items", "selected"],
-	emits: ["select"],
-	template: "<div />"
-};
-const Button = {
-	name: "k-button",
-	props: ["icon", "text"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const PageTree = {
-	name: "k-page-tree",
-	props: ["current", "scrollable"],
-	emits: ["select", "toggle"],
-	template: "<ul />"
-};
-const Pagination = {
-	name: "k-pagination",
-	props: ["details", "limit", "page", "total"],
-	emits: ["paginate"],
-	template: "<nav />"
-};
+import PageTree from "./PageTree.vue";
+import Pagination from "./Pagination.vue";
 
 const site = { id: "/", label: "Site", value: "site://" };
 const blog = { id: "blog/a", label: "A", value: "page://a" };
@@ -50,14 +29,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(FileBrowser, {
 		props,
 		attrs,
-		global: {
-			stubs: {
-				"k-browser": Browser,
-				"k-button": Button,
-				"k-page-tree": PageTree,
-				"k-pagination": Pagination
-			}
-		}
+		global: { stubs: { "k-page-tree": true } }
 	});
 }
 
@@ -77,7 +49,7 @@ describe("k-file-browser", () => {
 		it.acceptsStyle(mount);
 
 		it("shows the page tree", () => {
-			expect(tree(mount()).props()).toStrictEqual({
+			expect(tree(mount()).props()).toMatchObject({
 				current: undefined,
 				scrollable: true
 			});
@@ -147,7 +119,7 @@ describe("k-file-browser", () => {
 			await wrapper.vm.selectPage(blog);
 			await flushPromises();
 			const pagination = wrapper.findComponent(Pagination);
-			expect(pagination.props()).toStrictEqual({
+			expect(pagination.props()).toMatchObject({
 				details: true,
 				limit: 1,
 				page: 1,
@@ -215,7 +187,7 @@ describe("k-file-browser", () => {
 			const back = wrapper
 				.findAllComponents(Button)
 				.find((button) => button.classes("k-file-browser-back-button"));
-			expect(back?.props("text")).toBe("A");
+			expect(back?.props()).toMatchObject({ text: "A" });
 		});
 	});
 

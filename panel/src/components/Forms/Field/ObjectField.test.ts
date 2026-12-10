@@ -1,13 +1,8 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import TableCell from "@/components/Layout/TableCell.vue";
 import Field from "../Field.vue";
 import ObjectField from "./ObjectField.vue";
-
-const TableCell = {
-	name: "k-table-cell",
-	props: ["disabled", "field", "value"],
-	template: "<td />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ObjectField, {
@@ -18,10 +13,7 @@ function mount(props = {}, attrs = {}) {
 			value: { title: "A" },
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-table-cell": TableCell }
-		}
+		attrs
 	});
 }
 

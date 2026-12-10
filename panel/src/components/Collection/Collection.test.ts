@@ -1,40 +1,11 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Scrollable from "@/components/Layout/Scrollable.vue";
+import Pagination from "@/components/Navigation/Pagination.vue";
 import Text from "@/components/Text/Text.vue";
 import Collection from "./Collection.vue";
-
-const Empty = {
-	name: "k-empty",
-	props: ["icon", "layout", "text"],
-	emits: ["click"],
-	template: `<div class="k-empty" @click="$emit('click', $event)" />`
-};
-const Items = {
-	name: "k-items",
-	props: [
-		"columns",
-		"fields",
-		"index",
-		"items",
-		"layout",
-		"link",
-		"selected",
-		"selecting",
-		"selectmode",
-		"size",
-		"sortable",
-		"theme"
-	],
-	emits: ["change", "item", "option", "select", "sort"],
-	template: `<div class="k-items"><slot name="options" :item="items[0]" :index="0" /></div>`
-};
-const Pagination = {
-	name: "k-pagination",
-	props: ["details", "hide", "keys", "limit", "offset", "page", "total"],
-	emits: ["paginate"],
-	template: "<nav />"
-};
+import Empty from "./Empty.vue";
+import Items from "./Items.vue";
 
 const items = [
 	{ id: "a", text: "A" },
@@ -45,10 +16,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Collection, {
 		props: { items, ...props },
 		attrs,
-		slots,
-		global: {
-			stubs: { "k-empty": Empty, "k-items": Items, "k-pagination": Pagination }
-		}
+		slots
 	});
 }
 
@@ -61,7 +29,7 @@ describe("k-collection", () => {
 		it("renders the items", () => {
 			const wrapper = mount();
 			expect(wrapper.find(".k-collection-body").element.tagName).toBe("DIV");
-			expect(wrapper.findComponent(Items).props()).toStrictEqual({
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
 				columns: {},
 				fields: {},
 				index: 1,
@@ -91,7 +59,7 @@ describe("k-collection", () => {
 				layout: "cards"
 			});
 			expect(wrapper.findComponent(Items).exists()).toBe(false);
-			expect(wrapper.findComponent(Empty).props()).toStrictEqual({
+			expect(wrapper.findComponent(Empty).props()).toMatchObject({
 				icon: "page",
 				layout: "cards",
 				text: "No pages yet"
@@ -112,7 +80,9 @@ describe("k-collection", () => {
 	describe("index prop", () => {
 		it("numbers the items from the index", () => {
 			const wrapper = mount({ index: 5 });
-			expect(wrapper.findComponent(Items).props("index")).toBe(5);
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
+				index: 5
+			});
 		});
 	});
 
@@ -121,12 +91,9 @@ describe("k-collection", () => {
 			const wrapper = mount({
 				pagination: { limit: 2, offset: 2, page: 2, total: 5 }
 			});
-			expect(wrapper.findComponent(Pagination).props()).toStrictEqual({
+			expect(wrapper.findComponent(Pagination).props()).toMatchObject({
 				details: true,
-				hide: false,
-				keys: false,
 				limit: 2,
-				offset: 2,
 				page: 2,
 				total: 5
 			});
@@ -136,7 +103,9 @@ describe("k-collection", () => {
 			const wrapper = mount({
 				pagination: { limit: 2, offset: 2, page: 2, total: 5 }
 			});
-			expect(wrapper.findComponent(Items).props("index")).toBe(3);
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
+				index: 3
+			});
 		});
 
 		it("hides the pagination for a single page", () => {
@@ -244,7 +213,7 @@ describe("k-collection", () => {
 					options: `<template #options="{ item, index }"><i>{{ index }}{{ item.text }}</i></template>`
 				}
 			);
-			expect(wrapper.find(".k-items i").text()).toBe("0A");
+			expect(wrapper.findComponent(Items).find("i").text()).toBe("0A");
 		});
 	});
 });

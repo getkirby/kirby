@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Grid from "@/components/Layout/Grid.vue";
 import SortHandle from "@/components/Misc/SortHandle.vue";
+import Button from "@/components/Navigation/Button.vue";
 import type { DialogState } from "@/panel/dialog";
 import type { DrawerState } from "@/panel/drawer";
 import Layout from "./Layout.vue";
+import Column from "./LayoutColumn.vue";
 
 type Option = {
 	click: () => void;
@@ -12,33 +15,6 @@ type Option = {
 	icon: string;
 	text: string;
 	when?: boolean;
-};
-
-const Button = {
-	name: "k-button",
-	props: ["icon", "title"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Column = {
-	name: "k-layout-column",
-	props: [
-		"blocks",
-		"disabled",
-		"endpoints",
-		"fieldsetGroups",
-		"fieldsets",
-		"id",
-		"width"
-	],
-	emits: ["input"],
-	template: "<div />"
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
 };
 
 const columns = [
@@ -60,13 +36,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(Layout, {
 		props: { columns, endpoints, fieldsets, id: "a", ...props },
 		attrs,
-		global: {
-			stubs: {
-				"k-button": Button,
-				"k-dropdown": Dropdown,
-				"k-layout-column": Column
-			}
-		}
+		global: { stubs: { "k-blocks": true, "k-dropdown": true } }
 	});
 }
 
@@ -106,7 +76,7 @@ describe("k-layout", () => {
 			);
 			expect(
 				wrapper.findAllComponents(Column).map((column) => column.props())
-			).toStrictEqual([
+			).toMatchObject([
 				{
 					...columns[0],
 					disabled: false,
@@ -128,10 +98,10 @@ describe("k-layout", () => {
 			const wrapper = mount();
 			const toolbar = wrapper.find("nav.k-layout-toolbar");
 			expect(toolbar.findComponent(SortHandle).exists()).toBe(true);
-			expect(
-				buttons(wrapper).map((button) => button.props("icon"))
-			).toStrictEqual(["angle-down"]);
-			expect(wrapper.findComponent(Dropdown).props()).toStrictEqual({
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ icon: "angle-down" }
+			]);
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
 				alignX: "end",
 				options: options(wrapper)
 			});
@@ -150,7 +120,9 @@ describe("k-layout", () => {
 		it("disables the layout", () => {
 			const wrapper = mount({ disabled: true });
 			expect(wrapper.attributes("data-disabled")).toBe("true");
-			expect(wrapper.findComponent(Column).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(Column).props()).toMatchObject({
+				disabled: true
+			});
 		});
 
 		it("hides the toolbar", () => {
@@ -163,9 +135,9 @@ describe("k-layout", () => {
 		it("passes the groups to each column", () => {
 			const fieldsetGroups = { text: { label: "Text", sets: ["text"] } };
 			const wrapper = mount({ fieldsetGroups });
-			expect(
-				wrapper.findComponent(Column).props("fieldsetGroups")
-			).toStrictEqual(fieldsetGroups);
+			expect(wrapper.findComponent(Column).props()).toMatchObject({
+				fieldsetGroups
+			});
 		});
 	});
 
@@ -193,7 +165,7 @@ describe("k-layout", () => {
 	describe("settings prop", () => {
 		it("adds a settings button", () => {
 			const wrapper = mount({ settings: settings() });
-			expect(buttons(wrapper).map((button) => button.props())).toStrictEqual([
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
 				{ icon: "settings", title: "settings" },
 				{ icon: "angle-down", title: undefined }
 			]);
