@@ -3,26 +3,32 @@ import { mount as vueMount } from "@vue/test-utils";
 import { defineComponent } from "vue";
 import ModelView from "./ModelView.vue";
 
-function mount({ isBusy = false } = {}) {
+function panel(isBusy = false) {
+	return {
+		content: {
+			isBusy: vi.fn(() => isBusy),
+			unlockBeaconRequest: vi.fn(),
+			updateLazy: vi.fn()
+		},
+		language: { code: "en" }
+	};
+}
+
+function mount(props = {}, attrs = {}, $panel = panel()) {
 	return vueMount(
 		defineComponent({ extends: ModelView, template: "<div />" }),
 		{
 			props: {
 				api: "/pages/test",
 				lock: { isLocked: false },
-				versions: { latest: {}, changes: {} }
+				versions: { latest: {}, changes: {} },
+				...props
 			},
+			attrs,
 			global: {
 				mocks: {
 					$events: { on: vi.fn(), off: vi.fn() },
-					$panel: {
-						content: {
-							isBusy: vi.fn(() => isBusy),
-							unlockBeaconRequest: vi.fn(),
-							updateLazy: vi.fn()
-						},
-						language: { code: "en" }
-					}
+					$panel
 				}
 			}
 		}
@@ -44,7 +50,7 @@ describe("k-model-view", () => {
 		});
 
 		it("warns while content requests are running or waiting", () => {
-			const wrapper = mount({ isBusy: true });
+			const wrapper = mount({}, {}, panel(true));
 			const event = unload();
 			wrapper.vm.onBeforeUnload(event);
 			expect(event.preventDefault).toHaveBeenCalledOnce();

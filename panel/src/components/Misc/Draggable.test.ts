@@ -304,27 +304,6 @@ describe("k-draggable", () => {
 		});
 	});
 
-	describe("sort event", () => {
-		it("passes on the sorting", async () => {
-			const wrapper = mount();
-			const instance = await sortable(wrapper);
-			instance.options.onSort?.({ newIndex: 1 } as never);
-			expect(wrapper.emitted("sort")).toStrictEqual([[{ newIndex: 1 }]]);
-		});
-	});
-
-	describe("start event", () => {
-		it("starts dragging", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, {}, $panel);
-			const instance = await sortable(wrapper);
-			const event = { item: wrapper.element.firstElementChild };
-			instance.options.onStart?.(event as never);
-			expect($panel.drag.start).toHaveBeenCalledWith("data", {});
-			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
-		});
-	});
-
 	describe("keydown event", () => {
 		it("moves an item down with ArrowDown on its handle", async () => {
 			const list = ["a", "b", "c"];
@@ -603,6 +582,27 @@ describe("k-draggable", () => {
 			await press(wrapper, "a", "ArrowDown");
 			expect(list).toStrictEqual(["a", "b"]);
 			expect(wrapper.emitted("change")).toBeUndefined();
+		});
+	});
+
+	describe("sort event", () => {
+		it("passes on the sorting", async () => {
+			const wrapper = mount();
+			const instance = await sortable(wrapper);
+			instance.options.onSort?.({ newIndex: 1 } as never);
+			expect(wrapper.emitted("sort")).toStrictEqual([[{ newIndex: 1 }]]);
+		});
+	});
+
+	describe("start event", () => {
+		it("starts dragging", async () => {
+			const $panel = panel();
+			const wrapper = mount({}, {}, {}, $panel);
+			const instance = await sortable(wrapper);
+			const event = { item: wrapper.element.firstElementChild };
+			instance.options.onStart?.(event as never);
+			expect($panel.drag.start).toHaveBeenCalledWith("data", {});
+			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
 		});
 	});
 

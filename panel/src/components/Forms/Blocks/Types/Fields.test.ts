@@ -20,7 +20,19 @@ describe("k-block-type-fields", () => {
 		it.inheritsNoAttrs(mount);
 	});
 
-	describe("toggle button", () => {
+	// props
+	describe("isHidden prop", () => {
+		it("reports the form as collapsed while the block is hidden", () => {
+			sessionStorage.clear();
+			const wrapper = mount({ isHidden: true });
+			expect(
+				wrapper.find(".k-block-type-fields-toggle").attributes("aria-expanded")
+			).toBe("false");
+		});
+	});
+
+	// methods
+	describe("toggle()", () => {
 		it("collapses and expands the form", async () => {
 			sessionStorage.clear();
 			const wrapper = mount();
@@ -34,19 +46,6 @@ describe("k-block-type-fields", () => {
 			await toggle.trigger("click");
 			expect(toggle.attributes("aria-expanded")).toBe("true");
 			expect(wrapper.find(".k-block-type-fields-form").exists()).toBe(true);
-		});
-	});
-
-	describe("isHidden prop", () => {
-		it("reports the form as collapsed while the block is hidden", () => {
-			sessionStorage.clear();
-			const wrapper = vueMount(Fields, {
-				global: { mixins: [preserveListeners] },
-				props: { isHidden: true, tabs: {} }
-			});
-			expect(
-				wrapper.find(".k-block-type-fields-toggle").attributes("aria-expanded")
-			).toBe("false");
 		});
 	});
 
