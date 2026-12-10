@@ -68,7 +68,7 @@ function create(wrapper: ReturnType<typeof mount>) {
 }
 
 function toggle(wrapper: ReturnType<typeof mount>) {
-	return wrapper.find(".k-tags-input-toggle");
+	return wrapper.findComponent({ ref: "toggle" });
 }
 
 describe("k-tags-input", () => {
@@ -407,16 +407,19 @@ describe("k-tags-input", () => {
 	describe("click event", () => {
 		it("opens the create dropdown with the toggle", async () => {
 			const wrapper = mount();
-			await toggle(wrapper).trigger("click");
+			await toggle(wrapper).vm.$emit("click", new MouseEvent("click"));
 			expect(create(wrapper).vm.isOpen).toBe(true);
 		});
 
 		// happy-dom lacks the guard against nested clicks that keeps
 		// the click on the toggle from bouncing back via the tags
-		it("opens the create dropdown on a click on the tags", () => {
+		it("opens the create dropdown on a click on the tags", async () => {
 			const wrapper = mount({ value: ["a"] });
-			wrapper.findComponent(Tags).vm.$emit("click", new MouseEvent("click"));
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			const click = vi
+				.spyOn(toggle(wrapper).element as HTMLElement, "click")
+				.mockImplementation(() => {});
+			await wrapper.findComponent(Tags).trigger("click");
+			expect(click).toHaveBeenCalledOnce();
 		});
 	});
 

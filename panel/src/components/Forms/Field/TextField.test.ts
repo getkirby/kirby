@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import type { App } from "vue";
 import TextField from "./TextField.vue";
 
 const Field = {
@@ -98,9 +97,13 @@ describe("k-text-field", () => {
 		});
 
 		it("uses the input of a registered type", () => {
-			const app = { _context: { components: { "k-email-input": {} } } };
-			vi.stubGlobal("panel", { ...window.panel, app: app as unknown as App });
-			const wrapper = mount({ type: "email" });
+			// VTU registers the stub in the app of the Panel
+			const wrapper = mount(
+				{ type: "email" },
+				{},
+				{},
+				{ "k-email-input": true }
+			);
 			expect(wrapper.findComponent(Input).props("type")).toBe("email");
 		});
 

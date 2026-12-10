@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Box from "./Box.vue";
 import Text from "@/components/Text/Text.vue";
@@ -55,6 +55,10 @@ describe("k-box", () => {
 	});
 
 	describe("html prop", () => {
+		beforeEach(() => {
+			vi.spyOn(window.panel, "deprecated").mockImplementation(() => {});
+		});
+
 		it("does not warn when the deprecated prop is unused", () => {
 			mount();
 			expect(window.panel.deprecated).not.toHaveBeenCalled();

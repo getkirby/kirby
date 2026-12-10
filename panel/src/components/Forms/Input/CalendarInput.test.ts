@@ -9,12 +9,11 @@ const Select = {
 	template: "<select />"
 };
 
-function mount(props = {}, attrs = {}, weekday = 1) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(CalendarInput, {
 		props,
 		attrs,
 		global: {
-			mocks: { $panel: { translation: { weekday } } },
 			stubs: { "k-select-input": Select }
 		}
 	});
@@ -144,7 +143,8 @@ describe("k-calendar-input", () => {
 		});
 
 		it("offsets the first day for weeks starting on Sunday", () => {
-			const wrapper = mount({}, {}, 0);
+			window.panel.translation.set({ weekday: 0 });
+			const wrapper = mount();
 			expect(wrapper.vm.firstWeekday).toBe(6);
 		});
 	});
@@ -184,7 +184,8 @@ describe("k-calendar-input", () => {
 		});
 
 		it("starts the week on Sunday", () => {
-			const wrapper = mount({}, {}, 0);
+			window.panel.translation.set({ weekday: 0 });
+			const wrapper = mount();
 			expect(wrapper.find("th").text()).toBe("Sun");
 		});
 	});

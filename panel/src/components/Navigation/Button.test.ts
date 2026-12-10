@@ -2,13 +2,8 @@ import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Button from "./Button.vue";
 
-function mount(props = {}, attrs = {}, slots = {}, $panel = {}) {
-	return vueMount(Button, {
-		props,
-		attrs,
-		slots,
-		global: { mocks: { $panel } }
-	});
+function mount(props = {}, attrs = {}, slots = {}) {
+	return vueMount(Button, { props, attrs, slots });
 }
 
 describe("k-button", () => {
@@ -149,12 +144,12 @@ describe("k-button", () => {
 				{
 					"aria-controls": "menu",
 					"aria-expanded": "true",
-					"data-foo": "bar"
+					foo: "bar"
 				}
 			);
 			expect(wrapper.attributes("aria-controls")).toBe("menu");
 			expect(wrapper.attributes("aria-expanded")).toBe("true");
-			expect(wrapper.attributes("data-foo")).toBeUndefined();
+			expect(wrapper.attributes("foo")).toBeUndefined();
 		});
 
 		it("keeps aria attributes set to false", () => {
@@ -232,49 +227,33 @@ describe("k-button", () => {
 		});
 
 		it("does not open the dialog when disabled", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "my-dialog", disabled: true },
-				{},
-				{},
-				{ dialog: { open } }
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ dialog: "my-dialog", disabled: true });
 			await wrapper.trigger("click");
 			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("does not open the drawer when disabled", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ disabled: true, drawer: "my-drawer" },
-				{},
-				{},
-				{ drawer: { open } }
-			);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ disabled: true, drawer: "my-drawer" });
 			await wrapper.trigger("click");
 			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("opens dialog when dialog prop is set", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "my-dialog" },
-				{},
-				{},
-				{ dialog: { open } }
-			);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ dialog: "my-dialog" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("my-dialog");
 		});
 
 		it("opens drawer when drawer prop is set", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ drawer: "my-drawer" },
-				{},
-				{},
-				{ drawer: { open } }
-			);
+			const open = vi
+				.spyOn(window.panel.drawer, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ drawer: "my-drawer" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("my-drawer");
 		});

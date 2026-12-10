@@ -1,16 +1,9 @@
-import { describe, expect, it } from "@test/unit";
+import { beforeEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import SlugInput from "./SlugInput.vue";
 import StringInput from "./StringInput.vue";
 
-function panel(rules = {}) {
-	return {
-		language: { rules },
-		system: { ascii: { ß: "ss" }, slugs: { ö: "oe" } }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(SlugInput, {
 		props,
 		attrs,
@@ -18,14 +11,16 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 		attachTo: document.body,
 		global: {
 			// registered globally in the Panel
-			components: { "k-string-input": StringInput },
-			directives: { direction: {} },
-			mocks: { $panel }
+			components: { "k-string-input": StringInput }
 		}
 	});
 }
 
 describe("k-slug-input", () => {
+	beforeEach(() => {
+		window.panel.system.set({ ascii: { ß: "ss" }, slugs: { ö: "oe" } });
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "INPUT", "k-slug-input");
@@ -151,7 +146,8 @@ describe("k-slug-input", () => {
 
 	describe("sluggify()", () => {
 		it("applies the slug rules of the language", () => {
-			const wrapper = mount({}, {}, panel({ ö: "o" }));
+			window.panel.language.set({ rules: { ö: "o" } });
+			const wrapper = mount();
 			expect(wrapper.vm.sluggify("Öl")).toBe("ol");
 		});
 

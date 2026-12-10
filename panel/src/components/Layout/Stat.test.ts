@@ -3,13 +3,12 @@ import { mount as vueMount } from "@vue/test-utils";
 import Link from "@/components/Navigation/Link.vue";
 import Stat from "./Stat.vue";
 
-function mount(props = {}, attrs = {}, mocks = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Stat, {
 		props,
 		attrs,
 		global: {
-			components: { "k-link": Link },
-			mocks
+			components: { "k-link": Link }
 		}
 	});
 }
@@ -46,12 +45,10 @@ describe("k-stat", () => {
 		});
 
 		it("opens the dialog when the stat is clicked", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "pages/create" },
-				{},
-				{ $panel: { dialog: { open } } }
-			);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ dialog: "pages/create" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("pages/create");
 		});
@@ -64,12 +61,10 @@ describe("k-stat", () => {
 		});
 
 		it("opens the drawer when the stat is clicked", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ drawer: "pages/preview" },
-				{},
-				{ $panel: { drawer: { open } } }
-			);
+			const open = vi
+				.spyOn(window.panel.drawer, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ drawer: "pages/preview" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("pages/preview");
 		});

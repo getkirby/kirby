@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { helper } from "@/helpers";
+import type { DialogState } from "@/panel/dialog";
 import StructureField from "./StructureField.vue";
 
 const Table = {
@@ -11,14 +12,7 @@ const Table = {
 	template: "<div />"
 };
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		drawer: { close: vi.fn(), open: vi.fn(), props: {} }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(StructureField, {
 		props: {
 			fields: {
@@ -29,11 +23,6 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 		},
 		attrs,
 		global: {
-			mocks: {
-				$events: { emit: vi.fn(), on: vi.fn(), off: vi.fn() },
-				$helper: { ...helper, uuid: () => "uuid" },
-				$panel
-			},
 			stubs: { "k-table": Table }
 		}
 	});
@@ -42,8 +31,8 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 /**
  * Submits the dialog the field opened last
  */
-function confirm($panel: ReturnType<typeof panel>) {
-	$panel.dialog.open.mock.calls.at(-1)?.[0].on.submit();
+function confirm(open: { mock: { calls: unknown[][] } }) {
+	(open.mock.calls.at(-1)?.[0] as DialogState).on.submit();
 }
 
 function rows(wrapper: ReturnType<typeof mount>) {
@@ -51,6 +40,11 @@ function rows(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-structure-field", () => {
+	// the helpers are shared by all tests
+	beforeEach(() => {
+		vi.spyOn(helper, "uuid").mockReturnValue("uuid");
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "K-FIELD", "k-structure-field");
@@ -154,13 +148,13 @@ describe("k-structure-field", () => {
 		const value = [{ _id: "a", title: "A" }];
 
 		it("appends a new row and opens it", () => {
-			const $panel = panel();
-			const wrapper = mount({ fields, value }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ fields, value });
 			wrapper.vm.add();
 
 			const row = { _id: "uuid", title: "New" };
 			expect(wrapper.emitted("input")).toStrictEqual([[[...value, row]]]);
-			expect($panel.drawer.open).toHaveBeenCalledWith(
+			expect(open).toHaveBeenCalledWith(
 				expect.objectContaining({
 					component: "k-structure-drawer",
 					props: expect.objectContaining({ value: row })
@@ -178,12 +172,12 @@ describe("k-structure-field", () => {
 		});
 
 		it("adds no row when the max is reached", () => {
-			const $panel = panel();
-			const wrapper = mount({ fields, max: 1, value }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ fields, max: 1, value });
 
 			expect(wrapper.vm.add()).toBe(false);
 			expect(wrapper.emitted("input")).toBeUndefined();
-			expect($panel.drawer.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -234,8 +228,8 @@ describe("k-structure-field", () => {
 
 	describe("option()", () => {
 		it("duplicates a row with a new id", () => {
-			const $panel = panel();
-			const wrapper = mount({ value: [{ _id: "a", title: "A" }] }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ value: [{ _id: "a", title: "A" }] });
 			const table = wrapper.findComponent(Table);
 			table.vm.$emit("option", "duplicate", table.props("rows")[0]);
 
@@ -247,43 +241,37 @@ describe("k-structure-field", () => {
 					]
 				]
 			]);
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("remove()", () => {
 		it("removes the row once the dialog is submitted", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ value: [{ _id: "a" }, { _id: "b" }] },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const closeDrawer = vi.spyOn(window.panel.drawer, "close");
+			const wrapper = mount({ value: [{ _id: "a" }, { _id: "b" }] });
 			const table = wrapper.findComponent(Table);
 			table.vm.$emit("option", "remove", table.props("rows")[0]);
 
 			expect(wrapper.emitted("input")).toBeUndefined();
 
-			confirm($panel);
+			confirm(open);
 
 			expect(wrapper.emitted("input")).toStrictEqual([[[{ _id: "b" }]]]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
-			expect($panel.drawer.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
+			expect(closeDrawer).toHaveBeenCalledOnce();
 		});
 
 		it("goes back a page when the last row of a page is removed", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ limit: 1, value: [{ _id: "a" }, { _id: "b" }] },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ limit: 1, value: [{ _id: "a" }, { _id: "b" }] });
 			const table = wrapper.findComponent(Table);
 			table.vm.$emit("paginate", { page: 2 });
 			await nextTick();
 
 			table.vm.$emit("option", "remove", table.props("rows")[0]);
-			confirm($panel);
+			confirm(open);
 			await nextTick();
 
 			expect(table.props("pagination").page).toBe(1);

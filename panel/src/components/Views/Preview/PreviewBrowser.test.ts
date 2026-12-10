@@ -2,21 +2,13 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PreviewBrowser from "./PreviewBrowser.vue";
 
-// the URLs of the mocked $panel, see site()
-const urls = { panel: "", site: "" };
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewBrowser, {
 		props: {
 			src: "https://getkirby.com/test",
 			...props
 		},
-		attrs,
-		global: {
-			mocks: {
-				$panel: { urls }
-			}
-		}
+		attrs
 	});
 }
 
@@ -24,8 +16,8 @@ function mount(props = {}, attrs = {}) {
  * Puts the site and its Panel at the given URL
  */
 function site(url: string) {
-	urls.panel = url + "/panel";
-	urls.site = url;
+	window.panel.urls.panel = url + "/panel";
+	window.panel.urls.site = url;
 }
 
 function anchor(href: string) {

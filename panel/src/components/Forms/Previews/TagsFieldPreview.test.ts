@@ -27,9 +27,6 @@ function mount(props = {}, attrs = {}, stub = collapsible()) {
 		props: { value: ["Design", "Development", "Photography"], ...props },
 		attrs,
 		global: {
-			mocks: {
-				$t: (key: string) => key
-			},
 			stubs: { "k-collapsible": stub }
 		}
 	});

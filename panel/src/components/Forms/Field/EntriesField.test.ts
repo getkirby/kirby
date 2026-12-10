@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type { DialogState } from "@/panel/dialog";
 import EntriesField from "./EntriesField.vue";
 
 const Button = {
@@ -35,20 +36,12 @@ const TextField = {
 
 const field = { placeholder: "Entry …", type: "text" };
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		notification: { success: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel(), stubs = {}) {
+function mount(props = {}, attrs = {}, stubs = {}) {
 	return vueMount(EntriesField, {
 		props: { field, value: ["a", "b"], ...props },
 		attrs,
 		global: {
 			components: { "k-text-field": TextField },
-			mocks: { $panel },
 			stubs: {
 				"k-button": Button,
 				"k-draggable": Draggable,
@@ -61,7 +54,7 @@ function mount(props = {}, attrs = {}, $panel = panel(), stubs = {}) {
 
 // a literal <k-field> tag only renders the default slot
 function field_(props = {}) {
-	return mount(props, {}, panel(), { "k-field": Field });
+	return mount(props, {}, { "k-field": Field });
 }
 
 function inputs(wrapper: ReturnType<typeof mount>) {
@@ -299,13 +292,13 @@ describe("k-entries-field", () => {
 
 	describe("copyAll()", () => {
 		it("copies the entries as list", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
 			wrapper.vm.copyAll();
 			expect(write).toHaveBeenCalledWith("- a\n- b");
-			expect($panel.notification.success).toHaveBeenCalledWith("copy.success");
+			expect(success).toHaveBeenCalledWith("copy.success");
 		});
 	});
 
@@ -374,15 +367,16 @@ describe("k-entries-field", () => {
 
 	describe("removeAll()", () => {
 		it("removes all entries once confirmed", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.removeAll();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(dialog.props.text).toBe("field.entries.delete.confirm.all");
 			dialog.on.submit();
 			expect(lastInput(wrapper)).toStrictEqual([]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 

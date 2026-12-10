@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	type MockInstance,
+	vi
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Video from "./Video.vue";
 
@@ -22,7 +29,7 @@ const VideoFrame = {
 };
 
 const file = "file://a";
-const items = vi.fn();
+let get: MockInstance;
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(Video, {
@@ -32,7 +39,6 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			mocks: { $helper: { items } },
 			stubs: { "k-block-figure": Figure, "k-video-frame": VideoFrame }
 		}
 	});
@@ -48,7 +54,7 @@ function frame(wrapper: ReturnType<typeof mount>) {
 
 describe("k-block-type-video", () => {
 	beforeEach(() => {
-		items.mockReset();
+		get = vi.spyOn(window.panel, "get");
 	});
 
 	// $el
@@ -81,7 +87,7 @@ describe("k-block-type-video", () => {
 		});
 
 		it("plays a file from Kirby", async () => {
-			items.mockResolvedValueOnce({ url: "/media/p.jpg" });
+			get.mockResolvedValueOnce({ items: [{ url: "/media/p.jpg" }] });
 
 			const wrapper = mount({
 				content: {
@@ -94,7 +100,9 @@ describe("k-block-type-video", () => {
 			});
 			await flushPromises();
 
-			expect(items).toHaveBeenCalledWith("items/files", "file://p");
+			expect(get).toHaveBeenCalledWith("items/files", {
+				query: { items: "file://p" }
+			});
 			expect(frame(wrapper).props()).toStrictEqual({
 				controls: true,
 				element: "div",
@@ -114,7 +122,7 @@ describe("k-block-type-video", () => {
 			});
 			await flushPromises();
 
-			expect(items).not.toHaveBeenCalled();
+			expect(get).not.toHaveBeenCalled();
 			expect(frame(wrapper).props("poster")).toBeUndefined();
 		});
 
@@ -154,8 +162,8 @@ describe("k-block-type-video", () => {
 	describe("fetchPoster()", () => {
 		it("drops a response that arrives after the poster changed", async () => {
 			const cat = Promise.withResolvers();
-			items.mockReturnValueOnce(cat.promise);
-			items.mockResolvedValueOnce({ url: "/media/dog.jpg" });
+			get.mockReturnValueOnce(cat.promise as never);
+			get.mockResolvedValueOnce({ items: [{ url: "/media/dog.jpg" }] });
 
 			const content = { location: "kirby", video: [file] };
 			const wrapper = mount({
@@ -166,7 +174,7 @@ describe("k-block-type-video", () => {
 			} as never);
 			await flushPromises();
 
-			cat.resolve({ url: "/media/cat.jpg" });
+			cat.resolve({ items: [{ url: "/media/cat.jpg" }] });
 			await flushPromises();
 
 			expect(frame(wrapper).props("poster")).toBe("/media/dog.jpg");

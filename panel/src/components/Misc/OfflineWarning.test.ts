@@ -1,21 +1,19 @@
-import { describe, expect, it } from "@test/unit";
+import { beforeEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { reactive } from "vue";
 import OfflineWarning from "./OfflineWarning.vue";
 
-function panel(isOffline = true, isLocal = false) {
-	return reactive({ isOffline, system: { isLocal } });
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(OfflineWarning, {
 		props,
-		attrs,
-		global: { mocks: { $panel } }
+		attrs
 	});
 }
 
 describe("k-offline-warning", () => {
+	beforeEach(() => {
+		window.panel.isOffline = true;
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-offline-warning");
@@ -29,17 +27,19 @@ describe("k-offline-warning", () => {
 		});
 
 		it("renders nothing while online", () => {
-			expect(mount({}, {}, panel(false)).html()).toBe("<!--v-if-->");
+			window.panel.isOffline = false;
+			expect(mount().html()).toBe("<!--v-if-->");
 		});
 
 		it("renders nothing on a local system", () => {
-			expect(mount({}, {}, panel(true, true)).html()).toBe("<!--v-if-->");
+			window.panel.system.set({ isLocal: true });
+			expect(mount().html()).toBe("<!--v-if-->");
 		});
 
 		it("appears when the connection drops", async () => {
-			const $panel = panel(false);
-			const wrapper = mount({}, {}, $panel);
-			$panel.isOffline = true;
+			window.panel.isOffline = false;
+			const wrapper = mount();
+			window.panel.isOffline = true;
 			await wrapper.vm.$nextTick();
 			expect(wrapper.find(".k-offline-warning").exists()).toBe(true);
 		});

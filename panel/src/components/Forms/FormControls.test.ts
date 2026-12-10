@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type { DialogState } from "@/panel/dialog";
 import FormControls from "./FormControls.vue";
 
 const Button = {
@@ -13,19 +14,11 @@ const Dropdown = {
 	template: "<div><slot /></div>"
 };
 
-function panel() {
-	return {
-		dialog: { open: vi.fn() },
-		user: { email: "me@getkirby.com" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(FormControls, {
 		props,
 		attrs,
 		global: {
-			mocks: { $panel },
 			stubs: { "k-button": Button, "k-dropdown": Dropdown }
 		}
 	});
@@ -131,10 +124,10 @@ describe("k-form-controls", () => {
 	// methods
 	describe("discard()", () => {
 		it("asks to discard the changes", () => {
-			const $panel = panel();
-			const wrapper = mount({ hasDiff: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ hasDiff: true });
 			wrapper.vm.discard();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(String(dialog.props.text)).toBe("form.discard.confirm");
 			dialog.on.submit();
@@ -142,14 +135,10 @@ describe("k-form-controls", () => {
 		});
 
 		it("names the other editor of the changes", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ editor: "editor@getkirby.com", hasDiff: true },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ editor: "editor@getkirby.com", hasDiff: true });
 			wrapper.vm.discard();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(String(dialog.props.text)).toBe("form.discard.confirm.editor");
 		});
 	});
@@ -157,10 +146,10 @@ describe("k-form-controls", () => {
 	// events
 	describe("click event", () => {
 		it("asks to discard with the discard button", async () => {
-			const $panel = panel();
-			const wrapper = mount({ hasDiff: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ hasDiff: true });
 			await buttons(wrapper)[0].trigger("click");
-			expect($panel.dialog.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the details with the options button", async () => {

@@ -8,11 +8,11 @@ const Dropdown = {
 	render: () => null
 };
 
-function mount(props = {}, attrs = {}, components = {}, $dropdown = vi.fn()) {
+function mount(props = {}, attrs = {}, components = {}) {
 	return vueMount(ViewButton, {
 		props,
 		attrs,
-		global: { components, mocks: { $dropdown } }
+		global: { components }
 	});
 }
 
@@ -39,30 +39,26 @@ describe("k-view-button", () => {
 		});
 
 		it("passes an options array on as-is", () => {
-			const $dropdown = vi.fn();
+			const openAsync = vi.spyOn(window.panel.dropdown, "openAsync");
 			const options = [{ text: "Option A" }];
-			const wrapper = mount(
-				{ options },
-				{},
-				{ "k-dropdown": Dropdown },
-				$dropdown
-			);
+			const wrapper = mount({ options }, {}, { "k-dropdown": Dropdown });
 			expect(wrapper.findComponent(Dropdown).props("options")).toStrictEqual(
 				options
 			);
-			expect($dropdown).not.toHaveBeenCalled();
+			expect(openAsync).not.toHaveBeenCalled();
 		});
 
 		it("loads string options via $dropdown", () => {
 			const loader = vi.fn();
-			const $dropdown = vi.fn(() => loader);
+			const openAsync = vi
+				.spyOn(window.panel.dropdown, "openAsync")
+				.mockReturnValue(loader as never);
 			const wrapper = mount(
 				{ options: "pages/test/buttons/open" },
 				{},
-				{ "k-dropdown": Dropdown },
-				$dropdown
+				{ "k-dropdown": Dropdown }
 			);
-			expect($dropdown).toHaveBeenCalledWith("pages/test/buttons/open");
+			expect(openAsync).toHaveBeenCalledWith("pages/test/buttons/open");
 			expect(wrapper.findComponent(Dropdown).props("options")).toBe(loader);
 		});
 	});

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import FileBrowser from "./FileBrowser.vue";
 
@@ -31,30 +31,26 @@ const site = { id: "/", label: "Site", value: "site://" };
 const blog = { id: "blog/a", label: "A", value: "page://a" };
 
 function api(pagination = { limit: 50, page: 1, total: 2 }) {
-	return {
-		get: vi.fn(async () => ({
-			data: [
-				{
-					filename: "a.jpg",
-					id: "blog/a/a.jpg",
-					panelImage: { src: "a.jpg" },
-					url: "/media/a.jpg",
-					uuid: "file://a"
-				},
-				{ filename: "b.pdf", id: "blog/a/b.pdf", url: "/media/b.pdf" }
-			],
-			pagination
-		})),
-		pages: { id: (id: string) => id.replaceAll("/", "+") }
-	};
+	return vi.spyOn(window.panel.api, "get").mockResolvedValue({
+		data: [
+			{
+				filename: "a.jpg",
+				id: "blog/a/a.jpg",
+				panelImage: { src: "a.jpg" },
+				url: "/media/a.jpg",
+				uuid: "file://a"
+			},
+			{ filename: "b.pdf", id: "blog/a/b.pdf", url: "/media/b.pdf" }
+		],
+		pagination
+	});
 }
 
-function mount(props = {}, attrs = {}, $api = api()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(FileBrowser, {
 		props,
 		attrs,
 		global: {
-			mocks: { $api },
 			stubs: {
 				"k-browser": Browser,
 				"k-button": Button,
@@ -70,6 +66,10 @@ function tree(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-file-browser", () => {
+	beforeEach(() => {
+		api();
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-file-browser");
@@ -93,10 +93,9 @@ describe("k-file-browser", () => {
 	// props
 	describe("limit prop", () => {
 		it("loads the files in pages", async () => {
-			const $api = api();
-			const wrapper = mount({ limit: 10 }, {}, $api);
+			const wrapper = mount({ limit: 10 });
 			await tree(wrapper).vm.$emit("select", site);
-			expect($api.get).toHaveBeenCalledWith("/site/files", {
+			expect(window.panel.api.get).toHaveBeenCalledWith("/site/files", {
 				limit: 10,
 				page: 1,
 				select: "filename,id,panelImage,url,uuid"
@@ -143,8 +142,8 @@ describe("k-file-browser", () => {
 	// methods
 	describe("paginate()", () => {
 		it("paginates the files", async () => {
-			const $api = api({ limit: 1, page: 1, total: 2 });
-			const wrapper = mount({}, {}, $api);
+			api({ limit: 1, page: 1, total: 2 });
+			const wrapper = mount();
 			await wrapper.vm.selectPage(blog);
 			await flushPromises();
 			const pagination = wrapper.findComponent(Pagination);
@@ -155,21 +154,23 @@ describe("k-file-browser", () => {
 				total: 2
 			});
 			pagination.vm.$emit("paginate", { page: 2 });
-			expect($api.get).toHaveBeenLastCalledWith("/pages/blog+a/files", {
-				limit: 50,
-				page: 2,
-				select: "filename,id,panelImage,url,uuid"
-			});
+			expect(window.panel.api.get).toHaveBeenLastCalledWith(
+				"/pages/blog+a/files",
+				{
+					limit: 50,
+					page: 2,
+					select: "filename,id,panelImage,url,uuid"
+				}
+			);
 		});
 	});
 
 	describe("selectPage()", () => {
 		it("shows the files of the site", async () => {
-			const $api = api();
-			const wrapper = mount({}, {}, $api);
+			const wrapper = mount();
 			await wrapper.vm.selectPage(site);
 			await flushPromises();
-			expect($api.get).toHaveBeenCalledWith("/site/files", {
+			expect(window.panel.api.get).toHaveBeenCalledWith("/site/files", {
 				limit: 50,
 				page: 1,
 				select: "filename,id,panelImage,url,uuid"
@@ -196,10 +197,9 @@ describe("k-file-browser", () => {
 		});
 
 		it("shows the files of a page", async () => {
-			const $api = api();
-			const wrapper = mount({}, {}, $api);
+			const wrapper = mount();
 			await wrapper.vm.selectPage(blog, 2);
-			expect($api.get).toHaveBeenCalledWith("/pages/blog+a/files", {
+			expect(window.panel.api.get).toHaveBeenCalledWith("/pages/blog+a/files", {
 				limit: 50,
 				page: 2,
 				select: "filename,id,panelImage,url,uuid"

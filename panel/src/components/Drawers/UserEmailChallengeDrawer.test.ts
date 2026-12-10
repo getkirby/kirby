@@ -1,33 +1,12 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import html from "@/panel/html";
-import Translation from "@/panel/translation";
+import type { DialogState } from "@/panel/dialog";
 import UserEmailChallengeDrawer from "./UserEmailChallengeDrawer.vue";
 
-const translation = Translation();
-translation.set({
-	data: { "login.challenge.email.disable.confirm": "Disable codes for {user}?" }
-});
-
-function panel() {
-	return {
-		dialog: { open: vi.fn() },
-		html,
-		user: { email: "admin@getkirby.com" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(UserEmailChallengeDrawer, {
 		props: { user: { email: "test@getkirby.com" }, ...props },
-		attrs,
-		global: {
-			mocks: {
-				$panel,
-				$t: translation.translate.bind(translation),
-				$th: translation.translateHtml.bind(translation)
-			}
-		}
+		attrs
 	});
 }
 
@@ -40,6 +19,14 @@ function render(text: unknown) {
 }
 
 describe("k-user-email-challenge-drawer", () => {
+	beforeEach(() => {
+		window.panel.translation.set({
+			data: {
+				"login.challenge.email.disable.confirm": "Disable codes for {user}?"
+			}
+		});
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "K-DRAWER", "k-user-email-challenge-drawer");
@@ -50,16 +37,15 @@ describe("k-user-email-challenge-drawer", () => {
 	// methods
 	describe("disableAsAdmin()", () => {
 		it("asks an admin for their password with the email of the user", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ isEnabled: true, user: { email: "o'brien@example.com" } },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({
+				isEnabled: true,
+				user: { email: "o'brien@example.com" }
+			});
 
 			wrapper.vm.disableAsAdmin();
 
-			const dialog = $panel.dialog.open.mock.calls[0][0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-form-dialog");
 			expect(render(dialog.props.text).text()).toBe(
 				"Disable codes for o'brien@example.com?"
@@ -67,16 +53,15 @@ describe("k-user-email-challenge-drawer", () => {
 		});
 
 		it("does not render HTML in the email of the user", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ isEnabled: true, user: { email: "<img src=x>@example.com" } },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({
+				isEnabled: true,
+				user: { email: "<img src=x>@example.com" }
+			});
 
 			wrapper.vm.disableAsAdmin();
 
-			const text = render($panel.dialog.open.mock.calls[0][0].props.text);
+			const text = render((open.mock.calls[0][0] as DialogState).props.text);
 			expect(text.find("img").exists()).toBe(false);
 			expect(text.text()).toBe("Disable codes for <img src=x>@example.com?");
 		});

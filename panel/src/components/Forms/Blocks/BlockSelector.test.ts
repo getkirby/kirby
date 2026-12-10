@@ -21,14 +21,11 @@ const fieldsets = {
 	text: { icon: "text", name: "Text", type: "text" }
 };
 
-const events = { off: vi.fn(), on: vi.fn() };
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockSelector, {
 		props: { fieldsets, ...props },
 		attrs,
 		global: {
-			mocks: { $events: events },
 			stubs: { "k-button": Button, "k-dialog": Dialog }
 		}
 	});
@@ -145,11 +142,13 @@ describe("k-block-selector", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to pasting until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.paste;
-			expect(events.on).toHaveBeenCalledWith("paste", handler);
+			expect(on).toHaveBeenCalledWith("paste", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("paste", handler);
+			expect(off).toHaveBeenCalledWith("paste", handler);
 		});
 	});
 

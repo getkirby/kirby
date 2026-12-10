@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import BlockTitle from "../Elements/BlockTitle.vue";
 import Default from "./Default.vue";
 
@@ -17,8 +16,7 @@ function mount(props = {}, attrs = {}) {
 		props: { content: { text: "Hello" }, fieldset, ...props },
 		attrs,
 		global: {
-			components: { "k-block-title": BlockTitle },
-			mixins: [preserveListeners]
+			components: { "k-block-title": BlockTitle }
 		}
 	});
 }

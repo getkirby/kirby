@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@test/unit";
+import { beforeEach, describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Text from "./Text.vue";
 import html from "@/panel/html";
@@ -24,6 +24,10 @@ describe("k-text", () => {
 	});
 
 	describe("html prop", () => {
+		beforeEach(() => {
+			vi.spyOn(window.panel, "deprecated").mockImplementation(() => {});
+		});
+
 		it("renders html content", () => {
 			const wrapper = mount({ html: "<b>Hello</b>" });
 			expect(wrapper.html()).toContain("<b>Hello</b>");

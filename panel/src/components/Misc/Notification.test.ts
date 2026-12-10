@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { reactive } from "vue";
 import Notification from "./Notification.vue";
 
 const Button = {
@@ -10,30 +9,25 @@ const Button = {
 	template: `<button @click="$emit('click', $event)" />`
 };
 
-function panel(notification = {}) {
-	return reactive({
-		notification: {
-			close: vi.fn(),
-			isOpen: true,
-			message: "Saved",
-			theme: "positive",
-			...notification
-		}
-	});
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Notification, {
 		props,
 		attrs,
 		global: {
-			mocks: { $panel },
 			stubs: { "k-button": Button }
 		}
 	});
 }
 
 describe("k-notification", () => {
+	beforeEach(() => {
+		window.panel.notification.set({
+			isOpen: true,
+			message: "Saved",
+			theme: "positive"
+		});
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-notification");
@@ -48,26 +42,29 @@ describe("k-notification", () => {
 		});
 
 		it("renders nothing without an open notification", () => {
-			const wrapper = mount({}, {}, panel({ isOpen: false }));
+			window.panel.notification.set({ isOpen: false });
+			const wrapper = mount();
 			expect(wrapper.html()).toBe("<!--v-if-->");
 		});
 
 		it("follows the notification", async () => {
-			const $panel = panel({ isOpen: false });
-			const wrapper = mount({}, {}, $panel);
-			$panel.notification.isOpen = true;
-			$panel.notification.message = "Error";
-			$panel.notification.theme = "negative";
+			window.panel.notification.set({ isOpen: false });
+			const wrapper = mount();
+			window.panel.notification.set({
+				isOpen: true,
+				message: "Error",
+				theme: "negative"
+			});
 			await wrapper.vm.$nextTick();
 			expect(wrapper.attributes("data-theme")).toBe("negative");
 			expect(wrapper.find("p").text()).toBe("Error");
 		});
 
 		it("closes the notification", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const close = vi.spyOn(window.panel.notification, "close");
+			const wrapper = mount();
 			await wrapper.findComponent(Button).trigger("click");
-			expect($panel.notification.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 });

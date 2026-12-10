@@ -2,16 +2,11 @@ import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Fatal from "./Fatal.vue";
 
-function mount(props = {}, attrs = {}, close = vi.fn()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Fatal, {
 		props,
 		attrs,
-		attachTo: document.body,
-		global: {
-			mocks: {
-				$panel: { notification: { close } }
-			}
-		}
+		attachTo: document.body
 	});
 }
 
@@ -47,8 +42,8 @@ describe("k-fatal", () => {
 		});
 
 		it("calls $panel.notification.close() when the button is clicked", async () => {
-			const close = vi.fn();
-			const wrapper = mount({}, {}, close);
+			const close = vi.spyOn(window.panel.notification, "close");
+			const wrapper = mount();
 			await wrapper.find("k-button").trigger("click");
 			expect(close).toHaveBeenCalledTimes(1);
 		});

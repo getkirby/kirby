@@ -5,9 +5,6 @@ import UserPickerField from "./UserPickerField.vue";
 // registered globally in the Panel
 const Collection = { props: ["empty"], template: "<div />" };
 
-const api = { get: vi.fn() };
-const events = { off: vi.fn(), on: vi.fn() };
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(UserPickerField, {
 		props: {
@@ -18,15 +15,14 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: { $events: events, $panel: { api } }
+			components: { "k-collection": Collection }
 		}
 	});
 }
 
 describe("k-userpicker-field", () => {
 	beforeEach(() => {
-		api.get.mockResolvedValue([]);
+		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
 	});
 
 	// $el
@@ -71,11 +67,13 @@ describe("k-userpicker-field", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to deleted users until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onDelete;
-			expect(events.on).toHaveBeenCalledWith("user.delete", handler);
+			expect(on).toHaveBeenCalledWith("user.delete", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("user.delete", handler);
+			expect(off).toHaveBeenCalledWith("user.delete", handler);
 		});
 	});
 

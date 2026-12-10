@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import Input from "./Input.vue";
 import StringInput from "./Input/StringInput.vue";
 import TextInput from "./Input/TextInput.vue";
@@ -24,9 +23,7 @@ function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 				"k-string-input": StringInput,
 				"k-submit-input": SubmitInput,
 				"k-text-input": TextInput
-			},
-			directives: { direction: {} },
-			mixins: [preserveListeners]
+			}
 		}
 	});
 }

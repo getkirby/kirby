@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import ColornameInput from "./ColornameInput.vue";
 import StringInput from "./StringInput.vue";
 
@@ -11,10 +10,7 @@ function mount(props = {}, attrs = {}, attachTo: HTMLElement = document.body) {
 		attachTo,
 		global: {
 			// registered globally in the Panel
-			components: { "k-string-input": StringInput },
-			directives: { direction: {} },
-			// passes blur, keydown and paste on to the input
-			mixins: [preserveListeners]
+			components: { "k-string-input": StringInput }
 		}
 	});
 }
