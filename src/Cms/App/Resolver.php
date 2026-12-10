@@ -50,6 +50,7 @@ class Resolver
 	 * representation that can be selected through content
 	 * negotiation, i.e. a representation template with a
 	 * known non-HTML MIME type
+	 * @since 6.1.0
 	 */
 	protected function hasNegotiableRepresentation(Page $page): bool
 	{
@@ -332,6 +333,7 @@ class Resolver
 	 * the value is marked as volatile as it only applies
 	 * to the clean page URL, not to the same representation
 	 * requested with its explicit extension (shared cache entry)
+	 * @since 6.1.0
 	 */
 	protected function varyByAccept(): void
 	{

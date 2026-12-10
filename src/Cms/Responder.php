@@ -273,15 +273,15 @@ class Responder implements Stringable
 			// (no matter how the custom header is cased)
 			// instead of letting one override the other
 			$headers = $this->headers;
-			$vary    = Vary::merge(
+			$vary    = Vary::join(
 				$vary,
 				Vary::pull($injectedHeaders),
 				$this->vary,
 				Vary::pull($headers)
 			);
 
-			if ($vary !== []) {
-				$injectedHeaders['Vary'] = implode(', ', $vary);
+			if ($vary !== null) {
+				$injectedHeaders['Vary'] = $vary;
 			}
 
 			// lazily inject (never override custom headers)
@@ -491,7 +491,7 @@ class Responder implements Stringable
 	 * from the custom headers and merged with all other `Vary`
 	 * values, so they cannot be overridden by setting the
 	 * header directly
-	 * @since 6.0.0
+	 * @since 6.1.0
 	 *
 	 * @return list<string>|$this
 	 */

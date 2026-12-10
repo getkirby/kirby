@@ -369,7 +369,7 @@ class Response implements Stringable
 	{
 		// merge the Vary values (no matter how they are cased)
 		// instead of letting the custom header drop the fallback values
-		$vary = Vary::merge(
+		$vary = Vary::join(
 			Vary::pull($headers),
 			Vary::pull($this->headers)
 		);
@@ -378,8 +378,8 @@ class Response implements Stringable
 		// will be handled by PHP's `header()` functions
 		$this->headers = [...$headers, ...$this->headers];
 
-		if ($vary !== []) {
-			$this->headers['Vary'] = implode(', ', $vary);
+		if ($vary !== null) {
+			$this->headers['Vary'] = $vary;
 		}
 
 		return $this;

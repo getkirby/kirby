@@ -8,11 +8,29 @@ namespace Kirby\Http;
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
- * @since     6.0.0
+ * @since     6.1.0
  * @internal
  */
 class Vary
 {
+	/**
+	 * Merges multiple (comma-separated) `Vary` values
+	 * into a single header value
+	 *
+	 * @param string|list<string>|null ...$values
+	 * @return string|null `null` if there are no values
+	 */
+	public static function join(string|array|null ...$values): string|null
+	{
+		$merged = static::merge(...$values);
+
+		if ($merged === []) {
+			return null;
+		}
+
+		return implode(', ', $merged);
+	}
+
 	/**
 	 * Merges multiple (comma-separated) `Vary` values
 	 * into a single list without duplicates; the comparison

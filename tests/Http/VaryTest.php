@@ -8,6 +8,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Vary::class)]
 class VaryTest extends TestCase
 {
+	public function testJoin(): void
+	{
+		$this->assertNull(Vary::join());
+		$this->assertNull(Vary::join(null, '', ' , ', []));
+		$this->assertSame('Accept', Vary::join('Accept'));
+		$this->assertSame(
+			'Cookie, Origin, Accept',
+			Vary::join('Cookie, Origin', null, ['Accept', 'cookie'])
+		);
+		$this->assertSame('*', Vary::join('Accept', '*'));
+	}
+
 	public function testMerge(): void
 	{
 		$this->assertSame([], Vary::merge());

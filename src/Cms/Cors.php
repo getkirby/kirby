@@ -67,10 +67,10 @@ class Cors
 				: $allowHeaders;
 
 			// preflight response varies by requested headers
-			$headers['Vary'] = implode(', ', Vary::merge(
+			$headers['Vary'] = Vary::join(
 				$headers['Vary'] ?? null,
 				'Access-Control-Request-Headers'
-			));
+			);
 		}
 	}
 

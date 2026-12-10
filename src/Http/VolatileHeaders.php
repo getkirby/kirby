@@ -113,10 +113,10 @@ class VolatileHeaders
 	 */
 	protected function stripVaryHeader(array $headers, array $values): array
 	{
-		$remaining = Vary::remove(Vary::pull($headers), $values);
+		$vary = Vary::join(Vary::remove(Vary::pull($headers), $values));
 
-		if ($remaining !== []) {
-			$headers['Vary'] = implode(', ', $remaining);
+		if ($vary !== null) {
+			$headers['Vary'] = $vary;
 		}
 
 		return $headers;
