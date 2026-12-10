@@ -254,6 +254,8 @@ class Exception extends \Exception
 
 	/**
 	 * Translates a single message key
+	 *
+	 * @todo 7.0 Narrow the return type to `string|null`
 	 */
 	protected function translation(string|null $key): string|array|Closure|null
 	{
@@ -261,6 +263,8 @@ class Exception extends \Exception
 			return null;
 		}
 
-		return I18n::translate(self::PREFIX . $key);
+		$translation = I18n::translate(self::PREFIX . $key);
+
+		return is_string($translation) === true ? $translation : null;
 	}
 }
