@@ -372,6 +372,49 @@ class V
 	}
 
 	/**
+	 * Checks for a valid `mailto:` URI with one email
+	 * address and only the `subject`, `body`, `cc`
+	 * and `bcc` header fields
+	 */
+	public static function mailto($value): bool
+	{
+		if (is_string($value) === false) {
+			return false;
+		}
+
+		$uri = parse_url($value);
+
+		if (
+			($uri['scheme'] ?? null) !== 'mailto' ||
+			isset($uri['host']) === true ||
+			isset($uri['fragment']) === true ||
+			static::email(rawurldecode($uri['path'] ?? '')) === false
+		) {
+			return false;
+		}
+
+		foreach (explode('&', $uri['query'] ?? '') as $field) {
+			$name = strtolower(rawurldecode(Str::before($field, '=') ?: $field));
+
+			if ($field === '' || in_array($name, ['subject', 'body'], true) === true) {
+				continue;
+			}
+
+			if (in_array($name, ['cc', 'bcc'], true) === false) {
+				return false;
+			}
+
+			foreach (explode(',', rawurldecode(Str::after($field, '='))) as $address) {
+				if (static::email($address) === false) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Checks if the value matches the given regular expression
 	 */
 	public static function match($value, string $pattern): bool

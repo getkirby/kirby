@@ -43,7 +43,6 @@ const Preview = {
 	emits: ["remove"],
 	template: `<div><slot name="placeholder" /></div>`
 };
-const EmailInput = input("k-email-input");
 const TelInput = input("k-tel-input");
 const TextInput = input("k-text-input");
 const UrlInput = input("k-url-input");
@@ -63,7 +62,6 @@ function mount(props = {}, attrs = {}) {
 			stubs: {
 				"k-button": Button,
 				"k-dropdown": Dropdown,
-				"k-email-input": EmailInput,
 				"k-file-browser": FileBrowser,
 				"k-input": Input,
 				"k-link-field-preview": Preview,
@@ -166,9 +164,18 @@ describe("k-link-field", () => {
 		it("shows an email without its prefix", () => {
 			const wrapper = mount({ value: "mailto:mail@getkirby.com" });
 			expect(toggle(wrapper).props("icon")).toBe("email");
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe(
+			expect(wrapper.findComponent(TextInput).props("value")).toBe(
 				"mail@getkirby.com"
 			);
+		});
+
+		it("checks an email with the pattern of its type", () => {
+			const wrapper = mount({
+				value: "mailto:mail@getkirby.com?subject=Hello"
+			});
+			const email = wrapper.findComponent(TextInput);
+			expect(email.props("value")).toBe("mail@getkirby.com?subject=Hello");
+			expect(email.props("pattern")).toBe("[^\\s,]+@[^\\s,]+\\.[^\\s,]+");
 		});
 
 		it("checks a phone number with the pattern of its type", () => {
@@ -190,7 +197,7 @@ describe("k-link-field", () => {
 
 		it("starts with the first link type without value", () => {
 			const wrapper = mount({ options: ["email", "url"] });
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe("");
+			expect(wrapper.findComponent(TextInput).props("value")).toBe("");
 		});
 	});
 
@@ -210,7 +217,7 @@ describe("k-link-field", () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			types(wrapper)[3].click();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(EmailInput).exists()).toBe(true);
+			expect(wrapper.findComponent(TextInput).exists()).toBe(true);
 			expect(wrapper.emitted("input")).toStrictEqual([[""]]);
 		});
 	});
@@ -227,7 +234,7 @@ describe("k-link-field", () => {
 		it("shows a new value from outside", async () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			await wrapper.setProps({ value: "mailto:mail@getkirby.com" } as never);
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe(
+			expect(wrapper.findComponent(TextInput).props("value")).toBe(
 				"mail@getkirby.com"
 			);
 		});
@@ -367,9 +374,10 @@ describe("k-link-field", () => {
 		});
 
 		it("focuses the input of another link type", async () => {
+			TextInput.methods.focus.mockClear();
 			const wrapper = mount();
 			await wrapper.vm.switchType("email");
-			expect(EmailInput.methods.focus).toHaveBeenCalledOnce();
+			expect(TextInput.methods.focus).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the value for the current link type", async () => {

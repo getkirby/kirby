@@ -97,5 +97,24 @@ describe("$helper.link", () => {
 		it("should prefix tel: for tel values", () => {
 			expect(types().tel.value("12345678")).toBe("tel:12345678");
 		});
+
+		it.each([
+			"test@getkirby.com",
+			"test@getkirby.com?subject=Hallo%20Welt&body=Hello"
+		])("should accept %s as email link", (value) => {
+			const pattern = new RegExp(`^(?:${types().email.pattern})$`, "v");
+			expect(pattern.test(value)).toStrictEqual(true);
+		});
+
+		it.each([
+			"test",
+			"test@getkirby",
+			"@getkirby.com",
+			"a b@getkirby.com",
+			"a@getkirby.com,b@getkirby.com"
+		])("should reject %s as email link", (value) => {
+			const pattern = new RegExp(`^(?:${types().email.pattern})$`, "v");
+			expect(pattern.test(value)).toStrictEqual(false);
+		});
 	});
 });
