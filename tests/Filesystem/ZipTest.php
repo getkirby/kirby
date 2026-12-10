@@ -129,6 +129,26 @@ class ZipTest extends TestCase
 		(new Zip(static::TMP . '/a.zip'))->add($path);
 	}
 
+	public function testAddSymlink(): void
+	{
+		F::write(static::TMP . '/IMG_0001.jpg', 'image');
+		F::write(static::TMP . '/folder/a.txt', 'a');
+
+		// named after the link, not its target
+		symlink(static::TMP . '/IMG_0001.jpg', $file = static::TMP . '/photo.jpg');
+		symlink(static::TMP . '/folder', $folder = static::TMP . '/docs');
+
+		$zip = new Zip($to = static::TMP . '/a.zip');
+		$zip->add($file)->add($folder);
+
+		$this->assertTrue($zip->save());
+		$this->assertSame([
+			'docs/'      => '',
+			'docs/a.txt' => 'a',
+			'photo.jpg'  => 'image'
+		], $this->unzipped($to));
+	}
+
 	public function testAddTarget(): void
 	{
 		F::write(static::TMP . '/folder/a.txt', 'a');

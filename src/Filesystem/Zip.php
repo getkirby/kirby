@@ -48,7 +48,8 @@ class Zip
 			);
 		}
 
-		$name    = trim($name ?? basename($root), '/');
+		// a symlink keeps its own name, not its target's
+		$name    = trim($name ?? basename(is_link($path) === true ? $path : $root), '/');
 		$paths   = [$name => $root];
 		$entries = [];
 		$target  = realpath($this->root);
