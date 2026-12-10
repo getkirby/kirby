@@ -69,15 +69,36 @@ class ModelButton extends Button
 			'drawer'  => $this->drawer(),
 			'icon'    => $this->icon(),
 			'link'    => $this->link(),
+			'request' => $this->request(),
 			'text'    => $this->text(),
 			'theme'   => $this->theme(),
 			'title'   => $this->title(),
 		];
 	}
 
+	/**
+	 * @since 6.1.0
+	 */
+	public function request(): array|string|null
+	{
+		if (is_array($this->request) === false) {
+			return $this->stringTemplate($this->request);
+		}
+
+		if (isset($this->request['url']) === true) {
+			return [
+				...$this->request,
+				'url' => $this->stringTemplate($this->request['url'])
+			];
+		}
+
+		return $this->request;
+	}
+
 	public function text(): string|null
 	{
-		return $this->stringTemplateI18n($this->text);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->text, safe: false);
 	}
 
 	public function theme(): string|null
@@ -87,6 +108,7 @@ class ModelButton extends Button
 
 	public function title(): string|null
 	{
-		return $this->stringTemplateI18n($this->title);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->title, safe: false);
 	}
 }

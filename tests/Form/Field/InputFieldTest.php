@@ -94,6 +94,19 @@ class InputFieldTest extends BaseTestCase
 
 		$field = new TestField(after: ['en' => 'Test']);
 		$this->assertSame('Test', $field->after());
+
+		// after from string template is not escaped
+		$field = new TestField(
+			after: 'About {{ page.title }}',
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			])
+		);
+
+		$this->assertSame('About Tom & Jerry', $field->after());
 	}
 
 	public function testApi(): void
@@ -121,6 +134,19 @@ class InputFieldTest extends BaseTestCase
 
 		$field = new TestField(before: ['en' => 'Test']);
 		$this->assertSame('Test', $field->before());
+
+		// before from string template is not escaped
+		$field = new TestField(
+			before: 'About {{ page.title }}',
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			])
+		);
+
+		$this->assertSame('About Tom & Jerry', $field->before());
 	}
 
 	public function testDefault(): void
@@ -498,6 +524,19 @@ class InputFieldTest extends BaseTestCase
 
 		$field = new TestField(label: ['en' => 'Test']);
 		$this->assertSame('Test', $field->label());
+
+		// label from string template is not escaped
+		$field = new TestField(
+			label: 'About {{ page.title }}',
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			])
+		);
+
+		$this->assertSame('About Tom & Jerry', $field->label());
 	}
 
 	public function testModel(): void
@@ -551,6 +590,19 @@ class InputFieldTest extends BaseTestCase
 		);
 
 		$this->assertSame('Placeholder for Test title', $field->placeholder());
+
+		// placeholder from string template is not escaped
+		$field = new TestField(
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			]),
+			placeholder: 'About {{ page.title }}'
+		);
+
+		$this->assertSame('About Tom & Jerry', $field->placeholder());
 	}
 
 	public function testProps(): void

@@ -20,6 +20,7 @@ trait Placeholder
 
 	public function placeholder(): string|null
 	{
-		return $this->stringTemplateI18n($this->placeholder);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->placeholder, safe: false);
 	}
 }

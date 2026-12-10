@@ -365,6 +365,40 @@ describe("panel.drawer", () => {
 		});
 	});
 
+	describe("submit()", () => {
+		it("should submit the value prop without a value", async () => {
+			const panel = Panel.create(app);
+			const drawer = Drawer(panel);
+			const onSubmit = vi.fn();
+
+			await drawer.open({
+				component: "k-form-drawer",
+				props: { value: { foo: "bar" } },
+				on: { submit: onSubmit }
+			});
+
+			await drawer.submit();
+
+			expect(onSubmit).toHaveBeenCalledWith({ foo: "bar" }, {});
+		});
+	});
+
+	describe("value", () => {
+		it("should return the value prop", async () => {
+			const panel = Panel.create(app);
+			const drawer = Drawer(panel);
+
+			expect(drawer.value).toStrictEqual({});
+
+			await drawer.open({
+				component: "k-form-drawer",
+				props: { value: { foo: "bar" } }
+			});
+
+			expect(drawer.value).toStrictEqual({ foo: "bar" });
+		});
+	});
+
 	describe("drawer.save event", () => {
 		it("should submit the drawer and prevent default", async () => {
 			const panel = Panel.create(app);

@@ -205,6 +205,8 @@ class Html extends Xml
 
 	/**
 	 * Converts lines in a string into HTML breaks
+	 *
+	 * @deprecated 6.1.0 Use `nl2br()` instead
 	 */
 	public static function breaks(string $string): string
 	{

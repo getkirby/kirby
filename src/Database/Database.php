@@ -236,6 +236,8 @@ class Database
 			$this->tables[] = $table;
 		}
 
+		unset($this->columnWhitelist[$table]);
+
 		return true;
 	}
 
@@ -256,6 +258,8 @@ class Database
 		if ($key !== false) {
 			unset($this->tables[$key]);
 		}
+
+		unset($this->columnWhitelist[$table]);
 
 		return true;
 	}

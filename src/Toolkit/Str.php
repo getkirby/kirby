@@ -661,7 +661,7 @@ class Str
 		$value = trim($value);
 		$value = static::lower($value);
 
-		return static::ucfirst($value);
+		return mb_ucfirst($value);
 	}
 
 	/**
@@ -1555,6 +1555,7 @@ class Str
 
 	/**
 	 * A UTF-8 safe version of ucfirst()
+	 * @deprecated 6.1.0 Use `mb_ucfirst()` instead
 	 */
 	public static function ucfirst(string|null $string): string
 	{

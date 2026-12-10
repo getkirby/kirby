@@ -79,6 +79,7 @@ class ModelButtonTest extends TestCase
 			drawer: '{{ page.slug }}/test',
 			icon: 'icon-{{ page.slug }}',
 			link: '{{ page.slug }}/test',
+			request: '{{ page.slug }}/test',
 			text: ['en' => 'Text {{ page.slug }}'],
 			theme: 'theme-{{ page.slug }}',
 			title: ['en' => 'Title {{ page.slug }}']
@@ -90,8 +91,50 @@ class ModelButtonTest extends TestCase
 		$this->assertSame('test/test', $props['drawer']);
 		$this->assertSame('icon-test', $props['icon']);
 		$this->assertSame('test/test', $props['link']);
+		$this->assertSame('test/test', $props['request']);
 		$this->assertSame('Text test', $props['text']);
 		$this->assertSame('theme-test', $props['theme']);
 		$this->assertSame('Title test', $props['title']);
+	}
+
+	public function testRequestWithArray(): void
+	{
+		$page   = new Page(['slug' => 'test']);
+		$button = new ModelButton(
+			model: $page,
+			request: [
+				'url'    => '{{ page.slug }}/sync',
+				'method' => 'DELETE'
+			]
+		);
+
+		$this->assertSame([
+			'url'    => 'test/sync',
+			'method' => 'DELETE'
+		], $button->request());
+
+		$button = new ModelButton(
+			model: $page,
+			request: ['method' => 'DELETE']
+		);
+
+		$this->assertSame(['method' => 'DELETE'], $button->request());
+	}
+
+	public function testTextAndTitleAreNotEscaped(): void
+	{
+		$button = new ModelButton(
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			]),
+			text: 'About {{ page.title }}',
+			title: 'About {{ page.title }}'
+		);
+
+		$this->assertSame('About Tom & Jerry', $button->text());
+		$this->assertSame('About Tom & Jerry', $button->title());
 	}
 }

@@ -80,7 +80,7 @@ class Txt extends Handler
 				continue;
 			}
 
-			$key          = Str::ucfirst(Str::slug(
+			$key          = mb_ucfirst(Str::slug(
 				string: $key,
 				language: false
 			));

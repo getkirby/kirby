@@ -150,6 +150,11 @@ export default function Drawer(panel: Panel) {
 			setTimeout(() => {
 				this.focus();
 			});
+		},
+
+		get value(): Record<string, unknown> {
+			const value = this.props.value as Record<string, unknown> | undefined;
+			return value ?? {};
 		}
 	});
 }

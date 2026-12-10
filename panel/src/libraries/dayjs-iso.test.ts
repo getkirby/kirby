@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { UnitType } from "dayjs";
 import dayjs, { type DatetimeType } from "./dayjs";
 
@@ -66,6 +66,27 @@ describe("dayjs.iso()", () => {
 
 	it.each(invalid)("%s (%s) should be null", (input, format) => {
 		expect(dayjs.iso(input, format)).toBeNull();
+	});
+
+	it("should move a time in a daylight saving gap to the next valid one", () => {
+		// the timezone can't be changed in the test threads, so this
+		// skips 02:00 to 03:00 like Europe/Berlin does on 2024-03-31
+		vi.stubGlobal(
+			"Date",
+			class extends Date {
+				constructor(...args: number[]) {
+					if (args[3] === 2) {
+						args[3] = 3;
+					}
+
+					super(...(args as [number]));
+				}
+			}
+		);
+
+		expect(dayjs.iso("2024-03-31 02:30:00")!.toISO()).toStrictEqual(
+			"2024-03-31 03:30:00"
+		);
 	});
 
 	it("should fall back to datetime for an unknown format", () => {

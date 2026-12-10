@@ -6,6 +6,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Mime;
 use Kirby\Http\Response as HttpResponse;
 use Kirby\Http\Uri;
+use Kirby\Http\Vary;
 use Kirby\Http\VolatileHeaders;
 use Kirby\Toolkit\Str;
 use Stringable;
@@ -66,6 +67,14 @@ class Responder implements Stringable
 	 * @var list<string>
 	 */
 	protected array $usesCookies = [];
+
+	/**
+	 * Additional values for the `Vary` header
+	 * that are merged with all other values
+	 *
+	 * @var list<string>
+	 */
+	protected array $vary = [];
 
 	/**
 	 * Volatile headers manager
@@ -240,20 +249,14 @@ class Responder implements Stringable
 		if ($headers === null) {
 			$injectedHeaders = [];
 			$isPrivate       = static::isPrivate($this->usesAuth(), $this->usesCookies());
+			$vary            = [];
 
 			if ($isPrivate === true) {
 				// never ever cache private responses
 				$injectedHeaders['Cache-Control'] = 'no-store, private';
-			}
-
-			// inject CORS headers if enabled
-			$injectedHeaders = [...$injectedHeaders, ...Cors::headers()];
-
-			if ($isPrivate === false) {
+			} else {
 				// the response is public, but it may
 				// vary based on request headers
-				$vary = [];
-
 				if ($this->usesAuth() === true) {
 					$vary[] = 'Authorization';
 				}
@@ -261,22 +264,28 @@ class Responder implements Stringable
 				if ($this->usesCookies() !== []) {
 					$vary[] = 'Cookie';
 				}
+			}
 
-				// merge Vary from CORS if present
-				if (isset($injectedHeaders['Vary']) === true) {
-					// split CORS Vary into individual values
-					// to avoid duplication
-					$cors = explode(',', $injectedHeaders['Vary']);
-					array_push($vary, ...array_map(trim(...), $cors));
-				}
+			// inject CORS headers if enabled
+			$injectedHeaders = [...$injectedHeaders, ...Cors::headers()];
 
-				if ($vary !== []) {
-					$injectedHeaders['Vary'] = implode(', ', $vary);
-				}
+			// merge the injected and custom Vary values
+			// (no matter how the custom header is cased)
+			// instead of letting one override the other
+			$headers = $this->headers;
+			$vary    = Vary::join(
+				$vary,
+				Vary::pull($injectedHeaders),
+				$this->vary,
+				Vary::pull($headers)
+			);
+
+			if ($vary !== null) {
+				$injectedHeaders['Vary'] = $vary;
 			}
 
 			// lazily inject (never override custom headers)
-			return [...$injectedHeaders, ...$this->headers];
+			return [...$injectedHeaders, ...$headers];
 		}
 
 		$this->headers = $headers;
@@ -473,6 +482,26 @@ class Responder implements Stringable
 		}
 
 		$this->usesCookies = $usesCookies;
+		return $this;
+	}
+
+	/**
+	 * Getter for the additional `Vary` values and setter
+	 * to add one or multiple values; they are kept separately
+	 * from the custom headers and merged with all other `Vary`
+	 * values, so they cannot be overridden by setting the
+	 * header directly
+	 * @since 6.1.0
+	 *
+	 * @return list<string>|$this
+	 */
+	public function vary(string ...$values): array|static
+	{
+		if ($values === []) {
+			return $this->vary;
+		}
+
+		$this->vary = Vary::merge($this->vary, $values);
 		return $this;
 	}
 
