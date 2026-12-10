@@ -175,7 +175,7 @@ function rects(
 describe("k-writer-toolbar", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-writer-toolbar");
+		it.rendersAs(mount, Toolbar, "k-writer-toolbar");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});

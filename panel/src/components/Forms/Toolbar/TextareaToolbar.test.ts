@@ -38,7 +38,7 @@ function button(wrapper: ReturnType<typeof mount>, icon: string): Button {
 describe("k-textarea-toolbar", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-textarea-toolbar");
+		it.rendersAs(mount, Toolbar, "k-textarea-toolbar");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});
