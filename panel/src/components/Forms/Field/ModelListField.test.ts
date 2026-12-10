@@ -453,6 +453,32 @@ describe("k-model-list-field", () => {
 		});
 	});
 
+	describe("reorder()", () => {
+		it("shows the new order before the server confirms it", async () => {
+			entries([model("a"), model("b"), model("c")]);
+			const wrapper = mount();
+			await flushPromises();
+			const [a, b, c] = items(wrapper);
+			wrapper.vm.reorder([b, c, a]);
+			await nextTick();
+			expect(items(wrapper)).toMatchObject([
+				{ id: "b" },
+				{ id: "c" },
+				{ id: "a" }
+			]);
+		});
+
+		it("passes the sorted entries on", async () => {
+			entries([model("a"), model("b")]);
+			const wrapper = mount();
+			await flushPromises();
+			const onSort = vi.spyOn(wrapper.vm, "onSort");
+			const [a, b] = items(wrapper);
+			wrapper.vm.reorder([b, a]);
+			expect(onSort).toHaveBeenCalledExactlyOnceWith([b, a]);
+		});
+	});
+
 	// events
 	describe("click event", () => {
 		it("calls the listener once", async () => {
