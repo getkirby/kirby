@@ -3,7 +3,7 @@
 namespace Kirby\Panel\Controller\View;
 
 use Kirby\Cms\App;
-use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates\Feed;
 use Kirby\Http\Cookie;
 use Kirby\Panel\TestCase;
 use Kirby\Panel\Ui\Button\ViewButtons;
@@ -78,13 +78,13 @@ class SystemViewControllerTest extends TestCase
 
 	public static function setUpBeforeClass(): void
 	{
-		static::$host = UpdateStatus::$host;
-		UpdateStatus::$host = 'file://' . static::FIXTURES;
+		static::$host = Feed::$host;
+		Feed::$host = 'file://' . static::FIXTURES;
 	}
 
 	public static function tearDownAfterClass(): void
 	{
-		UpdateStatus::$host = static::$host;
+		Feed::$host = static::$host;
 	}
 
 	protected function setUp(): void
@@ -154,6 +154,30 @@ class SystemViewControllerTest extends TestCase
 		$exceptions = $controller->exceptions();
 		$this->assertIsArray($exceptions);
 		$this->assertCount(0, $exceptions);
+	}
+
+	public function testExceptionsDebug(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		// errors that only surface while processing
+		// the update data are listed as well
+		$this->app->cache('updates')->set('security', [
+			'_version' => $this->app->version(),
+			'versions' => ['*' => ['status' => 'latest']],
+			'messages' => [['text' => 'Message']]
+		]);
+
+		$controller = new SystemViewController();
+
+		$this->assertSame([
+			'Missing constraint kirby in messages for Kirby',
+			'No matching URL found for Kirby@' . $this->app->version()
+		], $controller->exceptions());
 	}
 
 	public function testExceptionsLocal(): void
