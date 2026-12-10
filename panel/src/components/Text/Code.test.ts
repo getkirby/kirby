@@ -15,9 +15,10 @@ const global = {
 	}
 };
 
-function mount(props = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Code, {
 		props,
+		attrs,
 		global,
 		slots: { default: "const x = 1;" }
 	});

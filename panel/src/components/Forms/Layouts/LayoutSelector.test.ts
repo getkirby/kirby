@@ -121,19 +121,23 @@ describe("k-layout-selector", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the clicked layout", async () => {
-			const wrapper = mount();
-			await options(wrapper)[2].trigger("click");
-			expect(wrapper.emitted("input")).toStrictEqual([[layouts[2]]]);
-		});
-
+	describe("cancel event", () => {
 		it("emits cancel", () => {
 			const wrapper = mount();
 			wrapper.findComponent(Dialog).vm.$emit("cancel");
 			expect(wrapper.emitted("cancel")).toHaveLength(1);
 		});
+	});
 
+	describe("input event", () => {
+		it("emits the clicked layout", async () => {
+			const wrapper = mount();
+			await options(wrapper)[2].trigger("click");
+			expect(wrapper.emitted("input")).toStrictEqual([[layouts[2]]]);
+		});
+	});
+
+	describe("submit event", () => {
 		it("submits the value", () => {
 			const wrapper = mount({ value: layouts[1] });
 			wrapper.findComponent(Dialog).vm.$emit("submit");

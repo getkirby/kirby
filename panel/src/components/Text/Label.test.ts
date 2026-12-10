@@ -2,10 +2,11 @@ import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Label from "./Label.vue";
 
-function mount(props = {}, attrs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Label, {
 		props,
-		attrs
+		attrs,
+		slots
 	});
 }
 
@@ -61,9 +62,7 @@ describe("k-label", () => {
 		});
 
 		it("renders slot without k-link when not provided", () => {
-			const wrapper = vueMount(Label, {
-				slots: { default: "My Label" }
-			});
+			const wrapper = mount({}, {}, { default: "My Label" });
 
 			expect(wrapper.find("k-link").exists()).toBe(false);
 			expect(wrapper.find(".k-label-text").text()).toBe("My Label");
@@ -102,9 +101,7 @@ describe("k-label", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders slotted content", () => {
-			const wrapper = vueMount(Label, {
-				slots: { default: "My Label" }
-			});
+			const wrapper = mount({}, {}, { default: "My Label" });
 			expect(wrapper.text()).toContain("My Label");
 		});
 	});

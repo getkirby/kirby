@@ -132,7 +132,7 @@ describe("k-models-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("remove event", () => {
 		it("emits remove from the tags", () => {
 			const wrapper = mount({ removable: true });
 			wrapper.findComponent(Tags).vm.$emit("remove", 1);

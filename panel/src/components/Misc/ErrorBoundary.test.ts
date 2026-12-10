@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import {
 	mount as vueMount,
 	type ComponentMountingOptions
@@ -19,17 +19,19 @@ function Broken(): never {
  * Mounts the boundary around a component that fails to render
  */
 async function crash(slots: Slots = {}, $panel = { debug: false }) {
-	const wrapper = mount({}, { default: () => h(Broken), ...slots }, $panel);
+	const wrapper = mount({}, {}, { default: () => h(Broken), ...slots }, $panel);
 	await wrapper.vm.$nextTick();
 	return wrapper;
 }
 
 function mount(
+	props = {},
 	attrs = {},
 	slots: Slots = { default: () => h("p", "Content") },
 	$panel = { debug: false }
 ) {
 	return vueMount(ErrorBoundary, {
+		props,
 		attrs,
 		slots,
 		global: { mocks: { $panel } }
@@ -59,6 +61,7 @@ describe("k-error-boundary", () => {
 			// only the fragile part fails, the whole content must go
 			const wrapper = mount(
 				{},
+				{},
 				{
 					default: () => h("div", [h("p", "Content"), h(Fragile)])
 				}
@@ -76,6 +79,7 @@ describe("k-error-boundary", () => {
 
 		it("shows an error without message as text", async () => {
 			const wrapper = mount(
+				{},
 				{},
 				{
 					default: () =>
@@ -105,7 +109,6 @@ describe("k-error-boundary", () => {
 
 		it("logs the error in debug mode", async () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			await crash({}, { debug: true });
 
 			expect(warn).toHaveBeenCalledWith(new Error("Broken"));
@@ -113,7 +116,6 @@ describe("k-error-boundary", () => {
 
 		it("does not log the error outside debug mode", async () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			await crash();
 
 			expect(warn).not.toHaveBeenCalled();
@@ -128,7 +130,7 @@ describe("k-error-boundary", () => {
 		});
 
 		it("renders nothing without content", () => {
-			const wrapper = mount({}, {});
+			const wrapper = mount({}, {}, {});
 			expect(wrapper.html()).toBe("");
 		});
 	});
@@ -136,6 +138,7 @@ describe("k-error-boundary", () => {
 	describe("error slot", () => {
 		it("is not rendered without an error", () => {
 			const wrapper = mount(
+				{},
 				{},
 				{
 					default: () => h("p", "Content"),

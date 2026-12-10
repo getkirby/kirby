@@ -48,25 +48,19 @@ function panel({
 	};
 }
 
-function mount(attrs = {}, $panel = panel(), $dropdown = () => languages) {
-	return vueMount(LanguagesDropdown, {
-		attrs,
-		global: {
-			components: { "k-dropdown": Dropdown },
-			mocks: { $dropdown, $panel }
-		}
-	});
-}
-
-/**
- * Mounts with the real k-button, which renders the badge
- */
-function button(props = {}, $panel = panel()) {
+function mount(
+	props = {},
+	attrs = {},
+	$panel = panel(),
+	components = {},
+	$dropdown = () => languages
+) {
 	return vueMount(LanguagesDropdown, {
 		props,
+		attrs,
 		global: {
-			components: { "k-button": Button, "k-dropdown": Dropdown },
-			mocks: { $dropdown: () => languages, $panel }
+			components: { "k-dropdown": Dropdown, ...components },
+			mocks: { $dropdown, $panel }
 		}
 	});
 }
@@ -93,7 +87,13 @@ describe("k-languages-dropdown", () => {
 	describe("options prop", () => {
 		it("renders an item for each language", () => {
 			const $dropdown = vi.fn(() => languages);
-			const wrapper = mount({ options: "languages" }, panel(), $dropdown);
+			const wrapper = mount(
+				{ options: "languages" },
+				{},
+				panel(),
+				{},
+				$dropdown
+			);
 			const codes = wrapper
 				.findAll(".k-languages-dropdown-item-code")
 				.map((code) => code.text());
@@ -105,22 +105,35 @@ describe("k-languages-dropdown", () => {
 
 	// computed
 	describe("changesBadge computed", () => {
+		// the real k-button renders the badge
+		const components = { "k-button": Button };
+
 		it("is red when the content is locked", () => {
-			const wrapper = button({ hasDiff: true }, panel({ locked: true }));
+			const wrapper = mount(
+				{ hasDiff: true },
+				{},
+				panel({ locked: true }),
+				components
+			);
 			const badge = wrapper.find(".k-button-badge");
 
 			expect(badge.attributes("data-theme")).toBe("red");
 		});
 
 		it("is orange for unsaved changes", () => {
-			const wrapper = button({ hasDiff: true });
+			const wrapper = mount({ hasDiff: true }, {}, panel(), components);
 			const badge = wrapper.find(".k-button-badge");
 
 			expect(badge.attributes("data-theme")).toBe("orange");
 		});
 
 		it("is not shown without changes", () => {
-			const wrapper = button({ hasDiff: false }, panel({ locked: true }));
+			const wrapper = mount(
+				{ hasDiff: false },
+				{},
+				panel({ locked: true }),
+				components
+			);
 			expect(wrapper.find(".k-button-badge").exists()).toBe(false);
 		});
 	});
@@ -129,7 +142,7 @@ describe("k-languages-dropdown", () => {
 	describe("change()", () => {
 		it("does nothing when selecting the current language", async () => {
 			const $panel = panel();
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			await select(wrapper, "en");
 
 			expect($panel.content.unlock).not.toHaveBeenCalled();
@@ -138,7 +151,7 @@ describe("k-languages-dropdown", () => {
 
 		it("releases the lock and reloads when switching language", async () => {
 			const $panel = panel();
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			await select(wrapper, "de");
 
 			expect($panel.content.unlock).toHaveBeenCalledOnce();
@@ -161,7 +174,7 @@ describe("k-languages-dropdown", () => {
 			// Staying on the current language keeps both the changes and the
 			// lock, so nothing is lost and the switch can simply be repeated
 			const $panel = panel({ unlocked: false });
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			await select(wrapper, "de");
 
 			expect($panel.content.unlock).toHaveBeenCalledOnce();
@@ -173,7 +186,7 @@ describe("k-languages-dropdown", () => {
 			// genuine failures still reach the regular error handler
 			const error = new Error("Offline");
 			const $panel = panel({ unlockError: error });
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			await select(wrapper, "de");
 
 			expect($panel.error).toHaveBeenCalledWith(error);

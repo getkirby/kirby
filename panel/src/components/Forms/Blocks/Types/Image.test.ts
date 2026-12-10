@@ -175,13 +175,15 @@ describe("k-block-type-image", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open", () => {
 			const wrapper = mount();
 			figure(wrapper).vm.$emit("open");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
+	});
 
+	describe("update event", () => {
 		it("updates the content", () => {
 			const wrapper = mount();
 			figure(wrapper).vm.$emit("update", { caption: "Hi" });

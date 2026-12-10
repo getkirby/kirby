@@ -7,18 +7,13 @@ const Field = {
 	template: `<div><slot name="header" /><slot /></div>`
 };
 
-function mount(props = {}, attrs = {}) {
-	return vueMount(HeadlineField, { props, attrs });
+function mount(props = {}, attrs = {}, stubs = {}) {
+	return vueMount(HeadlineField, { props, attrs, global: { stubs } });
 }
 
 // a literal <k-field> tag only renders the default slot
 function field(props = {}) {
-	return vueMount(HeadlineField, {
-		props,
-		global: {
-			stubs: { "k-field": Field }
-		}
-	});
+	return mount(props, {}, { "k-field": Field });
 }
 
 describe("k-headline-field", () => {

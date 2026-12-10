@@ -188,6 +188,25 @@ describe("k-filepicker-field", () => {
 	});
 
 	// methods
+	describe("drop()", () => {
+		it("uploads the dropped files", () => {
+			const $panel = panel();
+			const wrapper = mount({ uploads: {} }, {}, $panel);
+			wrapper.vm.drop(["a.jpg"]);
+			expect($panel.upload.open).toHaveBeenCalledWith(
+				["a.jpg"],
+				wrapper.vm.uploadOptions
+			);
+		});
+
+		it("ignores dropped files when uploads are turned off", () => {
+			const $panel = panel();
+			const wrapper = mount({ uploads: false }, {}, $panel);
+			expect(wrapper.vm.drop(["a.jpg"])).toBe(false);
+			expect($panel.upload.open).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("onDelete()", () => {
 		it("removes the deleted file by uuid", () => {
 			const wrapper = mount({ value: ["file://a", "file://b"] });
@@ -220,25 +239,6 @@ describe("k-filepicker-field", () => {
 			const wrapper = mount({ value: ["file://a"] });
 			wrapper.vm.onDelete({ event: "file.delete", redirect: null });
 			expect(wrapper.emitted("input")).toBeUndefined();
-		});
-	});
-
-	describe("drop()", () => {
-		it("uploads the dropped files", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: {} }, {}, $panel);
-			wrapper.vm.drop(["a.jpg"]);
-			expect($panel.upload.open).toHaveBeenCalledWith(
-				["a.jpg"],
-				wrapper.vm.uploadOptions
-			);
-		});
-
-		it("ignores dropped files when uploads are turned off", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: false }, {}, $panel);
-			expect(wrapper.vm.drop(["a.jpg"])).toBe(false);
-			expect($panel.upload.open).not.toHaveBeenCalled();
 		});
 	});
 });

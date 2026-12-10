@@ -75,7 +75,7 @@ describe("k-tags-field-preview", () => {
 	});
 
 	// computed
-	describe("tags", () => {
+	describe("tags computed", () => {
 		const field = { options: [{ value: "a", text: "A" }] };
 
 		it("uses the text of the matching option", () => {

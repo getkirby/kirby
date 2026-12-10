@@ -90,6 +90,38 @@ describe("k-tabs", () => {
 				variant: "dimmed"
 			});
 		});
+
+		it("moves the tabs that don't fit into a dropdown", () => {
+			const wrapper = mount({}, {}, collapsible(1, true));
+			const more = buttons(wrapper)[1];
+			expect(buttons(wrapper)).toHaveLength(2);
+			expect(more.classes()).toContain("k-tabs-dropdown-button");
+			expect(more.props()).toMatchObject({
+				current: true,
+				icon: "dots",
+				title: "more",
+				variant: "dimmed"
+			});
+			expect(
+				wrapper
+					.findComponent(Dropdown)
+					.props("options")
+					.map((option: { name: string }) => option.name)
+			).toStrictEqual(["settings", "seo"]);
+			expect(wrapper.findComponent(Dropdown).props("alignX")).toBe("end");
+		});
+
+		it("doesn't mark the dropdown without the current tab in it", () => {
+			const wrapper = mount({ tab: "content" }, {}, collapsible(1, true));
+			expect(buttons(wrapper)[1].props("current")).toBe(false);
+		});
+
+		it("toggles the dropdown", async () => {
+			const wrapper = mount({}, {}, collapsible(1, true));
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await buttons(wrapper)[1].trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -161,41 +193,6 @@ describe("k-tabs", () => {
 			const wrapper = mount();
 			expect(wrapper.vm.hasCurrent(1)).toBe(true);
 			expect(wrapper.vm.hasCurrent(2)).toBe(false);
-		});
-	});
-
-	// slots
-	describe("collapsed tabs", () => {
-		it("moves the tabs that don't fit into a dropdown", () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
-			const more = buttons(wrapper)[1];
-			expect(buttons(wrapper)).toHaveLength(2);
-			expect(more.classes()).toContain("k-tabs-dropdown-button");
-			expect(more.props()).toMatchObject({
-				current: true,
-				icon: "dots",
-				title: "more",
-				variant: "dimmed"
-			});
-			expect(
-				wrapper
-					.findComponent(Dropdown)
-					.props("options")
-					.map((option: { name: string }) => option.name)
-			).toStrictEqual(["settings", "seo"]);
-			expect(wrapper.findComponent(Dropdown).props("alignX")).toBe("end");
-		});
-
-		it("doesn't mark the dropdown without the current tab in it", () => {
-			const wrapper = mount({ tab: "content" }, {}, collapsible(1, true));
-			expect(buttons(wrapper)[1].props("current")).toBe(false);
-		});
-
-		it("toggles the dropdown", async () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await buttons(wrapper)[1].trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 });

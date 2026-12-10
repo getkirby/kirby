@@ -41,30 +41,30 @@ const items = [
 	{ id: "b", text: "B" }
 ];
 
-function mount(props = {}, attrs = {}, slots = {}) {
+function mount(props = {}, attrs = {}, slots = {}, stubs = {}) {
 	return vueMount(Collection, {
 		props: { items, ...props },
 		attrs,
 		slots,
 		global: {
-			stubs: { "k-empty": Empty, "k-items": Items, "k-pagination": Pagination }
+			stubs: {
+				"k-empty": Empty,
+				"k-items": Items,
+				"k-pagination": Pagination,
+				...stubs
+			}
 		}
 	});
 }
 
 // the real items and table, for their header and cell events
-function mountTable(props = {}) {
-	return vueMount(Collection, {
-		props: {
-			columns: { text: { label: "Text" } },
-			items,
-			layout: "table",
-			...props
-		},
-		global: {
-			components: { "k-items": RealItems, "k-table": Table }
-		}
-	});
+function table(props = {}) {
+	return mount(
+		{ columns: { text: { label: "Text" } }, layout: "table", ...props },
+		{},
+		{},
+		{ "k-items": RealItems, "k-table": Table }
+	);
 }
 
 describe("k-collection", () => {
@@ -125,6 +125,13 @@ describe("k-collection", () => {
 		});
 	});
 
+	describe("index prop", () => {
+		it("numbers the items from the index", () => {
+			const wrapper = mount({ index: 5 });
+			expect(wrapper.findComponent(Items).props("index")).toBe(5);
+		});
+	});
+
 	describe("pagination prop", () => {
 		it("paginates the items", () => {
 			const wrapper = mount({
@@ -175,13 +182,6 @@ describe("k-collection", () => {
 		});
 	});
 
-	describe("index prop", () => {
-		it("numbers the items from the index", () => {
-			const wrapper = mount({ index: 5 });
-			expect(wrapper.findComponent(Items).props("index")).toBe(5);
-		});
-	});
-
 	describe("scrollable prop", () => {
 		it("scrolls the items", () => {
 			const wrapper = mount({ scrollable: true });
@@ -192,8 +192,34 @@ describe("k-collection", () => {
 		});
 	});
 
+	// methods
+	describe("listeners()", () => {
+		it("lets the empty state be without empty listener", async () => {
+			const onClick = vi.fn();
+			const wrapper = mount({ items: [] });
+			wrapper.element.addEventListener("click", onClick);
+			await wrapper.findComponent(Empty).trigger("click");
+			expect(onClick).toHaveBeenCalledOnce();
+		});
+	});
+
 	// events
-	describe("events", () => {
+	describe("change event", () => {
+		it("passes on the events of the items", () => {
+			const wrapper = mount();
+			const component = wrapper.findComponent(Items);
+			component.vm.$emit("change", "changed");
+			component.vm.$emit("item", items[1], 1);
+			component.vm.$emit("select", ["a"]);
+			component.vm.$emit("sort", "sorted");
+			expect(wrapper.emitted("change")).toStrictEqual([["changed"]]);
+			expect(wrapper.emitted("item")).toStrictEqual([[items[1], 1]]);
+			expect(wrapper.emitted("select")).toStrictEqual([[["a"]]]);
+			expect(wrapper.emitted("sort")).toStrictEqual([["sorted"]]);
+		});
+	});
+
+	describe("empty event", () => {
 		it("emits empty on a click of the empty state", async () => {
 			const onEmpty = vi.fn();
 			const onClick = vi.fn();
@@ -211,52 +237,28 @@ describe("k-collection", () => {
 			await wrapper.findComponent(Empty).trigger("click");
 			expect(onEmpty).toHaveBeenCalledOnce();
 		});
+	});
 
-		it("lets the empty state be without empty listener", async () => {
-			const onClick = vi.fn();
-			const wrapper = mount({ items: [] });
-			wrapper.element.addEventListener("click", onClick);
-			await wrapper.findComponent(Empty).trigger("click");
-			expect(onClick).toHaveBeenCalledOnce();
-		});
-
-		it("passes on the events of the items", () => {
-			const wrapper = mount();
-			const component = wrapper.findComponent(Items);
-			component.vm.$emit("change", "changed");
-			component.vm.$emit("item", items[1], 1);
-			component.vm.$emit("select", ["a"]);
-			component.vm.$emit("sort", "sorted");
-			expect(wrapper.emitted("change")).toStrictEqual([["changed"]]);
-			expect(wrapper.emitted("item")).toStrictEqual([[items[1], 1]]);
-			expect(wrapper.emitted("select")).toStrictEqual([[["a"]]]);
-			expect(wrapper.emitted("sort")).toStrictEqual([["sorted"]]);
-		});
-
+	describe("header event", () => {
 		it("passes on the header of the table", async () => {
 			const column = { label: "Text", sorted: false };
-			const wrapper = mountTable({ columns: { text: column } });
+			const wrapper = table({ columns: { text: column } });
 			await wrapper.find('th[data-column-id="text"] button').trigger("click");
 			expect(wrapper.emitted("header")).toStrictEqual([
 				[{ column, columnIndex: "text" }]
 			]);
 		});
+	});
 
+	describe("item event", () => {
 		it("adds the column to the item of a table cell click", async () => {
-			const wrapper = mountTable();
+			const wrapper = table();
 			await wrapper.findAll("k-table-cell")[1].trigger("click");
 			expect(wrapper.emitted("item")).toStrictEqual([[items[1], 1, "text"]]);
 		});
 
-		it("toggles the selection for a table cell click while selecting", async () => {
-			const wrapper = mountTable({ selecting: true });
-			await wrapper.findAll("k-table-cell")[1].trigger("click");
-			expect(wrapper.emitted("item")).toBeUndefined();
-			expect(wrapper.emitted("select")).toStrictEqual([[["b"]]]);
-		});
-
 		it("emits the item of an unselectable row while selecting", async () => {
-			const wrapper = mountTable({
+			const wrapper = table({
 				items: [{ id: "a", text: "A", selectable: false }],
 				selecting: true
 			});
@@ -264,7 +266,9 @@ describe("k-collection", () => {
 			expect(wrapper.emitted("item")).toHaveLength(1);
 			expect(wrapper.emitted("select")).toBeUndefined();
 		});
+	});
 
+	describe("option event", () => {
 		it("emits the option of an item as action and option", () => {
 			const wrapper = mount();
 			wrapper.findComponent(Items).vm.$emit("option", "remove", items[0], 0);
@@ -275,11 +279,22 @@ describe("k-collection", () => {
 				["remove", items[0], 0]
 			]);
 		});
+	});
 
+	describe("paginate event", () => {
 		it("passes on the pagination", () => {
 			const wrapper = mount({ pagination: { limit: 1, total: 2 } });
 			wrapper.findComponent(Pagination).vm.$emit("paginate", { page: 2 });
 			expect(wrapper.emitted("paginate")).toStrictEqual([[{ page: 2 }]]);
+		});
+	});
+
+	describe("select event", () => {
+		it("toggles the selection for a table cell click while selecting", async () => {
+			const wrapper = table({ selecting: true });
+			await wrapper.findAll("k-table-cell")[1].trigger("click");
+			expect(wrapper.emitted("item")).toBeUndefined();
+			expect(wrapper.emitted("select")).toStrictEqual([[["b"]]]);
 		});
 	});
 

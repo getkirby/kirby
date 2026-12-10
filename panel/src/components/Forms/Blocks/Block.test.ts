@@ -231,6 +231,34 @@ describe("k-block", () => {
 	});
 
 	// computed
+	describe("listeners computed", () => {
+		it("passes the events of the preview on", () => {
+			const wrapper = mount();
+			const preview = wrapper.findComponent(TextType);
+			preview.vm.$emit("append", "text");
+			preview.vm.$emit("update", { text: "Hi" });
+			preview.vm.$emit("split", [{}, {}]);
+			expect(wrapper.emitted("append")).toStrictEqual([["text"]]);
+			expect(wrapper.emitted("update")).toStrictEqual([[{ text: "Hi" }]]);
+			expect(wrapper.emitted("split")).toStrictEqual([[[{}, {}]]]);
+		});
+	});
+
+	describe("listenersForOptions computed", () => {
+		it("splits the preview", () => {
+			const wrapper = mount({ isLastSelected: true });
+			wrapper.findComponent(Options).vm.$emit("split");
+			expect(TextType.methods.split).toHaveBeenCalledOnce();
+		});
+
+		it("opens the drawer", () => {
+			const $panel = panel();
+			const wrapper = mount({ isLastSelected: true }, {}, $panel);
+			wrapper.findComponent(Options).vm.$emit("open");
+			expect($panel.drawer.open).toHaveBeenCalledOnce();
+		});
+	});
+
 	describe("tabs computed", () => {
 		it("adds the endpoints to each field", () => {
 			const wrapper = mount();
@@ -421,6 +449,13 @@ describe("k-block", () => {
 			wrapper.vm.open();
 			expect($panel.drawer.open).not.toHaveBeenCalled();
 		});
+
+		it("opens the drawer for the open event of the preview", () => {
+			const $panel = panel();
+			const wrapper = mount({}, {}, $panel);
+			wrapper.findComponent(TextType).vm.$emit("open", "settings");
+			expect(drawer($panel).tab).toBe("settings");
+		});
 	});
 
 	describe("remove()", () => {
@@ -466,41 +501,6 @@ describe("k-block", () => {
 			const wrapper = mount();
 			await wrapper.trigger("keydown." + key, modifiers);
 			expect(wrapper.emitted(event)).toHaveLength(1);
-		});
-	});
-
-	describe("preview events", () => {
-		it("passes the events of the preview on", () => {
-			const wrapper = mount();
-			const preview = wrapper.findComponent(TextType);
-			preview.vm.$emit("append", "text");
-			preview.vm.$emit("update", { text: "Hi" });
-			preview.vm.$emit("split", [{}, {}]);
-			expect(wrapper.emitted("append")).toStrictEqual([["text"]]);
-			expect(wrapper.emitted("update")).toStrictEqual([[{ text: "Hi" }]]);
-			expect(wrapper.emitted("split")).toStrictEqual([[[{}, {}]]]);
-		});
-
-		it("opens the drawer for the open event of the preview", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
-			wrapper.findComponent(TextType).vm.$emit("open", "settings");
-			expect(drawer($panel).tab).toBe("settings");
-		});
-	});
-
-	describe("options events", () => {
-		it("splits the preview", () => {
-			const wrapper = mount({ isLastSelected: true });
-			wrapper.findComponent(Options).vm.$emit("split");
-			expect(TextType.methods.split).toHaveBeenCalledOnce();
-		});
-
-		it("opens the drawer", () => {
-			const $panel = panel();
-			const wrapper = mount({ isLastSelected: true }, {}, $panel);
-			wrapper.findComponent(Options).vm.$emit("open");
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
 		});
 	});
 });

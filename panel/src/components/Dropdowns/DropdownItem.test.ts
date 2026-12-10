@@ -30,10 +30,7 @@ describe("k-dropdown-item", () => {
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
-	});
 
-	// props
-	describe("button props", () => {
 		it("passes them on to the button", () => {
 			const wrapper = mount({
 				current: true,
@@ -66,7 +63,7 @@ describe("k-dropdown-item", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("emits click", async () => {
 			const wrapper = mount();
 			await button(wrapper).trigger("click");

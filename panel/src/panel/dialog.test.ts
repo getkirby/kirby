@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick } from "vue";
 import Dialog from "./dialog";
@@ -9,7 +9,7 @@ import Panel from "./panel";
  * portal, like k-state-dialog does
  */
 function portal(dialog: ReturnType<typeof Dialog>) {
-	const wrapper = mount(
+	mount(
 		{
 			render: () =>
 				h("div", { class: "k-dialog-portal" }, [
@@ -22,8 +22,6 @@ function portal(dialog: ReturnType<typeof Dialog>) {
 		},
 		{ attachTo: document.body }
 	);
-
-	onTestFinished(() => wrapper.unmount());
 }
 
 /**
@@ -164,8 +162,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should handle a dialog object with a url property", async () => {
@@ -179,8 +175,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should pass options when using a dialog object with a url property", async () => {
@@ -195,8 +189,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.objectContaining({ on: { submit: onSubmit } })
 			);
-
-			load.mockRestore();
 		});
 	});
 

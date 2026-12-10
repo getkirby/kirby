@@ -103,7 +103,7 @@ describe("k-browser", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("select event", () => {
 		it("emits the selected item", async () => {
 			const wrapper = mount();
 			await inputs(wrapper)[1].trigger("change");

@@ -70,6 +70,13 @@ describe("k-pagination", () => {
 			});
 			expect(button(wrapper, "angle-right").props("title")).toBe("next");
 		});
+
+		it("toggles the page selector", async () => {
+			const wrapper = mount({ details: true });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await details(wrapper).trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -192,7 +199,7 @@ describe("k-pagination", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("paginate event", () => {
 		it("paginates with the buttons", async () => {
 			const wrapper = mount();
 			await button(wrapper, "angle-right").trigger("click");
@@ -227,13 +234,6 @@ describe("k-pagination", () => {
 			await flushPromises();
 			expect(first.emitted("paginate")).toBeUndefined();
 			expect(last.emitted("paginate")).toBeUndefined();
-		});
-
-		it("toggles the page selector", async () => {
-			const wrapper = mount({ details: true });
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await details(wrapper).trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
 		});
 
 		it("goes to the selected page", async () => {

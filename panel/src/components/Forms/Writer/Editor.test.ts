@@ -259,7 +259,6 @@ describe("Editor", () => {
 			const doc = editor.createDocument({ type: "invalid_type" });
 			expect(doc.textContent).toBe("");
 			expect(warn).toHaveBeenCalled();
-			warn.mockRestore();
 		});
 
 		it("returns false for non-string, non-object content", () => {

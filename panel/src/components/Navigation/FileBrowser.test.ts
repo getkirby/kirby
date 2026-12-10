@@ -121,7 +121,48 @@ describe("k-file-browser", () => {
 		});
 	});
 
+	// data
+	describe("view data", () => {
+		it("goes back to the tree", async () => {
+			const wrapper = mount({ opened: "page://a" });
+			await wrapper.find(".k-file-browser-back-button").trigger("click");
+			expect(wrapper.attributes("data-view")).toBe("tree");
+		});
+	});
+
+	// computed
+	describe("hasPagination computed", () => {
+		it("has no pagination for a single page", async () => {
+			const wrapper = mount();
+			await wrapper.vm.selectPage(blog);
+			await flushPromises();
+			expect(wrapper.findComponent(Pagination).exists()).toBe(false);
+		});
+	});
+
 	// methods
+	describe("paginate()", () => {
+		it("paginates the files", async () => {
+			const $api = api({ limit: 1, page: 1, total: 2 });
+			const wrapper = mount({}, {}, $api);
+			await wrapper.vm.selectPage(blog);
+			await flushPromises();
+			const pagination = wrapper.findComponent(Pagination);
+			expect(pagination.props()).toStrictEqual({
+				details: true,
+				limit: 1,
+				page: 1,
+				total: 2
+			});
+			pagination.vm.$emit("paginate", { page: 2 });
+			expect($api.get).toHaveBeenLastCalledWith("/pages/blog+a/files", {
+				limit: 50,
+				page: 2,
+				select: "filename,id,panelImage,url,uuid"
+			});
+		});
+	});
+
 	describe("selectPage()", () => {
 		it("shows the files of the site", async () => {
 			const $api = api();
@@ -179,7 +220,7 @@ describe("k-file-browser", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("select event", () => {
 		it("emits the selected file", async () => {
 			const wrapper = mount();
 			await wrapper.vm.selectPage(site);
@@ -188,39 +229,6 @@ describe("k-file-browser", () => {
 			expect(wrapper.emitted("select")).toStrictEqual([
 				[{ value: "file://a" }]
 			]);
-		});
-
-		it("goes back to the tree", async () => {
-			const wrapper = mount({ opened: "page://a" });
-			await wrapper.find(".k-file-browser-back-button").trigger("click");
-			expect(wrapper.attributes("data-view")).toBe("tree");
-		});
-
-		it("paginates the files", async () => {
-			const $api = api({ limit: 1, page: 1, total: 2 });
-			const wrapper = mount({}, {}, $api);
-			await wrapper.vm.selectPage(blog);
-			await flushPromises();
-			const pagination = wrapper.findComponent(Pagination);
-			expect(pagination.props()).toStrictEqual({
-				details: true,
-				limit: 1,
-				page: 1,
-				total: 2
-			});
-			pagination.vm.$emit("paginate", { page: 2 });
-			expect($api.get).toHaveBeenLastCalledWith("/pages/blog+a/files", {
-				limit: 50,
-				page: 2,
-				select: "filename,id,panelImage,url,uuid"
-			});
-		});
-
-		it("has no pagination for a single page", async () => {
-			const wrapper = mount();
-			await wrapper.vm.selectPage(blog);
-			await flushPromises();
-			expect(wrapper.findComponent(Pagination).exists()).toBe(false);
 		});
 	});
 });

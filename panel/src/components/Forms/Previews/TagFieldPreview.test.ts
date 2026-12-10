@@ -68,7 +68,7 @@ describe("k-tag-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("keeps clicks on the tag from the row", async () => {
 			const wrapper = mount();
 			const click = vi.fn();

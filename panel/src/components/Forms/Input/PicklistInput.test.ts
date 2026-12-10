@@ -44,12 +44,10 @@ const options = [
 describe("k-picklist-input", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) => mount({}, attrs);
-
-		it.rendersAs(component, "K-NAVIGATE", "k-picklist-input");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "K-NAVIGATE", "k-picklist-input");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// props

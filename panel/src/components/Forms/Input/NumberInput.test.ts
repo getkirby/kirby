@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import NumberInput from "./NumberInput.vue";
 
@@ -84,7 +84,6 @@ describe("k-number-input", () => {
 
 		it("selects the value with preselect", () => {
 			const select = vi.spyOn(HTMLInputElement.prototype, "select");
-			onTestFinished(() => select.mockRestore());
 			mount({ preselect: true, value: 5 });
 			expect(select).toHaveBeenCalledOnce();
 		});

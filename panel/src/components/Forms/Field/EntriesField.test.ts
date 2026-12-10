@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import EntriesField from "./EntriesField.vue";
 
@@ -302,7 +302,6 @@ describe("k-entries-field", () => {
 			const wrapper = mount({}, {}, $panel);
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
-			onTestFinished(() => write.mockRestore());
 			wrapper.vm.copyAll();
 			expect(write).toHaveBeenCalledWith("- a\n- b");
 			expect($panel.notification.success).toHaveBeenCalledWith("copy.success");

@@ -454,6 +454,16 @@ describe("k-model-list-field", () => {
 	});
 
 	// events
+	describe("click event", () => {
+		it("calls the listener once", async () => {
+			const handler = vi.fn();
+			const wrapper = mount({}, { onClick: handler });
+			await wrapper.trigger("click");
+
+			expect(handler).toHaveBeenCalledOnce();
+		});
+	});
+
 	describe("field.loaded event", () => {
 		it("is emitted once the entries have arrived", async () => {
 			const wrapper = mount();
@@ -487,6 +497,20 @@ describe("k-model-list-field", () => {
 			expect(events.emit).toHaveBeenCalledOnce();
 			expect(lastEmit()[0]).toBe("field.loaded");
 			expect(lastEmit()[1]).toBe(wrapper.vm);
+		});
+	});
+
+	describe.each([
+		["focus", "onFocus"],
+		["input", "onInput"],
+		["submit", "onSubmit"]
+	])("%s event", (event, listener) => {
+		it("does not call the listener of the form", async () => {
+			const handler = vi.fn();
+			const wrapper = mount({}, { [listener]: handler });
+			await wrapper.trigger(event);
+
+			expect(handler).not.toHaveBeenCalled();
 		});
 	});
 
@@ -553,30 +577,6 @@ describe("k-model-list-field", () => {
 			await vi.advanceTimersByTimeAsync(1);
 
 			expect(api.get).not.toHaveBeenCalled();
-		});
-	});
-
-	describe("native click event", () => {
-		it("calls the listener once", async () => {
-			const handler = vi.fn();
-			const wrapper = mount({}, { onClick: handler });
-			await wrapper.trigger("click");
-
-			expect(handler).toHaveBeenCalledOnce();
-		});
-	});
-
-	describe.each([
-		["focus", "onFocus"],
-		["input", "onInput"],
-		["submit", "onSubmit"]
-	])("native %s event", (event, listener) => {
-		it("does not call the listener of the form", async () => {
-			const handler = vi.fn();
-			const wrapper = mount({}, { [listener]: handler });
-			await wrapper.trigger(event);
-
-			expect(handler).not.toHaveBeenCalled();
 		});
 	});
 });

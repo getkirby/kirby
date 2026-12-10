@@ -110,7 +110,7 @@ describe("k-block-type-quote", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("update event", () => {
 		it("updates the text", () => {
 			const wrapper = mount();
 			writers(wrapper)[0].vm.$emit("input", "Hi");

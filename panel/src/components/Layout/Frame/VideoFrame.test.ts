@@ -1,5 +1,4 @@
 import {
-	afterEach,
 	beforeEach,
 	describe,
 	expect,
@@ -29,10 +28,6 @@ function mount(props = {}, attrs = {}) {
 describe("k-video-frame", () => {
 	beforeEach(() => {
 		items = vi.spyOn(helper, "items");
-	});
-
-	afterEach(() => {
-		items.mockRestore();
 	});
 
 	// $el

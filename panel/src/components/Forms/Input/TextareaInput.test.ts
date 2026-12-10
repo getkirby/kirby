@@ -1,12 +1,4 @@
-import {
-	afterAll,
-	beforeAll,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
+import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { library } from "@/libraries";
 import TextareaInput from "./TextareaInput.vue";
@@ -94,18 +86,6 @@ describe("k-textarea-input", () => {
 	});
 
 	// props
-	describe.each([
-		["id", "text"],
-		["minlength", 10],
-		["name", "text"],
-		["placeholder", "Write something …"]
-	])("%s prop", (prop, value) => {
-		it("sets the attribute on the textarea", () => {
-			const wrapper = mount({ [prop]: value });
-			expect(wrapper.find("textarea").attributes(prop)).toBe(String(value));
-		});
-	});
-
 	describe("buttons prop", () => {
 		it("shows the toolbar by default", () => {
 			const wrapper = mount();
@@ -148,6 +128,18 @@ describe("k-textarea-input", () => {
 			expect(wrapper.find("textarea").attributes("data-font")).toBe(
 				"monospace"
 			);
+		});
+	});
+
+	describe.each([
+		["id", "text"],
+		["minlength", 10],
+		["name", "text"],
+		["placeholder", "Write something …"]
+	])("%s prop", (prop, value) => {
+		it("sets the attribute on the textarea", () => {
+			const wrapper = mount({ [prop]: value });
+			expect(wrapper.find("textarea").attributes(prop)).toBe(String(value));
 		});
 	});
 
@@ -217,7 +209,6 @@ describe("k-textarea-input", () => {
 	describe("value watcher", () => {
 		it("resizes the textarea", async () => {
 			const update = vi.spyOn(library.autosize, "update");
-			onTestFinished(() => update.mockRestore());
 			const wrapper = mount({ value: "a" });
 			await wrapper.setProps({ value: "a\nb" } as never);
 			await wrapper.vm.$nextTick();
@@ -229,7 +220,6 @@ describe("k-textarea-input", () => {
 	describe("mounted hook", () => {
 		it("sizes the textarea to its content", async () => {
 			const autosize = vi.spyOn(library, "autosize");
-			onTestFinished(() => autosize.mockRestore());
 			const wrapper = mount();
 			await wrapper.vm.$nextTick();
 			expect(autosize).toHaveBeenCalledWith(textarea(wrapper));
@@ -336,10 +326,59 @@ describe("k-textarea-input", () => {
 
 		it("warns about an unknown command", () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			const wrapper = mount();
 			wrapper.vm.onCommand("unknown");
 			expect(warn).toHaveBeenCalledWith("unknown is not a valid command");
+		});
+	});
+
+	describe("onDrop()", () => {
+		it("uploads dropped files", () => {
+			const $panel = panel();
+			const wrapper = mount({ uploads: true }, {}, $panel);
+			const file = new File(["a"], "a.jpg");
+			textarea(wrapper).dispatchEvent(drag("drop", ["Files"], [file]));
+			expect($panel.upload.open).toHaveBeenCalledWith(
+				[file],
+				wrapper.vm.uploadOptions
+			);
+		});
+
+		it("inserts dropped text", async () => {
+			const $panel = panel();
+			$panel.drag = { data: "(link: a.de)", type: "text" };
+			const wrapper = mount({ value: "" }, {}, $panel);
+			await select(wrapper, 0, 0);
+			textarea(wrapper).dispatchEvent(drag("drop", ["text/plain"]));
+			await wrapper.vm.$nextTick();
+			expect(textarea(wrapper).value).toBe("(link: a.de)");
+		});
+	});
+
+	describe("onOut()", () => {
+		it("removes the highlight when leaving", async () => {
+			const wrapper = mount({ uploads: true });
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			textarea(wrapper).dispatchEvent(new Event("dragleave"));
+			await wrapper.vm.$nextTick();
+			expect(wrapper.attributes("data-over")).toBe("false");
+		});
+	});
+
+	describe("onOver()", () => {
+		it("highlights the textarea for files to upload", () => {
+			const wrapper = mount({ uploads: true });
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			return wrapper.vm.$nextTick(() => {
+				expect(wrapper.attributes("data-over")).toBe("true");
+			});
+		});
+
+		it("ignores files without uploads", async () => {
+			const wrapper = mount();
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			await wrapper.vm.$nextTick();
+			expect(wrapper.attributes("data-over")).toBe("false");
 		});
 	});
 
@@ -571,52 +610,6 @@ describe("k-textarea-input", () => {
 			wrapper.findComponent(Toolbar).vm.$emit("command", "toggle", "*");
 			await wrapper.vm.$nextTick();
 			expect(textarea(wrapper).value).toBe("*Hello*");
-		});
-	});
-
-	describe("drag events", () => {
-		it("highlights the textarea for files to upload", () => {
-			const wrapper = mount({ uploads: true });
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			return wrapper.vm.$nextTick(() => {
-				expect(wrapper.attributes("data-over")).toBe("true");
-			});
-		});
-
-		it("ignores files without uploads", async () => {
-			const wrapper = mount();
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			await wrapper.vm.$nextTick();
-			expect(wrapper.attributes("data-over")).toBe("false");
-		});
-
-		it("removes the highlight when leaving", async () => {
-			const wrapper = mount({ uploads: true });
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			textarea(wrapper).dispatchEvent(new Event("dragleave"));
-			await wrapper.vm.$nextTick();
-			expect(wrapper.attributes("data-over")).toBe("false");
-		});
-
-		it("uploads dropped files", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: true }, {}, $panel);
-			const file = new File(["a"], "a.jpg");
-			textarea(wrapper).dispatchEvent(drag("drop", ["Files"], [file]));
-			expect($panel.upload.open).toHaveBeenCalledWith(
-				[file],
-				wrapper.vm.uploadOptions
-			);
-		});
-
-		it("inserts dropped text", async () => {
-			const $panel = panel();
-			$panel.drag = { data: "(link: a.de)", type: "text" };
-			const wrapper = mount({ value: "" }, {}, $panel);
-			await select(wrapper, 0, 0);
-			textarea(wrapper).dispatchEvent(drag("drop", ["text/plain"]));
-			await wrapper.vm.$nextTick();
-			expect(textarea(wrapper).value).toBe("(link: a.de)");
 		});
 	});
 

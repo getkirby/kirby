@@ -19,24 +19,19 @@ const Input = {
 };
 const wizard = { field: "Title", text: "From title" };
 
-function mount(props = {}, attrs = {}) {
+function mount(props = {}, attrs = {}, stubs = {}) {
 	return vueMount(SlugField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input }
+			stubs: { "k-input": Input, ...stubs }
 		}
 	});
 }
 
 // a literal <k-field> tag only renders the default slot
 function field(props = {}) {
-	return vueMount(SlugField, {
-		props,
-		global: {
-			stubs: { "k-field": Field, "k-input": Input }
-		}
-	});
+	return mount(props, {}, { "k-field": Field });
 }
 
 describe("k-slug-field", () => {

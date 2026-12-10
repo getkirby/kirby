@@ -3,8 +3,8 @@ import { mount as vueMount } from "@vue/test-utils";
 import Text from "./Text.vue";
 import html from "@/panel/html";
 
-function mount(props = {}, attrs = {}) {
-	return vueMount(Text, { props, attrs }).find(".k-text");
+function mount(props = {}, attrs = {}, slots = {}) {
+	return vueMount(Text, { props, attrs, slots });
 }
 
 describe("k-text", () => {
@@ -30,10 +30,11 @@ describe("k-text", () => {
 		});
 
 		it("does not render slot when html is provided", () => {
-			const wrapper = vueMount(Text, {
-				props: { html: "<b>Hello</b>" },
-				slots: { default: "Slot content" }
-			});
+			const wrapper = mount(
+				{ html: "<b>Hello</b>" },
+				{},
+				{ default: "Slot content" }
+			);
 			expect(wrapper.text()).not.toContain("Slot content");
 		});
 
@@ -64,10 +65,7 @@ describe("k-text", () => {
 		});
 
 		it("does not render slot when text is provided", () => {
-			const wrapper = vueMount(Text, {
-				props: { text: "Hello" },
-				slots: { default: "Slot content" }
-			});
+			const wrapper = mount({ text: "Hello" }, {}, { default: "Slot content" });
 			expect(wrapper.text()).not.toContain("Slot content");
 		});
 	});
@@ -75,9 +73,7 @@ describe("k-text", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders slotted content", () => {
-			const wrapper = vueMount(Text, {
-				slots: { default: "Hello" }
-			});
+			const wrapper = mount({}, {}, { default: "Hello" });
 			expect(wrapper.html()).toContain("Hello");
 		});
 	});

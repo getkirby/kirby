@@ -172,20 +172,16 @@ describe("k-tree", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("toggles an item with the arrow", async () => {
 			const wrapper = mount();
 			await wrapper.find(".k-tree-toggle").trigger("click");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 			expect(children(wrapper)).toHaveLength(1);
 		});
+	});
 
-		it("toggles an item on double click", async () => {
-			const wrapper = mount();
-			await folders(wrapper)[0].trigger("dblclick");
-			expect(wrapper.emitted("toggle")).toHaveLength(1);
-		});
-
+	describe("select event", () => {
 		it("selects an item on click", async () => {
 			const wrapper = mount();
 			await folders(wrapper)[1].trigger("click");
@@ -200,6 +196,14 @@ describe("k-tree", () => {
 			expect(wrapper.emitted("select")).toStrictEqual([
 				[list[0].children?.[0]]
 			]);
+		});
+	});
+
+	describe("toggle event", () => {
+		it("toggles an item on double click", async () => {
+			const wrapper = mount();
+			await folders(wrapper)[0].trigger("dblclick");
+			expect(wrapper.emitted("toggle")).toHaveLength(1);
 		});
 	});
 });

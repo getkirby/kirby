@@ -15,11 +15,9 @@ function mount(
 describe("k-validation-issues", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "K-DEFINITIONS", "k-validation-issues");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "K-DEFINITIONS", "k-validation-issues");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props

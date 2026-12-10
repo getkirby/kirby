@@ -118,6 +118,39 @@ describe("k-draggable", () => {
 		});
 	});
 
+	describe("move prop", () => {
+		it("allows any move without callback", async () => {
+			const wrapper = mount();
+			const instance = await sortable(wrapper);
+			const dragged = wrapper.element.firstElementChild!;
+			expect(instance.options.onMove?.({ dragged } as never, {} as never)).toBe(
+				true
+			);
+		});
+
+		it("asks the move callback with the data of both lists", async () => {
+			const move = vi.fn(() => false);
+			const source = link(mount({ data: { name: "source" }, list: [] }));
+			const target = link(mount({ data: { name: "target" }, list: [], move }));
+			const instance = await sortable(target);
+
+			// the dragged element belongs to a component with props
+			const dragged = source.element.firstElementChild!;
+			Object.assign(dragged, { __vue__: { $props: { type: "text" } } });
+
+			const event = { dragged, from: source.element, to: target.element };
+			expect(instance.options.onMove?.(event as never, {} as never)).toBe(
+				false
+			);
+			expect(move).toHaveBeenCalledWith({
+				...event,
+				draggedData: { type: "text" },
+				fromData: { name: "source" },
+				toData: { name: "target" }
+			});
+		});
+	});
+
 	describe("options prop", () => {
 		it("overrides the default options", async () => {
 			const instance = await sortable(
@@ -185,26 +218,7 @@ describe("k-draggable", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("starts dragging", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, {}, $panel);
-			const instance = await sortable(wrapper);
-			const event = { item: wrapper.element.firstElementChild };
-			instance.options.onStart?.(event as never);
-			expect($panel.drag.start).toHaveBeenCalledWith("data", {});
-			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
-		});
-
-		it("stops dragging", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, {}, $panel);
-			const instance = await sortable(wrapper);
-			instance.options.onEnd?.({} as never);
-			expect($panel.drag.stop).toHaveBeenCalledOnce();
-			expect(wrapper.emitted("end")).toHaveLength(1);
-		});
-
+	describe("change event", () => {
 		it("moves an item within the list", async () => {
 			const list = ["a", "b", "c"];
 			const wrapper = mount({ list });
@@ -277,43 +291,37 @@ describe("k-draggable", () => {
 			} as never);
 			expect(wrapper.emitted("change")).toBeUndefined();
 		});
+	});
 
+	describe("end event", () => {
+		it("stops dragging", async () => {
+			const $panel = panel();
+			const wrapper = mount({}, {}, {}, $panel);
+			const instance = await sortable(wrapper);
+			instance.options.onEnd?.({} as never);
+			expect($panel.drag.stop).toHaveBeenCalledOnce();
+			expect(wrapper.emitted("end")).toHaveLength(1);
+		});
+	});
+
+	describe("sort event", () => {
 		it("passes on the sorting", async () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			instance.options.onSort?.({ newIndex: 1 } as never);
 			expect(wrapper.emitted("sort")).toStrictEqual([[{ newIndex: 1 }]]);
 		});
+	});
 
-		it("allows any move without callback", async () => {
-			const wrapper = mount();
+	describe("start event", () => {
+		it("starts dragging", async () => {
+			const $panel = panel();
+			const wrapper = mount({}, {}, {}, $panel);
 			const instance = await sortable(wrapper);
-			const dragged = wrapper.element.firstElementChild!;
-			expect(instance.options.onMove?.({ dragged } as never, {} as never)).toBe(
-				true
-			);
-		});
-
-		it("asks the move callback with the data of both lists", async () => {
-			const move = vi.fn(() => false);
-			const source = link(mount({ data: { name: "source" }, list: [] }));
-			const target = link(mount({ data: { name: "target" }, list: [], move }));
-			const instance = await sortable(target);
-
-			// the dragged element belongs to a component with props
-			const dragged = source.element.firstElementChild!;
-			Object.assign(dragged, { __vue__: { $props: { type: "text" } } });
-
-			const event = { dragged, from: source.element, to: target.element };
-			expect(instance.options.onMove?.(event as never, {} as never)).toBe(
-				false
-			);
-			expect(move).toHaveBeenCalledWith({
-				...event,
-				draggedData: { type: "text" },
-				fromData: { name: "source" },
-				toData: { name: "target" }
-			});
+			const event = { item: wrapper.element.firstElementChild };
+			instance.options.onStart?.(event as never);
+			expect($panel.drag.start).toHaveBeenCalledWith("data", {});
+			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
 		});
 	});
 

@@ -2,8 +2,9 @@ import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Definitions from "./Definitions.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Definitions, {
+		props,
 		attrs,
 		slots: { default: "<div><dt>Version</dt><dd>5.3.0</dd></div>" }
 	});

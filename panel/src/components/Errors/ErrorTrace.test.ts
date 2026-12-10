@@ -15,11 +15,9 @@ function mount(
 describe("k-error-trace", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "DIV", "k-error-trace");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "DIV", "k-error-trace");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props

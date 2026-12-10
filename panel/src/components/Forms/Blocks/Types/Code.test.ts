@@ -125,7 +125,7 @@ describe("k-block-type-code", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("update event", () => {
 		it("updates the code", () => {
 			const wrapper = mount();
 			inputs(wrapper)[0].vm.$emit("input", "<?php echo 1;");

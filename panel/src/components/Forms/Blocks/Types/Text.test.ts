@@ -4,8 +4,9 @@ import * as inputs from "@/components/Forms/Input";
 import Editor from "@/components/Forms/Writer/Editor";
 import Text from "./Text.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Text, {
+		props,
 		attrs,
 		global: {
 			// the input as registered by the Panel
@@ -32,8 +33,6 @@ describe("Text.vue", () => {
 			const wrapper = mount();
 			wrapper.vm.focus();
 			expect(focus).toHaveBeenCalledOnce();
-
-			focus.mockRestore();
 		});
 	});
 });

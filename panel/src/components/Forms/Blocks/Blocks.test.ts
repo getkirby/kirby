@@ -245,6 +245,17 @@ describe("k-blocks", () => {
 		});
 	});
 
+	// data
+	describe("isEditing data", () => {
+		it("opens and closes the editing state", () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("open");
+			expect(wrapper.vm.isEditing).toBe(true);
+			items(wrapper)[0].vm.$emit("close");
+			expect(wrapper.vm.isEditing).toBe(false);
+		});
+	});
+
 	// computed
 	describe("draggableOptions computed", () => {
 		it("sorts the blocks by their handles", () => {
@@ -348,6 +359,13 @@ describe("k-blocks", () => {
 			await wrapper.vm.add("image", 3);
 			expect(BlockStub.methods.open).toHaveBeenCalledOnce();
 		});
+
+		it("appends a new block", async () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("append", "heading");
+			await flushPromises();
+			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
+		});
 	});
 
 	describe("choose()", () => {
@@ -427,7 +445,6 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
-			onTestFinished(() => write.mockRestore());
 			return write;
 		}
 
@@ -646,7 +663,6 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const read = vi.spyOn(wrapper.vm.$helper.clipboard, "read");
 			read.mockImplementation(() => "<p>Pasted</p>");
-			onTestFinished(() => read.mockRestore());
 		}
 
 		it("converts the clipboard into blocks after the selection", async () => {
@@ -748,6 +764,14 @@ describe("k-blocks", () => {
 			expect(ids(lastInput(wrapper))).toStrictEqual(["b"]);
 			expect(wrapper.vm.selected).toStrictEqual([]);
 		});
+
+		it("removes and duplicates the block", () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("duplicate");
+			expect(lastInput(wrapper)).toHaveLength(4);
+			items(wrapper)[0].vm.$emit("remove");
+			expect(lastInput(wrapper)).toHaveLength(3);
+		});
 	});
 
 	describe("select()", () => {
@@ -806,6 +830,13 @@ describe("k-blocks", () => {
 			await wrapper.vm.sort(blocks()[0], 0, -1);
 			expect(wrapper.emitted("input")).toBeUndefined();
 		});
+
+		it("sorts the block down and up", async () => {
+			const wrapper = mount();
+			items(wrapper)[1].vm.$emit("sort-down");
+			await flushPromises();
+			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c", "b"]);
+		});
 	});
 
 	describe("split()", () => {
@@ -825,47 +856,15 @@ describe("k-blocks", () => {
 			wrapper.vm.update(blocks()[1], { text: "B2" });
 			expect(lastInput(wrapper)?.[1].content).toStrictEqual({ text: "B2" });
 		});
-	});
 
-	// events
-	describe("block events", () => {
-		it("opens and closes the editing state", () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("open");
-			expect(wrapper.vm.isEditing).toBe(true);
-			items(wrapper)[0].vm.$emit("close");
-			expect(wrapper.vm.isEditing).toBe(false);
-		});
-
-		it("removes and duplicates the block", () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("duplicate");
-			expect(lastInput(wrapper)).toHaveLength(4);
-			items(wrapper)[0].vm.$emit("remove");
-			expect(lastInput(wrapper)).toHaveLength(3);
-		});
-
-		it("sorts the block down and up", async () => {
-			const wrapper = mount();
-			items(wrapper)[1].vm.$emit("sort-down");
-			await flushPromises();
-			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c", "b"]);
-		});
-
-		it("updates the content of the block", () => {
+		it("updates the content of the block on its update event", () => {
 			const wrapper = mount();
 			items(wrapper)[2].vm.$emit("update", { alt: "C2" });
 			expect(lastInput(wrapper)?.[2].content).toStrictEqual({ alt: "C2" });
 		});
-
-		it("appends a new block", async () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("append", "heading");
-			await flushPromises();
-			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
-		});
 	});
 
+	// events
 	describe("click event", () => {
 		it("chooses a block with a click on the empty state", () => {
 			const $panel = panel();

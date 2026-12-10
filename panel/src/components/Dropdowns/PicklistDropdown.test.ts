@@ -25,6 +25,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(PicklistDropdown, {
 		props: { options, ...props },
 		attrs,
+		attachTo: document.body,
 		global: {
 			stubs: { "k-dropdown": Dropdown, "k-picklist-input": PicklistInput }
 		}
@@ -60,6 +61,13 @@ describe("k-picklist-dropdown", () => {
 				options,
 				value: ["a"]
 			});
+		});
+
+		it("closes on escape", () => {
+			const wrapper = mount();
+			const close = vi.spyOn(dropdown(wrapper).vm, "close");
+			picklist(wrapper).vm.$emit("escape");
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -100,46 +108,39 @@ describe("k-picklist-dropdown", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the picked values", () => {
-			const wrapper = mount();
-			picklist(wrapper).vm.$emit("input", ["b"]);
-			expect(wrapper.emitted("input")).toStrictEqual([[["b"]]]);
-		});
-
-		it("emits a new value to create", () => {
-			const wrapper = mount();
-			picklist(wrapper).vm.$emit("create", "c");
-			expect(wrapper.emitted("create")).toStrictEqual([["c"]]);
-		});
-
-		it("emits close when the dropdown closes", () => {
-			const wrapper = mount();
-			dropdown(wrapper).vm.$emit("close");
-			expect(wrapper.emitted("close")).toStrictEqual([[]]);
-		});
-
-		it("closes on escape", () => {
-			const wrapper = mount();
-			const close = vi.spyOn(dropdown(wrapper).vm, "close");
-			picklist(wrapper).vm.$emit("escape");
-			expect(close).toHaveBeenCalledOnce();
-		});
-
+	describe("click event", () => {
 		it("keeps clicks in the dropdown from the page", async () => {
 			const onClick = vi.fn();
-			const wrapper = vueMount(PicklistDropdown, {
-				props: { options },
-				attachTo: document.body,
-				global: {
-					stubs: { "k-dropdown": Dropdown, "k-picklist-input": PicklistInput }
-				}
-			});
+			const wrapper = mount();
 			document.body.addEventListener("click", onClick);
 			await picklist(wrapper).trigger("click");
 			await dropdown(wrapper).trigger("click");
 			document.body.removeEventListener("click", onClick);
 			expect(onClick).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("close event", () => {
+		it("emits close when the dropdown closes", () => {
+			const wrapper = mount();
+			dropdown(wrapper).vm.$emit("close");
+			expect(wrapper.emitted("close")).toStrictEqual([[]]);
+		});
+	});
+
+	describe("create event", () => {
+		it("emits a new value to create", () => {
+			const wrapper = mount();
+			picklist(wrapper).vm.$emit("create", "c");
+			expect(wrapper.emitted("create")).toStrictEqual([["c"]]);
+		});
+	});
+
+	describe("input event", () => {
+		it("emits the picked values", () => {
+			const wrapper = mount();
+			picklist(wrapper).vm.$emit("input", ["b"]);
+			expect(wrapper.emitted("input")).toStrictEqual([[["b"]]]);
 		});
 	});
 });
