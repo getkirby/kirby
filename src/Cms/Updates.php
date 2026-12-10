@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Cms\Updates\Compatibility;
 use Kirby\Cms\Updates\Feed;
 use Kirby\Cms\Updates\Release;
 use Kirby\Cms\Updates\Status;
@@ -205,6 +206,32 @@ readonly class Updates
 	}
 
 	/**
+	 * Checks if the installed or a newer version
+	 * supports the Kirby version
+	 */
+	public function compatibility(string $kirby): Compatibility
+	{
+		if ($this->feed === null || $this->version === null || $this->version === '') {
+			return Compatibility::Unknown;
+		}
+
+		return $this->feed->compatibility($kirby, $this->version);
+	}
+
+	/**
+	 * Returns the installed or the smallest newer
+	 * version that supports the Kirby version
+	 */
+	public function compatibleVersion(string $kirby): string|null
+	{
+		if ($this->feed === null || $this->version === null || $this->version === '') {
+			return null;
+		}
+
+		return $this->feed->compatibleVersion($kirby, $this->version);
+	}
+
+	/**
 	 * Returns the currently installed version
 	 */
 	public function currentVersion(): string|null
@@ -275,6 +302,14 @@ readonly class Updates
 	public function isEndOfLife(): bool
 	{
 		return $this->release?->isEndOfLife() === true;
+	}
+
+	/**
+	 * Checks if the update check is limited to security updates
+	 */
+	public function isSecurityOnly(): bool
+	{
+		return $this->securityOnly;
 	}
 
 	/**
@@ -381,6 +416,15 @@ readonly class Updates
 	public function status(): Status
 	{
 		return $this->status;
+	}
+
+	/**
+	 * Checks if a version of the package supports
+	 * the PHP version; `null` if the data cannot tell
+	 */
+	public function supportsPhp(string $version, string $php): bool|null
+	{
+		return $this->feed?->supportsPhp($version, $php);
 	}
 
 	/**

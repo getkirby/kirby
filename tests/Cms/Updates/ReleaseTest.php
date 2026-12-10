@@ -14,13 +14,15 @@ class ReleaseTest extends TestCase
 			'status'         => 'end-of-life',
 			'latest'         => '77777.7.7',
 			'initialRelease' => '2026-10-05',
-			'status-link'    => 'https://getkirby.com/77777-is-eol'
+			'status-link'    => 'https://getkirby.com/77777-is-eol',
+			'php'            => '~8.3.0 || ~8.4.0'
 		]);
 
 		$this->assertTrue($release->isEndOfLife());
 		$this->assertSame('77777.7.7', $release->latest());
 		$this->assertSame(strtotime('2026-10-05'), $release->initialRelease());
 		$this->assertSame('https://getkirby.com/77777-is-eol', $release->link());
+		$this->assertSame('~8.3.0 || ~8.4.0', $release->php());
 	}
 
 	public function testFromInvalid(): void
@@ -29,13 +31,15 @@ class ReleaseTest extends TestCase
 			'status'         => 1,
 			'latest'         => ['77777.7.7'],
 			'initialRelease' => 'not a date',
-			'status-link'    => false
+			'status-link'    => false,
+			'php'            => 8.3
 		]);
 
 		$this->assertFalse($release->isEndOfLife());
 		$this->assertNull($release->latest());
 		$this->assertNull($release->initialRelease());
 		$this->assertNull($release->link());
+		$this->assertNull($release->php());
 	}
 
 	public function testIsEndOfLife(): void

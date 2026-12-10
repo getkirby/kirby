@@ -40,6 +40,13 @@ class Feed
 	protected static bool $timedOut = false;
 
 	/**
+	 * Plugin release lines and the Kirby versions
+	 * they support; `null` for invalid rows
+	 * @var list<array|null>
+	 */
+	protected array $compatibility = [];
+
+	/**
 	 * Valid constraints of the data, parsed in the constructor
 	 * @var array<string, ConstraintInterface>
 	 */
@@ -104,6 +111,11 @@ class Feed
 			}
 
 			$status = $entry['status'] ?? null;
+			$php    = $entry['php'] ?? null;
+
+			if (is_string($php) === true && $this->parse($php, 'versions') === false) {
+				unset($entry['php']);
+			}
 
 			if ($status === 'latest' || $status === 'no-vulnerabilities') {
 				$this->secure[] = $constraint;
@@ -158,6 +170,98 @@ class Feed
 
 			$this->messages[] = [$constraints, $message];
 		}
+
+		// rows need a constraint for the plugin and Kirby versions
+		foreach ($data['compatibility'] ?? [] as $row) {
+			foreach (['kirby', 'plugin'] as $key) {
+				$constraint = $row[$key] ?? null;
+
+				if (is_string($constraint) === false) {
+					$this->fail('Missing constraint ' . $key . ' in compatibility');
+					$row = null;
+					break;
+				}
+
+				if ($this->parse($constraint, 'compatibility') === false) {
+					$row = null;
+					break;
+				}
+			}
+
+			$this->compatibility[] = $row;
+		}
+	}
+
+	/**
+	 * Checks if the version or a newer one supports
+	 * the Kirby version by the `compatibility` list;
+	 * only a compatible version beats invalid data
+	 */
+	public function compatibility(string $kirby, string $version): Compatibility
+	{
+		$compatible = $this->compatibleVersion($kirby, $version);
+
+		if ($compatible === $version) {
+			return Compatibility::Compatible;
+		}
+
+		// invalid data could have included the version and the
+		// data doesn't cover releases after its latest one yet
+		if (
+			$this->normalize($kirby) === false ||
+			$this->normalize($version) === false ||
+			$this->compatibility === [] ||
+			in_array(null, $this->compatibility, true) === true ||
+			(
+				$this->latest !== null &&
+				version_compare($version, $this->latest, '>') === true
+			)
+		) {
+			return Compatibility::Unknown;
+		}
+
+		if ($compatible === null) {
+			return Compatibility::Incompatible;
+		}
+
+		return Compatibility::Update;
+	}
+
+	/**
+	 * Returns the version itself if it supports the Kirby version
+	 * by the `compatibility` list, otherwise the smallest newer
+	 * release that does; `null` if no release does
+	 */
+	public function compatibleVersion(string $kirby, string $version): string|null
+	{
+		if ($this->normalize($version) === false) {
+			return null;
+		}
+
+		$update = null;
+
+		foreach ($this->compatibility as $row) {
+			if ($row === null || $this->matches($row['kirby'], $kirby) === false) {
+				continue;
+			}
+
+			if ($this->matches($row['plugin'], $version) === true) {
+				return $version;
+			}
+
+			// smallest newer release that supports the Kirby version
+			$latest = $row['latest'] ?? null;
+
+			if (
+				is_string($latest) === true &&
+				version_compare($latest, $version, '>') === true &&
+				($update === null || version_compare($latest, $update, '<') === true)
+			) {
+				$update = $latest;
+			}
+		}
+
+		return $update;
 	}
 
 	/**
@@ -414,6 +518,27 @@ class Feed
 	{
 		preg_match('/^([0-9.]+)/', $version, $matches);
 		return $matches[1] ?? $version;
+	}
+
+	/**
+	 * Checks if the version supports the PHP version
+	 * by the first matching entry of the `versions` list
+	 * that names PHP versions; `null` if the data cannot tell
+	 */
+	public function supportsPhp(string $version, string $php): bool|null
+	{
+		foreach ($this->releases as [$constraint, $release]) {
+			$supported = $release->php();
+
+			if (
+				$supported !== null &&
+				$this->matches($constraint, $version) === true
+			) {
+				return $this->matches($supported, $php);
+			}
+		}
+
+		return null;
 	}
 
 	/**

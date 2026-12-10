@@ -4,6 +4,7 @@ namespace Kirby\Cms\System;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Updates;
+use Kirby\Cms\Updates\Compatibility;
 use Kirby\Exception\Exception;
 use Kirby\Plugin\Plugin;
 
@@ -37,6 +38,26 @@ class UpdateStatus
 			$package instanceof Updates => $package,
 			default                     => new Updates($package, $securityOnly, $data)
 		};
+	}
+
+	/**
+	 * Checks whether the installed or a newer version supports the given Kirby
+	 * version: 'compatible', 'update' (to `version`), 'incompatible' or 'unknown'
+	 * @since 5.7.0
+	 *
+	 * @return array{status: string, version: string|null}
+	 */
+	public function compatibility(string $kirbyVersion): array
+	{
+		$status = $this->updates->compatibility($kirbyVersion);
+
+		return [
+			'status'  => $status->value,
+			'version' => match ($status) {
+				Compatibility::Update => $this->updates->compatibleVersion($kirbyVersion),
+				default               => null
+			}
+		];
 	}
 
 	/**
@@ -80,6 +101,15 @@ class UpdateStatus
 	}
 
 	/**
+	 * Checks if the update check is limited to security updates
+	 * @since 5.7.0
+	 */
+	public function isSecurityOnly(): bool
+	{
+		return $this->updates->isSecurityOnly();
+	}
+
+	/**
 	 * Returns the human-readable and translated label
 	 * for the update status
 	 */
@@ -113,6 +143,16 @@ class UpdateStatus
 	public function status(): string
 	{
 		return $this->updates->status()->value;
+	}
+
+	/**
+	 * Returns whether the given version of the package
+	 * supports the given PHP version; `null` if unknown
+	 * @since 5.7.0
+	 */
+	public function supportsPhp(string $version, string $phpVersion): bool|null
+	{
+		return $this->updates->supportsPhp($version, $phpVersion);
 	}
 
 	/**

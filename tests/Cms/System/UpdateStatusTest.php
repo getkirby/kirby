@@ -67,6 +67,21 @@ class UpdateStatusTest extends TestCase
 		]);
 	}
 
+	public function testCompatibility(): void
+	{
+		$status = $this->updateStatus([
+			...static::DATA,
+			'compatibility' => [
+				['plugin' => '^77777.7', 'kirby' => '^88888.0', 'latest' => '77777.7.7']
+			]
+		]);
+
+		$this->assertSame(
+			['status' => 'update', 'version' => '77777.7.7'],
+			$status->compatibility('88888.0.0')
+		);
+	}
+
 	public function testConstruct(): void
 	{
 		$status = new UpdateStatus($this->app(), false, static::DATA);
@@ -131,6 +146,14 @@ class UpdateStatusTest extends TestCase
 		$this->assertSame('alert', $this->updateStatus()->icon());
 	}
 
+	public function testIsSecurityOnly(): void
+	{
+		$app = $this->app();
+
+		$this->assertFalse((new UpdateStatus($app, false, []))->isSecurityOnly());
+		$this->assertTrue((new UpdateStatus($app, true, []))->isSecurityOnly());
+	}
+
 	public function testLabel(): void
 	{
 		$this->assertSame(
@@ -158,6 +181,18 @@ class UpdateStatusTest extends TestCase
 	public function testStatus(): void
 	{
 		$this->assertSame('security-update', $this->updateStatus()->status());
+	}
+
+	public function testSupportsPhp(): void
+	{
+		$status = $this->updateStatus([
+			...static::DATA,
+			'versions' => [
+				'*' => ['latest' => '77777.7.7', 'status' => 'active-support', 'php' => '<5.0']
+			]
+		]);
+
+		$this->assertFalse($status->supportsPhp('77777.7.7', '8.3.10'));
 	}
 
 	public function testTargetVersion(): void
