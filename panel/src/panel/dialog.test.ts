@@ -201,6 +201,40 @@ describe("panel.dialog", () => {
 		});
 	});
 
+	describe("submit()", () => {
+		it("should submit the value prop without a value", async () => {
+			const panel = Panel.create(app);
+			const dialog = Dialog(panel);
+			const onSubmit = vi.fn();
+
+			await dialog.open({
+				component: "k-text-dialog",
+				props: { value: { foo: "bar" } },
+				on: { submit: onSubmit }
+			});
+
+			await dialog.submit();
+
+			expect(onSubmit).toHaveBeenCalledWith({ foo: "bar" }, {});
+		});
+	});
+
+	describe("value", () => {
+		it("should return the value prop", async () => {
+			const panel = Panel.create(app);
+			const dialog = Dialog(panel);
+
+			expect(dialog.value).toStrictEqual({});
+
+			await dialog.open({
+				component: "k-text-dialog",
+				props: { value: { foo: "bar" } }
+			});
+
+			expect(dialog.value).toStrictEqual({ foo: "bar" });
+		});
+	});
+
 	describe("dialog.save event", () => {
 		it("should submit the dialog on dialog.save event", async () => {
 			const panel = Panel.create(app);
