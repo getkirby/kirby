@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
-
-// the URLs of the mocked $panel, see site()
-const urls = { panel: "", site: "" };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewBrowser, {
@@ -11,12 +9,7 @@ function mount(props = {}, attrs = {}) {
 			src: "https://getkirby.com/test",
 			...props
 		},
-		attrs,
-		global: {
-			mocks: {
-				$panel: { urls }
-			}
-		}
+		attrs
 	});
 }
 
@@ -24,8 +17,8 @@ function mount(props = {}, attrs = {}) {
  * Puts the site and its Panel at the given URL
  */
 function site(url: string) {
-	urls.panel = url + "/panel";
-	urls.site = url;
+	window.panel.urls.panel = url + "/panel";
+	window.panel.urls.site = url;
 }
 
 function anchor(href: string) {
@@ -242,7 +235,9 @@ describe("k-preview-browser", () => {
 			const iframes = wrapper.findAll("iframe");
 			expect(iframes[0].classes()).toContain("is-active");
 			expect(iframes[1].attributes("inert")).toBeDefined();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("loader");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "loader"
+			});
 
 			await load(wrapper, 1, "https://getkirby.com/notes");
 
@@ -250,7 +245,9 @@ describe("k-preview-browser", () => {
 			expect(iframes[0].attributes("inert")).toBeDefined();
 			expect(iframes[1].classes()).toContain("is-active");
 			expect(iframes[1].attributes("inert")).toBeUndefined();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("git-branch");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "git-branch"
+			});
 		});
 
 		it("navigates the browser after a redirect", async () => {

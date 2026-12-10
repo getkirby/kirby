@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import BlockTitle from "./BlockTitle.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -48,12 +49,16 @@ describe("k-block-title", () => {
 	describe("fieldset prop", () => {
 		it("shows the icon", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("title");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "title"
+			});
 		});
 
 		it("shows a box without icon", () => {
 			const wrapper = mount({ fieldset: { name: "Heading" } });
-			expect(wrapper.find("k-icon").attributes("type")).toBe("box");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "box"
+			});
 		});
 
 		it("shows the name", () => {

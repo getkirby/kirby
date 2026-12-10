@@ -1,35 +1,27 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dialog from "@/components/Dialogs/Dialog.vue";
 import BlockPasteboard from "./BlockPasteboard.vue";
-
-const Dialog = {
-	name: "k-dialog",
-	props: ["cancelButton", "size", "submitButton", "visible"],
-	emits: ["cancel", "submit"],
-	template: "<div><slot /></div>"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockPasteboard, {
 		props,
 		attrs,
-		global: {
-			stubs: { "k-dialog": Dialog }
-		}
+		global: { stubs: { "k-dialog": true } }
 	});
 }
 
 describe("k-block-pasteboard", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-importer");
+		it.rendersAs(mount, Dialog, "k-block-importer");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a large dialog without buttons", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Dialog).props()).toStrictEqual({
+			expect(wrapper.findComponent(Dialog).props()).toMatchObject({
 				cancelButton: false,
 				size: "large",
 				submitButton: false,

@@ -1,12 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import FileListField from "./FileListField.vue";
 
-// registered globally in the Panel
-const Collection = { props: ["items"], template: "<div />" };
-
-const api = { get: vi.fn(), patch: vi.fn() };
-const events = { emit: vi.fn(), off: vi.fn(), on: vi.fn() };
+let get: MockInstance;
 
 const upload = { api: "pages/test/files", template: "image" };
 const state = {
@@ -16,18 +20,7 @@ const state = {
 	upload
 };
 
-function panel(create = true) {
-	return {
-		error: vi.fn(),
-		events: { emit: vi.fn() },
-		notification: { success: vi.fn() },
-		permissions: { files: { create } },
-		upload: { open: vi.fn(), pick: vi.fn(), replace: vi.fn() },
-		urls: { api: "/api" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(FileListField, {
 		props: {
 			endpoints: { field: "pages/test/fields/gallery" },
@@ -36,32 +29,30 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: {
-				$api: api,
-				$dropdown: () => ({}),
-				$events: events,
-				$panel
-			}
+			stubs: { "k-collection": true }
 		}
 	});
 }
 
 describe("k-filelist-field", () => {
 	beforeEach(() => {
-		api.get.mockResolvedValue(state);
+		get = vi.spyOn(window.panel.api, "get").mockResolvedValue(state);
+		window.panel.permissions = { files: { create: true } };
+		window.panel.urls.api = "/api";
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-modellist-field");
+		it.rendersAs(mount, Field, "k-modellist-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "files" });
-			expect(wrapper.attributes("type")).toBe("files");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "files"
+			});
 		});
 	});
 
@@ -85,14 +76,15 @@ describe("k-filelist-field", () => {
 		});
 
 		it("cannot add files without permission", async () => {
-			const wrapper = mount({}, {}, panel(false));
+			window.panel.permissions.files.create = false;
+			const wrapper = mount();
 			await flushPromises();
 			expect(wrapper.vm.canAdd).toBe(false);
 			expect(wrapper.vm.canDrop).toBe(false);
 		});
 
 		it("cannot add files without uploads", async () => {
-			api.get.mockResolvedValue({ ...state, upload: false });
+			get.mockResolvedValue({ ...state, upload: false });
 			const wrapper = mount();
 			await flushPromises();
 			expect(wrapper.vm.canAdd).toBe(false);
@@ -117,7 +109,7 @@ describe("k-filelist-field", () => {
 		});
 
 		it("is null without uploads", async () => {
-			api.get.mockResolvedValue({ ...state, upload: false });
+			get.mockResolvedValue({ ...state, upload: false });
 			const wrapper = mount();
 			await flushPromises();
 			expect(wrapper.vm.uploadOptions).toBe(null);
@@ -127,94 +119,102 @@ describe("k-filelist-field", () => {
 	// methods
 	describe("onAction()", () => {
 		it("replaces a file", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const replace = vi
+				.spyOn(window.panel.upload, "replace")
+				.mockImplementation(() => {});
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAction("replace", { id: "a" });
-			expect($panel.upload.replace).toHaveBeenCalledWith(
+			expect(replace).toHaveBeenCalledWith(
 				{ id: "a" },
 				wrapper.vm.uploadOptions
 			);
 		});
 
 		it("ignores other actions", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const replace = vi.spyOn(window.panel.upload, "replace");
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAction("delete", { id: "a" });
-			expect($panel.upload.replace).not.toHaveBeenCalled();
+			expect(replace).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("onAdd()", () => {
 		it("opens the file picker for uploads", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const pick = vi
+				.spyOn(window.panel.upload, "pick")
+				.mockImplementation(() => {});
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAdd();
-			expect($panel.upload.pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
+			expect(pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
 		});
 
 		it("opens nothing without permission", async () => {
-			const $panel = panel(false);
-			const wrapper = mount({}, {}, $panel);
+			const pick = vi.spyOn(window.panel.upload, "pick");
+			window.panel.permissions.files.create = false;
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAdd();
-			expect($panel.upload.pick).not.toHaveBeenCalled();
+			expect(pick).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("onDrop()", () => {
 		it("uploads the dropped files", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.upload, "open")
+				.mockImplementation(() => {});
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onDrop(["a.jpg"]);
-			expect($panel.upload.open).toHaveBeenCalledWith(
-				["a.jpg"],
-				wrapper.vm.uploadOptions
-			);
+			expect(open).toHaveBeenCalledWith(["a.jpg"], wrapper.vm.uploadOptions);
 		});
 
 		it("ignores dropped files without permission", async () => {
-			const $panel = panel(false);
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.upload, "open");
+			window.panel.permissions.files.create = false;
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onDrop(["a.jpg"]);
-			expect($panel.upload.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("onSort()", () => {
 		it("sorts the files from the offset of the page", async () => {
-			api.get.mockResolvedValue({
+			const patch = vi.spyOn(window.panel.api, "patch").mockResolvedValue({});
+			get.mockResolvedValue({
 				...state,
 				pagination: { ...state.pagination, offset: 20 }
 			});
 			const wrapper = mount();
 			await flushPromises();
 			await wrapper.vm.onSort([{ id: "b" }, { id: "a" }]);
-			expect(api.patch).toHaveBeenCalledWith("pages/test/fields/gallery/sort", {
+			expect(patch).toHaveBeenCalledWith("pages/test/fields/gallery/sort", {
 				files: ["b", "a"],
 				index: 20
 			});
 		});
 
 		it("does not sort an unsortable list", async () => {
-			api.get.mockResolvedValue({ ...state, sortable: false });
+			const patch = vi.spyOn(window.panel.api, "patch");
+			get.mockResolvedValue({ ...state, sortable: false });
 			const wrapper = mount();
 			await flushPromises();
 			expect(await wrapper.vm.onSort([{ id: "a" }])).toBe(false);
-			expect(api.patch).not.toHaveBeenCalled();
+			expect(patch).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("refreshEvents()", () => {
 		it("reloads the files after file changes", async () => {
+			const on = vi.spyOn(window.panel.events, "on");
 			const wrapper = mount();
 			await flushPromises();
 			for (const event of wrapper.vm.refreshEvents()) {
-				expect(events.on).toHaveBeenCalledWith(event, wrapper.vm.onRefresh);
+				expect(on).toHaveBeenCalledWith(event, wrapper.vm.onRefresh);
 			}
 			expect(wrapper.vm.refreshEvents()).toContain("file.delete");
 		});

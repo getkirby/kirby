@@ -1,29 +1,11 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Input from "@/components/Forms/Input.vue";
+import SlugInput from "@/components/Forms/Input/SlugInput.vue";
+import Progress from "@/components/Misc/Progress.vue";
+import Button from "@/components/Navigation/Button.vue";
 import UploadItem from "./UploadItem.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "theme"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Input = {
-	name: "k-input",
-	props: ["after", "allow", "disabled", "required", "type", "value"],
-	emits: ["input"],
-	template: "<input />"
-};
-const Preview = {
-	name: "k-upload-item-preview",
-	props: ["back", "color", "cover", "icon", "type", "url"],
-	template: "<a />"
-};
-const Progress = {
-	name: "k-progress",
-	props: ["label", "value"],
-	template: "<progress />"
-};
+import Preview from "./UploadItemPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UploadItem, {
@@ -36,15 +18,7 @@ function mount(props = {}, attrs = {}) {
 			url: "blob:a",
 			...props
 		},
-		attrs,
-		global: {
-			stubs: {
-				"k-button": Button,
-				"k-input": Input,
-				"k-progress": Progress,
-				"k-upload-item-preview": Preview
-			}
-		}
+		attrs
 	});
 }
 
@@ -82,13 +56,15 @@ describe("k-upload-item", () => {
 		it("lets the name be renamed as slug", () => {
 			const wrapper = mount();
 			expect(input(wrapper).classes()).toContain("k-upload-item-input");
-			expect(input(wrapper).props()).toStrictEqual({
+			expect(input(wrapper).props()).toMatchObject({
 				after: ".jpg",
-				allow: "a-z0-9@._-",
 				disabled: false,
-				required: true,
 				type: "slug",
 				value: "photo"
+			});
+			expect(wrapper.findComponent(SlugInput).props()).toMatchObject({
+				allow: "a-z0-9@._-",
+				required: true
 			});
 		});
 
@@ -103,13 +79,13 @@ describe("k-upload-item", () => {
 		it("marks the upload as completed", () => {
 			const wrapper = mount({ completed: true });
 			expect(wrapper.attributes("data-completed")).toBe("true");
-			expect(input(wrapper).props("disabled")).toBe(true);
+			expect(input(wrapper).props()).toMatchObject({ disabled: true });
 		});
 
 		it("removes a completed upload with the check button", async () => {
 			const wrapper = mount({ completed: true });
-			expect(buttons(wrapper).map((button) => button.props())).toStrictEqual([
-				{ disabled: undefined, icon: "check", theme: "positive" }
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ disabled: false, icon: "check", theme: "positive" }
 			]);
 			await buttons(wrapper)[0].trigger("click");
 			expect(wrapper.emitted("remove")).toHaveLength(1);
@@ -118,7 +94,9 @@ describe("k-upload-item", () => {
 
 	describe("editable prop", () => {
 		it("disables the name", () => {
-			expect(input(mount({ editable: false })).props("disabled")).toBe(true);
+			expect(input(mount({ editable: false })).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -151,7 +129,7 @@ describe("k-upload-item", () => {
 
 		it("shows a loader instead of the remove button", () => {
 			const wrapper = mount({ progress: 40 });
-			expect(buttons(wrapper).map((button) => button.props())).toStrictEqual([
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
 				{ disabled: true, icon: "loader", theme: undefined }
 			]);
 		});
@@ -160,9 +138,9 @@ describe("k-upload-item", () => {
 	describe("removable prop", () => {
 		it("removes the upload with the remove button", async () => {
 			const wrapper = mount();
-			expect(
-				buttons(wrapper).map((button) => button.props("icon"))
-			).toStrictEqual(["remove"]);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ icon: "remove" }
+			]);
 			await buttons(wrapper)[0].trigger("click");
 			expect(wrapper.emitted("remove")).toHaveLength(1);
 		});

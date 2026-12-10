@@ -1,18 +1,11 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { defineComponent } from "vue";
 import Code from "./Code.vue";
+import Highlight from "./Highlight.vue";
 
-// k-highlight renders the slot's single <div>, which becomes the root
-// (as a fragment, VTU's wrapper.element would be its mount container)
+// k-highlight is loaded async; the real one renders right away
 const global = {
-	stubs: {
-		"k-highlight": defineComponent({
-			render() {
-				return this.$slots.default?.()[0];
-			}
-		})
-	}
+	stubs: { "k-highlight": Highlight }
 };
 
 function mount(props = {}, attrs = {}) {
@@ -28,6 +21,8 @@ describe("k-code", () => {
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 
 		it("wraps a pre.k-code", () => {
 			const wrapper = mount();

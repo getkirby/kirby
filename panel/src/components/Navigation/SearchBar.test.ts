@@ -1,32 +1,11 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
+import Collection from "@/components/Collection/Collection.vue";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import SearchInput from "@/components/Forms/Input/SearchInput.vue";
+import Button from "./Button.vue";
 import SearchBar from "./SearchBar.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["dropdown", "icon", "text", "title", "variant"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Collection = {
-	name: "k-collection",
-	props: ["items"],
-	template: `<div><article v-for="item in items" :key="item.id" class="k-item" /></div>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options"],
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div />"
-};
-const SearchInput = {
-	name: "k-search-input",
-	props: ["ariaLabel", "autofocus", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 
 const types = {
 	pages: { icon: "page", id: "pages", label: "Pages" },
@@ -43,14 +22,7 @@ function mount(props = {}, attrs = {}) {
 		// shortest debounce, searches still wait for a timer
 		props: { delay: 0, types, ...props },
 		attrs,
-		global: {
-			stubs: {
-				"k-button": Button,
-				"k-collection": Collection,
-				"k-dropdown": Dropdown,
-				"k-search-input": SearchInput
-			}
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -84,7 +56,7 @@ describe("k-search-bar", () => {
 		it.acceptsStyle(mount);
 
 		it("renders a search input", () => {
-			expect(input(mount()).props()).toStrictEqual({
+			expect(input(mount()).props()).toMatchObject({
 				ariaLabel: "search",
 				autofocus: true,
 				value: ""
@@ -113,30 +85,33 @@ describe("k-search-bar", () => {
 
 		it("starts with the default type", () => {
 			const wrapper = mount({ defaultType: "users" });
-			expect(button(wrapper, "k-search-bar-types").props("text")).toBe("Users");
+			expect(button(wrapper, "k-search-bar-types").props()).toMatchObject({
+				text: "Users"
+			});
 		});
 
 		it("ignores an unknown default type", () => {
 			const wrapper = mount({ defaultType: "files" });
-			expect(button(wrapper, "k-search-bar-types").props("text")).toBe("Pages");
+			expect(button(wrapper, "k-search-bar-types").props()).toMatchObject({
+				text: "Pages"
+			});
 		});
 	});
 
 	describe("isLoading prop", () => {
 		it("shows a loader on the close button", () => {
 			const wrapper = mount({ isLoading: true });
-			expect(button(wrapper, "k-search-bar-close").props("icon")).toBe(
-				"loader"
-			);
+			expect(button(wrapper, "k-search-bar-close").props()).toMatchObject({
+				icon: "loader"
+			});
 		});
 	});
 
 	describe("pagination prop", () => {
 		it("offers all results if there are more", async () => {
 			const wrapper = mount({ pagination: { total: 5 }, results });
-			const more = wrapper
-				.findAllComponents(Button)
-				.find((button) => button.props("icon") === "search")!;
+			const more = wrapper.find(".k-search-bar-footer").findComponent(Button);
+			expect(more.props()).toMatchObject({ icon: "search" });
 			expect(more.text()).toBe("search.all");
 			await more.trigger("click");
 			expect(wrapper.emitted("more")).toStrictEqual([
@@ -147,9 +122,7 @@ describe("k-search-bar", () => {
 		it("doesn't offer more without more results", () => {
 			const wrapper = mount({ pagination: { total: 2 }, results });
 			expect(
-				wrapper
-					.findAllComponents(Button)
-					.some((button) => button.props("icon") === "search")
+				wrapper.find(".k-search-bar-footer").findComponent(Button).exists()
 			).toBe(false);
 		});
 	});
@@ -161,9 +134,9 @@ describe("k-search-bar", () => {
 
 		it("shows the results", () => {
 			const wrapper = mount({ results });
-			expect(wrapper.findComponent(Collection).props("items")).toStrictEqual(
-				results
-			);
+			expect(wrapper.findComponent(Collection).props()).toMatchObject({
+				items: results
+			});
 		});
 
 		it("says when nothing was found", () => {
@@ -178,18 +151,12 @@ describe("k-search-bar", () => {
 	describe("types prop", () => {
 		it("offers the types in a dropdown", () => {
 			const wrapper = mount();
-			expect(
-				wrapper
-					.findComponent(Dropdown)
-					.props("options")
-					.map((option: { current: boolean; id: string }) => [
-						option.id,
-						option.current
-					])
-			).toStrictEqual([
-				["pages", true],
-				["users", false]
-			]);
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
+				options: [
+					{ current: true, id: "pages" },
+					{ current: false, id: "users" }
+				]
+			});
 		});
 
 		it("hides the dropdown for a single type", () => {
@@ -214,9 +181,12 @@ describe("k-search-bar", () => {
 		it("searches again in the new type", async () => {
 			const wrapper = mount();
 			const focus = vi.spyOn(input(wrapper).vm, "focus");
-			wrapper.findComponent(Dropdown).props("options")[1].click();
+			const options = wrapper.findComponent(Dropdown).props("options");
+			(options as { click: () => void }[])[1].click();
 			await debounce();
-			expect(button(wrapper, "k-search-bar-types").props("text")).toBe("Users");
+			expect(button(wrapper, "k-search-bar-types").props()).toMatchObject({
+				text: "Users"
+			});
 			expect(focus).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("search")).toStrictEqual([
 				[{ query: "", type: "users" }]

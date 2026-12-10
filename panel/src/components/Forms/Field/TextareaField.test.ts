@@ -1,41 +1,30 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
+import Input from "../Input.vue";
+import TextareaInput from "../Input/TextareaInput.vue";
 import TextareaField from "./TextareaField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: "<div><slot /></div>"
-};
-const Input = {
-	name: "k-input",
-	props: ["buttons", "id", "maxlength", "type", "uploads", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
-
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input, ...stubs }
-		}
+		attrs
 	});
 }
 
 describe("k-textarea-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-textarea-field");
+		it.rendersAs(mount, Field, "k-textarea-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a textarea k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("textarea");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "textarea"
+			});
 		});
 	});
 
@@ -43,23 +32,21 @@ describe("k-textarea-field", () => {
 	describe("buttons prop", () => {
 		it("passes the buttons to the k-input", () => {
 			const wrapper = mount({ buttons: ["bold"] });
-			expect(wrapper.findComponent(Input).props("buttons")).toStrictEqual([
-				"bold"
-			]);
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				buttons: ["bold"]
+			});
 		});
 	});
 
 	describe("counter prop", () => {
 		it("counts the characters", () => {
-			const wrapper = mount(
-				{ maxlength: 100, value: "Hello" },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 5,
-				max: 100,
-				min: undefined
+			const wrapper = mount({ maxlength: 100, value: "Hello" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 5,
+					max: 100,
+					min: undefined
+				}
 			});
 		});
 	});
@@ -67,22 +54,30 @@ describe("k-textarea-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "text" });
-			expect(wrapper.attributes("input")).toBe("text");
-			expect(wrapper.findComponent(Input).props("id")).toBe("text");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "text"
+			});
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				id: "text"
+			});
 		});
 	});
 
 	describe("uploads prop", () => {
 		it("passes the uploads to the k-input", () => {
 			const wrapper = mount({ uploads: true });
-			expect(wrapper.findComponent(Input).props("uploads")).toBe(true);
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				uploads: true
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "Hello" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("Hello");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "Hello"
+			});
 		});
 	});
 
@@ -90,8 +85,9 @@ describe("k-textarea-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

@@ -1,20 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import PicklistInput from "@/components/Forms/Input/PicklistInput.vue";
+import Dropdown from "./Dropdown.vue";
 import PicklistDropdown from "./PicklistDropdown.vue";
-
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "disabled", "navigate"],
-	emits: ["close"],
-	methods: { close: vi.fn(), open: vi.fn(), toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
-const PicklistInput = {
-	name: "k-picklist-input",
-	props: ["max", "options", "search", "value"],
-	emits: ["create", "escape", "input"],
-	template: "<nav />"
-};
 
 const options = [
 	{ text: "A", value: "a" },
@@ -26,9 +14,7 @@ function mount(props = {}, attrs = {}) {
 		props: { options, ...props },
 		attrs,
 		attachTo: document.body,
-		global: {
-			stubs: { "k-dropdown": Dropdown, "k-picklist-input": PicklistInput }
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -43,12 +29,12 @@ function picklist(wrapper: ReturnType<typeof mount>) {
 describe("k-picklist-dropdown", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-picklist-dropdown");
+		it.rendersAs(mount, Dropdown, "k-picklist-dropdown");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("renders a dropdown without keyboard navigation", () => {
-			expect(dropdown(mount()).props()).toStrictEqual({
+			expect(dropdown(mount()).props()).toMatchObject({
 				alignX: "start",
 				disabled: false,
 				navigate: false

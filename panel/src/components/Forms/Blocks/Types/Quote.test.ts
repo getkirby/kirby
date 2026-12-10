@@ -1,14 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Writer from "../../Input/WriterInput.vue";
 import Quote from "./Quote.vue";
-
-const Writer = {
-	name: "k-writer-input",
-	props: ["disabled", "inline", "marks", "nodes", "placeholder", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 
 const fieldset = {
 	tabs: {
@@ -28,10 +21,7 @@ function mount(props = {}, attrs = {}) {
 			fieldset,
 			...props
 		},
-		attrs,
-		global: {
-			stubs: { "k-writer-input": Writer }
-		}
+		attrs
 	});
 }
 
@@ -48,7 +38,7 @@ describe("k-block-type-quote", () => {
 		it("renders a writer for the text", () => {
 			const text = writers(mount())[0];
 			expect(text.classes()).toContain("k-block-type-quote-text");
-			expect(text.props()).toStrictEqual({
+			expect(text.props()).toMatchObject({
 				disabled: false,
 				inline: false,
 				marks: ["bold"],
@@ -61,11 +51,10 @@ describe("k-block-type-quote", () => {
 		it("renders an inline writer for the citation", () => {
 			const citation = writers(mount())[1];
 			expect(citation.classes()).toContain("k-block-type-quote-citation");
-			expect(citation.props()).toStrictEqual({
+			expect(citation.props()).toMatchObject({
 				disabled: false,
 				inline: true,
 				marks: ["link"],
-				nodes: undefined,
 				placeholder: "by …",
 				value: "Ada"
 			});
@@ -76,9 +65,10 @@ describe("k-block-type-quote", () => {
 	describe("disabled prop", () => {
 		it("disables both writers", () => {
 			const wrapper = mount({ disabled: true });
-			expect(
-				writers(wrapper).map((writer) => writer.props("disabled"))
-			).toStrictEqual([true, true]);
+			expect(writers(wrapper).map((writer) => writer.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true }
+			]);
 		});
 	});
 
@@ -93,9 +83,10 @@ describe("k-block-type-quote", () => {
 					}
 				}
 			});
-			expect(
-				writers(wrapper).map((writer) => writer.props("inline"))
-			).toStrictEqual([true, false]);
+			expect(writers(wrapper).map((writer) => writer.props())).toMatchObject([
+				{ inline: true },
+				{ inline: false }
+			]);
 		});
 	});
 

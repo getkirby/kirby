@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import LineField from "./LineField.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -9,7 +10,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-line-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-line-field");
+		it.rendersAs(mount, Field, "k-line-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -24,14 +25,18 @@ describe("k-line-field", () => {
 	describe("name prop", () => {
 		it("passes the name to the k-field", () => {
 			const wrapper = mount({ name: "divider" });
-			expect(wrapper.attributes("name")).toBe("divider");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				name: "divider"
+			});
 		});
 	});
 
 	describe("type prop", () => {
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "line" });
-			expect(wrapper.attributes("type")).toBe("line");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "line"
+			});
 		});
 	});
 });

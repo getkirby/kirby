@@ -1,26 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Input from "../../Input.vue";
+import SelectInput from "../../Input/SelectInput.vue";
 import type Editor from "../../Writer/Editor";
 import WriterInput from "../../Input/WriterInput.vue";
 import Heading from "./Heading.vue";
 
-const Input = {
-	name: "k-input",
-	props: ["options", "required", "type", "value"],
-	emits: ["input"],
-	template: "<div />"
-};
-const Writer = {
-	name: "k-writer-input",
-	props: ["disabled", "inline", "keys", "marks", "placeholder", "value"],
-	emits: ["input"],
-	data: () => ({ isCursorAtEnd: false, isCursorAtStart: false }),
-	methods: {
-		focus: vi.fn(),
-		getSplitContent: vi.fn(() => ["Hel", "lo"])
-	},
-	template: "<div />"
-};
+type Keys = Record<string, () => void>;
 
 const levels = [
 	{ text: "H1", value: "h1" },
@@ -42,37 +28,16 @@ const fieldset = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Heading, {
 		props: { content: { level: "h2", text: "Hello" }, fieldset, ...props },
-		attrs,
-		global: {
-			stubs: { "k-input": Input, "k-writer-input": Writer }
-		}
-	});
-}
-
-// mounts the heading with the real writer input and editor
-function mountWithEditor(props = {}) {
-	return vueMount(Heading, {
-		props: { content: { level: "h2", text: "Hello" }, fieldset, ...props },
-		attachTo: document.body,
-		global: {
-			directives: { direction: {} },
-			mocks: {
-				$panel: { events: { off: vi.fn(), on: vi.fn() } }
-			},
-			stubs: {
-				"k-input": Input,
-				"k-writer-input": WriterInput,
-				"k-writer-toolbar": {
-					methods: { close: vi.fn() },
-					template: "<nav />"
-				}
-			}
-		}
+		attrs
 	});
 }
 
 function writer(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Writer);
+	return wrapper.findComponent(WriterInput);
+}
+
+function editor(wrapper: ReturnType<typeof mount>) {
+	return writer(wrapper).vm.editor as unknown as Editor;
 }
 
 describe("k-block-type-heading", () => {
@@ -99,13 +64,16 @@ describe("k-block-type-heading", () => {
 		});
 
 		it("renders a select for the level", () => {
-			const select = mount().findComponent(Input);
+			const wrapper = mount();
+			const select = wrapper.findComponent(Input);
 			expect(select.classes()).toContain("k-block-type-heading-level");
-			expect(select.props()).toStrictEqual({
-				options: levels,
-				required: true,
+			expect(select.props()).toMatchObject({
 				type: "select",
 				value: "h2"
+			});
+			expect(wrapper.findComponent(SelectInput).props()).toMatchObject({
+				options: levels,
+				required: true
 			});
 		});
 	});
@@ -114,7 +82,7 @@ describe("k-block-type-heading", () => {
 	describe("disabled prop", () => {
 		it("disables the writer and hides the level", () => {
 			const wrapper = mount({ disabled: true });
-			expect(writer(wrapper).props("disabled")).toBe(true);
+			expect(writer(wrapper).props()).toMatchObject({ disabled: true });
 			expect(wrapper.findComponent(Input).exists()).toBe(false);
 		});
 	});
@@ -123,12 +91,14 @@ describe("k-block-type-heading", () => {
 	describe("isSplitable computed", () => {
 		it("is splitable with the cursor in the middle", () => {
 			const wrapper = mount();
+			editor(wrapper).setSelection(3, 3);
 			expect(wrapper.vm.isSplitable).toBe(true);
 		});
 
 		it("is not splitable with the cursor at the start", async () => {
 			const wrapper = mount();
-			writer(wrapper).vm.isCursorAtStart = true;
+			const start = editor(wrapper).selectionAtStart.head;
+			editor(wrapper).setSelection(start, start);
 			expect(wrapper.vm.isSplitable).toBe(false);
 		});
 	});
@@ -136,21 +106,23 @@ describe("k-block-type-heading", () => {
 	describe("keys computed", () => {
 		it("appends a text block on enter at the end", () => {
 			const wrapper = mount();
-			writer(wrapper).vm.isCursorAtEnd = true;
-			writer(wrapper).props("keys").Enter();
+			const end = editor(wrapper).selectionAtEnd.head;
+			editor(wrapper).setSelection(end, end);
+			(writer(wrapper).props() as { keys: Keys }).keys.Enter();
 			expect(wrapper.emitted("append")).toStrictEqual([["text"]]);
 			expect(wrapper.emitted("split")).toBeUndefined();
 		});
 
 		it("splits the heading on enter in the middle", () => {
 			const wrapper = mount();
-			writer(wrapper).props("keys").Enter();
+			editor(wrapper).setSelection(3, 3);
+			(writer(wrapper).props() as { keys: Keys }).keys.Enter();
 			expect(wrapper.emitted("split")).toHaveLength(1);
 			expect(wrapper.emitted("append")).toBeUndefined();
 		});
 
 		it("follows the cursor of the editor on enter", async () => {
-			const wrapper = mountWithEditor();
+			const wrapper = mount();
 			await wrapper.vm.$nextTick();
 			const input = wrapper.findComponent(WriterInput);
 			const editor = input.vm.editor as unknown as Editor;
@@ -171,7 +143,7 @@ describe("k-block-type-heading", () => {
 
 		it("splits the heading on mod+enter", () => {
 			const wrapper = mount();
-			writer(wrapper).props("keys")["Mod-Enter"]();
+			(writer(wrapper).props() as { keys: Keys }).keys["Mod-Enter"]();
 			expect(wrapper.emitted("split")).toHaveLength(1);
 		});
 	});
@@ -190,7 +162,7 @@ describe("k-block-type-heading", () => {
 	describe("textField computed", () => {
 		it("allows marks without text field", () => {
 			const wrapper = mount({ fieldset: {} });
-			expect(writer(wrapper).props("marks")).toBe(true);
+			expect(writer(wrapper).props()).toMatchObject({ marks: true });
 		});
 	});
 
@@ -220,6 +192,7 @@ describe("k-block-type-heading", () => {
 	describe("split()", () => {
 		it("splits into the same and the next lower level", () => {
 			const wrapper = mount();
+			editor(wrapper).setSelection(3, 3);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[[{ text: "Hel" }, { level: "h3", text: "lo" }]]
@@ -228,6 +201,7 @@ describe("k-block-type-heading", () => {
 
 		it("keeps the lowest level", () => {
 			const wrapper = mount({ content: { level: "h6", text: "Hello" } });
+			editor(wrapper).setSelection(3, 3);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")?.[0][0]).toStrictEqual([
 				{ text: "Hel" },

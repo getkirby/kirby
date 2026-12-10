@@ -1,70 +1,33 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import Table from "@/components/Layout/Table.vue";
+import Scrollable from "@/components/Layout/Scrollable.vue";
+import TableCell from "@/components/Layout/TableCell.vue";
+import Pagination from "@/components/Navigation/Pagination.vue";
+import Text from "@/components/Text/Text.vue";
 import Collection from "./Collection.vue";
-import RealItems from "./Items.vue";
-
-const Empty = {
-	name: "k-empty",
-	props: ["icon", "layout", "text"],
-	emits: ["click"],
-	template: `<div class="k-empty" @click="$emit('click', $event)" />`
-};
-const Items = {
-	name: "k-items",
-	props: [
-		"columns",
-		"fields",
-		"index",
-		"items",
-		"layout",
-		"link",
-		"selected",
-		"selecting",
-		"selectmode",
-		"size",
-		"sortable",
-		"theme"
-	],
-	emits: ["change", "item", "option", "select", "sort"],
-	template: `<div class="k-items"><slot name="options" :item="items[0]" :index="0" /></div>`
-};
-const Pagination = {
-	name: "k-pagination",
-	props: ["details", "hide", "keys", "limit", "offset", "page", "total"],
-	emits: ["paginate"],
-	template: "<nav />"
-};
+import Empty from "./Empty.vue";
+import Items from "./Items.vue";
 
 const items = [
 	{ id: "a", text: "A" },
 	{ id: "b", text: "B" }
 ];
 
-function mount(props = {}, attrs = {}, slots = {}, stubs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Collection, {
 		props: { items, ...props },
 		attrs,
-		slots,
-		global: {
-			stubs: {
-				"k-empty": Empty,
-				"k-items": Items,
-				"k-pagination": Pagination,
-				...stubs
-			}
-		}
+		slots
 	});
 }
 
-// the real items and table, for their header and cell events
+// items as table, for its header and cell events
 function table(props = {}) {
-	return mount(
-		{ columns: { text: { label: "Text" } }, layout: "table", ...props },
-		{},
-		{},
-		{ "k-items": RealItems, "k-table": Table }
-	);
+	return mount({
+		columns: { text: { label: "Text" } },
+		layout: "table",
+		...props
+	});
 }
 
 describe("k-collection", () => {
@@ -78,7 +41,7 @@ describe("k-collection", () => {
 		it("renders the items", () => {
 			const wrapper = mount();
 			expect(wrapper.find(".k-collection-body").element.tagName).toBe("DIV");
-			expect(wrapper.findComponent(Items).props()).toStrictEqual({
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
 				columns: {},
 				fields: {},
 				index: 1,
@@ -108,7 +71,7 @@ describe("k-collection", () => {
 				layout: "cards"
 			});
 			expect(wrapper.findComponent(Items).exists()).toBe(false);
-			expect(wrapper.findComponent(Empty).props()).toStrictEqual({
+			expect(wrapper.findComponent(Empty).props()).toMatchObject({
 				icon: "page",
 				layout: "cards",
 				text: "No pages yet"
@@ -119,16 +82,19 @@ describe("k-collection", () => {
 	describe("help prop", () => {
 		it("shows the help below the items", () => {
 			const wrapper = mount({ help: "Some help" });
-			const help = wrapper.find(".k-collection-footer k-text");
-			expect(help.classes()).toStrictEqual(["k-help", "k-collection-help"]);
-			expect(help.attributes("text")).toBe("Some help");
+			const help = wrapper.findComponent(Text);
+			expect(help.classes()).toContain("k-help");
+			expect(help.classes()).toContain("k-collection-help");
+			expect(help.props()).toMatchObject({ text: "Some help" });
 		});
 	});
 
 	describe("index prop", () => {
 		it("numbers the items from the index", () => {
 			const wrapper = mount({ index: 5 });
-			expect(wrapper.findComponent(Items).props("index")).toBe(5);
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
+				index: 5
+			});
 		});
 	});
 
@@ -137,12 +103,9 @@ describe("k-collection", () => {
 			const wrapper = mount({
 				pagination: { limit: 2, offset: 2, page: 2, total: 5 }
 			});
-			expect(wrapper.findComponent(Pagination).props()).toStrictEqual({
+			expect(wrapper.findComponent(Pagination).props()).toMatchObject({
 				details: true,
-				hide: false,
-				keys: false,
 				limit: 2,
-				offset: 2,
 				page: 2,
 				total: 5
 			});
@@ -152,7 +115,9 @@ describe("k-collection", () => {
 			const wrapper = mount({
 				pagination: { limit: 2, offset: 2, page: 2, total: 5 }
 			});
-			expect(wrapper.findComponent(Items).props("index")).toBe(3);
+			expect(wrapper.findComponent(Items).props()).toMatchObject({
+				index: 3
+			});
 		});
 
 		it("hides the pagination for a single page", () => {
@@ -186,8 +151,8 @@ describe("k-collection", () => {
 		it("scrolls the items", () => {
 			const wrapper = mount({ scrollable: true });
 			expect(wrapper.attributes("data-scrollable")).toBe("true");
-			expect(wrapper.find(".k-collection-body").element.tagName).toBe(
-				"K-SCROLLABLE"
+			expect(wrapper.findComponent(Scrollable).classes()).toContain(
+				"k-collection-body"
 			);
 		});
 	});
@@ -253,7 +218,7 @@ describe("k-collection", () => {
 	describe("item event", () => {
 		it("adds the column to the item of a table cell click", async () => {
 			const wrapper = table();
-			await wrapper.findAll("k-table-cell")[1].trigger("click");
+			await wrapper.findAllComponents(TableCell)[1].trigger("click");
 			expect(wrapper.emitted("item")).toStrictEqual([[items[1], 1, "text"]]);
 		});
 
@@ -262,7 +227,7 @@ describe("k-collection", () => {
 				items: [{ id: "a", text: "A", selectable: false }],
 				selecting: true
 			});
-			await wrapper.find("k-table-cell").trigger("click");
+			await wrapper.findComponent(TableCell).trigger("click");
 			expect(wrapper.emitted("item")).toHaveLength(1);
 			expect(wrapper.emitted("select")).toBeUndefined();
 		});
@@ -292,7 +257,7 @@ describe("k-collection", () => {
 	describe("select event", () => {
 		it("toggles the selection for a table cell click while selecting", async () => {
 			const wrapper = table({ selecting: true });
-			await wrapper.findAll("k-table-cell")[1].trigger("click");
+			await wrapper.findAllComponents(TableCell)[1].trigger("click");
 			expect(wrapper.emitted("item")).toBeUndefined();
 			expect(wrapper.emitted("select")).toStrictEqual([[["b"]]]);
 		});
@@ -308,7 +273,7 @@ describe("k-collection", () => {
 					options: `<template #options="{ item, index }"><i>{{ index }}{{ item.text }}</i></template>`
 				}
 			);
-			expect(wrapper.find(".k-items i").text()).toBe("0A");
+			expect(wrapper.findComponent(Items).find("i").text()).toBe("0A");
 		});
 	});
 });

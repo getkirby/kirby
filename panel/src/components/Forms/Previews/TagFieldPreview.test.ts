@@ -1,21 +1,13 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Tag from "@/components/Navigation/Tag.vue";
 import { HtmlString } from "@/panel/html";
 import TagFieldPreview from "./TagFieldPreview.vue";
-
-const Tag = {
-	name: "k-tag",
-	props: ["text", "theme"],
-	template: "<span />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TagFieldPreview, {
 		props: { value: "Design", ...props },
-		attrs,
-		global: {
-			stubs: { "k-tag": Tag }
-		}
+		attrs
 	});
 }
 
@@ -35,7 +27,7 @@ describe("k-tag-field-preview", () => {
 
 		it("renders the value as a light tag", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tag).props()).toStrictEqual({
+			expect(wrapper.findComponent(Tag).props()).toMatchObject({
 				text: "Design",
 				theme: "light"
 			});
@@ -45,6 +37,7 @@ describe("k-tag-field-preview", () => {
 	// props
 	describe("html prop", () => {
 		it("marks the value as trusted HTML", () => {
+			vi.spyOn(window.panel, "deprecated").mockImplementation(() => {});
 			const wrapper = mount({ html: true, value: "<b>Design</b>" });
 			const text = wrapper.findComponent(Tag).props("text");
 			expect(text).toBeInstanceOf(HtmlString);
@@ -52,15 +45,15 @@ describe("k-tag-field-preview", () => {
 		});
 
 		it("is deprecated", () => {
-			const deprecated = vi.mocked(window.panel.deprecated);
-			deprecated.mockClear();
+			const deprecated = vi
+				.spyOn(window.panel, "deprecated")
+				.mockImplementation(() => {});
 			mount({ html: true });
 			expect(deprecated).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the value as plain text by default", () => {
-			const deprecated = vi.mocked(window.panel.deprecated);
-			deprecated.mockClear();
+			const deprecated = vi.spyOn(window.panel, "deprecated");
 			const wrapper = mount({ value: "<b>Design</b>" });
 			expect(wrapper.findComponent(Tag).props("text")).toBe("<b>Design</b>");
 			expect(deprecated).not.toHaveBeenCalled();

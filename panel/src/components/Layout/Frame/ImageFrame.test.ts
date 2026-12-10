@@ -1,36 +1,26 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import {
 	flushPromises,
 	mount as vueMount,
 	type VueWrapper
 } from "@vue/test-utils";
 import type { ComponentPublicInstance } from "vue";
+import Frame from "./Frame.vue";
 import ImageFrame from "./ImageFrame.vue";
 
 type Props = Record<string, unknown>;
 
-const items = vi.fn();
-
 function mount(props: Props = {}, attrs: Props = {}) {
 	return vueMount(ImageFrame, {
 		props,
-		attrs,
-		global: {
-			mocks: {
-				$helper: { items }
-			}
-		}
+		attrs
 	}) as unknown as VueWrapper<ComponentPublicInstance<Props>>;
 }
 
 describe("k-image-frame", () => {
-	beforeEach(() => {
-		items.mockReset();
-	});
-
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FRAME", "k-image-frame");
+		it.rendersAs(mount, Frame, "k-image-frame");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -38,9 +28,11 @@ describe("k-image-frame", () => {
 		it("passes props to k-frame", () => {
 			const wrapper = mount({ ratio: "16/9", theme: "positive" });
 
-			expect(wrapper.attributes("element")).toBe("figure");
-			expect(wrapper.attributes("ratio")).toBe("16/9");
-			expect(wrapper.attributes("theme")).toBe("positive");
+			expect(wrapper.findComponent(Frame).props()).toMatchObject({
+				element: "figure",
+				ratio: "16/9",
+				theme: "positive"
+			});
 		});
 	});
 
@@ -61,9 +53,10 @@ describe("k-image-frame", () => {
 
 	describe("file prop", () => {
 		it("resolves the image for a file id", async () => {
-			items.mockResolvedValue({
-				alt: "A cat",
-				image: { src: "/cat.jpg", srcset: "/cat.jpg 1x" }
+			vi.spyOn(window.panel, "get").mockResolvedValue({
+				items: [
+					{ alt: "A cat", image: { src: "/cat.jpg", srcset: "/cat.jpg 1x" } }
+				]
 			});
 
 			const wrapper = mount({ file: "file://cat" });
@@ -76,17 +69,21 @@ describe("k-image-frame", () => {
 		});
 
 		it("requests the file with ratio and cover", async () => {
+			const get = vi.spyOn(window.panel, "get").mockResolvedValue({});
 			mount({ file: "file://cat", ratio: "16/9", cover: true });
 			await flushPromises();
 
-			expect(items).toHaveBeenCalledWith("items/files", "file://cat", {
-				layout: "auto",
-				image: JSON.stringify({ ratio: "16/9", cover: true })
+			expect(get).toHaveBeenCalledWith("items/files", {
+				query: {
+					layout: "auto",
+					image: JSON.stringify({ ratio: "16/9", cover: true }),
+					items: "file://cat"
+				}
 			});
 		});
 
 		it("renders no img when the file cannot be resolved", async () => {
-			items.mockResolvedValue(undefined);
+			vi.spyOn(window.panel, "get").mockResolvedValue({ items: [null] });
 
 			const wrapper = mount({ file: "file://cat" });
 			await flushPromises();
@@ -95,9 +92,8 @@ describe("k-image-frame", () => {
 		});
 
 		it("is overridden by explicit src and alt props", async () => {
-			items.mockResolvedValue({
-				alt: "A cat",
-				image: { src: "/cat.jpg" }
+			vi.spyOn(window.panel, "get").mockResolvedValue({
+				items: [{ alt: "A cat", image: { src: "/cat.jpg" } }]
 			});
 
 			const wrapper = mount({
@@ -194,8 +190,9 @@ describe("k-image-frame", () => {
 	// methods
 	describe("fetch()", () => {
 		it("fetches again when the file changes", async () => {
-			items.mockResolvedValueOnce({ image: { src: "/cat.jpg" } });
-			items.mockResolvedValueOnce({ image: { src: "/dog.jpg" } });
+			vi.spyOn(window.panel, "get")
+				.mockResolvedValueOnce({ items: [{ image: { src: "/cat.jpg" } }] })
+				.mockResolvedValueOnce({ items: [{ image: { src: "/dog.jpg" } }] });
 
 			const wrapper = mount({ file: "file://cat" });
 			await wrapper.setProps({ file: "file://dog" });
@@ -206,14 +203,15 @@ describe("k-image-frame", () => {
 
 		it("drops a response that arrives after the file changed", async () => {
 			const cat = Promise.withResolvers();
-			items.mockReturnValueOnce(cat.promise);
-			items.mockResolvedValueOnce({ image: { src: "/dog.jpg" } });
+			vi.spyOn(window.panel, "get")
+				.mockReturnValueOnce(cat.promise as never)
+				.mockResolvedValueOnce({ items: [{ image: { src: "/dog.jpg" } }] });
 
 			const wrapper = mount({ file: "file://cat" });
 			await wrapper.setProps({ file: "file://dog" });
 			await flushPromises();
 
-			cat.resolve({ image: { src: "/cat.jpg" } });
+			cat.resolve({ items: [{ image: { src: "/cat.jpg" } }] });
 			await flushPromises();
 
 			expect(wrapper.find("img").attributes("src")).toBe("/dog.jpg");

@@ -1,54 +1,15 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "@/components/Navigation/Button.vue";
+import FileBrowser from "@/components/Navigation/FileBrowser.vue";
+import PageTree from "@/components/Navigation/PageTree.vue";
+import Field from "../Field.vue";
+import EmailInput from "../Input/EmailInput.vue";
+import TelInput from "../Input/TelInput.vue";
+import UrlInput from "../Input/UrlInput.vue";
+import Preview from "../Previews/LinkFieldPreview.vue";
 import LinkField from "./LinkField.vue";
-
-function input(name: string) {
-	return {
-		name,
-		props: ["disabled", "id", "pattern", "placeholder", "required", "value"],
-		emits: ["input"],
-		methods: { focus: vi.fn() },
-		template: "<input />"
-	};
-}
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "dropdown", "icon"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
-const FileBrowser = {
-	name: "k-file-browser",
-	props: ["opened", "selected"],
-	emits: ["select"],
-	template: "<div />"
-};
-const Input = { name: "k-input", template: "<div><slot /></div>" };
-const PageTree = {
-	name: "k-page-tree",
-	props: ["current", "root", "scrollable"],
-	emits: ["select"],
-	template: "<div />"
-};
-const Preview = {
-	name: "k-link-field-preview",
-	props: ["removable", "type", "value"],
-	emits: ["remove"],
-	template: `<div><slot name="placeholder" /></div>`
-};
-const EmailInput = input("k-email-input");
-const TelInput = input("k-tel-input");
-const TextInput = input("k-text-input");
-const UrlInput = input("k-url-input");
-
-const events = { off: vi.fn(), on: vi.fn() };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(LinkField, {
@@ -56,21 +17,11 @@ function mount(props = {}, attrs = {}) {
 		attrs,
 		attachTo: document.body,
 		global: {
-			mocks: {
-				$events: events,
-				$panel: { view: { props: { uuid: "page://current" } } }
-			},
 			stubs: {
-				"k-button": Button,
-				"k-dropdown": Dropdown,
-				"k-email-input": EmailInput,
-				"k-file-browser": FileBrowser,
-				"k-input": Input,
-				"k-link-field-preview": Preview,
-				"k-page-tree": PageTree,
-				"k-tel-input": TelInput,
-				"k-text-input": TextInput,
-				"k-url-input": UrlInput
+				"k-dropdown": true,
+				"k-file-browser": true,
+				"k-link-field-preview": true,
+				"k-page-tree": true
 			}
 		}
 	});
@@ -81,13 +32,17 @@ function toggle(wrapper: ReturnType<typeof mount>) {
 }
 
 function types(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Dropdown).props("options");
+	return wrapper.findComponent(Dropdown).props("options") as {
+		click: () => void;
+		current: boolean;
+		icon: string;
+	}[];
 }
 
 describe("k-link-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-link-field");
+		it.rendersAs(mount, Field, "k-link-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -101,7 +56,9 @@ describe("k-link-field", () => {
 				disabled: true,
 				dropdown: false
 			});
-			expect(wrapper.findComponent(UrlInput).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				disabled: true
+			});
 		});
 
 		it("keeps a page from being removed", () => {
@@ -113,8 +70,12 @@ describe("k-link-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the input", () => {
 			const wrapper = mount({ id: "link" });
-			expect(wrapper.attributes("input")).toBe("link");
-			expect(wrapper.findComponent(UrlInput).props("id")).toBe("link");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "link"
+			});
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				id: "link"
+			});
 		});
 	});
 
@@ -143,39 +104,42 @@ describe("k-link-field", () => {
 
 		it("offers no dropdown for a single link type", () => {
 			const wrapper = mount({ options: ["url"] });
-			expect(toggle(wrapper).props("dropdown")).toBe(false);
+			expect(toggle(wrapper).props()).toMatchObject({ dropdown: false });
 		});
 	});
 
 	describe("required prop", () => {
 		it("requires the input", () => {
 			const wrapper = mount({ required: true });
-			expect(wrapper.findComponent(UrlInput).props("required")).toBe(true);
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				required: true
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("shows a URL in the URL input", () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
-			expect(toggle(wrapper).props("icon")).toBe("url");
-			expect(wrapper.findComponent(UrlInput).props("value")).toBe(
-				"https://getkirby.com"
-			);
+			expect(toggle(wrapper).props()).toMatchObject({ icon: "url" });
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				value: "https://getkirby.com"
+			});
 		});
 
 		it("shows an email without its prefix", () => {
 			const wrapper = mount({ value: "mailto:mail@getkirby.com" });
-			expect(toggle(wrapper).props("icon")).toBe("email");
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe(
-				"mail@getkirby.com"
-			);
+			expect(toggle(wrapper).props()).toMatchObject({ icon: "email" });
+			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+				value: "mail@getkirby.com"
+			});
 		});
 
 		it("checks a phone number with the pattern of its type", () => {
 			const wrapper = mount({ value: "tel:+4930123" });
-			const tel = wrapper.findComponent(TelInput);
-			expect(tel.props("value")).toBe("+4930123");
-			expect(tel.props("pattern")).toBe("[+]{0,1}[0-9]+");
+			expect(wrapper.findComponent(TelInput).props()).toMatchObject({
+				pattern: "[+]{0,1}[0-9]+",
+				value: "+4930123"
+			});
 		});
 
 		it("shows a page as preview", () => {
@@ -190,7 +154,9 @@ describe("k-link-field", () => {
 
 		it("starts with the first link type without value", () => {
 			const wrapper = mount({ options: ["email", "url"] });
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe("");
+			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+				value: ""
+			});
 		});
 	});
 
@@ -227,9 +193,9 @@ describe("k-link-field", () => {
 		it("shows a new value from outside", async () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			await wrapper.setProps({ value: "mailto:mail@getkirby.com" } as never);
-			expect(wrapper.findComponent(EmailInput).props("value")).toBe(
-				"mail@getkirby.com"
-			);
+			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+				value: "mail@getkirby.com"
+			});
 		});
 
 		it("keeps the link type when its own value comes back", async () => {
@@ -243,18 +209,22 @@ describe("k-link-field", () => {
 		it("resets to the first link type for an empty value", async () => {
 			const wrapper = mount({ value: "mailto:mail@getkirby.com" });
 			await wrapper.setProps({ value: "" } as never);
-			expect(wrapper.findComponent(UrlInput).props("value")).toBe("");
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				value: ""
+			});
 		});
 	});
 
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to clicks until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onOutsideClick;
-			expect(events.on).toHaveBeenCalledWith("click", handler);
+			expect(on).toHaveBeenCalledWith("click", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("click", handler);
+			expect(off).toHaveBeenCalledWith("click", handler);
 		});
 	});
 
@@ -264,7 +234,9 @@ describe("k-link-field", () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			wrapper.vm.clear();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(UrlInput).props("value")).toBe("");
+			expect(wrapper.findComponent(UrlInput).props()).toMatchObject({
+				value: ""
+			});
 			expect(wrapper.emitted("input")).toStrictEqual([[""]]);
 		});
 	});
@@ -272,8 +244,9 @@ describe("k-link-field", () => {
 	describe("focus()", () => {
 		it("focuses the input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(UrlInput).vm, "focus");
 			wrapper.vm.focus();
-			expect(UrlInput.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("does nothing for a page", () => {
@@ -369,7 +342,9 @@ describe("k-link-field", () => {
 		it("focuses the input of another link type", async () => {
 			const wrapper = mount();
 			await wrapper.vm.switchType("email");
-			expect(EmailInput.methods.focus).toHaveBeenCalledOnce();
+			expect(document.activeElement).toBe(
+				wrapper.findComponent(EmailInput).element
+			);
 		});
 
 		it("keeps the value for the current link type", async () => {
@@ -381,6 +356,7 @@ describe("k-link-field", () => {
 
 	describe("toggle()", () => {
 		it("opens and closes the file browser", async () => {
+			window.panel.view.props.uuid = "page://current";
 			const wrapper = mount({ value: "file://a" });
 			wrapper.vm.toggle();
 			await wrapper.vm.$nextTick();
@@ -405,8 +381,9 @@ describe("k-link-field", () => {
 	describe("click event", () => {
 		it("opens the link types with the type toggle", async () => {
 			const wrapper = mount();
+			const open = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await toggle(wrapper).trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the browser for a single link type", async () => {

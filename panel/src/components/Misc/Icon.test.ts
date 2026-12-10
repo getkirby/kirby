@@ -1,29 +1,21 @@
-import { describe, it, expect } from "@test/unit";
+import { beforeEach, describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Icon from "./Icon.vue";
 
 const sprite = "/panel/assets/1234/icons.svg";
 
-/**
- * Custom mount which injects a $panel stub
- */
-function mount(props = {}, attrs = {}, panel: Record<string, unknown> = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Icon, {
 		props,
-		attrs,
-		global: {
-			mocks: {
-				$panel: {
-					plugins: { icons: {} },
-					urls: { icons: sprite },
-					...panel
-				}
-			}
-		}
+		attrs
 	});
 }
 
 describe("k-icon", () => {
+	beforeEach(() => {
+		window.panel.urls.icons = sprite;
+	});
+
 	// $el
 	describe("element", () => {
 		const component = (attrs?: Record<string, unknown>) =>
@@ -83,13 +75,8 @@ describe("k-icon", () => {
 		});
 
 		it("references plugin icons in the document", () => {
-			const wrapper = mount(
-				{ type: "plugin" },
-				{},
-				{
-					plugins: { icons: { plugin: "<path />" } }
-				}
-			);
+			window.panel.plugins.icons = { plugin: "<path />" };
+			const wrapper = mount({ type: "plugin" });
 			expect(wrapper.find("use").attributes("href")).toBe("#icon-plugin");
 		});
 

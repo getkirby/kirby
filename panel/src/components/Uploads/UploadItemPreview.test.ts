@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import IconFrame from "@/components/Layout/Frame/IconFrame.vue";
+import ImageFrame from "@/components/Layout/Frame/ImageFrame.vue";
 import UploadItemPreview from "./UploadItemPreview.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -30,33 +32,43 @@ describe("k-upload-item-preview", () => {
 	describe("back prop", () => {
 		it("sets the back of the image", () => {
 			const wrapper = mount({ back: "white" });
-			expect(wrapper.find("k-image-frame").attributes("back")).toBe("white");
+			expect(wrapper.findComponent(ImageFrame).props()).toMatchObject({
+				back: "white"
+			});
 		});
 
 		it("sets the back of the icon", () => {
 			const wrapper = mount({ back: "white", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("back")).toBe("white");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				back: "white"
+			});
 		});
 	});
 
 	describe("color prop", () => {
 		it("replaces the color of the icon", () => {
 			const wrapper = mount({ color: "blue-500", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("color")).toBe("blue-500");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				color: "blue-500"
+			});
 		});
 	});
 
 	describe("cover prop", () => {
 		it("fits the image", () => {
 			const wrapper = mount({ cover: false });
-			expect(wrapper.find("k-image-frame").attributes("cover")).toBe("false");
+			expect(wrapper.findComponent(ImageFrame).props()).toMatchObject({
+				cover: false
+			});
 		});
 	});
 
 	describe("icon prop", () => {
 		it("replaces the icon", () => {
 			const wrapper = mount({ icon: "document", type: "text/plain" });
-			expect(wrapper.find("k-icon-frame").attributes("icon")).toBe("document");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				icon: "document"
+			});
 		});
 	});
 
@@ -70,10 +82,10 @@ describe("k-upload-item-preview", () => {
 			"image/avif",
 			"image/svg+xml"
 		])("previews a %s image", (type) => {
-			const image = mount({ type }).find("k-image-frame");
-			expect(image.attributes()).toMatchObject({
+			const image = mount({ type }).findComponent(ImageFrame);
+			expect(image.props()).toMatchObject({
 				back: "pattern",
-				cover: "true",
+				cover: true,
 				src: "blob:a"
 			});
 		});
@@ -84,9 +96,9 @@ describe("k-upload-item-preview", () => {
 			["video/mp4", "video", "yellow-500"],
 			["application/pdf", "file", "white"]
 		])("shows an icon for %s", (type, icon, color) => {
-			const frame = mount({ type }).find("k-icon-frame");
-			expect(mount({ type }).find("k-image-frame").exists()).toBe(false);
-			expect(frame.attributes()).toMatchObject({
+			const frame = mount({ type }).findComponent(IconFrame);
+			expect(mount({ type }).findComponent(ImageFrame).exists()).toBe(false);
+			expect(frame.props()).toMatchObject({
 				back: "black",
 				color,
 				icon,
@@ -95,8 +107,8 @@ describe("k-upload-item-preview", () => {
 		});
 
 		it("shows a file icon without type", () => {
-			const frame = mount({ type: undefined }).find("k-icon-frame");
-			expect(frame.attributes("icon")).toBe("file");
+			const frame = mount({ type: undefined }).findComponent(IconFrame);
+			expect(frame.props()).toMatchObject({ icon: "file" });
 		});
 	});
 });

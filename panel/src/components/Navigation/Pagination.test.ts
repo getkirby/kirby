@@ -1,43 +1,22 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "./Button.vue";
+import ButtonGroup from "./ButtonGroup.vue";
 import Pagination from "./Pagination.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "size", "text", "title", "type", "variant"],
-	emits: ["click"],
-	template: `<button :type="type" @click="$emit('click', $event)" />`
-};
-const ButtonGroup = {
-	name: "k-button-group",
-	props: ["layout"],
-	template: "<div><slot /></div>"
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX"],
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(Pagination, {
 		props: { limit: 10, page: 2, total: 25, ...props },
 		attrs,
-		global: {
-			stubs: {
-				"k-button": Button,
-				"k-button-group": ButtonGroup,
-				"k-dropdown": Dropdown
-			}
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
 function button(wrapper: ReturnType<typeof mount>, icon: string) {
 	return wrapper
 		.findAllComponents(Button)
-		.find((button) => button.props("icon") === icon)!;
+		.find((button) => (button.props() as { icon?: string }).icon === icon)!;
 }
 
 function details(wrapper: ReturnType<typeof mount>) {
@@ -69,7 +48,9 @@ describe("k-pagination", () => {
 				title: "prev",
 				variant: "filled"
 			});
-			expect(button(wrapper, "angle-right").props("title")).toBe("next");
+			expect(button(wrapper, "angle-right").props()).toMatchObject({
+				title: "next"
+			});
 		});
 
 		it("toggles the page selector", async () => {
@@ -85,12 +66,12 @@ describe("k-pagination", () => {
 		it("shows the range and total", () => {
 			const wrapper = mount({ details: true });
 			expect(wrapper.find(".k-pagination-details").exists()).toBe(true);
-			expect(details(wrapper).props("text")).toBe("11-20 / 25");
+			expect(details(wrapper).props()).toMatchObject({ text: "11-20 / 25" });
 		});
 
 		it("shows a single item per page", () => {
 			const wrapper = mount({ details: true, limit: 1, page: 3, total: 5 });
-			expect(details(wrapper).props("text")).toBe("3 / 5");
+			expect(details(wrapper).props()).toMatchObject({ text: "3 / 5" });
 		});
 
 		it("offers a page selector", () => {
@@ -119,14 +100,22 @@ describe("k-pagination", () => {
 	describe("page prop", () => {
 		it("disables prev on the first page", () => {
 			const wrapper = mount({ page: 1 });
-			expect(button(wrapper, "angle-left").props("disabled")).toBe(true);
-			expect(button(wrapper, "angle-right").props("disabled")).toBe(false);
+			expect(button(wrapper, "angle-left").props()).toMatchObject({
+				disabled: true
+			});
+			expect(button(wrapper, "angle-right").props()).toMatchObject({
+				disabled: false
+			});
 		});
 
 		it("disables next on the last page", () => {
 			const wrapper = mount({ page: 3 });
-			expect(button(wrapper, "angle-left").props("disabled")).toBe(false);
-			expect(button(wrapper, "angle-right").props("disabled")).toBe(true);
+			expect(button(wrapper, "angle-left").props()).toMatchObject({
+				disabled: false
+			});
+			expect(button(wrapper, "angle-right").props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 

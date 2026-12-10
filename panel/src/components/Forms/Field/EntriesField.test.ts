@@ -1,67 +1,24 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
+import Button from "@/components/Navigation/Button.vue";
+import type { DialogState } from "@/panel/dialog";
+import Field from "../Field.vue";
 import EntriesField from "./EntriesField.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "text", "title"],
-	emits: ["click"],
-	methods: { focus: vi.fn() },
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Draggable = {
-	name: "k-draggable",
-	props: ["disabled", "handle", "list"],
-	emits: ["sort"],
-	template: "<div><slot /></div>"
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
-const Field = {
-	name: "k-field",
-	template: `<div><div class="options"><slot name="options" /></div><slot /></div>`
-};
-const TextField = {
-	name: "k-text-field",
-	props: ["counter", "disabled", "label", "placeholder", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
+import TextField from "./TextField.vue";
 
 const field = { placeholder: "Entry …", type: "text" };
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		notification: { success: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel(), stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(EntriesField, {
 		props: { field, value: ["a", "b"], ...props },
 		attrs,
 		global: {
-			components: { "k-text-field": TextField },
-			mocks: { $panel },
-			stubs: {
-				"k-button": Button,
-				"k-draggable": Draggable,
-				"k-dropdown": Dropdown,
-				...stubs
-			}
+			stubs: { "k-dropdown": true }
 		}
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field_(props = {}) {
-	return mount(props, {}, panel(), { "k-field": Field });
 }
 
 function inputs(wrapper: ReturnType<typeof mount>) {
@@ -69,14 +26,16 @@ function inputs(wrapper: ReturnType<typeof mount>) {
 }
 
 function values(wrapper: ReturnType<typeof mount>) {
-	return inputs(wrapper).map((input) => input.props("value"));
+	return inputs(wrapper).map(
+		(input) => (input.props() as { value?: unknown }).value
+	);
 }
 
 function lastInput(wrapper: ReturnType<typeof mount>) {
 	return wrapper.emitted("input")?.at(-1)?.[0];
 }
 
-// the k-button stub takes the icon as prop, not as attribute
+// k-button takes the icon as prop, not as attribute
 function buttons(
 	wrapper: ReturnType<typeof mount>,
 	icon: string,
@@ -86,7 +45,7 @@ function buttons(
 		.findAllComponents(Button)
 		.filter(
 			(button) =>
-				button.props("icon") === icon &&
+				(button.props() as { icon?: string }).icon === icon &&
 				(within === undefined || button.element.closest(within) !== null)
 		);
 }
@@ -94,7 +53,7 @@ function buttons(
 describe("k-entries-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-entries-field");
+		it.rendersAs(mount, Field, "k-entries-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -113,10 +72,11 @@ describe("k-entries-field", () => {
 	// props
 	describe("disabled prop", () => {
 		it("disables the entries and hides all actions", () => {
-			const wrapper = field_({ disabled: true });
-			expect(inputs(wrapper).every((input) => input.props("disabled"))).toBe(
-				true
-			);
+			const wrapper = mount({ disabled: true });
+			expect(inputs(wrapper).map((input) => input.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true }
+			]);
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 			expect(wrapper.find(".k-entries-field-footer").exists()).toBe(false);
 		});
@@ -125,12 +85,12 @@ describe("k-entries-field", () => {
 	describe("empty prop", () => {
 		it("shows the default empty text", () => {
 			const wrapper = mount({ value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("field.entries.empty");
+			expect(wrapper.findComponent(Empty).text()).toBe("field.entries.empty");
 		});
 
 		it("shows the empty text", () => {
 			const wrapper = mount({ empty: "No links yet", value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("No links yet");
+			expect(wrapper.findComponent(Empty).text()).toBe("No links yet");
 		});
 	});
 
@@ -148,14 +108,14 @@ describe("k-entries-field", () => {
 
 	describe("max prop", () => {
 		it("offers add buttons below the maximum", () => {
-			const wrapper = field_({ max: 3 });
+			const wrapper = mount({ max: 3 });
 			// one in the options, one per entry and one in the footer
 			expect(buttons(wrapper, "add")).toHaveLength(4);
 			expect(buttons(wrapper, "copy")).toHaveLength(2);
 		});
 
 		it("offers no add buttons at the maximum", () => {
-			const wrapper = field_({ max: 2 });
+			const wrapper = mount({ max: 2 });
 			expect(buttons(wrapper, "add")).toHaveLength(0);
 			expect(buttons(wrapper, "copy")).toHaveLength(0);
 			expect(wrapper.find(".k-entries-field-footer").exists()).toBe(false);
@@ -188,7 +148,7 @@ describe("k-entries-field", () => {
 	describe("value prop", () => {
 		it("renders the empty state without entries", () => {
 			const wrapper = mount({ value: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
 		});
 	});
@@ -236,12 +196,10 @@ describe("k-entries-field", () => {
 
 	describe("options computed", () => {
 		it("offers to copy and delete all entries", () => {
-			const wrapper = field_();
-			const options = wrapper.findComponent(Dropdown).props("options");
-			expect(
-				options.map((option: { icon?: string }) => option.icon ?? option)
-			).toStrictEqual(["template", "-", "trash"]);
-			expect(options[0].disabled).toBe(false);
+			const wrapper = mount();
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
+				options: [{ disabled: false, icon: "template" }, "-", { icon: "trash" }]
+			});
 		});
 
 		it("disables the options without entries", () => {
@@ -286,8 +244,9 @@ describe("k-entries-field", () => {
 
 		it("focuses the new entry", async () => {
 			const wrapper = mount({ field: { ...field, default: "" } });
+			const focus = vi.spyOn(wrapper.vm, "focus");
 			await wrapper.vm.add();
-			expect(TextField.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledExactlyOnceWith(2);
 		});
 
 		it("adds nothing at the maximum", async () => {
@@ -299,22 +258,23 @@ describe("k-entries-field", () => {
 
 	describe("copyAll()", () => {
 		it("copies the entries as list", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
 			wrapper.vm.copyAll();
 			expect(write).toHaveBeenCalledWith("- a\n- b");
-			expect($panel.notification.success).toHaveBeenCalledWith("copy.success");
+			expect(success).toHaveBeenCalledWith("copy.success");
 		});
 	});
 
 	describe("duplicate()", () => {
 		it("inserts a copy after the entry", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.vm, "focus");
 			await wrapper.vm.duplicate(0);
 			expect(lastInput(wrapper)).toStrictEqual(["a", "a", "b"]);
-			expect(TextField.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledExactlyOnceWith(1);
 		});
 
 		it("duplicates nothing at the maximum", async () => {
@@ -333,14 +293,16 @@ describe("k-entries-field", () => {
 	describe("focus()", () => {
 		it("focuses the input of the entry", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(inputs(wrapper)[1].vm, "focus");
 			wrapper.vm.focus(1);
-			expect(TextField.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("focuses the sort handle of the entry", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(buttons(wrapper, "sort")[1].vm, "focus");
 			wrapper.vm.focus(1, "sort-handle");
-			expect(Button.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("ignores an unknown entry", () => {
@@ -360,9 +322,10 @@ describe("k-entries-field", () => {
 	describe("remove()", () => {
 		it("removes the entry and focuses the previous one", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(inputs(wrapper)[0].vm, "focus");
 			wrapper.vm.remove(1);
 			expect(lastInput(wrapper)).toStrictEqual(["a"]);
-			expect(TextField.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("removes nothing when disabled", () => {
@@ -374,25 +337,27 @@ describe("k-entries-field", () => {
 
 	describe("removeAll()", () => {
 		it("removes all entries once confirmed", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.removeAll();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(dialog.props.text).toBe("field.entries.delete.confirm.all");
 			dialog.on.submit();
 			expect(lastInput(wrapper)).toStrictEqual([]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("sortDown()", () => {
 		it("moves the entry down and focuses its handle", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(buttons(wrapper, "sort")[0].vm, "focus");
 			await wrapper.vm.sortDown(0);
 			await wrapper.vm.$nextTick();
 			expect(lastInput(wrapper)).toStrictEqual(["b", "a"]);
-			expect(Button.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the last entry in place", () => {
@@ -447,14 +412,15 @@ describe("k-entries-field", () => {
 
 		it("adds an entry with a click on the empty state", async () => {
 			const wrapper = mount({ field: { ...field, default: "" }, value: [] });
-			await wrapper.find("k-empty").trigger("click");
+			await wrapper.findComponent(Empty).trigger("click");
 			expect(lastInput(wrapper)).toStrictEqual([""]);
 		});
 
 		it("toggles the options dropdown", async () => {
-			const wrapper = field_();
-			await buttons(wrapper, "dots", ".options")[0].trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await buttons(wrapper, "dots")[0].trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -469,7 +435,9 @@ describe("k-entries-field", () => {
 	describe("sort event", () => {
 		it("emits the values after dragging", () => {
 			const wrapper = mount();
-			const list = wrapper.findComponent(Draggable).props("list");
+			const list = (
+				wrapper.findComponent(Draggable).props() as { list: unknown[] }
+			).list;
 			list.reverse();
 			wrapper.findComponent(Draggable).vm.$emit("sort");
 			expect(lastInput(wrapper)).toStrictEqual(["b", "a"]);

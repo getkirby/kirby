@@ -1,13 +1,8 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ItemImage from "@/components/Collection/ItemImage.vue";
 import Scrollable from "@/components/Layout/Scrollable.vue";
 import Browser from "./Browser.vue";
-
-const ItemImage = {
-	name: "k-item-image",
-	props: ["image"],
-	template: "<span />"
-};
 
 const items = [
 	{ image: { src: "a.jpg" }, label: "a.jpg", value: "file://a" },
@@ -17,11 +12,7 @@ const items = [
 function mount(props = {}, attrs = {}) {
 	return vueMount(Browser, {
 		props: { items, ...props },
-		attrs,
-		global: {
-			components: { "k-scrollable": Scrollable },
-			stubs: { "k-item-image": ItemImage }
-		}
+		attrs
 	});
 }
 
@@ -32,12 +23,14 @@ function inputs(wrapper: ReturnType<typeof mount>) {
 describe("k-browser", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-browser");
+		it.rendersAs(mount, Scrollable, "k-browser");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
 		it("is scrollable", () => {
-			expect(mount().classes()).toContain("k-scrollable");
+			expect(mount().findComponent(Scrollable).props()).toMatchObject({
+				element: "nav"
+			});
 		});
 	});
 
@@ -55,10 +48,8 @@ describe("k-browser", () => {
 			const images = wrapper.findAllComponents(ItemImage);
 			expect(images).toHaveLength(1);
 			expect(images[0].classes()).toContain("k-browser-item-image");
-			expect(images[0].props("image")).toStrictEqual({
-				back: "black",
-				cover: true,
-				src: "a.jpg"
+			expect(images[0].props()).toMatchObject({
+				image: { back: "black", cover: true, src: "a.jpg" }
 			});
 		});
 	});

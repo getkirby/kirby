@@ -1,39 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { clone } from "@/helpers/object";
 import ModelsFieldPreview from "./ModelsFieldPreview.vue";
-
-const Tags = {
-	name: "k-tags-field-preview",
-	props: ["removable", "value"],
-	emits: ["remove"],
-	template: "<ul />"
-};
-
-const helper = {
-	clone,
-	items: vi.fn()
-};
+import Tags from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ModelsFieldPreview, {
 		props,
-		attrs,
-		global: {
-			mocks: {
-				$helper: helper,
-				$panel: { language: { code: "en" }, urls: { api: "/api" } }
-			},
-			stubs: { "k-tags-field-preview": Tags }
-		}
+		attrs
 	});
 }
 
 describe("k-models-field-preview", () => {
-	beforeEach(() => {
-		helper.items.mockReset();
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "UL", "k-models-field-preview");
@@ -43,7 +20,7 @@ describe("k-models-field-preview", () => {
 
 		it("renders the tags preview", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Tags).props()).toStrictEqual({
+			expect(wrapper.findComponent(Tags).props()).toMatchObject({
 				removable: false,
 				value: []
 			});
@@ -53,8 +30,9 @@ describe("k-models-field-preview", () => {
 	// props
 	describe("html prop", () => {
 		it("is deprecated", () => {
-			const deprecated = vi.mocked(window.panel.deprecated);
-			deprecated.mockClear();
+			const deprecated = vi
+				.spyOn(window.panel, "deprecated")
+				.mockImplementation(() => {});
 			mount({ html: true });
 			expect(deprecated).toHaveBeenCalledOnce();
 		});
@@ -68,15 +46,18 @@ describe("k-models-field-preview", () => {
 	});
 
 	describe("value prop", () => {
-		it("shows item objects without loading them", () => {
+		it("shows item objects without loading them", async () => {
+			const get = vi.spyOn(window.panel, "get");
 			const items = [{ id: "a", text: "A" }];
 			const wrapper = mount({ value: items });
 			expect(wrapper.findComponent(Tags).props("value")).toStrictEqual(items);
-			expect(helper.items).not.toHaveBeenCalled();
+			// the items helper requests a tick later
+			await flushPromises();
+			expect(get).not.toHaveBeenCalled();
 		});
 
 		it("shows a loading tag until an ID is loaded", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "A" }]);
+			vi.spyOn(window.panel, "get").mockResolvedValueOnce([{ text: "A" }]);
 			const wrapper = mount({
 				field: { endpoints: { field: "pages/x/fields/related" } },
 				value: ["page://a"]

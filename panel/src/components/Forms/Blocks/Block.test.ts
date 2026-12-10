@@ -1,59 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, type MockInstance, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import type { App } from "vue";
+import WriterInput from "@/components/Forms/Input/WriterInput.vue";
+import type Editor from "@/components/Forms/Writer/Editor";
+import Button from "@/components/Navigation/Button.vue";
+import type { DialogState } from "@/panel/dialog";
+import type { DrawerOptions } from "@/panel/drawer";
 import Block from "./Block.vue";
-
-const events = [
-	"append",
-	"chooseToAppend",
-	"chooseToConvert",
-	"chooseToPrepend",
-	"close",
-	"copy",
-	"duplicate",
-	"focus",
-	"hide",
-	"merge",
-	"open",
-	"paste",
-	"prepend",
-	"remove",
-	"removeSelected",
-	"show",
-	"sortDown",
-	"sortUp",
-	"split",
-	"update"
-];
-
-const TextType = {
-	name: "k-block-type-text",
-	props: ["content", "fieldset", "id", "tabs"],
-	emits: events,
-	methods: { focus: vi.fn(), split: vi.fn() },
-	template: `<div class="text-type"><input /></div>`
-};
-const DefaultType = {
-	name: "k-block-type-default",
-	props: ["content", "fieldset", "id", "tabs"],
-	emits: events,
-	data: () => ({ collapsed: true }),
-	methods: { collapse: vi.fn(), expand: vi.fn() },
-	template: `<div class="default-type" />`
-};
-const Options = {
-	name: "k-block-options",
-	props: [
-		"isBatched",
-		"isEditable",
-		"isFull",
-		"isHidden",
-		"isMergable",
-		"isSplitable"
-	],
-	emits: events,
-	template: `<nav><button /></nav>`
-};
+import Options from "./BlockOptions.vue";
+import DefaultType from "./Types/Default.vue";
+import FieldsType from "./Types/Fields.vue";
+import TextType from "./Types/Text.vue";
 
 const fieldset = {
 	icon: "text",
@@ -62,14 +18,7 @@ const fieldset = {
 	type: "text"
 };
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		drawer: { close: vi.fn(), open: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Block, {
 		props: {
 			content: { text: "Hello" },
@@ -80,34 +29,15 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 			...props
 		},
 		attrs,
-		attachTo: document.body,
-		global: {
-			components: {
-				"k-block-type-default": DefaultType,
-				"k-block-type-text": TextType
-			},
-			mocks: { $panel },
-			stubs: { "k-block-options": Options }
-		}
+		attachTo: document.body
 	});
 }
 
-function drawer($panel: ReturnType<typeof panel>) {
-	return $panel.drawer.open.mock.calls.at(-1)?.[0];
+function drawer(open: MockInstance) {
+	return open.mock.calls.at(-1)?.[0] as DrawerOptions;
 }
 
 describe("k-block", () => {
-	// lets $helper.isComponent() know about the block types
-	beforeEach(() => {
-		const components = {
-			"k-block-type-default": DefaultType,
-			"k-block-type-gallery": {},
-			"k-block-type-text": TextType
-		};
-		const app = { _context: { components } } as unknown as App;
-		vi.stubGlobal("panel", { ...window.panel, app });
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-block-container");
@@ -142,8 +72,8 @@ describe("k-block", () => {
 	describe("fieldset prop", () => {
 		it("previews the block with its type", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(TextType).props("content")).toStrictEqual({
-				text: "Hello"
+			expect(wrapper.findComponent(TextType).props()).toMatchObject({
+				content: { text: "Hello" }
 			});
 			expect(wrapper.find(".k-block").classes()).toStrictEqual([
 				"k-block-type-text",
@@ -169,11 +99,11 @@ describe("k-block", () => {
 
 		it("previews an unknown type with the default", () => {
 			const wrapper = mount({
-				fieldset: { ...fieldset, type: "video" },
-				type: "video"
+				fieldset: { ...fieldset, type: "unknown" },
+				type: "unknown"
 			});
 			expect(wrapper.findComponent(DefaultType).exists()).toBe(true);
-			expect(wrapper.classes()).not.toContain("k-block-container-type-video");
+			expect(wrapper.classes()).not.toContain("k-block-container-type-unknown");
 		});
 
 		it("marks a block for translation", () => {
@@ -186,6 +116,9 @@ describe("k-block", () => {
 		// the options ask the preview, which only exists after the first render
 		it("shows the options of the block once selected", async () => {
 			const wrapper = mount({ isMergable: true });
+			const editor = wrapper.findComponent(WriterInput).vm
+				.editor as unknown as Editor;
+			editor.setSelection(3, 3);
 			await wrapper.setProps({ isLastSelected: true } as never);
 			expect(wrapper.findComponent(Options).props()).toMatchObject({
 				isEditable: true,
@@ -247,15 +180,16 @@ describe("k-block", () => {
 	describe("listenersForOptions computed", () => {
 		it("splits the preview", () => {
 			const wrapper = mount({ isLastSelected: true });
+			const split = vi.spyOn(wrapper.findComponent(TextType).vm, "split");
 			wrapper.findComponent(Options).vm.$emit("split");
-			expect(TextType.methods.split).toHaveBeenCalledOnce();
+			expect(split).toHaveBeenCalledOnce();
 		});
 
 		it("opens the drawer", () => {
-			const $panel = panel();
-			const wrapper = mount({ isLastSelected: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ isLastSelected: true });
 			wrapper.findComponent(Options).vm.$emit("open");
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -272,51 +206,57 @@ describe("k-block", () => {
 	// methods
 	describe("backspace()", () => {
 		it("removes the block", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			const event = new KeyboardEvent("keydown", { cancelable: true });
 			Object.defineProperty(event, "target", { value: wrapper.element });
 			wrapper.vm.backspace(event);
 			expect(event.defaultPrevented).toBe(true);
-			expect($panel.dialog.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the block while typing", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			const event = new KeyboardEvent("keydown");
 			Object.defineProperty(event, "target", {
-				value: wrapper.find("input").element
+				value: wrapper.find("[contenteditable]").element
 			});
 			expect(wrapper.vm.backspace(event)).toBe(false);
-			expect($panel.dialog.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("close()", () => {
 		it("closes the drawer of the block", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const close = vi.spyOn(window.panel.drawer, "close");
+			const wrapper = mount();
 			wrapper.vm.close();
-			expect($panel.drawer.close).toHaveBeenCalledWith("a");
+			expect(close).toHaveBeenCalledWith("a");
 		});
 	});
 
 	describe("collapse()", () => {
 		it("collapses and expands the preview", () => {
-			const wrapper = mount({ fieldset: { ...fieldset, preview: false } });
+			const wrapper = mount({ fieldset: { ...fieldset, preview: "fields" } });
+			const preview = wrapper.findComponent(FieldsType).vm;
+			const collapse = vi
+				.spyOn(preview, "collapse")
+				.mockImplementation(() => {});
+			const expand = vi.spyOn(preview, "expand").mockImplementation(() => {});
 			wrapper.vm.collapse();
 			wrapper.vm.expand();
-			expect(DefaultType.methods.collapse).toHaveBeenCalledOnce();
-			expect(DefaultType.methods.expand).toHaveBeenCalledOnce();
+			expect(collapse).toHaveBeenCalledOnce();
+			expect(expand).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("focus()", () => {
 		it("focuses the preview", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(TextType).vm, "focus");
 			wrapper.vm.focus();
-			expect(TextType.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("focuses the block without focusable preview", () => {
@@ -338,22 +278,26 @@ describe("k-block", () => {
 	});
 
 	describe("isCollapsible()", () => {
-		it("asks the preview", () => {
+		it("asks the preview", async () => {
 			const text = mount();
 			expect(text.vm.isCollapsible()).toBe(false);
 			expect(text.vm.isExpandable()).toBe(false);
 			expect(text.vm.isCollapsed()).toBe(false);
 
-			const fallback = mount({ fieldset: { ...fieldset, preview: false } });
-			expect(fallback.vm.isCollapsible()).toBe(true);
-			expect(fallback.vm.isExpandable()).toBe(true);
-			expect(fallback.vm.isCollapsed()).toBe(true);
+			const fields = mount({ fieldset: { ...fieldset, preview: "fields" } });
+			await fields.findComponent(FieldsType).setData({ collapsed: true });
+			expect(fields.vm.isCollapsible()).toBe(true);
+			expect(fields.vm.isExpandable()).toBe(true);
+			expect(fields.vm.isCollapsed()).toBe(true);
 		});
 	});
 
 	describe("isSplitable()", () => {
 		it("splits a preview that can split", () => {
 			const wrapper = mount();
+			const editor = wrapper.findComponent(WriterInput).vm
+				.editor as unknown as Editor;
+			editor.setSelection(3, 3);
 			expect(wrapper.vm.isSplitable()).toBe(true);
 		});
 
@@ -371,28 +315,32 @@ describe("k-block", () => {
 	describe("onClose()", () => {
 		it("emits close and focuses the block", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(TextType).vm, "focus");
 			wrapper.vm.onClose();
 			expect(wrapper.emitted("close")).toHaveLength(1);
-			expect(TextType.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("onFocusIn()", () => {
 		it("emits focus for the block", async () => {
 			const wrapper = mount();
-			await wrapper.find("input").trigger("focusin");
+			await wrapper.findComponent(TextType).trigger("focusin");
 			expect(wrapper.emitted("focus")).toHaveLength(1);
 		});
 
 		it("keeps the focus of the options", async () => {
 			const wrapper = mount({ isLastSelected: true });
-			await wrapper.find("nav button").trigger("focusin");
+			await wrapper
+				.findComponent(Options)
+				.findComponent(Button)
+				.trigger("focusin");
 			expect(wrapper.emitted("focus")).toBeUndefined();
 		});
 
 		it("emits no focus when disabled", async () => {
 			const wrapper = mount({ disabled: true });
-			await wrapper.find("input").trigger("focusin");
+			await wrapper.findComponent(TextType).trigger("focusin");
 			expect(wrapper.emitted("focus")).toBeUndefined();
 		});
 	});
@@ -407,14 +355,10 @@ describe("k-block", () => {
 
 	describe("open()", () => {
 		it("opens the drawer of the block", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ isHidden: true, next: {}, prev: undefined },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ isHidden: true, next: {}, prev: undefined });
 			wrapper.vm.open("content");
-			expect(drawer($panel)).toMatchObject({
+			expect(drawer(open)).toMatchObject({
 				component: "k-block-drawer",
 				id: "a",
 				props: {
@@ -432,10 +376,10 @@ describe("k-block", () => {
 		});
 
 		it("passes the drawer input on as update", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount();
 			wrapper.vm.open();
-			drawer($panel).on.input({ text: "Hi" });
+			drawer(open).on.input({ text: "Hi" });
 			expect(wrapper.emitted("update")).toStrictEqual([[{ text: "Hi" }]]);
 		});
 
@@ -444,47 +388,48 @@ describe("k-block", () => {
 			["batched", { isBatched: true }],
 			["disabled", { disabled: true }]
 		])("opens nothing for a block that is %s", (_, props) => {
-			const $panel = panel();
-			const wrapper = mount(props, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount(props);
 			wrapper.vm.open();
-			expect($panel.drawer.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("opens the drawer for the open event of the preview", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount();
 			wrapper.findComponent(TextType).vm.$emit("open", "settings");
-			expect(drawer($panel).tab).toBe("settings");
+			expect(drawer(open).tab).toBe("settings");
 		});
 	});
 
 	describe("remove()", () => {
 		it("removes the block once confirmed", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.drawer, "close");
+			const wrapper = mount();
 			wrapper.vm.remove();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.props.text).toBe("field.blocks.delete.confirm");
 			dialog.on.submit();
-			expect($panel.drawer.close).toHaveBeenCalledWith("a");
+			expect(close).toHaveBeenCalledWith("a");
 			expect(wrapper.emitted("remove")).toStrictEqual([["a"]]);
 		});
 
 		it("removes all selected blocks when batched", () => {
-			const $panel = panel();
-			const wrapper = mount({ isBatched: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ isBatched: true });
 			wrapper.vm.remove();
-			expect($panel.dialog.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 			expect(wrapper.emitted("removeSelected")).toHaveLength(1);
 		});
 	});
 
 	describe("submit()", () => {
 		it("closes the drawer and emits submit", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const close = vi.spyOn(window.panel.drawer, "close");
+			const wrapper = mount();
 			wrapper.vm.submit();
-			expect($panel.drawer.close).toHaveBeenCalledWith("a");
+			expect(close).toHaveBeenCalledWith("a");
 			expect(wrapper.emitted("submit")).toHaveLength(1);
 		});
 	});

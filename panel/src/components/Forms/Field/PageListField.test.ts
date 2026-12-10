@@ -1,15 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Field from "../Field.vue";
 import PageListField from "./PageListField.vue";
 
-// registered globally in the Panel
-const Collection = { props: ["items"], template: "<div />" };
-
-const api = {
-	get: vi.fn(),
-	pages: { changeStatus: vi.fn() }
-};
-const events = { emit: vi.fn(), off: vi.fn(), on: vi.fn() };
+let dropdown: MockInstance;
+let get: MockInstance;
 
 const state = {
 	add: true,
@@ -34,21 +37,11 @@ function page(id: string, permissions = {}) {
 	};
 }
 
-function panel(create = true) {
-	return {
-		dialog: { open: vi.fn() },
-		error: vi.fn(),
-		events: { emit: vi.fn() },
-		notification: { success: vi.fn() },
-		permissions: { pages: { create } }
-	};
-}
-
 /**
  * Lets the field load the given pages
  */
 function pages(models: object[], merge = {}) {
-	api.get.mockResolvedValue({
+	get.mockResolvedValue({
 		...state,
 		models,
 		pagination: { ...state.pagination, total: models.length },
@@ -56,7 +49,7 @@ function pages(models: object[], merge = {}) {
 	});
 }
 
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(PageListField, {
 		props: {
 			endpoints: { field: "pages/test/fields/children" },
@@ -64,38 +57,42 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 			...props
 		},
 		attrs,
-		global: {
-			components: { "k-collection": Collection },
-			mocks: {
-				$api: api,
-				// returns its arguments to check the dropdown of each page
-				$dropdown: (link: string, options: object) => ({ link, ...options }),
-				$events: events,
-				$panel
-			}
-		}
+		global: { stubs: { "k-collection": true } }
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(Collection).props("items");
+	return (
+		wrapper.findComponent(Collection).props() as {
+			items?: {
+				[key: string]: unknown;
+				buttons: object[];
+				flag: { disabled: boolean };
+			}[];
+		}
+	).items!;
 }
 
 describe("k-pagelist-field", () => {
 	beforeEach(() => {
-		api.get.mockResolvedValue(state);
+		// the dropdown of each page
+		dropdown = vi.spyOn(window.panel.dropdown, "openAsync");
+		get = vi.spyOn(window.panel.api, "get").mockResolvedValue(state);
+		window.panel.permissions = { pages: { create: true } };
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-modellist-field");
+		it.rendersAs(mount, Field, "k-modellist-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "pages" });
-			expect(wrapper.attributes("type")).toBe("pages");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "pages"
+			});
 		});
 	});
 
@@ -108,7 +105,8 @@ describe("k-pagelist-field", () => {
 		});
 
 		it("cannot add pages without permission", async () => {
-			const wrapper = mount({}, {}, panel(false));
+			window.panel.permissions.pages.create = false;
+			const wrapper = mount();
 			await flushPromises();
 			expect(wrapper.vm.canAdd).toBe(false);
 		});
@@ -146,8 +144,8 @@ describe("k-pagelist-field", () => {
 				"data-status": "listed",
 				"data-template": "article"
 			});
-			expect(item.options).toStrictEqual({
-				link: "pages/a",
+			expect(item.options).toBeTypeOf("function");
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
 				query: { delete: true, sort: true, view: "list" }
 			});
 		});
@@ -171,7 +169,9 @@ describe("k-pagelist-field", () => {
 			const wrapper = mount({ min: 2 });
 			await flushPromises();
 			expect(items(wrapper)[0].deletable).toBe(false);
-			expect(items(wrapper)[0].options.query.delete).toBe(false);
+			expect(dropdown).toHaveBeenCalledWith("pages/a", {
+				query: expect.objectContaining({ delete: false })
+			});
 		});
 
 		it("keeps pages without permission from being sorted", async () => {
@@ -185,21 +185,22 @@ describe("k-pagelist-field", () => {
 	// methods
 	describe("onAdd()", () => {
 		it("opens the create dialog", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAdd();
-			expect($panel.dialog.open).toHaveBeenCalledWith(
-				"pages/test/fields/children/create"
-			);
+			expect(open).toHaveBeenCalledWith("pages/test/fields/children/create");
 		});
 
 		it("opens nothing without permission", async () => {
-			const $panel = panel(false);
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			window.panel.permissions.pages.create = false;
+			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAdd();
-			expect($panel.dialog.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -207,6 +208,9 @@ describe("k-pagelist-field", () => {
 		it.each([["added"], ["moved"]])(
 			"lists the %s page at its new position",
 			async (type) => {
+				const changeStatus = vi
+					.spyOn(window.panel.api.pages, "changeStatus")
+					.mockResolvedValue({});
 				pages([page("a"), page("b")], {
 					pagination: { ...state.pagination, offset: 20, total: 22 }
 				});
@@ -215,24 +219,26 @@ describe("k-pagelist-field", () => {
 				await wrapper.vm.onChange({
 					[type]: { element: page("b"), newIndex: 0 }
 				});
-				expect(api.pages.changeStatus).toHaveBeenCalledWith("b", "listed", 21);
+				expect(changeStatus).toHaveBeenCalledWith("b", "listed", 21);
 			}
 		);
 
 		it("ignores removed pages", async () => {
+			const changeStatus = vi.spyOn(window.panel.api.pages, "changeStatus");
 			const wrapper = mount();
 			await flushPromises();
 			await wrapper.vm.onChange({ removed: { element: page("a") } });
-			expect(api.pages.changeStatus).not.toHaveBeenCalled();
+			expect(changeStatus).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("refreshEvents()", () => {
 		it("reloads the pages after page changes", async () => {
+			const on = vi.spyOn(window.panel.events, "on");
 			const wrapper = mount();
 			await flushPromises();
 			for (const event of wrapper.vm.refreshEvents()) {
-				expect(events.on).toHaveBeenCalledWith(event, wrapper.vm.onRefresh);
+				expect(on).toHaveBeenCalledWith(event, wrapper.vm.onRefresh);
 			}
 			expect(wrapper.vm.refreshEvents()).toContain("page.changeStatus");
 		});

@@ -1,106 +1,105 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
+import Input from "../Input.vue";
+import PasswordInput from "../Input/PasswordInput.vue";
 import PasswordField from "./PasswordField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: `<div>
-		<div v-if="$slots.options" class="options"><slot name="options" /></div>
-		<slot />
-	</div>`
-};
-const Input = {
-	name: "k-input",
-	props: ["icon", "id", "minlength", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
-
-function mount(props = {}, attrs = {}, slots = {}, stubs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(PasswordField, {
 		props,
 		attrs,
-		slots,
-		global: {
-			stubs: { "k-input": Input, ...stubs }
-		}
+		slots
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field(props = {}, slots = {}) {
-	return mount(props, {}, slots, { "k-field": Field });
 }
 
 describe("k-password-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-password-field");
+		it.rendersAs(mount, Field, "k-password-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a password k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("password");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "password"
+			});
 		});
 	});
 
 	// props
 	describe("counter prop", () => {
 		it("passes the counter options with the minimum to the k-field", () => {
-			const wrapper = field({ value: "abc" });
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 3,
-				max: undefined,
-				min: 8
+			const wrapper = mount({ value: "abc" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 3,
+					max: undefined,
+					min: 8
+				}
 			});
 		});
 
 		it("passes no counter when hidden", () => {
-			const wrapper = field({ counter: false, value: "abc" });
-			expect(wrapper.findComponent(Field).props("counter")).toBe(false);
+			const wrapper = mount({ counter: false, value: "abc" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: false
+			});
 		});
 	});
 
 	describe("icon prop", () => {
 		it("defaults to key", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("icon")).toBe("key");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "key"
+			});
 		});
 
 		it("passes the icon to the k-input", () => {
 			const wrapper = mount({ icon: "lock" });
-			expect(wrapper.findComponent(Input).props("icon")).toBe("lock");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "lock"
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
-			const wrapper = field({ id: "password" });
-			expect(wrapper.findComponent(Field).props("input")).toBe("password");
-			expect(wrapper.findComponent(Input).props("id")).toBe("password");
+			const wrapper = mount({ id: "password" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "password"
+			});
+			expect(wrapper.findComponent(PasswordInput).props()).toMatchObject({
+				id: "password"
+			});
 		});
 	});
 
 	describe("minlength prop", () => {
 		it("defaults to 8", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("minlength")).toBe(8);
+			expect(wrapper.findComponent(PasswordInput).props()).toMatchObject({
+				minlength: 8
+			});
 		});
 
 		it("passes the minimum length to the k-input", () => {
 			const wrapper = mount({ minlength: 12 });
-			expect(wrapper.findComponent(Input).props("minlength")).toBe(12);
+			expect(wrapper.findComponent(PasswordInput).props()).toMatchObject({
+				minlength: 12
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "topsecret" });
-			expect(wrapper.findComponent(Input).props("value")).toBe("topsecret");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "topsecret"
+			});
 		});
 	});
 
@@ -108,8 +107,9 @@ describe("k-password-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -125,13 +125,15 @@ describe("k-password-field", () => {
 	// slots
 	describe("options slot", () => {
 		it("passes the options to the k-field", () => {
-			const wrapper = field({}, { options: "<button>Options</button>" });
-			expect(wrapper.find(".options button").text()).toBe("Options");
+			const wrapper = mount({}, {}, { options: "<button>Options</button>" });
+			expect(wrapper.findComponent(Field).find("button").text()).toBe(
+				"Options"
+			);
 		});
 
 		it("passes no empty options slot to the k-field", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").exists()).toBe(false);
+			const wrapper = mount();
+			expect(wrapper.findComponent(Field).vm.$slots.options).toBeUndefined();
 		});
 	});
 });

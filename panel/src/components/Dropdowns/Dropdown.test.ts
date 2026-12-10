@@ -6,8 +6,6 @@ import {
 	type VueWrapper
 } from "@vue/test-utils";
 import { h } from "vue";
-import Button from "@/components/Navigation/Button.vue";
-import Navigate from "@/components/Navigation/Navigate.vue";
 import Dropdown from "./Dropdown.vue";
 import DropdownItem from "./DropdownItem.vue";
 
@@ -28,20 +26,14 @@ function button(rect: Partial<DOMRect> = {}) {
 function mount(
 	props = {},
 	attrs = {},
-	slots: ComponentMountingOptions<typeof Dropdown>["slots"] = {},
-	mocks: Record<string, unknown> = {},
-	components: Record<string, unknown> = {}
+	slots: ComponentMountingOptions<typeof Dropdown>["slots"] = {}
 ) {
 	return vueMount(Dropdown, {
 		props,
 		attrs,
 		slots,
 		attachTo: document.body,
-		data: () => ({ isOpen: true }),
-		global: {
-			components: { "k-navigate": Navigate, ...components },
-			mocks: { $panel: { direction: "ltr" }, ...mocks }
-		}
+		data: () => ({ isOpen: true })
 	});
 }
 
@@ -140,7 +132,7 @@ describe("k-dropdown", () => {
 
 	describe("options prop", () => {
 		function items(wrapper: VueWrapper) {
-			return wrapper.findAll("k-dropdown-item").map((item) => item.text());
+			return wrapper.findAllComponents(DropdownItem).map((item) => item.text());
 		}
 
 		it("renders an item for each option", async () => {
@@ -165,7 +157,7 @@ describe("k-dropdown", () => {
 		it("closes after the request of an option", async () => {
 			const options = [{ text: "Sync", request: "shop/sync" }];
 			const wrapper = await open(mount({ options }));
-			await wrapper.find("k-dropdown-item").trigger("success");
+			wrapper.findComponent(DropdownItem).vm.$emit("success");
 			expect(wrapper.vm.isOpen).toBe(false);
 		});
 
@@ -251,13 +243,14 @@ describe("k-dropdown", () => {
 
 		it("loads the options from a dropdown URL", async () => {
 			const ready = vi.fn();
-			const $dropdown = vi.fn(
-				() => (ready: (items: unknown[]) => void) => ready([{ text: "Edit" }])
-			);
-			const wrapper = mount({ options: "pages/test" }, {}, {}, { $dropdown });
+			const openAsync = vi
+				.spyOn(window.panel.dropdown, "openAsync")
+				.mockReturnValue(((ready: (items: unknown[]) => void) =>
+					ready([{ text: "Edit" }])) as never);
+			const wrapper = mount({ options: "pages/test" });
 
 			await wrapper.vm.fetchOptions(ready);
-			expect($dropdown).toHaveBeenCalledWith("pages/test");
+			expect(openAsync).toHaveBeenCalledWith("pages/test");
 			expect(ready).toHaveBeenCalledWith([{ text: "Edit" }]);
 		});
 
@@ -289,7 +282,7 @@ describe("k-dropdown", () => {
 		it("is called by a clicked option item", async () => {
 			const options = [{ text: "Edit", click: "edit" }];
 			const wrapper = await open(mount({ options }));
-			wrapper.find<HTMLElement>("k-dropdown-item").element.click();
+			wrapper.findComponent(DropdownItem).element.click();
 			expect(wrapper.emitted("action")).toStrictEqual([["edit"]]);
 		});
 
@@ -320,10 +313,10 @@ describe("k-dropdown", () => {
 		});
 
 		it("emits a global click object on the event bus", () => {
-			const $events = { emit: vi.fn() };
-			const wrapper = mount({}, {}, {}, { $events });
+			const emit = vi.spyOn(window.panel.events, "emit");
+			const wrapper = mount();
 			wrapper.vm.onOptionClick({ click: { global: "edit", payload: 1 } });
-			expect($events.emit).toHaveBeenCalledWith("edit", 1);
+			expect(emit).toHaveBeenCalledWith("edit", 1);
 		});
 	});
 
@@ -458,8 +451,8 @@ describe("k-dropdown", () => {
 		});
 
 		it("mirrors the horizontal alignment for right-to-left languages", async () => {
-			const $panel = { direction: "rtl" };
-			const wrapper = await open(mount({}, {}, {}, { $panel }));
+			window.panel.translation.set({ direction: "rtl" });
+			const wrapper = await open(mount());
 			expect(wrapper.attributes("data-align-x")).toBe("end");
 			expect(wrapper.element.style.left).toBe("140px");
 		});
@@ -529,17 +522,13 @@ describe("k-dropdown", () => {
 
 		it("keeps the dropdown open while an item sends a request", async () => {
 			const options = [{ text: "Sync", request: () => new Promise(() => {}) }];
-			const components = {
-				"k-button": Button,
-				"k-dropdown-item": DropdownItem
-			};
-			const wrapper = await open(mount({ options }, {}, {}, {}, components));
+			const wrapper = await open(mount({ options }));
 
-			await wrapper.find(".k-dropdown-item").trigger("click");
+			await wrapper.findComponent(DropdownItem).trigger("click");
 			await flushPromises();
 
 			expect(wrapper.vm.isOpen).toBe(true);
-			expect(wrapper.find(".k-dropdown-item").attributes("aria-busy")).toBe(
+			expect(wrapper.findComponent(DropdownItem).attributes("aria-busy")).toBe(
 				"true"
 			);
 		});
@@ -596,7 +585,7 @@ describe("k-dropdown", () => {
 			const options = [{ text: "Edit" }];
 			const slots = { default: "<button>Custom</button>" };
 			const wrapper = await open(mount({ options }, {}, slots));
-			expect(wrapper.find("k-dropdown-item").exists()).toBe(false);
+			expect(wrapper.findComponent(DropdownItem).exists()).toBe(false);
 			expect(wrapper.find("button").text()).toBe("Custom");
 		});
 

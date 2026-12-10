@@ -1,17 +1,12 @@
-import { describe, expect, it } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Box from "./Box.vue";
+import Icon from "@/components/Misc/Icon.vue";
 import Text from "@/components/Text/Text.vue";
 import html from "@/panel/html";
 
-// mounts with the real k-text to render the text it passes on
 function mount(props = {}, attrs = {}, slots = {}) {
-	return vueMount(Box, {
-		props,
-		attrs,
-		slots,
-		global: { components: { "k-text": Text } }
-	});
+	return vueMount(Box, { props, attrs, slots });
 }
 
 describe("k-box", () => {
@@ -55,6 +50,10 @@ describe("k-box", () => {
 	});
 
 	describe("html prop", () => {
+		beforeEach(() => {
+			vi.spyOn(window.panel, "deprecated").mockImplementation(() => {});
+		});
+
 		it("does not warn when the deprecated prop is unused", () => {
 			mount();
 			expect(window.panel.deprecated).not.toHaveBeenCalled();
@@ -62,7 +61,9 @@ describe("k-box", () => {
 
 		it("renders the text as trusted HTML", () => {
 			const wrapper = mount({ html: true, text: "<b>Hello</b>" });
-			expect(wrapper.find(".k-text b").text()).toBe("Hello");
+			expect(wrapper.findComponent(Text).props("text")).toStrictEqual(
+				html("<b>Hello</b>")
+			);
 		});
 
 		it("warns that the prop is deprecated", () => {
@@ -76,25 +77,28 @@ describe("k-box", () => {
 	describe("icon prop", () => {
 		it("renders a k-icon with the correct type", () => {
 			const wrapper = mount({ icon: "add" });
-			expect(wrapper.find("k-icon").attributes("type")).toBe("add");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "add"
+			});
 		});
 
 		it("does not render a k-icon when not provided", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-icon").exists()).toBe(false);
+			expect(wrapper.findComponent(Icon).exists()).toBe(false);
 		});
 	});
 
 	describe("text prop", () => {
 		it("escapes a plain string", () => {
 			const wrapper = mount({ text: "<b>Hello</b>" });
-			expect(wrapper.find(".k-text b").exists()).toBe(false);
-			expect(wrapper.find(".k-text").text()).toBe("<b>Hello</b>");
+			expect(wrapper.findComponent(Text).props("text")).toBe("<b>Hello</b>");
 		});
 
 		it("renders trusted HTML as-is", () => {
 			const wrapper = mount({ text: html("<b>Hello</b>") });
-			expect(wrapper.find(".k-text b").text()).toBe("Hello");
+			expect(wrapper.findComponent(Text).props("text")).toStrictEqual(
+				html("<b>Hello</b>")
+			);
 		});
 	});
 

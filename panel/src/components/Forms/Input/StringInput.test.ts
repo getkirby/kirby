@@ -7,10 +7,7 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			directives: { direction: {} }
-		}
+		attachTo: document.body
 	});
 }
 

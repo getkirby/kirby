@@ -1,36 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { clone } from "@/helpers/object";
 import FilesFieldPreview from "./FilesFieldPreview.vue";
-
-const Tags = {
-	name: "k-tags-field-preview",
-	props: ["removable", "value"],
-	emits: ["remove"],
-	template: "<ul />"
-};
-
-const helper = {
-	clone,
-	items: vi.fn()
-};
+import Tags from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(FilesFieldPreview, {
 		props,
-		attrs,
-		global: {
-			mocks: { $helper: helper, $panel: { language: { code: "en" } } },
-			stubs: { "k-tags-field-preview": Tags }
-		}
+		attrs
 	});
 }
 
 describe("k-files-field-preview", () => {
-	beforeEach(() => {
-		helper.items.mockReset();
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "UL", "k-files-field-preview");
@@ -46,12 +26,14 @@ describe("k-files-field-preview", () => {
 	// options
 	describe("endpoint option", () => {
 		it("loads the items from the files endpoint", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "a.jpg" }]);
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockResolvedValueOnce({ items: [{ text: "a.jpg" }] });
 			mount({ value: ["file://a"] });
 			await flushPromises();
-			expect(helper.items).toHaveBeenCalledExactlyOnceWith("items/files", [
-				"file://a"
-			]);
+			expect(get).toHaveBeenCalledExactlyOnceWith("items/files", {
+				query: { items: "file://a" }
+			});
 		});
 	});
 

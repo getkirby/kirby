@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
-import { buildUrl } from "@/helpers/url";
 import Link from "./Link.vue";
 
 /**
@@ -30,13 +29,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Link, {
 		props: { to: "https://getkirby.com", ...props },
 		attrs,
-		slots,
-		global: {
-			mocks: {
-				$go: vi.fn(),
-				$url: (path: string) => buildUrl(path, {}, "https://getkirby.com")
-			}
-		}
+		slots
 	});
 }
 
@@ -121,7 +114,9 @@ describe("k-link", () => {
 
 		it("builds a Panel URL for a path", () => {
 			const wrapper = mount({ to: "/pages/a" });
-			expect(wrapper.attributes("href")).toBe("https://getkirby.com/pages/a");
+			expect(wrapper.attributes("href")).toBe(
+				window.location.origin + "/pages/a"
+			);
 		});
 
 		it("keeps a path with a target", () => {
@@ -225,6 +220,12 @@ describe("k-link", () => {
 
 	// events
 	describe("click event", () => {
+		beforeEach(() => {
+			vi.spyOn(window.panel.view, "open").mockResolvedValue(
+				window.panel.view.state()
+			);
+		});
+
 		it("is emitted with the click", () => {
 			const wrapper = mount();
 			click(wrapper);
@@ -234,31 +235,31 @@ describe("k-link", () => {
 		it("opens a Panel path in the Panel", () => {
 			const wrapper = mount({ to: "/pages/a" });
 			expect(click(wrapper)).toBe(true);
-			expect(wrapper.vm.$go).toHaveBeenCalledWith("/pages/a");
+			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/a");
 		});
 
 		it("leaves an absolute URL to the browser", () => {
 			const wrapper = mount({ to: "https://getkirby.com/a" });
 			expect(click(wrapper)).toBe(false);
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("leaves a protocol-relative URL to the browser", () => {
 			const wrapper = mount({ to: "//cdn.getkirby.com/a" });
 			expect(click(wrapper)).toBe(false);
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("leaves a click with a modifier key to the browser", () => {
 			const wrapper = mount({ to: "/pages/a" });
 			expect(click(wrapper, { metaKey: true })).toBe(false);
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("leaves a download to the browser", () => {
 			const wrapper = mount({ download: true, to: "/a/b.pdf" });
 			expect(click(wrapper)).toBe(false);
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("calls a callback instead", () => {
@@ -266,14 +267,14 @@ describe("k-link", () => {
 			const wrapper = mount({ to });
 			expect(click(wrapper)).toBe(true);
 			expect(to).toHaveBeenCalledOnce();
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("is blocked for a dangerous scheme", () => {
 			const wrapper = mount({ to: "javascript:alert(1)" });
 			expect(click(wrapper)).toBe(true);
 			expect(wrapper.emitted("click")).toBeUndefined();
-			expect(wrapper.vm.$go).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("is not emitted while disabled", () => {

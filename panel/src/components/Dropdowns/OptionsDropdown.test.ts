@@ -1,20 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Dropdown from "./Dropdown.vue";
 import OptionsDropdown from "./OptionsDropdown.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "dropdown", "icon", "size", "text", "title", "variant"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options", "theme"],
-	emits: ["action"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
 
 const options = [
 	{ click: "edit", icon: "edit", text: "Edit" },
@@ -25,7 +13,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(OptionsDropdown, {
 		props: { options, ...props },
 		attrs,
-		global: { stubs: { "k-button": Button, "k-dropdown": Dropdown } }
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -51,18 +39,16 @@ describe("k-options-dropdown", () => {
 
 		it("renders a single option as its element", () => {
 			const wrapper = mount({ options: [options[0]] }, { class: "custom" });
-			expect(wrapper.element.tagName).toBe("BUTTON");
-			expect(wrapper.classes().sort()).toStrictEqual([
-				"custom",
-				"k-options-dropdown-toggle"
-			]);
+			expect(toggle(wrapper).element).toBe(wrapper.element);
+			expect(wrapper.classes()).toContain("custom");
+			expect(wrapper.classes()).toContain("k-options-dropdown-toggle");
 		});
 
 		it("renders a toggle for the options", () => {
 			const wrapper = mount();
 			expect(wrapper.find(".k-options-dropdown").exists()).toBe(true);
 			expect(toggle(wrapper).classes()).toContain("k-options-dropdown-toggle");
-			expect(toggle(wrapper).props()).toStrictEqual({
+			expect(toggle(wrapper).props()).toMatchObject({
 				disabled: false,
 				dropdown: true,
 				icon: "dots",
@@ -109,13 +95,17 @@ describe("k-options-dropdown", () => {
 
 	describe("disabled prop", () => {
 		it("disables the toggle", () => {
-			expect(toggle(mount({ disabled: true })).props("disabled")).toBe(true);
+			expect(toggle(mount({ disabled: true })).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
 	describe("icon prop", () => {
 		it("sets the icon of the toggle", () => {
-			expect(toggle(mount({ icon: "cog" })).props("icon")).toBe("cog");
+			expect(toggle(mount({ icon: "cog" })).props()).toMatchObject({
+				icon: "cog"
+			});
 		});
 	});
 
@@ -173,17 +163,23 @@ describe("k-options-dropdown", () => {
 
 	describe("size prop", () => {
 		it("sets the size of the toggle", () => {
-			expect(toggle(mount({ size: "xs" })).props("size")).toBe("xs");
+			expect(toggle(mount({ size: "xs" })).props()).toMatchObject({
+				size: "xs"
+			});
 		});
 	});
 
 	describe("text prop", () => {
 		it("shows a text on the toggle", () => {
-			expect(toggle(mount({ text: "More" })).props("text")).toBe("More");
+			expect(toggle(mount({ text: "More" })).props()).toMatchObject({
+				text: "More"
+			});
 		});
 
 		it("shows no text on the toggle when false", () => {
-			expect(toggle(mount({ text: false })).props("text")).toBe(null);
+			expect(toggle(mount({ text: false })).props()).toMatchObject({
+				text: null
+			});
 		});
 
 		it("replaces the text of a single option", () => {
@@ -210,9 +206,9 @@ describe("k-options-dropdown", () => {
 
 	describe("variant prop", () => {
 		it("sets the variant of the toggle", () => {
-			expect(toggle(mount({ variant: "filled" })).props("variant")).toBe(
-				"filled"
-			);
+			expect(toggle(mount({ variant: "filled" })).props()).toMatchObject({
+				variant: "filled"
+			});
 		});
 	});
 

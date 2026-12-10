@@ -1,43 +1,26 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "@/components/Navigation/Button.vue";
 import Toolbar from "./Toolbar.vue";
 
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options", "theme"],
-	methods: { close: vi.fn(), toggle: vi.fn() },
-	template: "<div />"
-};
 const bold = { click: vi.fn(), icon: "bold", label: "Bold" };
 
-function mount(props = {}, attrs = {}, stubs = {}, attachTo?: HTMLElement) {
+function mount(props = {}, attrs = {}, attachTo?: HTMLElement) {
 	return vueMount(Toolbar, {
 		props: { buttons: [bold], ...props },
 		attrs,
 		attachTo,
-		global: {
-			stubs: { "k-dropdown": Dropdown, ...stubs }
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
-
-const FocusableButton = {
-	name: "k-button",
-	props: ["current", "disabled", "icon", "title"],
-	methods: {
-		focus(this: { $el: HTMLElement }) {
-			this.$el.focus();
-		}
-	},
-	template: `<button :aria-disabled="disabled ? 'true' : null" :title="title" />`
-};
 
 // buttons that can take the focus, in a document with the given direction
 function focusable(buttons: unknown[], direction = "ltr") {
 	const root = document.createElement("div");
 	root.style.direction = direction;
 	document.body.append(root);
-	return mount({ buttons }, {}, { "k-button": FocusableButton }, root);
+	return mount({ buttons }, {}, root);
 }
 
 const focusButtons = [
@@ -83,30 +66,34 @@ describe("k-toolbar", () => {
 					}
 				]
 			});
-			const buttons = wrapper.findAll("k-button");
-			expect(buttons[0].attributes("icon")).toBe("bold");
-			expect(buttons[0].attributes("title")).toBe("Bold");
+			const buttons = wrapper.findAllComponents(Button);
+			expect(buttons[0].props()).toMatchObject({
+				icon: "bold",
+				title: "Bold"
+			});
 			expect(buttons[0].attributes("tabindex")).toBe("0");
-			expect(buttons[1].attributes("title")).toBe("Code");
-			expect(buttons[1].attributes("current")).toBe("true");
-			expect(buttons[1].attributes("disabled")).toBe("true");
-			expect(buttons[1].classes()).toStrictEqual([
-				"k-toolbar-button",
-				"is-wide"
-			]);
+			expect(buttons[1].props()).toMatchObject({
+				current: true,
+				disabled: true,
+				title: "Code"
+			});
+			expect(buttons[1].classes()).toContain("k-toolbar-button");
+			expect(buttons[1].classes()).toContain("is-wide");
 		});
 
 		it("renders a separator", () => {
 			const wrapper = mount({ buttons: [bold, "|", bold] });
-			const tags = wrapper
-				.findAll(":scope > *")
-				.map((el) => el.element.tagName);
-			expect(tags).toStrictEqual(["K-BUTTON", "HR", "K-BUTTON"]);
+			const buttons = wrapper.findAllComponents(Button);
+			const children = wrapper.findAll(":scope > *");
+			expect(children).toHaveLength(3);
+			expect(children[0].element).toBe(buttons[0].element);
+			expect(children[1].element.tagName).toBe("HR");
+			expect(children[2].element).toBe(buttons[1].element);
 		});
 
 		it("hides a button when it should not show", () => {
 			const wrapper = mount({ buttons: [bold, { ...bold, when: false }] });
-			expect(wrapper.findAll("k-button")).toHaveLength(1);
+			expect(wrapper.findAllComponents(Button)).toHaveLength(1);
 		});
 
 		it("renders a k-dropdown for a button with dropdown", () => {
@@ -176,8 +163,12 @@ describe("k-toolbar", () => {
 					{ ...bold, dropdown: [{}] }
 				]
 			});
+			const [first, second] = wrapper
+				.findAllComponents(Dropdown)
+				.map((dropdown) => vi.spyOn(dropdown.vm, "close"));
 			wrapper.vm.close();
-			expect(Dropdown.methods.close).toHaveBeenCalledTimes(2);
+			expect(first).toHaveBeenCalledOnce();
+			expect(second).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -185,14 +176,15 @@ describe("k-toolbar", () => {
 	describe("click event", () => {
 		it("calls the click handler of the button", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(bold.click).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the dropdown of the button", async () => {
 			const wrapper = mount({ buttons: [{ ...bold, dropdown: [{}] }] });
-			await wrapper.find("k-button").trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await wrapper.findComponent(Button).trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
 			expect(bold.click).not.toHaveBeenCalled();
 		});
 	});
@@ -201,7 +193,9 @@ describe("k-toolbar", () => {
 		it("calls the key handler of the button", async () => {
 			const key = vi.fn();
 			const wrapper = mount({ buttons: [{ ...bold, key }] });
-			await wrapper.find("k-button").trigger("keydown", { key: "ArrowDown" });
+			await wrapper
+				.findComponent(Button)
+				.trigger("keydown", { key: "ArrowDown" });
 			expect(key).toHaveBeenCalledOnce();
 		});
 

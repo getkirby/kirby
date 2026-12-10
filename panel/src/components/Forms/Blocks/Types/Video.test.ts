@@ -1,28 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	type MockInstance,
+	vi
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import VideoFrame from "@/components/Layout/Frame/VideoFrame.vue";
+import Figure from "../Elements/BlockFigure.vue";
 import Video from "./Video.vue";
 
-const Figure = {
-	name: "k-block-figure",
-	props: [
-		"caption",
-		"captionMarks",
-		"disabled",
-		"emptyIcon",
-		"emptyText",
-		"isEmpty"
-	],
-	emits: ["open", "update"],
-	template: "<figure><slot /></figure>"
-};
-const VideoFrame = {
-	name: "k-video-frame",
-	props: ["controls", "element", "file", "poster", "url"],
-	template: "<div />"
-};
-
 const file = "file://a";
-const items = vi.fn();
+let get: MockInstance;
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(Video, {
@@ -31,10 +21,7 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			mocks: { $helper: { items } },
-			stubs: { "k-block-figure": Figure, "k-video-frame": VideoFrame }
-		}
+		global: { stubs: { "k-video-frame": true } }
 	});
 }
 
@@ -48,16 +35,16 @@ function frame(wrapper: ReturnType<typeof mount>) {
 
 describe("k-block-type-video", () => {
 	beforeEach(() => {
-		items.mockReset();
+		get = vi.spyOn(window.panel, "get");
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE", "k-block-type-video-figure");
+		it.rendersAs(mount, Figure, "k-block-type-video-figure");
 		it.inheritsNoAttrs(mount);
 
 		it("renders a figure with a video placeholder", () => {
-			expect(figure(mount()).props()).toStrictEqual({
+			expect(figure(mount()).props()).toMatchObject({
 				caption: undefined,
 				captionMarks: true,
 				disabled: false,
@@ -71,7 +58,7 @@ describe("k-block-type-video", () => {
 	// props
 	describe("content prop", () => {
 		it("embeds an external video", () => {
-			expect(frame(mount()).props()).toStrictEqual({
+			expect(frame(mount()).props()).toMatchObject({
 				controls: undefined,
 				element: "div",
 				file: undefined,
@@ -81,7 +68,7 @@ describe("k-block-type-video", () => {
 		});
 
 		it("plays a file from Kirby", async () => {
-			items.mockResolvedValueOnce({ url: "/media/p.jpg" });
+			get.mockResolvedValueOnce({ items: [{ url: "/media/p.jpg" }] });
 
 			const wrapper = mount({
 				content: {
@@ -94,8 +81,10 @@ describe("k-block-type-video", () => {
 			});
 			await flushPromises();
 
-			expect(items).toHaveBeenCalledWith("items/files", "file://p");
-			expect(frame(wrapper).props()).toStrictEqual({
+			expect(get).toHaveBeenCalledWith("items/files", {
+				query: { items: "file://p" }
+			});
+			expect(frame(wrapper).props()).toMatchObject({
 				controls: true,
 				element: "div",
 				file,
@@ -114,8 +103,8 @@ describe("k-block-type-video", () => {
 			});
 			await flushPromises();
 
-			expect(items).not.toHaveBeenCalled();
-			expect(frame(wrapper).props("poster")).toBeUndefined();
+			expect(get).not.toHaveBeenCalled();
+			expect(frame(wrapper).props()).toMatchObject({ poster: undefined });
 		});
 
 		it("is empty without url", () => {
@@ -154,8 +143,8 @@ describe("k-block-type-video", () => {
 	describe("fetchPoster()", () => {
 		it("drops a response that arrives after the poster changed", async () => {
 			const cat = Promise.withResolvers();
-			items.mockReturnValueOnce(cat.promise);
-			items.mockResolvedValueOnce({ url: "/media/dog.jpg" });
+			get.mockReturnValueOnce(cat.promise as never);
+			get.mockResolvedValueOnce({ items: [{ url: "/media/dog.jpg" }] });
 
 			const content = { location: "kirby", video: [file] };
 			const wrapper = mount({
@@ -166,10 +155,12 @@ describe("k-block-type-video", () => {
 			} as never);
 			await flushPromises();
 
-			cat.resolve({ url: "/media/cat.jpg" });
+			cat.resolve({ items: [{ url: "/media/cat.jpg" }] });
 			await flushPromises();
 
-			expect(frame(wrapper).props("poster")).toBe("/media/dog.jpg");
+			expect(frame(wrapper).props()).toMatchObject({
+				poster: "/media/dog.jpg"
+			});
 		});
 	});
 
