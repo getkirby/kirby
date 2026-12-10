@@ -7,9 +7,10 @@ import {
 	type MockInstance
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Dropzone from "@/components/Layout/Dropzone.vue";
+import Field from "../Field.vue";
 import FilePickerField from "./FilePickerField.vue";
 
-// registered globally in the Panel
 const Collection = { props: ["empty", "items"], template: "<div />" };
 
 let get: MockInstance;
@@ -24,7 +25,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection }
+			stubs: { "k-collection": Collection }
 		}
 	});
 }
@@ -41,7 +42,7 @@ describe("k-filepicker-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-filepicker-field");
+		it.rendersAs(mount, Field, "k-filepicker-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -99,7 +100,9 @@ describe("k-filepicker-field", () => {
 		it("accepts dropped files with uploads", () => {
 			const wrapper = mount({ uploads: {} });
 			expect(wrapper.vm.hasDropzone).toBeTruthy();
-			expect(wrapper.find("k-dropzone").attributes("disabled")).toBe("false");
+			expect(wrapper.findComponent(Dropzone).props()).toMatchObject({
+				disabled: false
+			});
 		});
 
 		it.each([

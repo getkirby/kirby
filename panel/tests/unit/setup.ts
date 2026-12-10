@@ -1,6 +1,7 @@
 import { createApp, type App } from "vue";
 import { config, disableAutoUnmount, enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, beforeEach, vi } from "vitest";
+import * as components from "@/components/index";
 import I18n from "@/config/i18n";
 import SafeHtml from "@/config/safeHtml";
 import Helpers from "@/helpers";
@@ -19,7 +20,7 @@ declare global {
 globalThis.app ??= createApp({});
 
 /**
- * Mounts components with the app's plugins and
+ * Mounts components with the app's components, plugins and
  * mixins (see `src/index.ts`) and a fresh Panel for each test
  */
 config.global.mixins = [
@@ -36,6 +37,15 @@ config.global.mixins = [
 ];
 config.global.plugins = [
 	{
+		// like `@/config/components`, which can't be installed
+		// per mount, as it defines custom elements for the window
+		install(app: App) {
+			for (const [name, component] of Object.entries(components)) {
+				app.component(name, component);
+			}
+		}
+	},
+	{
 		install(app: App) {
 			window.panel.app = app;
 			app.config.globalProperties.$panel = window.panel;
@@ -51,23 +61,6 @@ config.global.plugins = [
 beforeEach(() => {
 	Panel.create(app);
 });
-
-/**
- * The panel's `k-*` UI components are globally registered
- * in the real app but  not in unit tests. Instead of registering
- * or stubbing every one of them, we let Vue render any unresolved
- * `k-*` component as its literal tag (preserving the attributes and
- * slots the component tests assert against) and silence the resulting
- * "Failed to resolve component" warnings. All other Vue warnings are
- * kept so real problems stay visible.
- */
-config.global.config.warnHandler = (msg, instance, trace) => {
-	if (msg.includes("Failed to resolve component: k-")) {
-		return;
-	}
-
-	console.warn(msg + trace);
-};
 
 /**
  * Prevent real HTTP requests during tests.

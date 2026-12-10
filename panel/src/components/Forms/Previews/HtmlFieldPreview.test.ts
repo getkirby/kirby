@@ -1,16 +1,12 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import html from "@/panel/html";
-import Text from "@/components/Text/Text.vue";
 import HtmlFieldPreview from "./HtmlFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(HtmlFieldPreview, {
 		props,
-		attrs,
-		global: {
-			components: { "k-text": Text }
-		}
+		attrs
 	});
 }
 

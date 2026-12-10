@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
+import Field from "../Field.vue";
 import DateField from "./DateField.vue";
 
 const Calendar = {
@@ -68,7 +70,7 @@ describe("k-date-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-date-field");
+		it.rendersAs(mount, Field, "k-date-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -81,9 +83,9 @@ describe("k-date-field", () => {
 			const calendar = wrapper.findComponent(Calendar);
 			expect(calendar.props("max")).toBe("2022-12-31");
 			expect(calendar.props("min")).toBe("2022-01-01");
-			expect(wrapper.find(".input-date k-button").attributes("title")).toBe(
-				"date.select"
-			);
+			expect(inputs(wrapper)[0].findComponent(Button).props()).toMatchObject({
+				title: "date.select"
+			});
 		});
 
 		it("offers no calendar when turned off", () => {
@@ -100,9 +102,9 @@ describe("k-date-field", () => {
 	describe("icon prop", () => {
 		it("defaults to calendar", () => {
 			const wrapper = mount();
-			expect(wrapper.find(".input-date k-button").attributes("icon")).toBe(
-				"calendar"
-			);
+			expect(inputs(wrapper)[0].findComponent(Button).props()).toMatchObject({
+				icon: "calendar"
+			});
 		});
 	});
 
@@ -345,13 +347,13 @@ describe("k-date-field", () => {
 	describe("click event", () => {
 		it("toggles the calendar", async () => {
 			const wrapper = mount();
-			await wrapper.find(".input-date k-button").trigger("click");
+			await inputs(wrapper)[0].findComponent(Button).trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the time options", async () => {
 			const wrapper = mount();
-			await wrapper.find(".input-time k-button").trigger("click");
+			await inputs(wrapper)[1].findComponent(Button).trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});
 	});

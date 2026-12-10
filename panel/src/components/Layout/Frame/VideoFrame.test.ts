@@ -9,7 +9,6 @@ import {
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { helper } from "@/helpers";
 import embed from "@/helpers/embed";
-import Frame from "./Frame.vue";
 import VideoFrame from "./VideoFrame.vue";
 
 // the file is fetched right on creation
@@ -18,10 +17,7 @@ let items: MockInstance;
 function mount(props = {}, attrs = {}) {
 	return vueMount(VideoFrame, {
 		props: { url: "https://www.youtube.com/watch?v=abc", ...props },
-		attrs,
-		global: {
-			components: { "k-frame": Frame }
-		}
+		attrs
 	});
 }
 

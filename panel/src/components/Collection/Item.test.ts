@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import SortHandle from "@/components/Misc/SortHandle.vue";
+import Button from "@/components/Navigation/Button.vue";
+import Link from "@/components/Navigation/Link.vue";
 import html from "@/panel/html";
 import Item from "./Item.vue";
+import ItemImage from "./ItemImage.vue";
 
 const OptionsDropdown = {
 	props: ["options"],
@@ -14,7 +18,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		props,
 		attrs,
 		slots,
-		global: { components: { "k-options-dropdown": OptionsDropdown } },
+		global: { stubs: { "k-options-dropdown": OptionsDropdown } },
 		// a checkbox only fires change when it is in the document
 		attachTo: document.body
 	});
@@ -38,10 +42,10 @@ describe("k-item", () => {
 					{ icon: "trash", text: "Remove" }
 				]
 			});
-			const buttons = wrapper.findAll(".k-item-options k-button");
-			expect(buttons.map((button) => button.attributes("icon"))).toStrictEqual([
-				"edit",
-				"trash"
+			const buttons = wrapper.findAllComponents(Button);
+			expect(buttons.map((button) => button.props())).toMatchObject([
+				{ icon: "edit" },
+				{ icon: "trash" }
 			]);
 		});
 
@@ -116,12 +120,14 @@ describe("k-item", () => {
 	describe("link prop", () => {
 		it("wraps the text in a link by default", () => {
 			const wrapper = mount({ text: "Kirby", link: "/pages/test" });
-			expect(wrapper.find("k-link").attributes("to")).toBe("/pages/test");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "/pages/test"
+			});
 		});
 
 		it("drops the link when it is `false`", () => {
 			const wrapper = mount({ text: "Kirby", link: false });
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 		});
 
 		it("drops the link while selecting", () => {
@@ -130,7 +136,7 @@ describe("k-item", () => {
 				link: "/pages/test",
 				selecting: true
 			});
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 		});
 	});
 
@@ -215,19 +221,21 @@ describe("k-item", () => {
 	describe("sortable prop", () => {
 		it("renders no sort handle by default", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-sort-handle").exists()).toBe(false);
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(false);
 		});
 
 		it("renders a sort handle when true", () => {
 			const wrapper = mount({ sortable: true });
-			expect(wrapper.find("k-sort-handle").exists()).toBe(true);
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(true);
 		});
 	});
 
 	describe("target prop", () => {
 		it("sets the target of the link", () => {
 			const wrapper = mount({ link: "https://getkirby.com", target: "_blank" });
-			expect(wrapper.find("k-link").attributes("target")).toBe("_blank");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				target: "_blank"
+			});
 		});
 	});
 
@@ -268,28 +276,28 @@ describe("k-item", () => {
 			const wrapper = mount({ text: "Kirby" });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is false for an empty image object", () => {
 			const wrapper = mount({ text: "Kirby", image: {} });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is false when the image is disabled", () => {
 			const wrapper = mount({ text: "Kirby", image: false });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is true for an image with options", () => {
 			const wrapper = mount({ text: "Kirby", image: { back: "black" } });
 
 			expect(wrapper.attributes("data-has-image")).toBe("true");
-			expect(wrapper.find("k-item-image").exists()).toBe(true);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(true);
 		});
 	});
 
@@ -408,7 +416,7 @@ describe("k-item", () => {
 				{ image: `<img class="custom" src="a.jpg" />` }
 			);
 			expect(wrapper.find(".k-item-box > img.custom").exists()).toBe(true);
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 	});
 

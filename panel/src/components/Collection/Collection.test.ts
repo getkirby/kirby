@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Scrollable from "@/components/Layout/Scrollable.vue";
+import Text from "@/components/Text/Text.vue";
 import Collection from "./Collection.vue";
 
 const Empty = {
@@ -100,9 +102,10 @@ describe("k-collection", () => {
 	describe("help prop", () => {
 		it("shows the help below the items", () => {
 			const wrapper = mount({ help: "Some help" });
-			const help = wrapper.find(".k-collection-footer k-text");
-			expect(help.classes()).toStrictEqual(["k-help", "k-collection-help"]);
-			expect(help.attributes("text")).toBe("Some help");
+			const help = wrapper.findComponent(Text);
+			expect(help.classes()).toContain("k-help");
+			expect(help.classes()).toContain("k-collection-help");
+			expect(help.props()).toMatchObject({ text: "Some help" });
 		});
 	});
 
@@ -157,8 +160,8 @@ describe("k-collection", () => {
 		it("scrolls the items", () => {
 			const wrapper = mount({ scrollable: true });
 			expect(wrapper.attributes("data-scrollable")).toBe("true");
-			expect(wrapper.find(".k-collection-body").element.tagName).toBe(
-				"K-SCROLLABLE"
+			expect(wrapper.findComponent(Scrollable).classes()).toContain(
+				"k-collection-body"
 			);
 		});
 	});

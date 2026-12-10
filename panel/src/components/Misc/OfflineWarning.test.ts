@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "./Icon.vue";
 import OfflineWarning from "./OfflineWarning.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -22,7 +23,9 @@ describe("k-offline-warning", () => {
 
 		it("warns about being offline", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("bolt");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "bolt"
+			});
 			expect(wrapper.find("p").text()).toBe("error.offline");
 		});
 

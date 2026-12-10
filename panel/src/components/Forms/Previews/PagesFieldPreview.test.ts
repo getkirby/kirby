@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import PagesFieldPreview from "./PagesFieldPreview.vue";
+import TagsFieldPreview from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PagesFieldPreview, {
@@ -12,7 +13,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-pages-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-TAGS-FIELD-PREVIEW", "k-pages-field-preview");
+		it.rendersAs(mount, TagsFieldPreview, "k-pages-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

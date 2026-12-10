@@ -7,9 +7,9 @@ import {
 	type MockInstance
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import FileListField from "./FileListField.vue";
 
-// registered globally in the Panel
 const Collection = { props: ["items"], template: "<div />" };
 
 let get: MockInstance;
@@ -31,7 +31,7 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection }
+			stubs: { "k-collection": Collection }
 		}
 	});
 }
@@ -45,14 +45,16 @@ describe("k-filelist-field", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-modellist-field");
+		it.rendersAs(mount, Field, "k-modellist-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "files" });
-			expect(wrapper.attributes("type")).toBe("files");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "files"
+			});
 		});
 	});
 

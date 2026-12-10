@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -234,7 +235,9 @@ describe("k-preview-browser", () => {
 			const iframes = wrapper.findAll("iframe");
 			expect(iframes[0].classes()).toContain("is-active");
 			expect(iframes[1].attributes("inert")).toBeDefined();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("loader");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "loader"
+			});
 
 			await load(wrapper, 1, "https://getkirby.com/notes");
 
@@ -242,7 +245,9 @@ describe("k-preview-browser", () => {
 			expect(iframes[0].attributes("inert")).toBeDefined();
 			expect(iframes[1].classes()).toContain("is-active");
 			expect(iframes[1].attributes("inert")).toBeUndefined();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("git-branch");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "git-branch"
+			});
 		});
 
 		it("navigates the browser after a redirect", async () => {

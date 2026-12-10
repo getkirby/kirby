@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import Field from "../Field.vue";
 import BlocksField from "./BlocksField.vue";
 
 const Blocks = {
@@ -33,15 +35,11 @@ const Dropdown = {
 	methods: { toggle: vi.fn() },
 	template: "<div />"
 };
-const Field = {
-	name: "k-field",
-	template: `<div><div class="options"><slot name="options" /></div><slot /></div>`
-};
 
 const fieldsets = { text: { name: "Text", type: "text" } };
 const blocks = [{ content: {}, id: "a", type: "text" }];
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(BlocksField, {
 		props: { fieldsets, value: blocks, ...props },
 		attrs,
@@ -49,16 +47,10 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 			stubs: {
 				"k-blocks": Blocks,
 				"k-button": Button,
-				"k-dropdown": Dropdown,
-				...stubs
+				"k-dropdown": Dropdown
 			}
 		}
 	});
-}
-
-// a literal <k-field> tag only renders the default slot
-function field(props = {}) {
-	return mount(props, {}, { "k-field": Field });
 }
 
 function options(wrapper: ReturnType<typeof mount>) {
@@ -75,7 +67,7 @@ function icons(list: (string | { icon: string })[]) {
 describe("k-blocks-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-blocks-field");
+		it.rendersAs(mount, Field, "k-blocks-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -84,30 +76,32 @@ describe("k-blocks-field", () => {
 	// props
 	describe("disabled prop", () => {
 		it("hides the add buttons and options", () => {
-			const wrapper = field({ disabled: true });
+			const wrapper = mount({ disabled: true });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
 
 	describe("fieldsets prop", () => {
 		it("offers to add blocks with fieldsets", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").findAllComponents(Button)).toHaveLength(
-				2
-			);
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(ButtonGroup).findAllComponents(Button)
+			).toHaveLength(2);
 			expect(wrapper.find("footer").exists()).toBe(true);
 		});
 
 		it("offers nothing without fieldsets", () => {
-			const wrapper = field({ fieldsets: {} });
+			const wrapper = mount({ fieldsets: {} });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
 
 	describe("max prop", () => {
 		it("disables adding at the maximum", () => {
-			const wrapper = field({ max: 1 });
-			const [add] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount({ max: 1 });
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			expect(add.props("disabled")).toBe(true);
 			expect(wrapper.find("footer").exists()).toBe(false);
 		});
@@ -222,8 +216,10 @@ describe("k-blocks-field", () => {
 	// events
 	describe("click event", () => {
 		it("adds a block at the end with the add buttons", async () => {
-			const wrapper = field();
-			const [add] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await add.trigger("click");
 			await wrapper.find("footer").findComponent(Button).trigger("click");
 			expect(Blocks.methods.choose).toHaveBeenNthCalledWith(1, 1);
@@ -231,8 +227,10 @@ describe("k-blocks-field", () => {
 		});
 
 		it("toggles the options", async () => {
-			const wrapper = field();
-			const [, dots] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const [, dots] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await dots.trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});

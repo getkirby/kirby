@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Field from "../Field.vue";
 import MultiselectField from "./MultiselectField.vue";
 
 const Input = {
@@ -25,7 +27,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-multiselect-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-multiselect-field");
+		it.rendersAs(mount, Field, "k-multiselect-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -50,13 +52,13 @@ describe("k-multiselect-field", () => {
 
 		it("renders an empty state without options when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
 			expect(wrapper.findComponent(Input).exists()).toBe(false);
 		});
 
 		it("renders the input for a value without options when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options: [], value: ["b"] });
-			expect(wrapper.find("k-empty").exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
 			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
 				{ text: "[unknown]", value: "b" }
 			]);
@@ -64,7 +66,7 @@ describe("k-multiselect-field", () => {
 
 		it("renders the input without options when accepting all", () => {
 			const wrapper = mount({ accept: "all", options: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
 			expect(wrapper.findComponent(Input).exists()).toBe(true);
 		});
 	});

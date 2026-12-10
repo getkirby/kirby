@@ -4,6 +4,7 @@ import {
 	type ComponentMountingOptions
 } from "@vue/test-utils";
 import { h, ref } from "vue";
+import Box from "@/components/Layout/Box.vue";
 import ErrorBoundary from "./ErrorBoundary.vue";
 
 type Slots = ComponentMountingOptions<typeof ErrorBoundary>["slots"];
@@ -68,11 +69,11 @@ describe("k-error-boundary", () => {
 
 			broken.value = true;
 			await wrapper.vm.$nextTick();
-			const box = wrapper.find("k-box");
-
 			expect(wrapper.find("p").exists()).toBe(false);
-			expect(box.attributes("text")).toBe("Broken");
-			expect(box.attributes("theme")).toBe("negative");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				text: "Broken",
+				theme: "negative"
+			});
 		});
 
 		it("shows an error without message as text", async () => {
@@ -88,7 +89,7 @@ describe("k-error-boundary", () => {
 			);
 			await wrapper.vm.$nextTick();
 
-			expect(wrapper.find("k-box").attributes("text")).toBe("Broken");
+			expect(wrapper.findComponent(Box).props("text")).toBe("Broken");
 		});
 
 		it("stops the error from propagating", async () => {
@@ -146,7 +147,7 @@ describe("k-error-boundary", () => {
 
 		it("replaces the negative box", async () => {
 			const wrapper = await crash({ error: () => h("p", "Caught") });
-			expect(wrapper.find("k-box").exists()).toBe(false);
+			expect(wrapper.findComponent(Box).exists()).toBe(false);
 			expect(wrapper.text()).toBe("Caught");
 		});
 

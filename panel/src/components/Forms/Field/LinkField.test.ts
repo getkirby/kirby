@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import LinkField from "./LinkField.vue";
 
 function input(name: string) {
@@ -81,7 +82,7 @@ function types(wrapper: ReturnType<typeof mount>) {
 describe("k-link-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-link-field");
+		it.rendersAs(mount, Field, "k-link-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -107,7 +108,9 @@ describe("k-link-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the input", () => {
 			const wrapper = mount({ id: "link" });
-			expect(wrapper.attributes("input")).toBe("link");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "link"
+			});
 			expect(wrapper.findComponent(UrlInput).props("id")).toBe("link");
 		});
 	});

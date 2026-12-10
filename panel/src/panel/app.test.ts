@@ -3,8 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./app";
 import Panel from "./panel";
 
+// a view as plugins register it
+const View = { props: ["foo"], render: () => null };
+
 function render(panel: Panel) {
-	return mount(App, { global: { mocks: { $panel: panel } } });
+	return mount(App, {
+		global: { components: { "k-test-view": View }, mocks: { $panel: panel } }
+	});
 }
 
 describe("panel.app", () => {
@@ -13,7 +18,7 @@ describe("panel.app", () => {
 			const panel = Panel.create(app);
 			const wrapper = render(panel);
 
-			expect(wrapper.find("k-test-view").exists()).toStrictEqual(false);
+			expect(wrapper.findComponent(View).exists()).toStrictEqual(false);
 		});
 
 		it("should render the current view component with its props", () => {
@@ -23,9 +28,9 @@ describe("panel.app", () => {
 
 			const wrapper = render(panel);
 
-			const view = wrapper.find("k-test-view");
+			const view = wrapper.findComponent(View);
 			expect(view.exists()).toStrictEqual(true);
-			expect(view.attributes("foo")).toStrictEqual("bar");
+			expect(view.props()).toStrictEqual({ foo: "bar" });
 		});
 	});
 

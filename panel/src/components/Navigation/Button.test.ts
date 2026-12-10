@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import Button from "./Button.vue";
+import Link from "./Link.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Button, { props, attrs, slots });
@@ -70,9 +72,9 @@ describe("k-button", () => {
 		it("sets data-has-icon and renders k-button-icon when set", () => {
 			const wrapper = mount({ icon: "edit" });
 			expect(wrapper.attributes("data-has-icon")).toBe("true");
-			expect(wrapper.find(".k-button-icon k-icon").attributes("type")).toBe(
-				"edit"
-			);
+			expect(
+				wrapper.find(".k-button-icon").findComponent(Icon).props()
+			).toMatchObject({ type: "edit" });
 		});
 
 		it("omits data-has-icon and hides k-button-icon when not set", () => {
@@ -187,9 +189,11 @@ describe("k-button", () => {
 
 		it("renders as k-link when link prop is set", () => {
 			const wrapper = mount({ disabled: true, link: "/path" });
-			expect(wrapper.element.tagName).toBe("K-LINK");
-			expect(wrapper.attributes("to")).toBe("/path");
-			expect(wrapper.attributes("disabled")).toBe("true");
+			expect(wrapper.findComponent(Link).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				disabled: true,
+				to: "/path"
+			});
 		});
 
 		it("renders as the specified element", () => {

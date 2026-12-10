@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Item from "@/components/Collection/Item.vue";
-import Link from "@/components/Navigation/Link.vue";
+import FormControls from "@/components/Forms/FormControls.vue";
+import ModelForm from "@/components/Forms/ModelForm.vue";
 import PreviewForm from "./PreviewForm.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -135,10 +136,7 @@ describe("k-preview-form", () => {
 				.spyOn(window.panel.view, "open")
 				.mockResolvedValue(window.panel.view.state());
 			const field = vueMount(Item, {
-				props: { link: "/pages/test+child", text: "Child" },
-				global: {
-					components: { "k-link": Link }
-				}
+				props: { link: "/pages/test+child", text: "Child" }
 			});
 
 			wrapper.vm.fixLinks(field.vm);
@@ -185,9 +183,9 @@ describe("k-preview-form", () => {
 
 	// events
 	describe("discard event", () => {
-		it("passes on the discard of the form controls", async () => {
+		it("passes on the discard of the form controls", () => {
 			const wrapper = mount();
-			await wrapper.find("k-form-controls").trigger("discard");
+			wrapper.findComponent(FormControls).vm.$emit("discard");
 			expect(wrapper.emitted("discard")).toHaveLength(1);
 		});
 	});
@@ -208,19 +206,19 @@ describe("k-preview-form", () => {
 	});
 
 	describe("input event", () => {
-		it("passes on the input of the form", async () => {
+		it("passes on the input of the form", () => {
 			const wrapper = mount();
-			await wrapper.find("k-model-form").trigger("input");
+			wrapper.findComponent(ModelForm).vm.$emit("input");
 			expect(wrapper.emitted("input")).toHaveLength(1);
 		});
 	});
 
 	describe("submit event", () => {
-		it("passes on the submit of the form and its controls", async () => {
+		it("passes on the submit of the form and its controls", () => {
 			const wrapper = mount();
 
-			await wrapper.find("k-model-form").trigger("submit");
-			await wrapper.find("k-form-controls").trigger("submit");
+			wrapper.findComponent(ModelForm).vm.$emit("submit");
+			wrapper.findComponent(FormControls).vm.$emit("submit");
 
 			expect(wrapper.emitted("submit")).toHaveLength(2);
 		});

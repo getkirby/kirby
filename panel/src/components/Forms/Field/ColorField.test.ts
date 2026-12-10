@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ColorFrame from "@/components/Layout/Frame/ColorFrame.vue";
+import Button from "@/components/Navigation/Button.vue";
+import Field from "../Field.vue";
 import ColorField from "./ColorField.vue";
 
 const Input = {
@@ -59,7 +62,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-color-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-color-field");
+		it.rendersAs(mount, Field, "k-color-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -73,26 +76,32 @@ describe("k-color-field", () => {
 				".k-color-field-picker-toggle"
 			);
 			expect(toggle.element.disabled).toBe(true);
-			expect(wrapper.find(".icon k-button").exists()).toBe(false);
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 		});
 	});
 
 	describe("icon prop", () => {
 		it("defaults to pipette", () => {
 			const wrapper = mount();
-			expect(wrapper.find(".icon k-button").attributes("icon")).toBe("pipette");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "pipette"
+			});
 		});
 
 		it("sets the icon of the picker button", () => {
 			const wrapper = mount({ icon: "palette" });
-			expect(wrapper.find(".icon k-button").attributes("icon")).toBe("palette");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "palette"
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("links the k-field label to the input", () => {
 			const wrapper = mount({ id: "color" });
-			expect(wrapper.attributes("input")).toBe("color");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "color"
+			});
 		});
 	});
 
@@ -100,7 +109,9 @@ describe("k-color-field", () => {
 		it("renders a picker by default", () => {
 			const wrapper = mount({ value: "#ff0000" });
 			const toggle = wrapper.find(".k-color-field-picker-toggle");
-			expect(toggle.find("k-color-frame").attributes("color")).toBe("#ff0000");
+			expect(toggle.findComponent(ColorFrame).props()).toMatchObject({
+				color: "#ff0000"
+			});
 			expect(wrapper.findComponent(Picker).exists()).toBe(true);
 			expect(wrapper.findComponent(Name).exists()).toBe(true);
 			expect(wrapper.findComponent(Input).props("type")).toBe("color");
@@ -108,10 +119,12 @@ describe("k-color-field", () => {
 
 		it("renders an input with a preview", () => {
 			const wrapper = mount({ mode: "input", value: "#ff0000" });
-			expect(wrapper.find("k-color-frame").attributes("color")).toBe("#ff0000");
+			expect(wrapper.findComponent(ColorFrame).props()).toMatchObject({
+				color: "#ff0000"
+			});
 			expect(wrapper.find(".k-color-field-picker-toggle").exists()).toBe(false);
 			expect(wrapper.findComponent(Picker).exists()).toBe(false);
-			expect(wrapper.find(".icon k-button").exists()).toBe(false);
+			expect(wrapper.findComponent(Button).exists()).toBe(false);
 			expect(wrapper.findComponent(Name).exists()).toBe(true);
 		});
 
@@ -190,7 +203,7 @@ describe("k-color-field", () => {
 
 		it("toggles the picker with the icon button", async () => {
 			const wrapper = mount();
-			await wrapper.find(".icon k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
 		});
 	});

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import StringInput from "./StringInput.vue";
 import UrlInput from "./UrlInput.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -8,11 +7,7 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-string-input": StringInput }
-		}
+		attachTo: document.body
 	});
 }
 

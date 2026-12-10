@@ -1,5 +1,7 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import IconFrame from "@/components/Layout/Frame/IconFrame.vue";
+import ImageFrame from "@/components/Layout/Frame/ImageFrame.vue";
 import ItemImage from "./ItemImage.vue";
 
 function mount(
@@ -15,7 +17,7 @@ function mount(
 describe("k-item-image", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-ICON-FRAME", "k-item-image");
+		it.rendersAs(mount, IconFrame, "k-item-image");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -25,22 +27,28 @@ describe("k-item-image", () => {
 	describe("image prop", () => {
 		it("passes through image props as attrs", () => {
 			const wrapper = mount({ image: { back: "black" } });
-			expect(wrapper.attributes("back")).toBe("black");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				back: "black"
+			});
 		});
 
 		it("sets cover to true by default", () => {
 			const wrapper = mount({ image: {} });
-			expect(wrapper.attributes("cover")).toBe("true");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				cover: true
+			});
 		});
 
 		it("lets the image turn cover off", () => {
 			const wrapper = mount({ image: { cover: false } });
-			expect(wrapper.attributes("cover")).toBe("false");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				cover: false
+			});
 		});
 
 		it("passes the icon options to the icon frame", () => {
 			const wrapper = mount({ image: { color: "blue", icon: "page" } });
-			expect(wrapper.attributes()).toMatchObject({
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
 				color: "blue",
 				icon: "page"
 			});
@@ -50,17 +58,23 @@ describe("k-item-image", () => {
 	describe("layout prop", () => {
 		it("sets ratio to auto in the default list layout", () => {
 			const wrapper = mount({ image: { ratio: "1/1" } });
-			expect(wrapper.attributes("ratio")).toBe("auto");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				ratio: "auto"
+			});
 		});
 
 		it("sets ratio to auto in list layout", () => {
 			const wrapper = mount({ image: { ratio: "1/1" }, layout: "list" });
-			expect(wrapper.attributes("ratio")).toBe("auto");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				ratio: "auto"
+			});
 		});
 
 		it("uses image ratio in non-list layout", () => {
 			const wrapper = mount({ image: { ratio: "16/9" }, layout: "cards" });
-			expect(wrapper.attributes("ratio")).toBe("16/9");
+			expect(wrapper.findComponent(IconFrame).props()).toMatchObject({
+				ratio: "16/9"
+			});
 		});
 	});
 
@@ -68,12 +82,12 @@ describe("k-item-image", () => {
 	describe("component computed", () => {
 		it("renders k-icon-frame when image has no src", () => {
 			const wrapper = mount({ image: { icon: "file" } });
-			expect(wrapper.element.tagName).toBe("K-ICON-FRAME");
+			expect(wrapper.findComponent(IconFrame).element).toBe(wrapper.element);
 		});
 
 		it("renders k-image-frame when image has a src", () => {
 			const wrapper = mount({ image: { src: "/image.jpg" } });
-			expect(wrapper.element.tagName).toBe("K-IMAGE-FRAME");
+			expect(wrapper.findComponent(ImageFrame).element).toBe(wrapper.element);
 		});
 	});
 });

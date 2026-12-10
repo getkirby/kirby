@@ -122,7 +122,7 @@ function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(WriterToolbar, {
 		props: { editor: createEditor(), inline: false, ...props },
 		attrs,
-		global: { components: { "k-toolbar": Toolbar } }
+		global: { stubs: { "k-toolbar": Toolbar } }
 	});
 }
 

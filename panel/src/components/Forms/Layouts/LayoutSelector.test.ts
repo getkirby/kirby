@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
-import { mount as vueMount } from "@vue/test-utils";
+import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
+import Column from "@/components/Layout/Column.vue";
+import Navigate from "@/components/Navigation/Navigate.vue";
 import LayoutSelector from "./LayoutSelector.vue";
 
 const Dialog = {
@@ -45,9 +47,9 @@ describe("k-layout-selector", () => {
 
 		it("renders the options for horizontal navigation", () => {
 			const wrapper = mount();
-			const navigate = wrapper.find("k-navigate");
+			const navigate = wrapper.findComponent(Navigate);
 			expect(navigate.classes()).toContain("k-layout-selector-options");
-			expect(navigate.attributes("axis")).toBe("x");
+			expect(navigate.props()).toMatchObject({ axis: "x" });
 		});
 	});
 
@@ -84,21 +86,23 @@ describe("k-layout-selector", () => {
 			const wrapper = mount();
 			const option = options(wrapper)[2];
 			expect(
-				option.findAll("k-column").map((column) => column.attributes("width"))
-			).toStrictEqual(["1/3", "2/3"]);
+				option
+					.findAllComponents(Column)
+					.map((column: VueWrapper) => column.props())
+			).toMatchObject([{ width: "1/3" }, { width: "2/3" }]);
 		});
 	});
 
 	describe("selector prop", () => {
 		it("shows three layouts per row by default", () => {
 			const wrapper = mount();
-			const navigate = wrapper.find("k-navigate").element as HTMLElement;
+			const navigate = wrapper.findComponent(Navigate).element as HTMLElement;
 			expect(navigate.style.getPropertyValue("--columns")).toBe("3");
 		});
 
 		it("sets the columns and size", () => {
 			const wrapper = mount({ selector: { columns: "2", size: "large" } });
-			const navigate = wrapper.find("k-navigate").element as HTMLElement;
+			const navigate = wrapper.findComponent(Navigate).element as HTMLElement;
 			expect(navigate.style.getPropertyValue("--columns")).toBe("2");
 			expect(wrapper.findComponent(Dialog).props("size")).toBe("large");
 		});

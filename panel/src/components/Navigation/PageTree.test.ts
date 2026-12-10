@@ -38,14 +38,7 @@ const parents: Record<string, string[]> = {
 };
 
 function mount(props = {}, attrs = {}) {
-	return vueMount(PageTree, {
-		props,
-		attrs,
-		global: {
-			// the tree renders itself for the children
-			components: { "k-page-tree": PageTree }
-		}
-	});
+	return vueMount(PageTree, { props, attrs });
 }
 
 function labels(wrapper: ReturnType<typeof mount>) {

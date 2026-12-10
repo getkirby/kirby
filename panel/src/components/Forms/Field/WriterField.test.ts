@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import WriterField from "./WriterField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: "<div><slot /></div>"
-};
 const Input = {
 	name: "k-input",
 	props: [
@@ -25,12 +21,12 @@ const Input = {
 	template: "<div />"
 };
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(WriterField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
 }
@@ -38,7 +34,7 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 describe("k-writer-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-writer-field");
+		it.rendersAs(mount, Field, "k-writer-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -62,15 +58,16 @@ describe("k-writer-field", () => {
 
 	describe("counter prop", () => {
 		it("counts the characters of the text", () => {
-			const wrapper = mount(
-				{ maxlength: 100, value: "<p>a &amp; <b>b</b></p>" },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 5,
-				max: 100,
-				min: undefined
+			const wrapper = mount({
+				maxlength: 100,
+				value: "<p>a &amp; <b>b</b></p>"
+			});
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 5,
+					max: 100,
+					min: undefined
+				}
 			});
 		});
 	});
@@ -78,7 +75,9 @@ describe("k-writer-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "text" });
-			expect(wrapper.attributes("input")).toBe("text");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "text"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("text");
 		});
 	});

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
+import SortHandle from "@/components/Misc/SortHandle.vue";
 import Table from "./Table.vue";
 
 const TableCell = {
@@ -40,11 +42,11 @@ function mount(props = {}, attrs = {}, components = {}, slots = {}) {
 		attrs,
 		slots,
 		global: {
-			components,
 			stubs: {
 				"k-draggable": Draggable,
 				"k-options-dropdown": OptionsDropdown,
-				"k-pagination": Pagination
+				"k-pagination": Pagination,
+				...components
 			}
 		}
 	});
@@ -188,8 +190,9 @@ describe("k-table", () => {
 
 		it("shows a loader for skeleton rows", () => {
 			const wrapper = mount({ rows: [{ id: "a", theme: "skeleton" }] });
-			const loader = wrapper.find("tbody k-icon.k-table-index");
-			expect(loader.attributes("type")).toBe("loader");
+			const loader = wrapper.findComponent(Icon);
+			expect(loader.classes()).toContain("k-table-index");
+			expect(loader.props()).toMatchObject({ type: "loader" });
 		});
 
 		it("fits the width to the highest index", () => {
@@ -332,9 +335,11 @@ describe("k-table", () => {
 			expect(
 				rows(wrapper).map((row) => row.classes("k-table-sortable-row"))
 			).toStrictEqual([true, true]);
-			expect(wrapper.findAll("k-sort-handle.k-table-sort-handle")).toHaveLength(
-				2
-			);
+			expect(
+				wrapper
+					.findAllComponents(SortHandle)
+					.map((handle) => handle.classes("k-table-sort-handle"))
+			).toStrictEqual([true, true]);
 			expect(wrapper.findComponent(Draggable).props()).toStrictEqual({
 				element: "tbody",
 				handle: true,
@@ -355,7 +360,7 @@ describe("k-table", () => {
 			const wrapper = mount({ index: false, sortable: true });
 			expect(wrapper.find("table").attributes("data-indexed")).toBe("true");
 			expect(wrapper.find("thead .k-table-index-column").text()).toBe("");
-			expect(wrapper.findAll("k-sort-handle")).toHaveLength(2);
+			expect(wrapper.findAllComponents(SortHandle)).toHaveLength(2);
 			expect(wrapper.find(".k-table-index").exists()).toBe(false);
 
 			// the handle is alone in its cell and therefore always visible
@@ -381,12 +386,12 @@ describe("k-table", () => {
 			expect(
 				rows(wrapper).map((row) => row.attributes("data-sortable"))
 			).toStrictEqual(["false", "true"]);
-			expect(wrapper.findAll("k-sort-handle")).toHaveLength(1);
+			expect(wrapper.findAllComponents(SortHandle)).toHaveLength(1);
 		});
 
 		it("doesn't sort while selecting", () => {
 			const wrapper = mount({ selecting: true, sortable: true });
-			expect(wrapper.find("k-sort-handle").exists()).toBe(false);
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(false);
 		});
 
 		it("doesn't sort without rows", () => {
@@ -401,7 +406,7 @@ describe("k-table", () => {
 			expect(wrapper.findComponent(Draggable).props("options").disabled).toBe(
 				true
 			);
-			expect(wrapper.find("k-sort-handle").exists()).toBe(false);
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(false);
 		});
 	});
 

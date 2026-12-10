@@ -1,6 +1,8 @@
 export * from "vitest";
 import { it as vitestIt, expect } from "vitest";
 import type { VueWrapper, DOMWrapper } from "@vue/test-utils";
+import type { Component } from "vue";
+import * as components from "@/components/index";
 
 /**
  * The test file's `mount()`, or a closure around it.
@@ -10,6 +12,19 @@ import type { VueWrapper, DOMWrapper } from "@vue/test-utils";
 type Mount = (
 	attrs?: Record<string, unknown>
 ) => VueWrapper | DOMWrapper<Element>;
+
+/**
+ * Returns the name the component is registered with
+ */
+function name(component: Component): string {
+	for (const [key, value] of Object.entries(components)) {
+		if (value === component) {
+			return key;
+		}
+	}
+
+	throw new Error("The component is not registered");
+}
 
 export const it = Object.assign(vitestIt, {
 	acceptsClass(mount: Mount) {
@@ -36,12 +51,23 @@ export const it = Object.assign(vitestIt, {
 			expect(wrapper.attributes("foo")).toBeUndefined();
 		});
 	},
-	rendersAs(mount: Mount, tag: string, className?: string) {
+	/**
+	 * Expects the element, or the component
+	 * the root element belongs to
+	 */
+	rendersAs(mount: Mount, root: string | Component, className?: string) {
+		const tag = typeof root === "string" ? root : name(root);
+
 		vitestIt(
 			`renders a <${tag}>${className ? ` with class ${className}` : ""}`,
 			() => {
 				const wrapper = mount();
-				expect(wrapper.element.tagName).toBe(tag);
+
+				if (typeof root === "string") {
+					expect(wrapper.element.tagName).toBe(root);
+				} else {
+					expect(wrapper.findComponent(root).element).toBe(wrapper.element);
+				}
 
 				if (className) {
 					expect(wrapper.classes()).toContain(className);

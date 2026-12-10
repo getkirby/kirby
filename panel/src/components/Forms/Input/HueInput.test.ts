@@ -1,18 +1,13 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import HueInput from "./HueInput.vue";
-import RangeInput from "./RangeInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(HueInput, {
 		props,
 		attrs,
 		// focus only works on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-range-input": RangeInput }
-		}
+		attachTo: document.body
 	});
 }
 

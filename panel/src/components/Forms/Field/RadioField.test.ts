@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Field from "../Field.vue";
 import RadioField from "./RadioField.vue";
 
 const Input = {
@@ -25,7 +27,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-radio-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-radio-field");
+		it.rendersAs(mount, Field, "k-radio-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -50,7 +52,7 @@ describe("k-radio-field", () => {
 
 		it("renders the input for a value without options", () => {
 			const wrapper = mount({ options: [], value: "b" });
-			expect(wrapper.find("k-empty").exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
 			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
 				{ text: "[unknown]", value: "b" }
 			]);
@@ -58,7 +60,7 @@ describe("k-radio-field", () => {
 
 		it("renders an empty state without options", () => {
 			const wrapper = mount({ options: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
 			expect(wrapper.findComponent(Input).exists()).toBe(false);
 		});
 	});

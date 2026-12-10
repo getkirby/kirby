@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ColorFrame from "@/components/Layout/Frame/ColorFrame.vue";
 import BlockBackgroundDropdown from "./BlockBackgroundDropdown.vue";
 
 const Button = {
@@ -73,16 +74,18 @@ describe("k-block-background-dropdown", () => {
 	// props
 	describe("value prop", () => {
 		it("shows the background", () => {
-			const frame = mount().find("k-color-frame");
-			expect(frame.attributes("color")).toBe("var(--pattern)");
-			expect(frame.attributes("ratio")).toBe("1/1");
+			const frame = mount().findComponent(ColorFrame);
+			expect(frame.props()).toMatchObject({
+				color: "var(--pattern)",
+				ratio: "1/1"
+			});
 		});
 
 		it("shows transparent as the plain background", () => {
 			const wrapper = mount({ value: "transparent" });
-			expect(wrapper.find("k-color-frame").attributes("color")).toBe(
-				"var(--block-color-back)"
-			);
+			expect(wrapper.findComponent(ColorFrame).props()).toMatchObject({
+				color: "var(--block-color-back)"
+			});
 		});
 	});
 

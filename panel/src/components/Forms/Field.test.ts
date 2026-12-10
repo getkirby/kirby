@@ -1,5 +1,8 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Label from "@/components/Text/Label.vue";
+import Text from "@/components/Text/Text.vue";
+import Counter from "./Counter.vue";
 import Field from "./Field.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
@@ -19,14 +22,13 @@ describe("k-field", () => {
 	describe("counter prop", () => {
 		it("renders no k-counter by default", () => {
 			const wrapper = mount({ label: "Title" });
-			expect(wrapper.find("k-counter").exists()).toBe(false);
+			expect(wrapper.findComponent(Counter).exists()).toBe(false);
 		});
 
 		it("renders a k-counter with the counter options", () => {
 			const wrapper = mount({ counter: { count: 3, max: 10 }, label: "Title" });
-			const counter = wrapper.find(".k-field-header k-counter");
-			expect(counter.attributes("count")).toBe("3");
-			expect(counter.attributes("max")).toBe("10");
+			const counter = wrapper.find(".k-field-header").findComponent(Counter);
+			expect(counter.props()).toMatchObject({ count: 3, max: 10 });
 			expect(counter.classes()).toContain("k-field-counter");
 		});
 	});
@@ -46,16 +48,20 @@ describe("k-field", () => {
 	describe("hasDiff prop", () => {
 		it("passes the diff state to the k-label", () => {
 			const wrapper = mount({ hasDiff: true, label: "Title" });
-			expect(wrapper.find("k-label").attributes("has-diff")).toBe("true");
+			expect(wrapper.findComponent(Label).props()).toMatchObject({
+				hasDiff: true
+			});
 		});
 	});
 
 	describe("help prop", () => {
 		it("renders the help text in the footer", () => {
 			const wrapper = mount({ help: "Some help" });
-			const help = wrapper.find(".k-field-footer k-text");
-			expect(help.attributes("text")).toBe("Some help");
-			expect(help.classes()).toStrictEqual(["k-help", "k-field-help"]);
+			const help = wrapper.find(".k-field-footer").findComponent(Text);
+			expect(help.props()).toMatchObject({ text: "Some help" });
+			expect(help.classes()).toEqual(
+				expect.arrayContaining(["k-help", "k-field-help"])
+			);
 		});
 
 		it("renders no footer without help", () => {
@@ -67,17 +73,19 @@ describe("k-field", () => {
 	describe("input prop", () => {
 		it("links the k-label to the input", () => {
 			const wrapper = mount({ input: "title-input", label: "Title" });
-			expect(wrapper.find("k-label").attributes("input")).toBe("title-input");
+			expect(wrapper.findComponent(Label).props()).toMatchObject({
+				input: "title-input"
+			});
 		});
 	});
 
 	describe("label prop", () => {
 		it("renders a k-label in the header", () => {
 			const wrapper = mount({ label: "Title" });
-			const label = wrapper.find(".k-field-header k-label");
-			expect(label.text()).toBe("Title");
+			const label = wrapper.find(".k-field-header").findComponent(Label);
+			expect(label.text()).toContain("Title");
 			expect(label.attributes("title")).toBe("Title");
-			expect(label.attributes("type")).toBe("field");
+			expect(label.props()).toMatchObject({ type: "field" });
 		});
 
 		it("renders no header without label", () => {
@@ -89,7 +97,9 @@ describe("k-field", () => {
 	describe("link prop", () => {
 		it("passes the link to the k-label", () => {
 			const wrapper = mount({ label: "Title", link: "/pages/a" });
-			expect(wrapper.find("k-label").attributes("link")).toBe("/pages/a");
+			expect(wrapper.findComponent(Label).props()).toMatchObject({
+				link: "/pages/a"
+			});
 		});
 	});
 
@@ -108,7 +118,9 @@ describe("k-field", () => {
 	describe("required prop", () => {
 		it("passes the required state to the k-label", () => {
 			const wrapper = mount({ label: "Title", required: true });
-			expect(wrapper.find("k-label").attributes("required")).toBe("true");
+			expect(wrapper.findComponent(Label).props()).toMatchObject({
+				required: true
+			});
 		});
 
 		it("passes the required state to the k-counter", () => {
@@ -117,7 +129,9 @@ describe("k-field", () => {
 				label: "Title",
 				required: true
 			});
-			expect(wrapper.find("k-counter").attributes("required")).toBe("true");
+			expect(wrapper.findComponent(Counter).props()).toMatchObject({
+				required: true
+			});
 		});
 	});
 
@@ -182,7 +196,7 @@ describe("k-field", () => {
 				{},
 				{ counter: "<span class='custom' />" }
 			);
-			expect(wrapper.find("k-counter").exists()).toBe(false);
+			expect(wrapper.findComponent(Counter).exists()).toBe(false);
 			expect(wrapper.find(".k-field-header .custom").exists()).toBe(true);
 		});
 
@@ -223,7 +237,7 @@ describe("k-field", () => {
 				{},
 				{ help: "<p class='custom' />" }
 			);
-			expect(wrapper.find("k-text").exists()).toBe(false);
+			expect(wrapper.findComponent(Text).exists()).toBe(false);
 			expect(wrapper.find(".k-field-footer .custom").exists()).toBe(true);
 		});
 
@@ -240,7 +254,7 @@ describe("k-field", () => {
 				{},
 				{ label: "<span class='custom' />" }
 			);
-			expect(wrapper.find("k-label").exists()).toBe(false);
+			expect(wrapper.findComponent(Label).exists()).toBe(false);
 			expect(wrapper.find(".k-field-header .custom").exists()).toBe(true);
 		});
 
@@ -257,10 +271,13 @@ describe("k-field", () => {
 				{},
 				{ options: "<span class='custom' />" }
 			);
-			const tags = wrapper
+			const children = wrapper
 				.findAll(".k-field-header > *")
-				.map((el) => el.element.tagName);
-			expect(tags).toStrictEqual(["K-LABEL", "SPAN"]);
+				.map((el) => el.element);
+			expect(children).toStrictEqual([
+				wrapper.findComponent(Label).element,
+				wrapper.find(".custom").element
+			]);
 		});
 
 		it("renders the header without label", () => {

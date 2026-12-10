@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import type { DialogState } from "@/panel/dialog";
+import Drawer from "./Drawer.vue";
 import UserWebauthnDrawer from "./UserWebauthnDrawer.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -10,7 +11,8 @@ function mount(props = {}, attrs = {}) {
 			user: { email: "test@getkirby.com" },
 			...props
 		},
-		attrs
+		attrs,
+		global: { stubs: { "k-drawer": true } }
 	});
 }
 
@@ -31,7 +33,7 @@ describe("k-user-webauthn-drawer", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-DRAWER", "k-user-webauthn-drawer");
+		it.rendersAs(mount, Drawer, "k-user-webauthn-drawer");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});

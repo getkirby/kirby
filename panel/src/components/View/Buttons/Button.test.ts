@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import ViewButton from "./Button.vue";
 
 const Dropdown = {
@@ -8,11 +9,11 @@ const Dropdown = {
 	render: () => null
 };
 
-function mount(props = {}, attrs = {}, components = {}) {
+function mount(props = {}, attrs = {}, stubs = {}) {
 	return vueMount(ViewButton, {
 		props,
 		attrs,
-		global: { components }
+		global: { stubs }
 	});
 }
 
@@ -27,15 +28,23 @@ describe("k-view-button", () => {
 	// props
 	describe("options prop", () => {
 		it("renders a dropdown for an options array", () => {
-			const wrapper = mount({ options: [{ text: "Option A" }] });
-			expect(wrapper.find("k-dropdown").exists()).toBe(true);
-			expect(wrapper.find("k-button").attributes("dropdown")).toBe("true");
+			const wrapper = mount(
+				{ options: [{ text: "Option A" }] },
+				{},
+				{ "k-dropdown": Dropdown }
+			);
+			expect(wrapper.findComponent(Dropdown).exists()).toBe(true);
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				dropdown: true
+			});
 		});
 
 		it("renders no dropdown without options", () => {
-			const wrapper = mount();
-			expect(wrapper.find("k-dropdown").exists()).toBe(false);
-			expect(wrapper.find("k-button").attributes("dropdown")).toBe("false");
+			const wrapper = mount({}, {}, { "k-dropdown": Dropdown });
+			expect(wrapper.findComponent(Dropdown).exists()).toBe(false);
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				dropdown: false
+			});
 		});
 
 		it("passes an options array on as-is", () => {
@@ -79,7 +88,7 @@ describe("k-view-button", () => {
 	describe("click event", () => {
 		it("emits click without dropdown", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(wrapper.emitted("click")).toHaveLength(1);
 		});
 
@@ -90,7 +99,7 @@ describe("k-view-button", () => {
 				{},
 				{ "k-dropdown": { template: "<div />", methods: { toggle } } }
 			);
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 			expect(toggle).toHaveBeenCalled();
 			expect(wrapper.emitted("click")).toBeUndefined();
 		});

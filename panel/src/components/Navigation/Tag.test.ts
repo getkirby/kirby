@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import IconFrame from "@/components/Layout/Frame/IconFrame.vue";
+import ImageFrame from "@/components/Layout/Frame/ImageFrame.vue";
 import html from "@/panel/html";
+import Link from "./Link.vue";
 import Tag from "./Tag.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
@@ -66,9 +69,9 @@ describe("k-tag", () => {
 	describe("icon prop", () => {
 		it("renders an icon frame", () => {
 			const wrapper = mount({ icon: "heart" });
-			const frame = wrapper.find("k-icon-frame.k-tag-image");
-			expect(frame.attributes("icon")).toBe("heart");
-			expect(frame.attributes("ratio")).toBe("1/1");
+			const frame = wrapper.findComponent(IconFrame);
+			expect(frame.classes()).toContain("k-tag-image");
+			expect(frame.props()).toMatchObject({ icon: "heart", ratio: "1/1" });
 		});
 
 		it("renders no frame by default", () => {
@@ -80,32 +83,35 @@ describe("k-tag", () => {
 	describe("image prop", () => {
 		it("renders an image frame for an image", () => {
 			const wrapper = mount({ image: { src: "/a.jpg" } });
-			const frame = wrapper.find("k-image-frame.k-tag-image");
-			expect(frame.attributes("src")).toBe("/a.jpg");
-			expect(frame.attributes("ratio")).toBe("1/1");
+			const frame = wrapper.findComponent(ImageFrame);
+			expect(frame.classes()).toContain("k-tag-image");
+			expect(frame.props()).toMatchObject({ ratio: "1/1", src: "/a.jpg" });
 		});
 
 		it("renders an icon frame without src", () => {
 			const wrapper = mount({ image: { back: "pattern", icon: "page" } });
-			const frame = wrapper.find("k-icon-frame.k-tag-image");
-			expect(frame.attributes("icon")).toBe("page");
-			expect(frame.attributes("back")).toBe("pattern");
+			const frame = wrapper.findComponent(IconFrame);
+			expect(frame.classes()).toContain("k-tag-image");
+			expect(frame.props()).toMatchObject({ back: "pattern", icon: "page" });
 		});
 	});
 
 	describe("link prop", () => {
 		it("renders the tag as k-link", () => {
 			const wrapper = mount({ link: "/pages/a" });
-			expect(wrapper.element.tagName).toBe("K-LINK");
-			expect(wrapper.attributes("to")).toBe("/pages/a");
+			expect(wrapper.findComponent(Link).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "/pages/a"
+			});
 		});
 	});
 
 	describe("removable prop", () => {
 		it("renders a remove button", () => {
 			const wrapper = mount({ removable: true });
-			const toggle = wrapper.find(".k-tag-toggle");
-			expect(toggle.attributes("icon")).toBe("cancel-small");
+			const toggle = wrapper.findComponent(IconFrame);
+			expect(toggle.classes()).toContain("k-tag-toggle");
+			expect(toggle.props()).toMatchObject({ icon: "cancel-small" });
 		});
 
 		it("makes the tag focusable", () => {
@@ -213,7 +219,7 @@ describe("k-tag", () => {
 				{},
 				{ image: "<span class='custom' />" }
 			);
-			expect(wrapper.find("k-icon-frame").exists()).toBe(false);
+			expect(wrapper.findComponent(IconFrame).exists()).toBe(false);
 			expect(wrapper.find(".custom").exists()).toBe(true);
 		});
 	});

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Link from "@/components/Navigation/Link.vue";
 import UrlFieldPreview from "./UrlFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -28,20 +29,20 @@ describe("k-url-field-preview", () => {
 		it("links to the URL", () => {
 			const wrapper = mount();
 			expect(wrapper.attributes("data-link")).toBe("true");
-			expect(wrapper.find("k-link").attributes("to")).toBe(
-				"https://getkirby.com"
-			);
-			expect(wrapper.find("k-link span").text()).toBe("https://getkirby.com");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "https://getkirby.com"
+			});
+			expect(wrapper.findComponent(Link).text()).toBe("https://getkirby.com");
 		});
 
 		it("links to the href of an object with its text", () => {
 			const wrapper = mount({
 				value: { href: "https://getkirby.com", text: "Kirby" }
 			});
-			expect(wrapper.find("k-link").attributes("to")).toBe(
-				"https://getkirby.com"
-			);
-			expect(wrapper.find("k-link span").text()).toBe("Kirby");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "https://getkirby.com"
+			});
+			expect(wrapper.findComponent(Link).text()).toBe("Kirby");
 		});
 
 		it("marks a missing link", () => {
@@ -56,7 +57,7 @@ describe("k-url-field-preview", () => {
 			const wrapper = mount();
 			const click = vi.fn();
 			wrapper.element.addEventListener("click", click);
-			await wrapper.find("k-link").trigger("click");
+			await wrapper.findComponent(Link).trigger("click");
 			expect(click).not.toHaveBeenCalled();
 		});
 	});

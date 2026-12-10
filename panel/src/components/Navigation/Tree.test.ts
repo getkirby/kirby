@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import IconFrame from "@/components/Layout/Frame/IconFrame.vue";
+import Scrollable from "@/components/Layout/Scrollable.vue";
 import Tree from "./Tree.vue";
 
 type Item = {
@@ -28,11 +30,7 @@ function items(): Item[] {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Tree, {
 		props: { items: items(), ...props },
-		attrs,
-		global: {
-			// the tree renders itself for the children
-			components: { "k-tree": Tree }
-		}
+		attrs
 	});
 }
 
@@ -73,8 +71,8 @@ describe("k-tree", () => {
 		it("shows a folder icon by default", () => {
 			const wrapper = mount();
 			expect(
-				wrapper.findAll("k-icon-frame").map((frame) => frame.attributes("icon"))
-			).toStrictEqual(["folder", "page"]);
+				wrapper.findAllComponents(IconFrame).map((frame) => frame.props())
+			).toMatchObject([{ icon: "folder" }, { icon: "page" }]);
 		});
 
 		it("can only toggle items with children", () => {
@@ -135,8 +133,10 @@ describe("k-tree", () => {
 	describe("scrollable prop", () => {
 		it("renders a scrollable list", () => {
 			const wrapper = mount({ scrollable: true });
-			expect(wrapper.element.tagName).toBe("K-SCROLLABLE");
-			expect(wrapper.attributes("element")).toBe("ul");
+			expect(wrapper.findComponent(Scrollable).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Scrollable).props()).toMatchObject({
+				element: "ul"
+			});
 			expect(wrapper.classes()).toContain("k-tree");
 		});
 	});

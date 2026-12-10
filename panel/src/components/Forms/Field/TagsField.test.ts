@@ -1,12 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Field from "../Field.vue";
 import TagsField from "./TagsField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter"],
-	template: "<div><slot /></div>"
-};
 const Input = {
 	name: "k-input",
 	props: ["accept", "id", "options", "type", "value"],
@@ -16,12 +13,12 @@ const Input = {
 };
 const options = [{ text: "Alpha", value: "a" }];
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(TagsField, {
 		props,
 		attrs,
 		global: {
-			stubs: { "k-input": Input, ...stubs }
+			stubs: { "k-input": Input }
 		}
 	});
 }
@@ -29,7 +26,7 @@ function mount(props = {}, attrs = {}, stubs = {}) {
 describe("k-tags-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-tags-field");
+		it.rendersAs(mount, Field, "k-tags-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -53,15 +50,13 @@ describe("k-tags-field", () => {
 
 	describe("counter prop", () => {
 		it("counts the tags", () => {
-			const wrapper = mount(
-				{ max: 3, value: ["a", "b"] },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toStrictEqual({
-				count: 2,
-				max: 3,
-				min: undefined
+			const wrapper = mount({ max: 3, value: ["a", "b"] });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: {
+					count: 2,
+					max: 3,
+					min: undefined
+				}
 			});
 		});
 	});
@@ -69,7 +64,9 @@ describe("k-tags-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "tags" });
-			expect(wrapper.attributes("input")).toBe("tags");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "tags"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("tags");
 		});
 	});
@@ -92,7 +89,7 @@ describe("k-tags-field", () => {
 
 		it("renders the input for a value without options when accepting only options", () => {
 			const wrapper = mount({ accept: "options", options: [], value: ["b"] });
-			expect(wrapper.find("k-empty").exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
 			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
 				{ text: "[unknown]", value: "b" }
 			]);
@@ -110,16 +107,17 @@ describe("k-tags-field", () => {
 	describe("hasNoOptions computed", () => {
 		it("shows an empty state for options only without options", () => {
 			const wrapper = mount({ accept: "options", icon: "tag" });
-			const empty = wrapper.find("k-empty");
-			expect(empty.attributes("icon")).toBe("tag");
-			expect(empty.attributes("text")).toBe("options.none");
+			expect(wrapper.findComponent(Empty).props()).toMatchObject({
+				icon: "tag",
+				text: "options.none"
+			});
 			expect(wrapper.findComponent(Input).exists()).toBe(false);
 		});
 
 		it("renders the input for custom tags without options", () => {
 			const wrapper = mount();
 			expect(wrapper.vm.hasNoOptions).toBe(false);
-			expect(wrapper.find("k-empty").exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
 		});
 	});
 

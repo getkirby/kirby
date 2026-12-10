@@ -14,10 +14,7 @@ const fieldset = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Default, {
 		props: { content: { text: "Hello" }, fieldset, ...props },
-		attrs,
-		global: {
-			components: { "k-block-title": BlockTitle }
-		}
+		attrs
 	});
 }
 

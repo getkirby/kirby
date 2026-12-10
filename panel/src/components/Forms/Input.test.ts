@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Input from "./Input.vue";
-import StringInput from "./Input/StringInput.vue";
-import TextInput from "./Input/TextInput.vue";
 
 // stands in for the input types that emit `submit`
 const SubmitInput = {
@@ -18,12 +16,7 @@ function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 		// focus only works on connected elements
 		attachTo: document.body,
 		global: {
-			// registered globally in the Panel
-			components: {
-				"k-string-input": StringInput,
-				"k-submit-input": SubmitInput,
-				"k-text-input": TextInput
-			}
+			components: { "k-submit-input": SubmitInput }
 		}
 	});
 }

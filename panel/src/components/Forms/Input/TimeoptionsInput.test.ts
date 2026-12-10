@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import TimeoptionsInput from "./TimeoptionsInput.vue";
 
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
@@ -10,7 +11,7 @@ function mount(props: Record<string, unknown> = {}, attrs = {}) {
 }
 
 function labels(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAll("k-button").map((button) => button.text());
+	return wrapper.findAllComponents(Button).map((button) => button.text());
 }
 
 describe("k-timeoptions-input", () => {
@@ -54,22 +55,22 @@ describe("k-timeoptions-input", () => {
 
 		it("marks only the option the value selects", () => {
 			const wrapper = mount({ value: "14:00:00" });
-			const buttons = wrapper.findAll("k-button");
+			const buttons = wrapper.findAllComponents(Button);
 			const selected = buttons.filter(
-				(button) => button.attributes("selected") !== "false"
+				(button) => (button.props() as { selected: unknown }).selected !== false
 			);
 
 			expect(buttons).toHaveLength(24);
 			expect(selected).toHaveLength(1);
 			expect(selected[0].text()).toBe("14:00");
-			expect(selected[0].attributes("selected")).toBe("time");
+			expect(selected[0].props()).toMatchObject({ selected: "time" });
 		});
 	});
 
 	describe("select()", () => {
 		it("emits the time as an ISO string", async () => {
 			const wrapper = mount();
-			await wrapper.findAll("k-button")[0].trigger("click");
+			await wrapper.findAllComponents(Button)[0].trigger("click");
 			expect(wrapper.emitted("input")![0][0]).toBe("06:00:00");
 		});
 	});

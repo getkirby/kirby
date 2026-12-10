@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import TelField from "./TelField.vue";
 
 const Input = {
@@ -23,7 +24,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-tel-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-tel-field");
+		it.rendersAs(mount, Field, "k-tel-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -50,7 +51,9 @@ describe("k-tel-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "phone" });
-			expect(wrapper.attributes("input")).toBe("phone");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "phone"
+			});
 			expect(wrapper.findComponent(Input).props("id")).toBe("phone");
 		});
 	});

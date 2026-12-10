@@ -1,6 +1,9 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Navigate from "@/components/Navigation/Navigate.vue";
+import CheckboxesInput from "./CheckboxesInput.vue";
 import PicklistInput from "./PicklistInput.vue";
+import RadioInput from "./RadioInput.vue";
 import html, { HtmlString } from "@/panel/html";
 
 // registered globally in the Panel
@@ -21,7 +24,11 @@ const stubs = {
 };
 
 function mount(props = {}, attrs = {}, components = {}) {
-	return vueMount(PicklistInput, { props, attrs, global: { components } });
+	return vueMount(PicklistInput, {
+		props,
+		attrs,
+		global: { stubs: components }
+	});
 }
 
 // the options the checkbox input receives
@@ -44,7 +51,7 @@ const options = [
 describe("k-picklist-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-NAVIGATE", "k-picklist-input");
+		it.rendersAs(mount, Navigate, "k-picklist-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -86,12 +93,12 @@ describe("k-picklist-input", () => {
 	describe("multiple prop", () => {
 		it("renders checkboxes by default", () => {
 			const wrapper = mount({ options });
-			expect(wrapper.find("k-checkboxes-input").exists()).toBe(true);
+			expect(wrapper.findComponent(CheckboxesInput).exists()).toBe(true);
 		});
 
 		it("renders radios when false", () => {
 			const wrapper = mount({ options, multiple: false });
-			expect(wrapper.find("k-radio-input").exists()).toBe(true);
+			expect(wrapper.findComponent(RadioInput).exists()).toBe(true);
 		});
 	});
 
