@@ -232,9 +232,14 @@ class Database
 		}
 
 		// update cache
-		if (in_array($table, $this->tables ?? [], true) !== true) {
+		if (
+			$this->tables !== null &&
+			in_array($table, $this->tables, true) !== true
+		) {
 			$this->tables[] = $table;
 		}
+
+		unset($this->columnWhitelist[$table]);
 
 		return true;
 	}
@@ -256,6 +261,8 @@ class Database
 		if ($key !== false) {
 			unset($this->tables[$key]);
 		}
+
+		unset($this->columnWhitelist[$table]);
 
 		return true;
 	}
