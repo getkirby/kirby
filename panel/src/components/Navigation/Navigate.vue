@@ -79,26 +79,36 @@ export default {
 			// get all focusable elements
 			const elements = [...this.$el.querySelectorAll(this.select)];
 
-			// find the currently focused element,
-			// -1 counts as before the first one
-			const index = elements.findIndex(
+			// find the currently focused element
+			let index = elements.findIndex(
 				(element) =>
 					element === document.activeElement ||
 					element.contains(document.activeElement)
 			);
+
+			// an element it doesn't count sits between
+			// the last one before it and the next one
+			if (index === -1) {
+				index =
+					elements.findLastIndex(
+						(element) =>
+							element.compareDocumentPosition(document.activeElement) &
+							Node.DOCUMENT_POSITION_FOLLOWING
+					) + 0.5;
+			}
 
 			switch (next) {
 				case "first":
 					next = 0;
 					break;
 				case "next":
-					next = index + 1;
+					next = Math.floor(index + 1);
 					break;
 				case "last":
 					next = elements.length - 1;
 					break;
 				case "prev":
-					next = index - 1;
+					next = Math.ceil(index - 1);
 					break;
 			}
 

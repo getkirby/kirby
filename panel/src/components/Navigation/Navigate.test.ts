@@ -151,11 +151,24 @@ describe("k-navigate", () => {
 	});
 
 	describe("move()", () => {
-		it("moves to the first element from an element it doesn't count", async () => {
+		it("moves from an element it doesn't count to the elements around it", async () => {
 			const wrapper = mount();
-			(wrapper.find("input").element as HTMLInputElement).focus();
+			const input = wrapper.find("input").element as HTMLInputElement;
+
+			input.focus();
 			await press(wrapper, "ArrowDown");
-			expect(focused(wrapper)).toBe("A");
+			expect(focused(wrapper)).toBe("E");
+
+			input.focus();
+			await press(wrapper, "ArrowUp");
+			expect(focused(wrapper)).toBe("C");
+		});
+
+		it("moves to the first element from an element it doesn't count before it", async () => {
+			const wrapper = mount({ select: "a, label" });
+			(wrapper.find("button").element as HTMLButtonElement).focus();
+			await press(wrapper, "ArrowDown");
+			expect(focused(wrapper)).toBe("C");
 		});
 
 		it("counts an element with focus inside", async () => {
