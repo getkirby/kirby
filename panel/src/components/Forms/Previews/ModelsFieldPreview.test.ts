@@ -13,7 +13,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-models-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "UL", "k-models-field-preview");
+		it.rendersAs(mount, Tags, "k-models-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

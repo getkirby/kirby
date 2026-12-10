@@ -9,6 +9,7 @@ import {
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { helper } from "@/helpers";
 import embed from "@/helpers/embed";
+import Frame from "./Frame.vue";
 import VideoFrame from "./VideoFrame.vue";
 
 // the file is fetched right on creation
@@ -28,7 +29,7 @@ describe("k-video-frame", () => {
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE", "k-frame");
+		it.rendersAs(mount, Frame, "k-frame");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

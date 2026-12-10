@@ -18,7 +18,7 @@ function writer(wrapper: ReturnType<typeof mount>) {
 describe("k-list-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-list-input");
+		it.rendersAs(mount, WriterInput, "k-list-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

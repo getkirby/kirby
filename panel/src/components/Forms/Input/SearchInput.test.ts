@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import SearchInput from "./SearchInput.vue";
+import StringInput from "./StringInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(SearchInput, {
@@ -14,7 +15,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-search-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "INPUT", "k-search-input");
+		it.rendersAs(mount, StringInput, "k-search-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

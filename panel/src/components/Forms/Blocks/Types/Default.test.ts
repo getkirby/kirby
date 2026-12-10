@@ -21,7 +21,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-block-type-default", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-title");
+		it.rendersAs(mount, BlockTitle, "k-block-title");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

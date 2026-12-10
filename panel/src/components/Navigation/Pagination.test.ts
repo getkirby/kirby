@@ -32,7 +32,7 @@ function lastPaginate(wrapper: ReturnType<typeof mount>) {
 describe("k-pagination", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-pagination");
+		it.rendersAs(mount, ButtonGroup, "k-pagination");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
