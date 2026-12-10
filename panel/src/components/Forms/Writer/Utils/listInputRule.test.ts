@@ -1,12 +1,12 @@
-import { inputRules, undoInputRule } from "prosemirror-inputrules";
-import { DOMParser, type Node } from "prosemirror-model";
-import {
-	EditorState,
-	TextSelection,
-	type Transaction
-} from "prosemirror-state";
+import { undoInputRule } from "prosemirror-inputrules";
+import type { EditorState } from "prosemirror-state";
 import { describe, expect, it } from "vitest";
-import { applyCommand, createSchemaWithNodes, toHTML } from "@test/unit/editor";
+import {
+	applyCommand,
+	createSchemaWithNodes,
+	toHTML,
+	typeAt
+} from "@test/unit/editor";
 import BulletList from "../Nodes/BulletList";
 import ListItem from "../Nodes/ListItem";
 import OrderedList from "../Nodes/OrderedList";
@@ -37,48 +37,12 @@ const ordered = listInputRule(
 	(match) => ({ order: +match[1] })
 );
 
-function parse(html: string): Node {
-	const div = document.createElement("div");
-	div.innerHTML = html;
-	return DOMParser.fromSchema(schema).parse(div);
-}
-
 /**
  * Types a space at the `|` in the HTML and
  * returns the new state, or null if no rule applied
  */
 function type(html: string): EditorState | null {
-	const marked = parse(html);
-	let cursor = 0;
-
-	marked.descendants((node, pos) => {
-		if (node.isText && node.text!.includes("|")) {
-			cursor = pos + node.text!.indexOf("|");
-		}
-	});
-
-	const doc = parse(html.replace("|", ""));
-	const plugin = inputRules({ rules: [bullet, ordered] });
-	const state = EditorState.create({
-		doc,
-		plugins: [plugin],
-		selection: TextSelection.create(doc, cursor)
-	});
-
-	let result: EditorState | null = null;
-	const view = {
-		composing: false,
-		dispatch: (tr: Transaction) => (result = state.apply(tr)),
-		state
-	};
-
-	(
-		plugin.props as unknown as {
-			handleTextInput: (...args: unknown[]) => boolean;
-		}
-	).handleTextInput(view, cursor, cursor, " ");
-
-	return result;
+	return typeAt(schema, [bullet, ordered], html);
 }
 
 function typeHTML(html: string): string | null {

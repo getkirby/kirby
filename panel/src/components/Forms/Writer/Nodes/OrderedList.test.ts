@@ -1,16 +1,12 @@
-import { inputRules, type InputRule } from "prosemirror-inputrules";
-import {
-	EditorState,
-	TextSelection,
-	type Transaction
-} from "prosemirror-state";
+import type { InputRule } from "prosemirror-inputrules";
 import { describe, expect, it, vi } from "vitest";
 import {
 	applyInputRule,
 	createSchemaWithNodes,
 	getNodeAttrs,
 	hasNode,
-	toHTML
+	toHTML,
+	typeAt
 } from "@test/unit/editor";
 import utils from "../Utils";
 import ListItem from "./ListItem";
@@ -28,36 +24,15 @@ const context = { type: schema.nodes.orderedList, schema, utils };
  * with two items and returns the resulting HTML
  */
 function type(rule: InputRule, order: number, text: string): string {
-	function item(text: string) {
-		return schema.nodes.listItem.create(null, [
-			schema.nodes.paragraph.create(null, [schema.text(text)])
-		]);
-	}
+	const state = typeAt(
+		schema,
+		[rule],
+		`<ol start="${order}"><li><p>a</p></li><li><p>b</p></li></ol>` +
+			`<p>${text.slice(0, -1)}|</p>`,
+		text.slice(-1)
+	);
 
-	const doc = schema.node("doc", null, [
-		schema.nodes.orderedList.create({ order }, [item("a"), item("b")]),
-		schema.nodes.paragraph.create(null, [schema.text(text.slice(0, -1))])
-	]);
-
-	const end = doc.content.size - 1;
-	let state = EditorState.create({
-		doc,
-		selection: TextSelection.create(doc, end)
-	});
-
-	const view = {
-		composing: false,
-		state,
-		dispatch: (tr: Transaction) => (state = state.apply(tr))
-	};
-
-	(
-		inputRules({ rules: [rule] }).props as {
-			handleTextInput: (...args: unknown[]) => boolean;
-		}
-	).handleTextInput(view, end, end, text.slice(-1));
-
-	return toHTML(schema, state.doc);
+	return toHTML(schema, state!.doc);
 }
 
 describe("OrderedList node", () => {
