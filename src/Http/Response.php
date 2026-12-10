@@ -367,9 +367,21 @@ class Response implements Stringable
 	 */
 	public function setHeaderFallbacks(array $headers): static
 	{
-		// the case-insensitive nature of headers will be
-		// handled by PHP's `header()` functions
+		// merge the Vary values (no matter how they are cased)
+		// instead of letting the custom header drop the fallback values
+		$vary = Vary::join(
+			Vary::pull($headers),
+			Vary::pull($this->headers)
+		);
+
+		// the case-insensitive nature of other headers
+		// will be handled by PHP's `header()` functions
 		$this->headers = [...$headers, ...$this->headers];
+
+		if ($vary !== null) {
+			$this->headers['Vary'] = $vary;
+		}
+
 		return $this;
 	}
 
