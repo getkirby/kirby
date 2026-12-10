@@ -1,19 +1,21 @@
 import { describe, it, expect } from "@test/unit";
-import { mount } from "@vue/test-utils";
+import { mount as vueMount } from "@vue/test-utils";
 import IconFrame from "./IconFrame.vue";
+
+function mount(props = {}, attrs = {}) {
+	return vueMount(IconFrame, { props, attrs });
+}
 
 describe("k-icon-frame", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(IconFrame, "K-FRAME", "k-icon-frame");
-		it.acceptsClass(IconFrame);
-		it.acceptsStyle(IconFrame);
-		it.inheritsNoAttrs(IconFrame);
+		it.rendersAs(mount, "K-FRAME", "k-icon-frame");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 
 		it("passes props to k-frame", () => {
-			const wrapper = mount(IconFrame, {
-				props: { ratio: "16/9", theme: "positive" }
-			});
+			const wrapper = mount({ ratio: "16/9", theme: "positive" });
 			expect(wrapper.attributes("element")).toBe("figure");
 			expect(wrapper.attributes("ratio")).toBe("16/9");
 			expect(wrapper.attributes("theme")).toBe("positive");
@@ -23,25 +25,21 @@ describe("k-icon-frame", () => {
 	// props
 	describe("alt prop", () => {
 		it("passes to k-icon", () => {
-			const wrapper = mount(IconFrame, {
-				props: { icon: "edit", alt: "Edit item" }
-			});
+			const wrapper = mount({ icon: "edit", alt: "Edit item" });
 			expect(wrapper.find("k-icon").attributes("alt")).toBe("Edit item");
 		});
 	});
 
 	describe("color prop", () => {
 		it("passes to k-icon", () => {
-			const wrapper = mount(IconFrame, {
-				props: { icon: "edit", color: "red" }
-			});
+			const wrapper = mount({ icon: "edit", color: "red" });
 			expect(wrapper.find("k-icon").attributes("color")).toBe("red");
 		});
 	});
 
 	describe("icon prop", () => {
 		it("passes as type to k-icon", () => {
-			const wrapper = mount(IconFrame, { props: { icon: "edit" } });
+			const wrapper = mount({ icon: "edit" });
 			expect(wrapper.find("k-icon").attributes("type")).toBe("edit");
 		});
 	});

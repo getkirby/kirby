@@ -95,6 +95,13 @@ describe("k-search-bar", () => {
 			const close = button(mount(), "k-search-bar-close");
 			expect(close.props()).toMatchObject({ icon: "cancel", title: "close" });
 		});
+
+		it("toggles the types", async () => {
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await button(wrapper, "k-search-bar-types").trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -239,8 +246,7 @@ describe("k-search-bar", () => {
 		});
 	});
 
-	// events
-	describe("events", () => {
+	describe("select()", () => {
 		it("selects the results with the arrow keys", async () => {
 			const wrapper = mount({ results });
 			await input(wrapper).trigger("keydown", { key: "ArrowDown" });
@@ -257,6 +263,24 @@ describe("k-search-bar", () => {
 			expect(selected(wrapper)).toStrictEqual(["true", null]);
 		});
 
+		it("clears the selection when the mouse leaves the results", async () => {
+			const wrapper = mount({ results });
+			wrapper.vm.select(0);
+			await wrapper.findComponent(Collection).trigger("mouseout");
+			expect(selected(wrapper)).toStrictEqual([null, null]);
+		});
+	});
+
+	// events
+	describe("close event", () => {
+		it("emits close", async () => {
+			const wrapper = mount();
+			await button(wrapper, "k-search-bar-close").trigger("click");
+			expect(wrapper.emitted("close")).toHaveLength(1);
+		});
+	});
+
+	describe("navigate event", () => {
 		it("navigates to the selected result on enter", async () => {
 			const wrapper = mount({ results });
 			await input(wrapper).trigger("keydown", { key: "ArrowDown" });
@@ -277,26 +301,6 @@ describe("k-search-bar", () => {
 			await input(wrapper).trigger("keydown", { key: "Enter" });
 			expect(wrapper.vm.selected).toBe(-1);
 			expect(wrapper.emitted("navigate")).toBeUndefined();
-		});
-
-		it("clears the selection when the mouse leaves the results", async () => {
-			const wrapper = mount({ results });
-			wrapper.vm.select(0);
-			await wrapper.findComponent(Collection).trigger("mouseout");
-			expect(selected(wrapper)).toStrictEqual([null, null]);
-		});
-
-		it("toggles the types", async () => {
-			const wrapper = mount();
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await button(wrapper, "k-search-bar-types").trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
-		});
-
-		it("emits close", async () => {
-			const wrapper = mount();
-			await button(wrapper, "k-search-bar-close").trigger("click");
-			expect(wrapper.emitted("close")).toHaveLength(1);
 		});
 	});
 });

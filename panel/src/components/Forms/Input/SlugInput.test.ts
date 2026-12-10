@@ -10,9 +10,10 @@ function panel(rules = {}) {
 	};
 }
 
-function mount(props = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}, $panel = panel()) {
 	return vueMount(SlugInput, {
 		props,
+		attrs,
 		// focus and selection only work on connected elements
 		attachTo: document.body,
 		global: {
@@ -150,7 +151,7 @@ describe("k-slug-input", () => {
 
 	describe("sluggify()", () => {
 		it("applies the slug rules of the language", () => {
-			const wrapper = mount({}, panel({ ö: "o" }));
+			const wrapper = mount({}, {}, panel({ ö: "o" }));
 			expect(wrapper.vm.sluggify("Öl")).toBe("ol");
 		});
 

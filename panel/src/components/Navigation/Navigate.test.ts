@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Navigate from "./Navigate.vue";
 
@@ -120,7 +120,6 @@ describe("k-navigate", () => {
 		it("stops listening to the keys", () => {
 			const wrapper = mount();
 			const remove = vi.spyOn(wrapper.element, "removeEventListener");
-			onTestFinished(() => remove.mockRestore());
 			const keydown = wrapper.vm.keydown;
 			wrapper.unmount();
 			expect(remove).toHaveBeenCalledWith("keydown", keydown);
@@ -162,21 +161,23 @@ describe("k-navigate", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits prev before the first element", async () => {
-			const wrapper = mount();
-			wrapper.vm.focus(0);
-			await press(wrapper, "ArrowUp");
-			expect(wrapper.emitted("prev")).toHaveLength(1);
-			expect(focused(wrapper)).toBe("A");
-		});
-
+	describe("next event", () => {
 		it("emits next after the last element", async () => {
 			const wrapper = mount();
 			wrapper.vm.focus("last");
 			await press(wrapper, "ArrowDown");
 			expect(wrapper.emitted("next")).toHaveLength(1);
 			expect(focused(wrapper)).toBe("E");
+		});
+	});
+
+	describe("prev event", () => {
+		it("emits prev before the first element", async () => {
+			const wrapper = mount();
+			wrapper.vm.focus(0);
+			await press(wrapper, "ArrowUp");
+			expect(wrapper.emitted("prev")).toHaveLength(1);
+			expect(focused(wrapper)).toBe("A");
 		});
 	});
 });

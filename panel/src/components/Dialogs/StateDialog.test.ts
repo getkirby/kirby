@@ -14,8 +14,9 @@ function panel() {
 	});
 }
 
-function mount(attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}, $panel = panel()) {
 	return vueMount(StateDialog, {
+		props,
 		attrs,
 		global: { mocks: { $panel } }
 	});
@@ -36,7 +37,7 @@ describe("k-state-dialog", () => {
 
 		it("renders a new dialog for every dialog id", async () => {
 			const $panel = panel();
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			const previous = wrapper.element;
 
 			$panel.dialog.id = "b";
@@ -47,7 +48,7 @@ describe("k-state-dialog", () => {
 
 		it("keeps the dialog when its props change", async () => {
 			const $panel = panel();
-			const wrapper = mount({}, $panel);
+			const wrapper = mount({}, {}, $panel);
 			const previous = wrapper.element;
 
 			$panel.dialog.props.size = "large";

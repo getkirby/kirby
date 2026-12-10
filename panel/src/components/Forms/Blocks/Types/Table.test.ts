@@ -86,7 +86,7 @@ describe("k-block-type-table", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open on double click", async () => {
 			const wrapper = mount();
 			await wrapper.trigger("dblclick");

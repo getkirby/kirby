@@ -340,28 +340,26 @@ describe("panel.events", () => {
 			const capture = (options?: boolean | EventListenerOptions) =>
 				typeof options === "boolean" ? options : options?.capture === true;
 
-			const spies = [
-				vi
-					.spyOn(document, "addEventListener")
-					.mockImplementation((type, listener, options) => {
-						added.push([type, listener, capture(options)]);
-					}),
-				vi
-					.spyOn(window, "addEventListener")
-					.mockImplementation((type, listener, options) => {
-						added.push([type, listener, capture(options)]);
-					}),
-				vi
-					.spyOn(document, "removeEventListener")
-					.mockImplementation((type, listener, options) => {
-						removed.push([type, listener, capture(options)]);
-					}),
-				vi
-					.spyOn(window, "removeEventListener")
-					.mockImplementation((type, listener, options) => {
-						removed.push([type, listener, capture(options)]);
-					})
-			];
+			vi.spyOn(document, "addEventListener").mockImplementation(
+				(type, listener, options) => {
+					added.push([type, listener, capture(options)]);
+				}
+			);
+			vi.spyOn(window, "addEventListener").mockImplementation(
+				(type, listener, options) => {
+					added.push([type, listener, capture(options)]);
+				}
+			);
+			vi.spyOn(document, "removeEventListener").mockImplementation(
+				(type, listener, options) => {
+					removed.push([type, listener, capture(options)]);
+				}
+			);
+			vi.spyOn(window, "removeEventListener").mockImplementation(
+				(type, listener, options) => {
+					removed.push([type, listener, capture(options)]);
+				}
+			);
 
 			events.subscribe();
 			events.unsubscribe();
@@ -377,10 +375,6 @@ describe("panel.events", () => {
 
 			expect(added.length).toBeGreaterThan(0);
 			expect(leaked).toStrictEqual([]);
-
-			for (const spy of spies) {
-				spy.mockRestore();
-			}
 		});
 	});
 });

@@ -101,7 +101,6 @@ describe("panel.notification", () => {
 			notification.deprecated("OldMethod");
 
 			expect(warn).toHaveBeenCalledWith("Deprecated: OldMethod");
-			warn.mockRestore();
 		});
 	});
 

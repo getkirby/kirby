@@ -1,12 +1,16 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Overlay from "./Overlay.vue";
 
-function mount(props = {}, attrs = {}) {
+function mount(
+	props = {},
+	attrs = {},
+	slots = { default: `<div class="k-portal"><p>Content</p></div>` }
+) {
 	return vueMount(Overlay, {
 		props,
 		attrs,
-		slots: { default: `<div class="k-portal"><p>Content</p></div>` },
+		slots,
 		attachTo: document.body
 	});
 }
@@ -37,14 +41,12 @@ describe("k-overlay", () => {
 		it("focuses the overlay when opened", async () => {
 			const wrapper = mount({ visible: true });
 			const focus = vi.spyOn(wrapper.vm.$helper, "focus");
-			onTestFinished(() => focus.mockRestore());
 			await tick();
 			expect(focus).toHaveBeenCalledWith(dialog(wrapper));
 		});
 
 		it("doesn't focus without autofocus", async () => {
 			const focus = vi.spyOn(mount().vm.$helper, "focus");
-			onTestFinished(() => focus.mockRestore());
 			mount({ autofocus: false, visible: true });
 			await tick();
 			expect(focus).not.toHaveBeenCalled();
@@ -53,21 +55,20 @@ describe("k-overlay", () => {
 		it("overrides the focus that showModal() sets on the first button", async () => {
 			// browsers focus the first focusable element in showModal()
 			const showModal = HTMLDialogElement.prototype.showModal;
-			const spy = vi
-				.spyOn(HTMLDialogElement.prototype, "showModal")
-				.mockImplementation(function (this: HTMLDialogElement) {
+			vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(
+				function (this: HTMLDialogElement) {
 					showModal.call(this);
 					this.querySelector("button")?.focus();
-				});
-			onTestFinished(() => spy.mockRestore());
+				}
+			);
 
-			const wrapper = vueMount(Overlay, {
-				props: { visible: true },
-				slots: {
+			const wrapper = mount(
+				{ visible: true },
+				{},
+				{
 					default: `<form><button type="button">Cancel</button><button type="submit">Delete</button></form>`
-				},
-				attachTo: document.body
-			});
+				}
+			);
 			await tick();
 
 			expect(document.activeElement).toBe(
@@ -166,7 +167,7 @@ describe("k-overlay", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("cancel event", () => {
 		it("cancels on a press on the backdrop", async () => {
 			const wrapper = mount({ visible: true });
 			await wrapper.find(".k-portal").trigger("mousedown");

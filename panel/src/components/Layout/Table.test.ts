@@ -546,7 +546,6 @@ describe("k-table", () => {
 		});
 	});
 
-	// events
 	describe("input event", () => {
 		it("writes an edited cell value into its row", async () => {
 			const wrapper = mount(

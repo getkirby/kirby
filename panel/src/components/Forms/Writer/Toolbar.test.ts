@@ -118,9 +118,10 @@ function createEditor(
 	return editor;
 }
 
-function mount(props: Record<string, unknown> = {}) {
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(WriterToolbar, {
 		props: { editor: createEditor(), inline: false, ...props },
+		attrs,
 		global: { components: { "k-toolbar": Toolbar } }
 	});
 }
@@ -146,10 +147,9 @@ function menu(width: number) {
 	element.className = "k-panel-menu";
 	document.body.appendChild(element);
 
-	const rect = vi
-		.spyOn(element, "getBoundingClientRect")
-		.mockReturnValue({ width } as DOMRect);
-	onTestFinished(() => rect.mockRestore());
+	vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
+		width
+	} as DOMRect);
 }
 
 // stubs the rectangles of the toolbar, the editor and the selection
@@ -163,37 +163,25 @@ function rects(
 	}
 ) {
 	const { left, right, top, bottom } = sizes.selection;
-	const spies = [
-		vi
-			.spyOn(wrapper.element, "getBoundingClientRect")
-			.mockReturnValue(sizes.toolbar as DOMRect),
-		vi
-			.spyOn(editor.element!, "getBoundingClientRect")
-			.mockReturnValue(sizes.editor as DOMRect),
-		vi
-			.spyOn(editor.view!, "coordsAtPos")
-			.mockImplementation((pos) =>
-				pos === editor.selection.from
-					? { left, right: left, top, bottom: top }
-					: { left: right, right, top: bottom, bottom }
-			)
-	];
-
-	onTestFinished(() => spies.forEach((spy) => spy.mockRestore()));
+	vi.spyOn(wrapper.element, "getBoundingClientRect").mockReturnValue(
+		sizes.toolbar as DOMRect
+	);
+	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
+		sizes.editor as DOMRect
+	);
+	vi.spyOn(editor.view!, "coordsAtPos").mockImplementation((pos) =>
+		pos === editor.selection.from
+			? { left, right: left, top, bottom: top }
+			: { left: right, right, top: bottom, bottom }
+	);
 }
 
 describe("k-writer-toolbar", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) =>
-			vueMount(WriterToolbar, {
-				props: { editor: createEditor(), inline: false },
-				attrs
-			});
-
-		it.rendersAs(component, "K-TOOLBAR", "k-writer-toolbar");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, "NAV", "k-writer-toolbar");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props

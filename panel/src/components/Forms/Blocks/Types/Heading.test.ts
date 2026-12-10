@@ -120,6 +120,19 @@ describe("k-block-type-heading", () => {
 	});
 
 	// computed
+	describe("isSplitable computed", () => {
+		it("is splitable with the cursor in the middle", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.isSplitable).toBe(true);
+		});
+
+		it("is not splitable with the cursor at the start", async () => {
+			const wrapper = mount();
+			writer(wrapper).vm.isCursorAtStart = true;
+			expect(wrapper.vm.isSplitable).toBe(false);
+		});
+	});
+
 	describe("keys computed", () => {
 		it("appends a text block on enter at the end", () => {
 			const wrapper = mount();
@@ -154,8 +167,6 @@ describe("k-block-type-heading", () => {
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[[{ text: "Hel" }, { level: "h3", text: "lo" }]]
 			]);
-
-			wrapper.unmount();
 		});
 
 		it("splits the heading on mod+enter", () => {
@@ -180,19 +191,6 @@ describe("k-block-type-heading", () => {
 		it("allows marks without text field", () => {
 			const wrapper = mount({ fieldset: {} });
 			expect(writer(wrapper).props("marks")).toBe(true);
-		});
-	});
-
-	describe("isSplitable computed", () => {
-		it("is splitable with the cursor in the middle", () => {
-			const wrapper = mount();
-			expect(wrapper.vm.isSplitable).toBe(true);
-		});
-
-		it("is not splitable with the cursor at the start", async () => {
-			const wrapper = mount();
-			writer(wrapper).vm.isCursorAtStart = true;
-			expect(wrapper.vm.isSplitable).toBe(false);
 		});
 	});
 
@@ -248,7 +246,7 @@ describe("k-block-type-heading", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("update event", () => {
 		it("updates the text", () => {
 			const wrapper = mount();
 			writer(wrapper).vm.$emit("input", "Hi");

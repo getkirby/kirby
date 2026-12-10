@@ -1,13 +1,5 @@
+import { describe, expect, it, vi } from "@test/unit";
 import {
-	afterEach,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
-import {
-	enableAutoUnmount,
 	flushPromises,
 	mount as vueMount,
 	type ComponentMountingOptions,
@@ -18,12 +10,6 @@ import Button from "@/components/Navigation/Button.vue";
 import Navigate from "@/components/Navigation/Navigate.vue";
 import Dropdown from "./Dropdown.vue";
 import DropdownItem from "./DropdownItem.vue";
-
-type Options = {
-	components?: Record<string, unknown>;
-	mocks?: Record<string, unknown>;
-	slots?: ComponentMountingOptions<typeof Dropdown>["slots"];
-};
 
 /**
  * Builds a 40×20 button at 100/50 to open the dropdown from
@@ -42,7 +28,9 @@ function button(rect: Partial<DOMRect> = {}) {
 function mount(
 	props = {},
 	attrs = {},
-	{ components = {}, mocks = {}, slots = {} }: Options = {}
+	slots: ComponentMountingOptions<typeof Dropdown>["slots"] = {},
+	mocks: Record<string, unknown> = {},
+	components: Record<string, unknown> = {}
 ) {
 	return vueMount(Dropdown, {
 		props,
@@ -67,16 +55,15 @@ async function open(wrapper = mount(), opener: unknown = button()) {
 }
 
 describe("k-dropdown", () => {
-	enableAutoUnmount(afterEach);
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIALOG", "k-dropdown");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
-		it("renders nothing while closed", () => {
-			const wrapper = vueMount(Dropdown);
+		it("renders nothing while closed", async () => {
+			const wrapper = mount();
+			await wrapper.setData({ isOpen: false });
 			expect(wrapper.html()).toBe("<!--v-if-->");
 		});
 	});
@@ -121,7 +108,7 @@ describe("k-dropdown", () => {
 		const slots = { default: "<button>A</button><button>B</button>" };
 
 		it("moves through the items with the up and down keys", async () => {
-			const wrapper = mount({}, {}, { slots });
+			const wrapper = mount({}, {}, slots);
 			const [a, b] = wrapper.findAll("button");
 
 			a.element.focus();
@@ -133,7 +120,7 @@ describe("k-dropdown", () => {
 		});
 
 		it("ignores the left and right keys", async () => {
-			const wrapper = mount({}, {}, { slots });
+			const wrapper = mount({}, {}, slots);
 			const [a] = wrapper.findAll("button");
 
 			a.element.focus();
@@ -142,7 +129,7 @@ describe("k-dropdown", () => {
 		});
 
 		it("turns off the keyboard navigation when false", async () => {
-			const wrapper = mount({ navigate: false }, {}, { slots });
+			const wrapper = mount({ navigate: false }, {}, slots);
 			const [a] = wrapper.findAll("button");
 
 			a.element.focus();
@@ -237,8 +224,9 @@ describe("k-dropdown", () => {
 			expect(wrapper.vm.isOpen).toBe(false);
 		});
 
-		it("does nothing while closed", () => {
-			const wrapper = vueMount(Dropdown);
+		it("does nothing while closed", async () => {
+			const wrapper = mount();
+			await wrapper.setData({ isOpen: false });
 			expect(() => wrapper.vm.close()).not.toThrow();
 		});
 	});
@@ -266,11 +254,7 @@ describe("k-dropdown", () => {
 			const $dropdown = vi.fn(
 				() => (ready: (items: unknown[]) => void) => ready([{ text: "Edit" }])
 			);
-			const wrapper = mount(
-				{ options: "pages/test" },
-				{},
-				{ mocks: { $dropdown } }
-			);
+			const wrapper = mount({ options: "pages/test" }, {}, {}, { $dropdown });
 
 			await wrapper.vm.fetchOptions(ready);
 			expect($dropdown).toHaveBeenCalledWith("pages/test");
@@ -289,13 +273,13 @@ describe("k-dropdown", () => {
 		const slots = { default: "<button>A</button><button>B</button>" };
 
 		it("focuses the first item by default", () => {
-			const wrapper = mount({}, {}, { slots });
+			const wrapper = mount({}, {}, slots);
 			wrapper.vm.focus();
 			expect(document.activeElement).toBe(wrapper.find("button").element);
 		});
 
 		it("focuses the item at the given index", () => {
-			const wrapper = mount({}, {}, { slots });
+			const wrapper = mount({}, {}, slots);
 			wrapper.vm.focus(1);
 			expect(document.activeElement).toBe(wrapper.findAll("button")[1].element);
 		});
@@ -337,7 +321,7 @@ describe("k-dropdown", () => {
 
 		it("emits a global click object on the event bus", () => {
 			const $events = { emit: vi.fn() };
-			const wrapper = mount({}, {}, { mocks: { $events } });
+			const wrapper = mount({}, {}, {}, { $events });
 			wrapper.vm.onOptionClick({ click: { global: "edit", payload: 1 } });
 			expect($events.emit).toHaveBeenCalledWith("edit", 1);
 		});
@@ -347,7 +331,6 @@ describe("k-dropdown", () => {
 		it("shows the dialog as modal", async () => {
 			const wrapper = mount();
 			const showModal = vi.spyOn(wrapper.element, "showModal");
-			onTestFinished(() => showModal.mockRestore());
 
 			await open(wrapper);
 			expect(showModal).toHaveBeenCalledOnce();
@@ -362,11 +345,7 @@ describe("k-dropdown", () => {
 		});
 
 		it("hides the focus ring when opened by a click", async () => {
-			const wrapper = mount(
-				{},
-				{},
-				{ slots: { default: "<button>Item</button>" } }
-			);
+			const wrapper = mount({}, {}, { default: "<button>Item</button>" });
 			const item = wrapper.find("button").element;
 			const focus = vi.spyOn(item, "focus");
 			wrapper.element.showModal = () => item.focus();
@@ -385,11 +364,7 @@ describe("k-dropdown", () => {
 		});
 
 		it("keeps the focus ring when opened with the keyboard", async () => {
-			const wrapper = mount(
-				{},
-				{},
-				{ slots: { default: "<button>Item</button>" } }
-			);
+			const wrapper = mount({}, {}, { default: "<button>Item</button>" });
 			const item = wrapper.find("button").element;
 			const focus = vi.spyOn(item, "focus");
 			wrapper.element.showModal = () => item.focus();
@@ -484,7 +459,7 @@ describe("k-dropdown", () => {
 
 		it("mirrors the horizontal alignment for right-to-left languages", async () => {
 			const $panel = { direction: "rtl" };
-			const wrapper = await open(mount({}, {}, { mocks: { $panel } }));
+			const wrapper = await open(mount({}, {}, {}, { $panel }));
 			expect(wrapper.attributes("data-align-x")).toBe("end");
 			expect(wrapper.element.style.left).toBe("140px");
 		});
@@ -558,7 +533,7 @@ describe("k-dropdown", () => {
 				"k-button": Button,
 				"k-dropdown-item": DropdownItem
 			};
-			const wrapper = await open(mount({ options }, {}, { components }));
+			const wrapper = await open(mount({ options }, {}, {}, {}, components));
 
 			await wrapper.find(".k-dropdown-item").trigger("click");
 			await flushPromises();
@@ -620,7 +595,7 @@ describe("k-dropdown", () => {
 		it("replaces the option items", async () => {
 			const options = [{ text: "Edit" }];
 			const slots = { default: "<button>Custom</button>" };
-			const wrapper = await open(mount({ options }, {}, { slots }));
+			const wrapper = await open(mount({ options }, {}, slots));
 			expect(wrapper.find("k-dropdown-item").exists()).toBe(false);
 			expect(wrapper.find("button").text()).toBe("Custom");
 		});
@@ -631,7 +606,7 @@ describe("k-dropdown", () => {
 				default: ({ items }: { items: unknown[] }) =>
 					h("p", `${items.length} items`)
 			};
-			const wrapper = await open(mount({ options }, {}, { slots }));
+			const wrapper = await open(mount({ options }, {}, slots));
 			expect(wrapper.find("p").text()).toBe("2 items");
 		});
 	});
@@ -643,7 +618,7 @@ describe("k-dropdown", () => {
 				item: ({ item, index }: { item: { text: string }; index: number }) =>
 					h("p", `${index}: ${item.text}`)
 			};
-			const wrapper = await open(mount({ options }, {}, { slots }));
+			const wrapper = await open(mount({ options }, {}, slots));
 			expect(wrapper.findAll("p").map((p) => p.text())).toStrictEqual([
 				"0: Edit",
 				"2: Delete"

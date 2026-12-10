@@ -81,18 +81,20 @@ describe("k-block-type-default", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits open on double click", async () => {
-			const wrapper = mount();
-			await wrapper.trigger("dblclick");
-			expect(wrapper.emitted("open")).toHaveLength(1);
-		});
-
+	describe("copy event", () => {
 		it("keeps native events apart from block events", async () => {
 			const onCopy = vi.fn();
 			const wrapper = mount({}, { onCopy });
 			await wrapper.trigger("copy");
 			expect(onCopy).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("open event", () => {
+		it("emits open on double click", async () => {
+			const wrapper = mount();
+			await wrapper.trigger("dblclick");
+			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
 	});
 });

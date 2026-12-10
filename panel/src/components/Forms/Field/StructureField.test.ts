@@ -259,6 +259,22 @@ describe("k-structure-field", () => {
 		});
 	});
 
+	describe("open()", () => {
+		it("ignores drawer input for a row that is gone", async () => {
+			const $panel = panel();
+			const wrapper = mount({ value: [{ _id: "a", title: "A" }] }, {}, $panel);
+
+			wrapper.vm.open(rows(wrapper)[0]);
+			const { on } = $panel.drawer.open.mock.calls[0][0];
+
+			await wrapper.setProps({ value: [{ _id: "b", title: "B" }] });
+			on.input({ _id: "a", title: "Edited" });
+
+			expect(rows(wrapper)).toStrictEqual([{ _id: "b", title: "B" }]);
+			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+	});
+
 	describe("option()", () => {
 		it("duplicates a row with a new id", () => {
 			const $panel = panel();
@@ -275,22 +291,6 @@ describe("k-structure-field", () => {
 				]
 			]);
 			expect($panel.drawer.open).toHaveBeenCalledOnce();
-		});
-	});
-
-	describe("open()", () => {
-		it("ignores drawer input for a row that is gone", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: [{ _id: "a", title: "A" }] }, {}, $panel);
-
-			wrapper.vm.open(rows(wrapper)[0]);
-			const { on } = $panel.drawer.open.mock.calls[0][0];
-
-			await wrapper.setProps({ value: [{ _id: "b", title: "B" }] });
-			on.input({ _id: "a", title: "Edited" });
-
-			expect(rows(wrapper)).toStrictEqual([{ _id: "b", title: "B" }]);
-			expect(wrapper.emitted("input")).toBeUndefined();
 		});
 	});
 

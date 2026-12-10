@@ -15,12 +15,10 @@ function mount(
 describe("k-item-image", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "K-ICON-FRAME", "k-item-image");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "K-ICON-FRAME", "k-item-image");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// props

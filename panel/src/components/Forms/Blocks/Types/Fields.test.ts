@@ -3,14 +3,12 @@ import { mount as vueMount } from "@vue/test-utils";
 import preserveListeners from "@/mixins/preserveListeners";
 import Fields from "./Fields.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Fields, {
+		props: { tabs: {}, ...props },
 		attrs,
 		global: {
 			mixins: [preserveListeners]
-		},
-		props: {
-			tabs: {}
 		}
 	});
 }
@@ -22,7 +20,19 @@ describe("k-block-type-fields", () => {
 		it.inheritsNoAttrs(mount);
 	});
 
-	describe("toggle button", () => {
+	// props
+	describe("isHidden prop", () => {
+		it("reports the form as collapsed while the block is hidden", () => {
+			sessionStorage.clear();
+			const wrapper = mount({ isHidden: true });
+			expect(
+				wrapper.find(".k-block-type-fields-toggle").attributes("aria-expanded")
+			).toBe("false");
+		});
+	});
+
+	// methods
+	describe("toggle()", () => {
 		it("collapses and expands the form", async () => {
 			sessionStorage.clear();
 			const wrapper = mount();
@@ -39,24 +49,11 @@ describe("k-block-type-fields", () => {
 		});
 	});
 
-	describe("isHidden prop", () => {
-		it("reports the form as collapsed while the block is hidden", () => {
-			sessionStorage.clear();
-			const wrapper = vueMount(Fields, {
-				global: { mixins: [preserveListeners] },
-				props: { isHidden: true, tabs: {} }
-			});
-			expect(
-				wrapper.find(".k-block-type-fields-toggle").attributes("aria-expanded")
-			).toBe("false");
-		});
-	});
-
 	// events
 	describe("copy event", () => {
 		it("is not emitted for a native copy event in the form", () => {
 			const onCopy = vi.fn();
-			const wrapper = mount({ onCopy });
+			const wrapper = mount({}, { onCopy });
 
 			wrapper
 				.find(".k-block-type-fields-form")
@@ -69,7 +66,7 @@ describe("k-block-type-fields", () => {
 	describe("paste event", () => {
 		it("is not emitted for a native paste event in the form", () => {
 			const onPaste = vi.fn();
-			const wrapper = mount({ onPaste });
+			const wrapper = mount({}, { onPaste });
 
 			wrapper
 				.find(".k-block-type-fields-form")

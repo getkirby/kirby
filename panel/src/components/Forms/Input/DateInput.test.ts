@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import DateInput from "./DateInput.vue";
 
-function mount(props: Record<string, unknown> = {}) {
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(DateInput, {
 		props: props as never,
+		attrs,
 		global: {
 			directives: { direction: {} }
 		}

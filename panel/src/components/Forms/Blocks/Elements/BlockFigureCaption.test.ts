@@ -56,7 +56,7 @@ describe("k-block-figure-caption", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("input event", () => {
 		it("emits the changed caption", () => {
 			const wrapper = mount();
 			writer(wrapper).vm.$emit("input", "Hi");

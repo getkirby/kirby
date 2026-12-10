@@ -44,17 +44,19 @@ describe("k-upload-items", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the renamed upload with its new name", () => {
-			const wrapper = mount();
-			wrapper.findAllComponents(Item)[1].vm.$emit("rename", "summary");
-			expect(wrapper.emitted("rename")).toStrictEqual([[items[1], "summary"]]);
-		});
-
+	describe("remove event", () => {
 		it("emits the removed upload", () => {
 			const wrapper = mount();
 			wrapper.findAllComponents(Item)[0].vm.$emit("remove");
 			expect(wrapper.emitted("remove")).toStrictEqual([[items[0]]]);
+		});
+	});
+
+	describe("rename event", () => {
+		it("emits the renamed upload with its new name", () => {
+			const wrapper = mount();
+			wrapper.findAllComponents(Item)[1].vm.$emit("rename", "summary");
+			expect(wrapper.emitted("rename")).toStrictEqual([[items[1], "summary"]]);
 		});
 	});
 });

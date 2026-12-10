@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@test/unit";
-import { mount } from "@vue/test-utils";
+import { mount as vueMount } from "@vue/test-utils";
 import ModelTabs from "./ModelTabs.vue";
 
 const Tabs = { name: "k-tabs", props: ["tab", "tabs"], template: "<nav />" };
@@ -17,14 +17,15 @@ const tabs = [
 
 type Badge = { text: number } | undefined;
 
+function mount(props = {}, attrs = {}, stubs = {}) {
+	return vueMount(ModelTabs, { props, attrs, global: { stubs } });
+}
+
 /**
  * Returns the badges of the tabs that reach k-tabs
  */
 function badges(diff = {}): Badge[] {
-	const wrapper = mount(ModelTabs, {
-		props: { tab: "main", tabs, diff },
-		global: { stubs: { "k-tabs": Tabs } }
-	});
+	const wrapper = mount({ tab: "main", tabs, diff }, {}, { "k-tabs": Tabs });
 	const received: { badge: Badge }[] = wrapper
 		.findComponent(Tabs)
 		.props("tabs");
@@ -34,9 +35,9 @@ function badges(diff = {}): Badge[] {
 describe("k-model-tabs", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(ModelTabs, "K-TABS", "k-model-tabs");
-		it.acceptsClass(ModelTabs);
-		it.acceptsStyle(ModelTabs);
+		it.rendersAs(mount, "K-TABS", "k-model-tabs");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// computed

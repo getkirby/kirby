@@ -167,18 +167,20 @@ describe("k-table-cell", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the edited value", () => {
-			const wrapper = mount();
-			cell(wrapper).vm.$emit("input", "Hi");
-			expect(wrapper.emitted("input")).toStrictEqual([["Hi"]]);
-		});
-
+	describe("click event", () => {
 		it("passes clicks on to the listener", async () => {
 			const onClick = vi.fn();
 			const wrapper = mount({}, { onClick });
 			await wrapper.trigger("click");
 			expect(onClick).toHaveBeenCalledOnce();
+		});
+	});
+
+	describe("input event", () => {
+		it("emits the edited value", () => {
+			const wrapper = mount();
+			cell(wrapper).vm.$emit("input", "Hi");
+			expect(wrapper.emitted("input")).toStrictEqual([["Hi"]]);
 		});
 	});
 });

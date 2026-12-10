@@ -12,9 +12,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-table-update-status-cell", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) => mount({}, attrs);
-
-		it.rendersAs(component, "DIV", "k-table-update-status-cell");
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "DIV", "k-table-update-status-cell");
+		it.inheritsNoAttrs(mount);
 	});
 });

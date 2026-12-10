@@ -90,6 +90,51 @@ describe("k-breadcrumb", () => {
 				wrapper.findComponent({ name: "k-collapsible" }).props()
 			).toMatchObject({ direction: "start", element: "ol" });
 		});
+
+		it("keeps the first crumb and moves the hidden ones into a dropdown", () => {
+			const wrapper = mount({}, {}, collapsible(1, true));
+			expect(
+				buttons(wrapper).map((button) => button.props("text"))
+			).toStrictEqual(["Site", undefined, "Article"]);
+			expect(buttons(wrapper)[1].props("icon")).toBe("dots");
+			expect(wrapper.findComponent(Dropdown).props("options")).toStrictEqual([
+				{
+					disabled: false,
+					icon: "angle-right",
+					label: "Blog",
+					link: "/pages/blog",
+					text: "Blog",
+					variant: null
+				},
+				{
+					disabled: true,
+					icon: "angle-right",
+					label: "Drafts",
+					text: "Drafts",
+					variant: null
+				}
+			]);
+		});
+
+		it("moves all crumbs into the dropdown when none fits", () => {
+			const wrapper = mount({ icon: "users" }, {}, collapsible(0, true));
+			expect(buttons(wrapper)).toHaveLength(1);
+			// the icon of the first crumb wins
+			expect(buttons(wrapper)[0].props("icon")).toBe("home");
+			expect(
+				wrapper
+					.findComponent(Dropdown)
+					.props("options")
+					.map((option: { text: string }) => option.text)
+			).toStrictEqual(["Site", "Blog", "Drafts", "Article"]);
+		});
+
+		it("toggles the dropdown", async () => {
+			const wrapper = mount({}, {}, collapsible(1, true));
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await buttons(wrapper)[1].trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
+		});
 	});
 
 	// props
@@ -158,53 +203,7 @@ describe("k-breadcrumb", () => {
 		});
 	});
 
-	describe("label prop", () => {
-		it("labels the navigation", () => {
-			expect(mount().attributes("aria-label")).toBe("Breadcrumb");
-			expect(mount({ label: "Path" }).attributes("aria-label")).toBe("Path");
-		});
-	});
-
-	// slots
-	describe("collapsed crumbs", () => {
-		it("keeps the first crumb and moves the hidden ones into a dropdown", () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
-			expect(
-				buttons(wrapper).map((button) => button.props("text"))
-			).toStrictEqual(["Site", undefined, "Article"]);
-			expect(buttons(wrapper)[1].props("icon")).toBe("dots");
-			expect(wrapper.findComponent(Dropdown).props("options")).toStrictEqual([
-				{
-					disabled: false,
-					icon: "angle-right",
-					label: "Blog",
-					link: "/pages/blog",
-					text: "Blog",
-					variant: null
-				},
-				{
-					disabled: true,
-					icon: "angle-right",
-					label: "Drafts",
-					text: "Drafts",
-					variant: null
-				}
-			]);
-		});
-
-		it("moves all crumbs into the dropdown when none fits", () => {
-			const wrapper = mount({ icon: "users" }, {}, collapsible(0, true));
-			expect(buttons(wrapper)).toHaveLength(1);
-			// the icon of the first crumb wins
-			expect(buttons(wrapper)[0].props("icon")).toBe("home");
-			expect(
-				wrapper
-					.findComponent(Dropdown)
-					.props("options")
-					.map((option: { text: string }) => option.text)
-			).toStrictEqual(["Site", "Blog", "Drafts", "Article"]);
-		});
-
+	describe("icon prop", () => {
 		it("falls back to the icon prop when none fits", () => {
 			const wrapper = mount(
 				{ crumbs: crumbs.slice(1), icon: "users" },
@@ -213,12 +212,12 @@ describe("k-breadcrumb", () => {
 			);
 			expect(buttons(wrapper)[0].props("icon")).toBe("users");
 		});
+	});
 
-		it("toggles the dropdown", async () => {
-			const wrapper = mount({}, {}, collapsible(1, true));
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await buttons(wrapper)[1].trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
+	describe("label prop", () => {
+		it("labels the navigation", () => {
+			expect(mount().attributes("aria-label")).toBe("Breadcrumb");
+			expect(mount({ label: "Path" }).attributes("aria-label")).toBe("Path");
 		});
 	});
 });

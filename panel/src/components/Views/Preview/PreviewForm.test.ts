@@ -220,14 +220,6 @@ describe("k-preview-form", () => {
 	});
 
 	// events
-	describe("discard event", () => {
-		it("passes on the discard of the form controls", async () => {
-			const wrapper = mount();
-			await wrapper.find("k-form-controls").trigger("discard");
-			expect(wrapper.emitted("discard")).toHaveLength(1);
-		});
-	});
-
 	describe("click event", () => {
 		// the Panel runs at `/panel/`
 		beforeEach(() => {
@@ -334,6 +326,14 @@ describe("k-preview-form", () => {
 			title.firstElementChild!.dispatchEvent(event);
 
 			expect(wrapper.emitted("navigate")).toBeUndefined();
+		});
+	});
+
+	describe("discard event", () => {
+		it("passes on the discard of the form controls", async () => {
+			const wrapper = mount();
+			await wrapper.find("k-form-controls").trigger("discard");
+			expect(wrapper.emitted("discard")).toHaveLength(1);
 		});
 	});
 

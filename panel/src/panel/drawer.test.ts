@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick } from "vue";
 import Drawer from "./drawer";
@@ -9,7 +9,7 @@ import Panel from "./panel";
  * the portal, like k-state-drawer does
  */
 function portal(drawer: ReturnType<typeof Drawer>) {
-	const wrapper = mount(
+	mount(
 		{
 			render: () =>
 				h(
@@ -24,8 +24,6 @@ function portal(drawer: ReturnType<typeof Drawer>) {
 		},
 		{ attachTo: document.body }
 	);
-
-	onTestFinished(() => wrapper.unmount());
 }
 
 /**
@@ -232,8 +230,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should handle a drawer object with a url property", async () => {
@@ -247,8 +243,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should pass options when using a drawer object with a url property", async () => {
@@ -263,8 +257,6 @@ describe("panel.drawer", () => {
 				"/drawers/some/drawer",
 				expect.objectContaining({ on: { submit: onSubmit } })
 			);
-
-			load.mockRestore();
 		});
 
 		it("should open the first tab by default", async () => {

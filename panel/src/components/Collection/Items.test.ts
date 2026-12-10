@@ -264,6 +264,20 @@ describe("k-items", () => {
 	});
 
 	// methods
+	describe("onDragStart()", () => {
+		it("starts dragging the text of an item", () => {
+			const $panel = panel();
+			const wrapper = mount(
+				{ items: [{ dragText: "(link: a)", id: "a" }] },
+				{},
+				{},
+				$panel
+			);
+			rendered(wrapper)[0].vm.$emit("drag", new Event("dragstart"));
+			expect($panel.drag.start).toHaveBeenCalledWith("text", "(link: a)");
+		});
+	});
+
 	describe("onSelect()", () => {
 		it("adds an item to the selection", () => {
 			const wrapper = mount({ selected: ["a"] });
@@ -285,53 +299,7 @@ describe("k-items", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits the clicked item with its index", () => {
-			const wrapper = mount();
-			rendered(wrapper)[1].vm.$emit("click");
-			expect(wrapper.emitted("item")?.[0]).toMatchObject([
-				{ text: "B", uuid: "page://b" },
-				1
-			]);
-		});
-
-		it("emits the hovered item", async () => {
-			const wrapper = mount();
-			await rendered(wrapper)[0].trigger("mouseover");
-			const [event, item, index] = wrapper.emitted("hover")?.[0] ?? [];
-			expect(event).toBeInstanceOf(Event);
-			expect(item).toMatchObject({ id: "a" });
-			expect(index).toBe(0);
-		});
-
-		it("emits the option of an item", () => {
-			const wrapper = mount();
-			rendered(wrapper)[2].vm.$emit("option", "remove");
-			expect(wrapper.emitted("option")?.[0]).toMatchObject([
-				"remove",
-				{ text: "C" },
-				2
-			]);
-		});
-
-		it("toggles the selection of an item", () => {
-			const wrapper = mount({ selected: ["a"] });
-			rendered(wrapper)[0].vm.$emit("select");
-			expect(wrapper.emitted("select")).toStrictEqual([[[]]]);
-		});
-
-		it("starts dragging the text of an item", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ items: [{ dragText: "(link: a)", id: "a" }] },
-				{},
-				{},
-				$panel
-			);
-			rendered(wrapper)[0].vm.$emit("drag", new Event("dragstart"));
-			expect($panel.drag.start).toHaveBeenCalledWith("text", "(link: a)");
-		});
-
+	describe("change event", () => {
 		it("passes on the changes and the sorting", () => {
 			const wrapper = mount();
 			const draggable = wrapper.findComponent(Draggable);
@@ -356,6 +324,48 @@ describe("k-items", () => {
 			expect(wrapper.emitted("option")).toStrictEqual([
 				["remove", items()[0], 0]
 			]);
+		});
+	});
+
+	describe("hover event", () => {
+		it("emits the hovered item", async () => {
+			const wrapper = mount();
+			await rendered(wrapper)[0].trigger("mouseover");
+			const [event, item, index] = wrapper.emitted("hover")?.[0] ?? [];
+			expect(event).toBeInstanceOf(Event);
+			expect(item).toMatchObject({ id: "a" });
+			expect(index).toBe(0);
+		});
+	});
+
+	describe("item event", () => {
+		it("emits the clicked item with its index", () => {
+			const wrapper = mount();
+			rendered(wrapper)[1].vm.$emit("click");
+			expect(wrapper.emitted("item")?.[0]).toMatchObject([
+				{ text: "B", uuid: "page://b" },
+				1
+			]);
+		});
+	});
+
+	describe("option event", () => {
+		it("emits the option of an item", () => {
+			const wrapper = mount();
+			rendered(wrapper)[2].vm.$emit("option", "remove");
+			expect(wrapper.emitted("option")?.[0]).toMatchObject([
+				"remove",
+				{ text: "C" },
+				2
+			]);
+		});
+	});
+
+	describe("select event", () => {
+		it("toggles the selection of an item", () => {
+			const wrapper = mount({ selected: ["a"] });
+			rendered(wrapper)[0].vm.$emit("select");
+			expect(wrapper.emitted("select")).toStrictEqual([[[]]]);
 		});
 	});
 

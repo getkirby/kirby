@@ -104,6 +104,18 @@ describe("k-tags", () => {
 		});
 	});
 
+	describe("sort prop", () => {
+		it("keeps the order of the value by default", () => {
+			const wrapper = mount({ options, value: ["x", "b", "a"] });
+			expect(texts(wrapper)).toStrictEqual(["x", "Beta", "Alpha"]);
+		});
+
+		it("sorts the tags by the options, custom tags last", () => {
+			const wrapper = mount({ options, sort: true, value: ["x", "b", "a"] });
+			expect(texts(wrapper)).toStrictEqual(["Alpha", "Beta", "x"]);
+		});
+	});
+
 	describe("theme prop", () => {
 		it("passes the theme to the tags", () => {
 			const wrapper = mount({ theme: "positive", value: ["a"] });
@@ -129,18 +141,6 @@ describe("k-tags", () => {
 			const tag = wrapper.findComponent(Tag);
 			expect(tag.props("icon")).toBe("heart");
 			expect(tag.props("link")).toBe("/a");
-		});
-	});
-
-	describe("sort prop", () => {
-		it("keeps the order of the value by default", () => {
-			const wrapper = mount({ options, value: ["x", "b", "a"] });
-			expect(texts(wrapper)).toStrictEqual(["x", "Beta", "Alpha"]);
-		});
-
-		it("sorts the tags by the options, custom tags last", () => {
-			const wrapper = mount({ options, sort: true, value: ["x", "b", "a"] });
-			expect(texts(wrapper)).toStrictEqual(["Alpha", "Beta", "x"]);
 		});
 	});
 
@@ -230,6 +230,18 @@ describe("k-tags", () => {
 		});
 	});
 
+	describe("option()", () => {
+		it("finds the option of a tag", () => {
+			const wrapper = mount({ options });
+			expect(wrapper.vm.option({ value: "b" })).toStrictEqual(options[1]);
+		});
+
+		it("returns undefined without matching option", () => {
+			const wrapper = mount({ options });
+			expect(wrapper.vm.option({ value: "x" })).toBeUndefined();
+		});
+	});
+
 	describe("remove()", () => {
 		it("emits the values without the removed tag", () => {
 			const wrapper = mount({ value: ["a", "b"] });
@@ -247,18 +259,6 @@ describe("k-tags", () => {
 			const wrapper = mount({ value: ["a"] });
 			wrapper.vm.remove(0);
 			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
-		});
-	});
-
-	describe("option()", () => {
-		it("finds the option of a tag", () => {
-			const wrapper = mount({ options });
-			expect(wrapper.vm.option({ value: "b" })).toStrictEqual(options[1]);
-		});
-
-		it("returns undefined without matching option", () => {
-			const wrapper = mount({ options });
-			expect(wrapper.vm.option({ value: "x" })).toBeUndefined();
 		});
 	});
 
