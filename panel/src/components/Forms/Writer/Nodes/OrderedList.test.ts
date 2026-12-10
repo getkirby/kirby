@@ -121,6 +121,16 @@ describe("OrderedList node", () => {
 					'<ol start="5"><li><p></p></li></ol>'
 			);
 		});
+
+		it("converts the surrounding list when '1. ' is typed", () => {
+			const listInputRule = vi.fn(utils.listInputRule);
+			node.inputRules({ ...context, utils: { ...utils, listInputRule } });
+			expect(listInputRule).toHaveBeenCalledWith(
+				/^(\d+)\.\s$/,
+				schema.nodes.orderedList,
+				expect.any(Function)
+			);
+		});
 	});
 
 	describe("keys", () => {

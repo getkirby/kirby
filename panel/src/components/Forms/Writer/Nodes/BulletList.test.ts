@@ -59,6 +59,15 @@ describe("BulletList node", () => {
 			const result = applyInputRule(schema, rule, "* ", "foo");
 			expect(result).toBe("<ul><li><p>foo</p></li></ul>");
 		});
+
+		it("converts the surrounding list when '- ' is typed", () => {
+			const listInputRule = vi.fn(utils.listInputRule);
+			node.inputRules({ ...context, utils: { ...utils, listInputRule } });
+			expect(listInputRule).toHaveBeenCalledWith(
+				/^\s*([-+*])\s$/,
+				schema.nodes.bulletList
+			);
+		});
 	});
 
 	describe("keys", () => {
