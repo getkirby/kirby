@@ -1,11 +1,4 @@
-import {
-	beforeEach,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Layouts from "./Layouts.vue";
 
@@ -119,10 +112,6 @@ function clipboard(wrapper: ReturnType<typeof mount>) {
 	const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 	read.mockImplementation(() => "[]");
 	write.mockImplementation(() => true);
-	onTestFinished(() => {
-		read.mockRestore();
-		write.mockRestore();
-	});
 	return { read, write };
 }
 
@@ -266,7 +255,6 @@ describe("k-layouts", () => {
 
 		it("counts the copied layouts", () => {
 			const t = vi.spyOn(window.panel, "t");
-			onTestFinished(() => t.mockRestore());
 			const wrapper = mount();
 			clipboard(wrapper);
 			wrapper.vm.copy(new Event("copy"), 0);

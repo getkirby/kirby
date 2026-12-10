@@ -32,8 +32,6 @@ describe("Text.vue", () => {
 			const wrapper = mount();
 			wrapper.vm.focus();
 			expect(focus).toHaveBeenCalledOnce();
-
-			focus.mockRestore();
 		});
 	});
 });

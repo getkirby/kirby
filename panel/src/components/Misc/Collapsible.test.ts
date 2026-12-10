@@ -31,7 +31,7 @@ function layout(wrapper: VueWrapper, gap = "0px") {
 		measure(el: Element): number;
 	};
 
-	const measure = vi.spyOn(vm, "measure").mockImplementation((el: Element) => {
+	vi.spyOn(vm, "measure").mockImplementation((el: Element) => {
 		if (el.classList.contains("w")) {
 			return 50;
 		}
@@ -44,18 +44,11 @@ function layout(wrapper: VueWrapper, gap = "0px") {
 	});
 
 	const realGCS = window.getComputedStyle.bind(window);
-	const gcs = vi
-		.spyOn(window, "getComputedStyle")
-		.mockImplementation((el) =>
-			el === wrapper.element
-				? ({ columnGap: gap } as CSSStyleDeclaration)
-				: realGCS(el)
-		);
-
-	onTestFinished(() => {
-		measure.mockRestore();
-		gcs.mockRestore();
-	});
+	vi.spyOn(window, "getComputedStyle").mockImplementation((el) =>
+		el === wrapper.element
+			? ({ columnGap: gap } as CSSStyleDeclaration)
+			: realGCS(el)
+	);
 }
 
 /**

@@ -1,12 +1,4 @@
-import {
-	afterAll,
-	beforeAll,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
+import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import { library } from "@/libraries";
 import TextareaInput from "./TextareaInput.vue";
@@ -208,7 +200,6 @@ describe("k-textarea-input", () => {
 	describe("value watcher", () => {
 		it("resizes the textarea", async () => {
 			const update = vi.spyOn(library.autosize, "update");
-			onTestFinished(() => update.mockRestore());
 			const wrapper = mount({ value: "a" });
 			await wrapper.setProps({ value: "a\nb" } as never);
 			await wrapper.vm.$nextTick();
@@ -220,7 +211,6 @@ describe("k-textarea-input", () => {
 	describe("mounted hook", () => {
 		it("sizes the textarea to its content", async () => {
 			const autosize = vi.spyOn(library, "autosize");
-			onTestFinished(() => autosize.mockRestore());
 			const wrapper = mount();
 			await wrapper.vm.$nextTick();
 			expect(autosize).toHaveBeenCalledWith(textarea(wrapper));
@@ -327,7 +317,6 @@ describe("k-textarea-input", () => {
 
 		it("warns about an unknown command", () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			const wrapper = mount();
 			wrapper.vm.onCommand("unknown");
 			expect(warn).toHaveBeenCalledWith("unknown is not a valid command");

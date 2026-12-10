@@ -146,10 +146,9 @@ function menu(width: number) {
 	element.className = "k-panel-menu";
 	document.body.appendChild(element);
 
-	const rect = vi
-		.spyOn(element, "getBoundingClientRect")
-		.mockReturnValue({ width } as DOMRect);
-	onTestFinished(() => rect.mockRestore());
+	vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
+		width
+	} as DOMRect);
 }
 
 // stubs the rectangles of the toolbar, the editor and the selection
@@ -163,23 +162,17 @@ function rects(
 	}
 ) {
 	const { left, right, top, bottom } = sizes.selection;
-	const spies = [
-		vi
-			.spyOn(wrapper.element, "getBoundingClientRect")
-			.mockReturnValue(sizes.toolbar as DOMRect),
-		vi
-			.spyOn(editor.element!, "getBoundingClientRect")
-			.mockReturnValue(sizes.editor as DOMRect),
-		vi
-			.spyOn(editor.view!, "coordsAtPos")
-			.mockImplementation((pos) =>
-				pos === editor.selection.from
-					? { left, right: left, top, bottom: top }
-					: { left: right, right, top: bottom, bottom }
-			)
-	];
-
-	onTestFinished(() => spies.forEach((spy) => spy.mockRestore()));
+	vi.spyOn(wrapper.element, "getBoundingClientRect").mockReturnValue(
+		sizes.toolbar as DOMRect
+	);
+	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
+		sizes.editor as DOMRect
+	);
+	vi.spyOn(editor.view!, "coordsAtPos").mockImplementation((pos) =>
+		pos === editor.selection.from
+			? { left, right: left, top, bottom: top }
+			: { left: right, right, top: bottom, bottom }
+	);
 }
 
 describe("k-writer-toolbar", () => {

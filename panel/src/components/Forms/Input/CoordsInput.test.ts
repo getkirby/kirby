@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import CoordsInput from "./CoordsInput.vue";
 
@@ -225,7 +225,6 @@ describe("k-coords-input", () => {
 			const wrapper = mount();
 			box(wrapper);
 			const add = vi.spyOn(window, "addEventListener");
-			onTestFinished(() => add.mockRestore());
 			await wrapper.trigger("mousedown", { button: 2 });
 			expect(add).not.toHaveBeenCalled();
 		});

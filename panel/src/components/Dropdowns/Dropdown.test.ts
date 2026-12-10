@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import {
 	flushPromises,
 	mount as vueMount,
@@ -327,7 +327,6 @@ describe("k-dropdown", () => {
 		it("shows the dialog as modal", async () => {
 			const wrapper = mount();
 			const showModal = vi.spyOn(wrapper.element, "showModal");
-			onTestFinished(() => showModal.mockRestore());
 
 			await open(wrapper);
 			expect(showModal).toHaveBeenCalledOnce();

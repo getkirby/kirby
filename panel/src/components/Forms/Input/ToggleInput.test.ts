@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import ChoiceInput from "./ChoiceInput.vue";
 import ToggleInput from "./ToggleInput.vue";
@@ -84,7 +84,6 @@ describe("k-toggle-input", () => {
 	describe("mounted hook", () => {
 		it("focuses the toggle with autofocus", () => {
 			const focus = vi.spyOn(HTMLLabelElement.prototype, "focus");
-			onTestFinished(() => focus.mockRestore());
 			mount({ autofocus: true });
 			expect(focus).toHaveBeenCalledOnce();
 		});

@@ -47,6 +47,5 @@ describe("panel.legacy", () => {
 
 		await globalProperties.$go("/some/path");
 		expect(open).toHaveBeenCalledWith("/some/path");
-		open.mockRestore();
 	});
 });

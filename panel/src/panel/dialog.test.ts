@@ -163,8 +163,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should handle a dialog object with a url property", async () => {
@@ -178,8 +176,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.anything()
 			);
-
-			load.mockRestore();
 		});
 
 		it("should pass options when using a dialog object with a url property", async () => {
@@ -194,8 +190,6 @@ describe("panel.dialog", () => {
 				"/dialogs/some/dialog",
 				expect.objectContaining({ on: { submit: onSubmit } })
 			);
-
-			load.mockRestore();
 		});
 	});
 
