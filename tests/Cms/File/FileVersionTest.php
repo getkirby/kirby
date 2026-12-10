@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Filesystem\Asset;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(FileVersion::class)]
@@ -9,6 +10,16 @@ class FileVersionTest extends ModelTestCase
 {
 	public const FIXTURES = __DIR__ . '/fixtures/files';
 	public const TMP      = KIRBY_TMP_DIR . '/Cms.FileVersion';
+
+	public function testCallWithUnknownMethodForAsset(): void
+	{
+		$version = new FileVersion([
+			'original' => new Asset('test.jpg'),
+			'url'      => 'https://assets.getkirby.com/test.jpg'
+		]);
+
+		$this->assertNull($version->unknown());
+	}
 
 	public function testConstruct(): void
 	{

@@ -6,6 +6,12 @@ use Kirby\TestCase;
 
 class LayoutColumnTest extends TestCase
 {
+	public function testCallWithUnknownMethod(): void
+	{
+		$column = new LayoutColumn();
+		$this->assertNull($column->unknown());
+	}
+
 	public function testConstruct(): void
 	{
 		$column = new LayoutColumn();
