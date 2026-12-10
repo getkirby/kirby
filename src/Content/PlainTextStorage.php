@@ -12,6 +12,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\LogicException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
+use ReflectionProperty;
 
 /**
  * Content storage handler using plain text files
@@ -256,6 +257,30 @@ class PlainTextStorage extends Storage
 			)
 			// @codeCoverageIgnoreEnd
 		};
+	}
+
+	/**
+	 * Checks if the model has been loaded from disk, but can no longer
+	 * be found there, e.g. because a parallel request has moved it.
+	 * Virtual models that never existed on disk are not affected.
+	 * @internal
+	 */
+	public function hasLostRoot(): bool
+	{
+		// only models from the inventory are created with a root;
+		// `$model->root()` can't tell as it always computes a path
+		$props = (new ReflectionProperty($this->model, 'propertyData'))->getValue($this->model);
+
+		if (isset($props['root']) === false) {
+			return false;
+		}
+
+		$root = $this->model->root();
+
+		// PHP would not notice changes by other processes otherwise
+		clearstatcache(true, $root);
+
+		return file_exists($root) === false;
 	}
 
 	/**
