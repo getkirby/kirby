@@ -71,6 +71,18 @@
 import { props } from "@/components/Forms/FormControls.vue";
 
 /**
+ * Returns the window of the iframe, unless it shows a cross-origin page
+ * (e.g. on another domain or a PDF in Firefox) that denies access to it
+ */
+function access(iframe) {
+	if (!iframe?.contentDocument) {
+		return null;
+	}
+
+	return iframe.contentWindow;
+}
+
+/**
  * Checks if a link points to the (relative) URL or a path below it
  */
 function isLinkBelow(link, url) {
@@ -160,6 +172,12 @@ export default {
 			const iframe = this.getIframe(this.pending);
 			this.isLoading = true;
 
+			// a cross-origin page doesn't tell whether it finished loading,
+			// so the iframe loads it again if it already shows it
+			if (iframe?.src === src && iframe.contentDocument === null) {
+				force = true;
+			}
+
 			this.srcs[this.pending] = force ? this.addReloadParam(src) : src;
 
 			// If the target iframe already has the src loaded, swap immediately
@@ -210,17 +228,13 @@ export default {
 			const iframe = this.getIframe(index);
 			const document = iframe?.contentDocument;
 
-			if (!document) {
-				return;
-			}
-
 			if (this.pending === index) {
 				// restore the scroll position before the swap,
 				// so that the iframe is already in place when it becomes
 				// visible and a reload triggered right after the swap
 				// doesn't pick up a scroll position of 0
 				if (this.pendingScroll !== null) {
-					iframe.contentWindow.scrollTo({
+					access(iframe)?.scrollTo({
 						top: this.pendingScroll,
 						behavior: "instant"
 					});
@@ -234,6 +248,12 @@ export default {
 			}
 
 			if (index !== this.active) {
+				return;
+			}
+
+			// cross-origin pages hide their document, so the browser
+			// can't follow their redirects, link clicks or scrolling
+			if (!document) {
 				return;
 			}
 
@@ -262,7 +282,7 @@ export default {
 		 */
 		reload() {
 			// keep scroll in place when swapping buffers
-			this.pendingScroll = this.window?.scrollY ?? 0;
+			this.pendingScroll = access(this.activeIframe())?.scrollY ?? 0;
 			this.loadSrc(this.src, { force: true });
 		},
 		/**
@@ -288,7 +308,7 @@ export default {
 		 * Scrolls the active iframe to a given position
 		 */
 		scrollTo(y) {
-			this.window?.scrollTo(0, y);
+			access(this.activeIframe())?.scrollTo(0, y);
 		},
 		/**
 		 * Returns the current iframe URL and scroll position,
@@ -297,7 +317,7 @@ export default {
 		store() {
 			return {
 				src: this.activeIframe()?.src,
-				scroll: this.window?.scrollY
+				scroll: access(this.activeIframe())?.scrollY
 			};
 		}
 	}
