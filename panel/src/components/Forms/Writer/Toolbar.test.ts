@@ -3,6 +3,7 @@ import { mount as vueMount } from "@vue/test-utils";
 import type { NodeSpec } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { nextTick } from "vue";
+import Toolbar from "@/components/Forms/Toolbar/Toolbar.vue";
 import Editor from "./Editor";
 import type Extension from "./Extension";
 import { Bold, Clear, Italic, Link } from "./Marks";
@@ -23,12 +24,6 @@ type Button = {
 	disabled?: boolean;
 	dropdown?: Button[];
 	icon: string;
-};
-
-// receives the buttons like the globally registered k-toolbar
-const Toolbar = {
-	props: ["buttons", "theme"],
-	template: "<nav />"
 };
 
 // block node of a plugin with its own command
@@ -121,14 +116,15 @@ function createEditor(
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(WriterToolbar, {
 		props: { editor: createEditor(), inline: false, ...props },
-		attrs,
-		global: { components: { "k-toolbar": Toolbar } }
+		attrs
 	});
 }
 
 // the buttons k-toolbar receives
 function buttons(wrapper: ReturnType<typeof mount>): (Button | "|")[] {
-	return wrapper.findComponent(Toolbar).props("buttons");
+	return (
+		wrapper.findComponent(Toolbar).props() as { buttons: (Button | "|")[] }
+	).buttons;
 }
 
 function dropdown(wrapper: ReturnType<typeof mount>): (Button | "-")[] {
@@ -179,7 +175,7 @@ function rects(
 describe("k-writer-toolbar", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-writer-toolbar");
+		it.rendersAs(mount, Toolbar, "k-writer-toolbar");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});
@@ -455,12 +451,16 @@ describe("k-writer-toolbar", () => {
 			const wrapper = mount({ inline: true });
 			await wrapper.setData({ isOpen: true });
 
-			expect(wrapper.findComponent(Toolbar).props("theme")).toBe("dark");
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				theme: "dark"
+			});
 		});
 
 		it("is light for the fixed toolbar", () => {
 			const wrapper = mount({ inline: false });
-			expect(wrapper.findComponent(Toolbar).props("theme")).toBe("light");
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				theme: "light"
+			});
 		});
 	});
 

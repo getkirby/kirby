@@ -1,14 +1,18 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import Button from "./Button.vue";
+import Link from "./Link.vue";
 
-function mount(props = {}, attrs = {}, slots = {}, $panel = {}) {
-	return vueMount(Button, {
-		props,
-		attrs,
-		slots,
-		global: { mocks: { $panel } }
-	});
+function mount(props = {}, attrs = {}, slots = {}) {
+	return vueMount(Button, { props, attrs, slots });
+}
+
+// answers the requests of the Panel with the json
+function respond(json: unknown = {}) {
+	return vi
+		.spyOn(window.panel, "request")
+		.mockResolvedValue({ response: { json } } as never);
 }
 
 describe("k-button", () => {
@@ -75,9 +79,9 @@ describe("k-button", () => {
 		it("sets data-has-icon and renders k-button-icon when set", () => {
 			const wrapper = mount({ icon: "edit" });
 			expect(wrapper.attributes("data-has-icon")).toBe("true");
-			expect(wrapper.find(".k-button-icon k-icon").attributes("type")).toBe(
-				"edit"
-			);
+			expect(
+				wrapper.find(".k-button-icon").findComponent(Icon).props()
+			).toMatchObject({ type: "edit" });
 		});
 
 		it("omits data-has-icon and hides k-button-icon when not set", () => {
@@ -88,13 +92,6 @@ describe("k-button", () => {
 	});
 
 	describe("request prop", () => {
-		function panel(json: unknown = {}) {
-			return {
-				act: vi.fn(),
-				request: vi.fn().mockResolvedValue({ response: { json } })
-			};
-		}
-
 		it("calls a function", async () => {
 			const request = vi.fn().mockResolvedValue("done");
 			const wrapper = mount({ request });
@@ -105,17 +102,12 @@ describe("k-button", () => {
 		});
 
 		it("passes the options of an object", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{
-					request: { url: "my/endpoint", method: "DELETE", query: { a: "b" } }
-				},
-				{},
-				{},
-				$panel
-			);
+			const request = respond();
+			const wrapper = mount({
+				request: { url: "my/endpoint", method: "DELETE", query: { a: "b" } }
+			});
 			await wrapper.trigger("click");
-			expect($panel.request).toHaveBeenCalledWith("my/endpoint", {
+			expect(request).toHaveBeenCalledWith("my/endpoint", {
 				external: false,
 				method: "DELETE",
 				query: { a: "b" }
@@ -123,26 +115,24 @@ describe("k-button", () => {
 		});
 
 		it("refuses URLs with dot segments", async () => {
-			const $panel = { ...panel(), error: vi.fn() };
-			const wrapper = mount(
-				{ request: "shop/sync/../../../api/pages/a" },
-				{},
-				{},
-				$panel
-			);
+			const request = respond();
+			const error = vi
+				.spyOn(window.panel, "error")
+				.mockImplementation(() => {});
+			const wrapper = mount({ request: "shop/sync/../../../api/pages/a" });
 			await wrapper.trigger("click");
 			await flushPromises();
-			expect($panel.request).not.toHaveBeenCalled();
-			expect($panel.error.mock.calls[0][0].message).toStrictEqual(
+			expect(request).not.toHaveBeenCalled();
+			expect((error.mock.calls[0][0] as Error).message).toStrictEqual(
 				"Invalid request URL: shop/sync/../../../api/pages/a"
 			);
 		});
 
 		it("sends a POST request to a Panel path", async () => {
-			const $panel = panel();
-			const wrapper = mount({ request: "my/endpoint" }, {}, {}, $panel);
+			const request = respond();
+			const wrapper = mount({ request: "my/endpoint" });
 			await wrapper.trigger("click");
-			expect($panel.request).toHaveBeenCalledWith("my/endpoint", {
+			expect(request).toHaveBeenCalledWith("my/endpoint", {
 				external: false,
 				method: "POST"
 			});
@@ -150,17 +140,12 @@ describe("k-button", () => {
 		});
 
 		it("sends absolute URLs as external requests", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{
-					request: { url: "https://example.com/hook", external: false }
-				},
-				{},
-				{},
-				$panel
-			);
+			const request = respond();
+			const wrapper = mount({
+				request: { url: "https://example.com/hook", external: false }
+			});
 			await wrapper.trigger("click");
-			expect($panel.request).toHaveBeenCalledWith("https://example.com/hook", {
+			expect(request).toHaveBeenCalledWith("https://example.com/hook", {
 				external: true,
 				method: "POST"
 			});
@@ -229,12 +214,12 @@ describe("k-button", () => {
 				{
 					"aria-controls": "menu",
 					"aria-expanded": "true",
-					"data-foo": "bar"
+					foo: "bar"
 				}
 			);
 			expect(wrapper.attributes("aria-controls")).toBe("menu");
 			expect(wrapper.attributes("aria-expanded")).toBe("true");
-			expect(wrapper.attributes("data-foo")).toBeUndefined();
+			expect(wrapper.attributes("foo")).toBeUndefined();
 		});
 
 		it("keeps aria attributes set to false", () => {
@@ -272,9 +257,11 @@ describe("k-button", () => {
 
 		it("renders as k-link when link prop is set", () => {
 			const wrapper = mount({ disabled: true, link: "/path" });
-			expect(wrapper.element.tagName).toBe("K-LINK");
-			expect(wrapper.attributes("to")).toBe("/path");
-			expect(wrapper.attributes("disabled")).toBe("true");
+			expect(wrapper.findComponent(Link).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				disabled: true,
+				to: "/path"
+			});
 		});
 
 		it("renders as the specified element", () => {
@@ -292,29 +279,26 @@ describe("k-button", () => {
 	describe("send()", () => {
 		it("acts on the response of a Panel route", async () => {
 			const json = { message: "Synced" };
-			const $panel = {
-				act: vi.fn(),
-				request: vi.fn().mockResolvedValue({ response: { json } })
-			};
-			const wrapper = mount({ request: "shop/sync" }, {}, {}, $panel);
+			respond(json);
+			const act = vi.spyOn(window.panel, "act").mockResolvedValue(undefined);
+			const wrapper = mount({ request: "shop/sync" });
 			await wrapper.vm.send();
-			expect($panel.act).toHaveBeenCalledWith(json);
+			expect(act).toHaveBeenCalledWith(json);
 		});
 
 		it("disables the button and shows a loader while sending", async () => {
 			let resolve: (value: unknown) => void = () => {};
-			const request = vi.fn(() => new Promise((r) => (resolve = r)));
-			const wrapper = mount(
-				{ icon: "trash", request: "my/endpoint" },
-				{},
-				{},
-				{ act: vi.fn(), request }
-			);
+			const request = vi
+				.spyOn(window.panel, "request")
+				.mockImplementation(() => new Promise((r) => (resolve = r)) as never);
+			const wrapper = mount({ icon: "trash", request: "my/endpoint" });
 
 			await wrapper.trigger("click");
 			expect(wrapper.attributes("aria-busy")).toBe("true");
 			expect(wrapper.attributes("aria-disabled")).toBe("true");
-			expect(wrapper.find("k-icon").attributes("type")).toBe("loader");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "loader"
+			});
 
 			await wrapper.trigger("click");
 			expect(request).toHaveBeenCalledTimes(1);
@@ -323,34 +307,34 @@ describe("k-button", () => {
 			await flushPromises();
 			expect(wrapper.attributes("aria-busy")).toBeUndefined();
 			expect(wrapper.attributes("aria-disabled")).toBeUndefined();
-			expect(wrapper.find("k-icon").attributes("type")).toBe("trash");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "trash"
+			});
 		});
 
 		it("ignores actions from absolute URLs and functions", async () => {
 			const json = { message: "Hello", redirect: "https://example.com" };
-			const $panel = {
-				act: vi.fn(),
-				request: vi.fn().mockResolvedValue({ response: { json } })
-			};
+			respond(json);
+			const act = vi.spyOn(window.panel, "act").mockResolvedValue(undefined);
 
 			for (const request of ["https://example.com/hook", () => json]) {
-				const wrapper = mount({ request }, {}, {}, $panel);
+				const wrapper = mount({ request });
 				await wrapper.vm.send();
 			}
 
-			expect($panel.act).not.toHaveBeenCalled();
+			expect(act).not.toHaveBeenCalled();
 		});
 
 		it("reports errors and resets", async () => {
 			const error = new Error("Request failed");
-			const $panel = {
-				error: vi.fn(),
-				request: vi.fn().mockRejectedValue(error)
-			};
-			const wrapper = mount({ request: "my/endpoint" }, {}, {}, $panel);
+			vi.spyOn(window.panel, "request").mockRejectedValue(error);
+			const report = vi
+				.spyOn(window.panel, "error")
+				.mockImplementation(() => {});
+			const wrapper = mount({ request: "my/endpoint" });
 
 			expect(await wrapper.vm.send()).toBeUndefined();
-			expect($panel.error).toHaveBeenCalledWith(error);
+			expect(report).toHaveBeenCalledWith(error);
 			expect(wrapper.attributes("aria-busy")).toBeUndefined();
 		});
 
@@ -363,7 +347,9 @@ describe("k-button", () => {
 			const wrapper = mount({ request: () => new Promise(() => {}) });
 			expect(wrapper.find(".k-button-icon").exists()).toBe(false);
 			await wrapper.trigger("click");
-			expect(wrapper.find("k-icon").attributes("type")).toBe("loader");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "loader"
+			});
 		});
 	});
 
@@ -391,49 +377,33 @@ describe("k-button", () => {
 		});
 
 		it("does not open the dialog when disabled", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "my-dialog", disabled: true },
-				{},
-				{},
-				{ dialog: { open } }
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ dialog: "my-dialog", disabled: true });
 			await wrapper.trigger("click");
 			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("does not open the drawer when disabled", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ disabled: true, drawer: "my-drawer" },
-				{},
-				{},
-				{ drawer: { open } }
-			);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ disabled: true, drawer: "my-drawer" });
 			await wrapper.trigger("click");
 			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("opens dialog when dialog prop is set", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "my-dialog" },
-				{},
-				{},
-				{ dialog: { open } }
-			);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ dialog: "my-dialog" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("my-dialog");
 		});
 
 		it("opens drawer when drawer prop is set", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ drawer: "my-drawer" },
-				{},
-				{},
-				{ drawer: { open } }
-			);
+			const open = vi
+				.spyOn(window.panel.drawer, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ drawer: "my-drawer" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("my-drawer");
 		});
@@ -441,42 +411,30 @@ describe("k-button", () => {
 
 	describe("success event", () => {
 		it("emits the response json", async () => {
-			const request = vi.fn().mockResolvedValue({
+			vi.spyOn(window.panel, "request").mockResolvedValue({
 				response: { json: { status: "ok" }, text: '{"status":"ok"}' }
-			});
-			const wrapper = mount(
-				{ request: "my/endpoint" },
-				{},
-				{},
-				{ act: vi.fn(), request }
-			);
+			} as never);
+			const wrapper = mount({ request: "my/endpoint" });
 			await wrapper.trigger("click");
 			await flushPromises();
 			expect(wrapper.emitted("success")).toStrictEqual([[{ status: "ok" }]]);
 		});
 
 		it("emits the response text without json", async () => {
-			const request = vi.fn().mockResolvedValue({
+			vi.spyOn(window.panel, "request").mockResolvedValue({
 				response: { json: null, text: "OK" }
-			});
-			const wrapper = mount(
-				{ request: "https://example.com/hook" },
-				{},
-				{},
-				{ act: vi.fn(), request }
-			);
+			} as never);
+			const wrapper = mount({ request: "https://example.com/hook" });
 			await wrapper.trigger("click");
 			await flushPromises();
 			expect(wrapper.emitted("success")).toStrictEqual([["OK"]]);
 		});
 
 		it("is not emitted when the request fails", async () => {
-			const wrapper = mount(
-				{ request: () => Promise.reject(new Error("Nope")) },
-				{},
-				{},
-				{ error: vi.fn() }
-			);
+			vi.spyOn(window.panel, "error").mockImplementation(() => {});
+			const wrapper = mount({
+				request: () => Promise.reject(new Error("Nope"))
+			});
 			await wrapper.trigger("click");
 			await flushPromises();
 			expect(wrapper.emitted("success")).toBeUndefined();

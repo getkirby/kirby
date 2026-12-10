@@ -1,24 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Dropzone from "@/components/Layout/Dropzone.vue";
+import Field from "../Field.vue";
 import FilePickerField from "./FilePickerField.vue";
 
-// registered globally in the Panel
-const Collection = { props: ["empty", "items"], template: "<div />" };
+let get: MockInstance;
 
-const api = { get: vi.fn() };
-const events = { off: vi.fn(), on: vi.fn() };
-
-function panel() {
-	return {
-		api,
-		content: { update: vi.fn() },
-		dialog: { isOpen: false, query: {}, refresh: vi.fn() },
-		upload: { open: vi.fn(), pick: vi.fn() },
-		urls: { api: "/api" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(FilePickerField, {
 		props: {
 			endpoints: { field: "pages/test/fields/gallery" },
@@ -28,8 +24,7 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: { $events: events, $panel }
+			stubs: { "k-collection": true }
 		}
 	});
 }
@@ -41,12 +36,12 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 
 describe("k-filepicker-field", () => {
 	beforeEach(() => {
-		api.get.mockResolvedValue([]);
+		get = vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-filepicker-field");
+		it.rendersAs(mount, Field, "k-filepicker-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -62,8 +57,10 @@ describe("k-filepicker-field", () => {
 		});
 
 		it("offers to upload before selecting", () => {
-			const $panel = panel();
-			const wrapper = mount({ autofocus: true, uploads: {} }, {}, $panel);
+			const pick = vi
+				.spyOn(window.panel.upload, "pick")
+				.mockImplementation(() => {});
+			const wrapper = mount({ autofocus: true, uploads: {} });
 			const [upload, select] = buttons(wrapper);
 			expect(upload).toMatchObject({
 				autofocus: true,
@@ -72,7 +69,7 @@ describe("k-filepicker-field", () => {
 			});
 			expect(select.icon).toBe("checklist");
 			upload.click();
-			expect($panel.upload.pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
+			expect(pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
 		});
 	});
 
@@ -102,7 +99,9 @@ describe("k-filepicker-field", () => {
 		it("accepts dropped files with uploads", () => {
 			const wrapper = mount({ uploads: {} });
 			expect(wrapper.vm.hasDropzone).toBeTruthy();
-			expect(wrapper.find("k-dropzone").attributes("disabled")).toBe("false");
+			expect(wrapper.findComponent(Dropzone).props()).toMatchObject({
+				disabled: false
+			});
 		});
 
 		it.each([
@@ -110,7 +109,7 @@ describe("k-filepicker-field", () => {
 			["when disabled", { disabled: true, uploads: {} }],
 			["when full", { max: 1, uploads: {}, value: ["a"] }]
 		])("accepts no dropped files %s", async (_, props) => {
-			api.get.mockResolvedValue([{ id: "a" }]);
+			get.mockResolvedValue([{ id: "a" }]);
 			const wrapper = mount(props);
 			await flushPromises();
 			expect(wrapper.vm.hasDropzone).toBeFalsy();
@@ -119,6 +118,7 @@ describe("k-filepicker-field", () => {
 
 	describe("uploadOptions computed", () => {
 		it("uploads to the field", () => {
+			window.panel.urls.api = "/api";
 			const wrapper = mount({
 				max: 3,
 				multiple: true,
@@ -134,13 +134,15 @@ describe("k-filepicker-field", () => {
 		});
 
 		it("adds the uploaded files to the selection", async () => {
-			const $panel = panel();
-			api.get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
-			const wrapper = mount(
-				{ multiple: true, uploads: {}, value: ["file://a"] },
-				{},
-				$panel
-			);
+			const update = vi
+				.spyOn(window.panel.content, "update")
+				.mockResolvedValue(true);
+			get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
+			const wrapper = mount({
+				multiple: true,
+				uploads: {},
+				value: ["file://a"]
+			});
 			await flushPromises();
 			await wrapper.vm.uploadOptions.on.done([
 				{ id: "a", uuid: "file://a" },
@@ -149,11 +151,12 @@ describe("k-filepicker-field", () => {
 			expect(wrapper.emitted("input")).toStrictEqual([
 				[["file://a", "file://b"]]
 			]);
-			expect($panel.content.update).toHaveBeenCalledOnce();
+			expect(update).toHaveBeenCalledOnce();
 		});
 
 		it("replaces the selection for a single file", async () => {
-			api.get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
+			vi.spyOn(window.panel.content, "update").mockResolvedValue(true);
+			get.mockResolvedValue([{ id: "a", uuid: "file://a" }]);
 			const wrapper = mount({
 				multiple: false,
 				uploads: {},
@@ -165,12 +168,15 @@ describe("k-filepicker-field", () => {
 		});
 
 		it("refreshes an open picker dialog", async () => {
-			const $panel = panel();
-			$panel.dialog.isOpen = true;
-			$panel.dialog.query = { page: 2 };
-			const wrapper = mount({ uploads: {} }, {}, $panel);
+			vi.spyOn(window.panel.content, "update").mockResolvedValue(true);
+			const refresh = vi
+				.spyOn(window.panel.dialog, "refresh")
+				.mockResolvedValue({} as never);
+			window.panel.dialog.isOpen = true;
+			window.panel.dialog.query = { page: 2 };
+			const wrapper = mount({ uploads: {} });
 			await wrapper.vm.uploadOptions.on.done([{ id: "b" }]);
-			expect($panel.dialog.refresh).toHaveBeenCalledWith({
+			expect(refresh).toHaveBeenCalledWith({
 				query: { page: 2, value: ["b"] }
 			});
 		});
@@ -179,31 +185,32 @@ describe("k-filepicker-field", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to deleted files until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onDelete;
-			expect(events.on).toHaveBeenCalledWith("file.delete", handler);
+			expect(on).toHaveBeenCalledWith("file.delete", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("file.delete", handler);
+			expect(off).toHaveBeenCalledWith("file.delete", handler);
 		});
 	});
 
 	// methods
 	describe("drop()", () => {
 		it("uploads the dropped files", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: {} }, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.upload, "open")
+				.mockImplementation(() => {});
+			const wrapper = mount({ uploads: {} });
 			wrapper.vm.drop(["a.jpg"]);
-			expect($panel.upload.open).toHaveBeenCalledWith(
-				["a.jpg"],
-				wrapper.vm.uploadOptions
-			);
+			expect(open).toHaveBeenCalledWith(["a.jpg"], wrapper.vm.uploadOptions);
 		});
 
 		it("ignores dropped files when uploads are turned off", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: false }, {}, $panel);
+			const open = vi.spyOn(window.panel.upload, "open");
+			const wrapper = mount({ uploads: false });
 			expect(wrapper.vm.drop(["a.jpg"])).toBe(false);
-			expect($panel.upload.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 

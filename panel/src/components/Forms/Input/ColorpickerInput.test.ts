@@ -1,34 +1,15 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Alpha from "./AlphaInput.vue";
+import Coloroptions from "./ColoroptionsInput.vue";
 import ColorpickerInput from "./ColorpickerInput.vue";
-
-function input(name: string, extra: Record<string, unknown> = {}) {
-	return {
-		name,
-		props: ["autofocus", "disabled", "format", "options", "required", "value"],
-		emits: ["input"],
-		template: "<div />",
-		...extra
-	};
-}
-
-const Alpha = input("k-alpha-input");
-const Coloroptions = input("k-coloroptions-input");
-const Coords = input("k-coords-input", { methods: { focus: vi.fn() } });
-const Hue = input("k-hue-input");
+import Coords from "./CoordsInput.vue";
+import Hue from "./HueInput.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ColorpickerInput, {
 		props: { value: "#ff0000", ...props },
-		attrs,
-		global: {
-			stubs: {
-				"k-alpha-input": Alpha,
-				"k-coloroptions-input": Coloroptions,
-				"k-coords-input": Coords,
-				"k-hue-input": Hue
-			}
-		}
+		attrs
 	});
 }
 
@@ -57,14 +38,16 @@ describe("k-colorpicker-input", () => {
 		});
 
 		it("keeps the formatted color in a hidden input", () => {
-			const hidden = mount().find("input");
+			const hidden = mount().find<HTMLInputElement>(
+				".k-colorpicker-input > input"
+			);
 			expect(hidden.attributes("aria-hidden")).toBe("true");
 			expect(hidden.attributes("tabindex")).toBe("-1");
 			expect(hidden.element.value).toBe("#ff0000");
 		});
 
 		it("labels the hue and alpha sliders", () => {
-			const labels = mount().findAll("label");
+			const labels = mount().findAll(".k-colorpicker-input > label");
 			expect(
 				labels.map((label) => label.attributes("aria-label"))
 			).toStrictEqual(["hue", "alpha"]);
@@ -88,7 +71,9 @@ describe("k-colorpicker-input", () => {
 	describe("autofocus prop", () => {
 		it("autofocuses the coordinates", () => {
 			const wrapper = mount({ autofocus: true });
-			expect(wrapper.findComponent(Coords).props("autofocus")).toBe(true);
+			expect(wrapper.findComponent(Coords).props()).toMatchObject({
+				autofocus: true
+			});
 		});
 	});
 
@@ -96,8 +81,10 @@ describe("k-colorpicker-input", () => {
 		it("disables all inputs", () => {
 			const wrapper = mount({ disabled: true });
 			expect(
-				[Coords, Hue, Alpha, Coloroptions].map((component) =>
-					wrapper.findComponent(component).props("disabled")
+				[Coords, Hue, Alpha, Coloroptions].map(
+					(component) =>
+						(wrapper.findComponent(component).props() as { disabled: boolean })
+							.disabled
 				)
 			).toStrictEqual([true, true, true, true]);
 		});
@@ -112,14 +99,19 @@ describe("k-colorpicker-input", () => {
 
 		it("formats the value", () => {
 			const wrapper = mount({ format: "hsl" });
-			expect(wrapper.find("input").element.value).toBe("hsl(0 100% 50%)");
+			expect(
+				wrapper.find<HTMLInputElement>(".k-colorpicker-input > input").element
+					.value
+			).toBe("hsl(0 100% 50%)");
 		});
 	});
 
 	describe("name prop", () => {
 		it("names the hidden input", () => {
 			const wrapper = mount({ name: "color" });
-			expect(wrapper.find("input").attributes("name")).toBe("color");
+			expect(
+				wrapper.find(".k-colorpicker-input > input").attributes("name")
+			).toBe("color");
 		});
 	});
 
@@ -127,8 +119,7 @@ describe("k-colorpicker-input", () => {
 		it("offers the options", () => {
 			const options = [{ text: "Red", value: "#ff0000" }];
 			const wrapper = mount({ format: "rgb", options });
-			expect(wrapper.findComponent(Coloroptions).props()).toStrictEqual({
-				autofocus: undefined,
+			expect(wrapper.findComponent(Coloroptions).props()).toMatchObject({
 				disabled: false,
 				format: "rgb",
 				options,
@@ -142,39 +133,52 @@ describe("k-colorpicker-input", () => {
 		it("requires all inputs", () => {
 			const wrapper = mount({ required: true });
 			expect(
-				[Coords, Hue, Alpha, Coloroptions].map((component) =>
-					wrapper.findComponent(component).props("required")
+				[Coords, Hue, Alpha, Coloroptions].map(
+					(component) =>
+						(wrapper.findComponent(component).props() as { required: boolean })
+							.required
 				)
 			).toStrictEqual([true, true, true, true]);
-			expect(wrapper.find("input").attributes("required")).toBe("");
+			expect(
+				wrapper.find(".k-colorpicker-input > input").attributes("required")
+			).toBe("");
 		});
 	});
 
 	describe("value prop", () => {
 		it("places the color", () => {
 			const wrapper = mount({ value: "#80ff8080" });
-			expect(wrapper.findComponent(Coords).props("value")).toStrictEqual({
-				x: 49.80392156862745,
-				y: 0
+			expect(wrapper.findComponent(Coords).props()).toMatchObject({
+				value: { x: 49.80392156862745, y: 0 }
 			});
-			expect(wrapper.findComponent(Hue).props("value")).toBe(120);
-			expect(wrapper.findComponent(Alpha).props("value")).toBeCloseTo(0.5, 2);
+			expect(wrapper.findComponent(Hue).props()).toMatchObject({ value: 120 });
+			expect(
+				(wrapper.findComponent(Alpha).props() as { value: number }).value
+			).toBeCloseTo(0.5, 2);
 		});
 
 		it("formats a value in another notation", () => {
 			const wrapper = mount({ value: "rgb(0, 0, 255)" });
-			expect(wrapper.find("input").element.value).toBe("#0000ff");
+			expect(
+				wrapper.find<HTMLInputElement>(".k-colorpicker-input > input").element
+					.value
+			).toBe("#0000ff");
 		});
 
 		it("resets without a valid value", () => {
 			const wrapper = mount({ value: "nope" });
 			expect(wrapper.vm.color).toStrictEqual({ a: 1, h: 0, s: 0, v: 1 });
-			expect(wrapper.find("input").element.value).toBe("");
+			expect(
+				wrapper.find<HTMLInputElement>(".k-colorpicker-input > input").element
+					.value
+			).toBe("");
 		});
 
 		it("has no coordinates without value", () => {
 			const wrapper = mount({ value: null });
-			expect(wrapper.findComponent(Coords).props("value")).toBe(null);
+			expect(wrapper.findComponent(Coords).props()).toMatchObject({
+				value: null
+			});
 		});
 	});
 

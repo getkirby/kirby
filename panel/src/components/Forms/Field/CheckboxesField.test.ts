@@ -1,36 +1,25 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Button from "@/components/Navigation/Button.vue";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import Field from "../Field.vue";
+import CheckboxesInput from "../Input/CheckboxesInput.vue";
 import CheckboxesField from "./CheckboxesField.vue";
 
-const Input = {
-	name: "k-checkboxes-input",
-	props: ["options"],
-	emits: ["input"],
-	methods: { deselectAll: vi.fn(), selectAll: vi.fn() },
-	template: "<div />"
-};
 const options = [{ text: "A", value: "a" }];
 
-// a literal <k-field> tag only renders the default slot
-const Field = { template: '<div><slot name="counter" /><slot /></div>' };
-
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(CheckboxesField, {
 		props: { options, ...props },
-		attrs,
-		global: {
-			stubs: {
-				"k-checkboxes-input": Input,
-				...stubs
-			}
-		}
+		attrs
 	});
 }
 
 describe("k-checkboxes-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-checkboxes-field");
+		it.rendersAs(mount, Field, "k-checkboxes-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -38,83 +27,101 @@ describe("k-checkboxes-field", () => {
 
 	// props
 	describe("batch prop", () => {
-		const field = (props = {}) => mount(props, {}, { "k-field": Field });
-
 		it("renders no batch buttons by default", () => {
-			const wrapper = field();
-			expect(wrapper.find("k-button-group").exists()).toBe(false);
+			const wrapper = mount();
+			expect(wrapper.findComponent(ButtonGroup).exists()).toBe(false);
 		});
 
 		it("renders no batch buttons when disabled", () => {
-			const wrapper = field({ batch: true, disabled: true });
-			expect(wrapper.find("k-button-group").exists()).toBe(false);
+			const wrapper = mount({ batch: true, disabled: true });
+			expect(wrapper.findComponent(ButtonGroup).exists()).toBe(false);
 		});
 
 		it("deselects all options", async () => {
-			const wrapper = field({ batch: true, value: ["a"] });
-			await wrapper.find('k-button[icon="deselect-all"]').trigger("click");
-			expect(Input.methods.deselectAll).toHaveBeenCalledOnce();
-			expect(Input.methods.selectAll).not.toHaveBeenCalled();
+			const wrapper = mount({ batch: true, value: ["a"] });
+			const input = wrapper.findComponent(CheckboxesInput).vm;
+			const deselectAll = vi.spyOn(input, "deselectAll");
+			const selectAll = vi.spyOn(input, "selectAll");
+			const [deselect] = wrapper.findAllComponents(Button);
+			await deselect.trigger("click");
+			expect(deselectAll).toHaveBeenCalledOnce();
+			expect(selectAll).not.toHaveBeenCalled();
 		});
 
 		it("selects all options", async () => {
-			const wrapper = field({ batch: true });
-			await wrapper.find('k-button[icon="select-all"]').trigger("click");
-			expect(Input.methods.selectAll).toHaveBeenCalledOnce();
-			expect(Input.methods.deselectAll).not.toHaveBeenCalled();
+			const wrapper = mount({ batch: true });
+			const input = wrapper.findComponent(CheckboxesInput).vm;
+			const deselectAll = vi.spyOn(input, "deselectAll");
+			const selectAll = vi.spyOn(input, "selectAll");
+			const [, select] = wrapper.findAllComponents(Button);
+			await select.trigger("click");
+			expect(selectAll).toHaveBeenCalledOnce();
+			expect(deselectAll).not.toHaveBeenCalled();
 		});
 
 		it("disables deselect all without a value", () => {
-			const wrapper = field({ batch: true });
-			const deselect = wrapper.find('k-button[icon="deselect-all"]');
-			const select = wrapper.find('k-button[icon="select-all"]');
-			expect(deselect.attributes("disabled")).toBe("true");
-			expect(select.attributes("disabled")).toBe("false");
+			const wrapper = mount({ batch: true });
+			const [deselect, select] = wrapper.findAllComponents(Button);
+			expect(deselect.props()).toMatchObject({
+				disabled: true,
+				icon: "deselect-all"
+			});
+			expect(select.props()).toMatchObject({
+				disabled: false,
+				icon: "select-all"
+			});
 		});
 
 		it("disables select all when all options are selected", () => {
-			const wrapper = field({ batch: true, value: ["a"] });
-			const deselect = wrapper.find('k-button[icon="deselect-all"]');
-			const select = wrapper.find('k-button[icon="select-all"]');
-			expect(deselect.attributes("disabled")).toBe("false");
-			expect(select.attributes("disabled")).toBe("true");
+			const wrapper = mount({ batch: true, value: ["a"] });
+			const [deselect, select] = wrapper.findAllComponents(Button);
+			expect(deselect.props()).toMatchObject({
+				disabled: false,
+				icon: "deselect-all"
+			});
+			expect(select.props()).toMatchObject({
+				disabled: true,
+				icon: "select-all"
+			});
 		});
 
 		it("counts values without option for select all", () => {
-			const wrapper = field({ batch: true, value: ["b"] });
-			const select = wrapper.find('k-button[icon="select-all"]');
-			expect(select.attributes("disabled")).toBe("false");
+			const wrapper = mount({ batch: true, value: ["b"] });
+			const [, select] = wrapper.findAllComponents(Button);
+			expect(select.props()).toMatchObject({
+				disabled: false,
+				icon: "select-all"
+			});
 		});
 	});
 
 	describe("options prop", () => {
 		it("passes the options to the input", () => {
 			const wrapper = mount({ value: ["a"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual(
+			expect(wrapper.findComponent(CheckboxesInput).props()).toMatchObject({
 				options
-			);
+			});
 		});
 
 		it("adds an option for a value without option", () => {
 			const wrapper = mount({ value: ["a", "b"] });
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				...options,
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(CheckboxesInput).props()).toMatchObject({
+				options: [...options, { text: "[unknown]", value: "b" }]
+			});
 		});
 
 		it("renders the input for a value without options", () => {
 			const wrapper = mount({ options: [], value: ["b"] });
-			expect(wrapper.find("k-empty").exists()).toBe(false);
-			expect(wrapper.findComponent(Input).props("options")).toStrictEqual([
-				{ text: "[unknown]", value: "b" }
-			]);
+			expect(wrapper.findComponent(Empty).exists()).toBe(false);
+			expect(wrapper.findComponent(CheckboxesInput).props()).toMatchObject({
+				options: [{ text: "[unknown]", value: "b" }]
+			});
 		});
 
 		it("renders an empty state without options", () => {
 			const wrapper = mount({ options: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
-			expect(wrapper.findComponent(Input).exists()).toBe(false);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
+			expect(wrapper.findComponent(CheckboxesInput).exists()).toBe(false);
 		});
 	});
 
@@ -122,7 +129,7 @@ describe("k-checkboxes-field", () => {
 	describe("input event", () => {
 		it("emits the value of the input", () => {
 			const wrapper = mount();
-			wrapper.findComponent(Input).vm.$emit("input", ["a"]);
+			wrapper.findComponent(CheckboxesInput).vm.$emit("input", ["a"]);
 			expect(wrapper.emitted("input")).toStrictEqual([[["a"]]]);
 		});
 	});

@@ -1,21 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ToggleInput from "@/components/Forms/Input/ToggleInput.vue";
 import ToggleFieldPreview from "./ToggleFieldPreview.vue";
-
-const ToggleInput = {
-	name: "k-toggle-input",
-	props: ["disabled", "text", "value"],
-	emits: ["input"],
-	template: "<label />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(ToggleFieldPreview, {
 		props: { value: true, ...props },
-		attrs,
-		global: {
-			stubs: { "k-toggle-input": ToggleInput }
-		}
+		attrs
 	});
 }
 
@@ -41,7 +32,7 @@ describe("k-toggle-field-preview", () => {
 
 		it("renders an editable toggle", () => {
 			const wrapper = mount();
-			expect(toggle(wrapper).props()).toStrictEqual({
+			expect(toggle(wrapper).props()).toMatchObject({
 				disabled: false,
 				text: undefined,
 				value: true
@@ -53,14 +44,14 @@ describe("k-toggle-field-preview", () => {
 	describe("column prop", () => {
 		it("hides the field's text", () => {
 			const wrapper = mount({ column: { text: false }, field: { text: "On" } });
-			expect(toggle(wrapper).props("text")).toBe(null);
+			expect(toggle(wrapper).props()).toMatchObject({ text: null });
 		});
 	});
 
 	describe("disabled prop", () => {
 		it("disables the toggle", async () => {
 			const wrapper = mount({ disabled: true });
-			expect(toggle(wrapper).props("disabled")).toBe(true);
+			expect(toggle(wrapper).props()).toMatchObject({ disabled: true });
 			expect(await clickReachesRow(wrapper)).toBe(true);
 		});
 	});
@@ -68,19 +59,21 @@ describe("k-toggle-field-preview", () => {
 	describe("field prop", () => {
 		it("shows the field's text", () => {
 			const wrapper = mount({ field: { text: ["Off", "On"] } });
-			expect(toggle(wrapper).props("text")).toStrictEqual(["Off", "On"]);
+			expect(toggle(wrapper).props()).toMatchObject({ text: ["Off", "On"] });
 		});
 
 		it("disables the toggle of a disabled field", async () => {
 			const wrapper = mount({ field: { disabled: true } });
-			expect(toggle(wrapper).props("disabled")).toBe(true);
+			expect(toggle(wrapper).props()).toMatchObject({ disabled: true });
 			expect(await clickReachesRow(wrapper)).toBe(true);
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value", () => {
-			expect(toggle(mount({ value: false })).props("value")).toBe(false);
+			expect(toggle(mount({ value: false })).props()).toMatchObject({
+				value: false
+			});
 		});
 	});
 

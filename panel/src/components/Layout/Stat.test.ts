@@ -1,17 +1,11 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import Link from "@/components/Navigation/Link.vue";
 import Stat from "./Stat.vue";
 
-function mount(props = {}, attrs = {}, mocks = {}) {
-	return vueMount(Stat, {
-		props,
-		attrs,
-		global: {
-			components: { "k-link": Link },
-			mocks
-		}
-	});
+function mount(props = {}, attrs = {}) {
+	return vueMount(Stat, { props, attrs });
 }
 
 describe("k-stat", () => {
@@ -46,12 +40,10 @@ describe("k-stat", () => {
 		});
 
 		it("opens the dialog when the stat is clicked", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ dialog: "pages/create" },
-				{},
-				{ $panel: { dialog: { open } } }
-			);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ dialog: "pages/create" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("pages/create");
 		});
@@ -64,12 +56,10 @@ describe("k-stat", () => {
 		});
 
 		it("opens the drawer when the stat is clicked", async () => {
-			const open = vi.fn();
-			const wrapper = mount(
-				{ drawer: "pages/preview" },
-				{},
-				{ $panel: { drawer: { open } } }
-			);
+			const open = vi
+				.spyOn(window.panel.drawer, "open")
+				.mockResolvedValue({} as never);
+			const wrapper = mount({ drawer: "pages/preview" });
 			await wrapper.trigger("click");
 			expect(open).toHaveBeenCalledWith("pages/preview");
 		});
@@ -78,12 +68,14 @@ describe("k-stat", () => {
 	describe("icon prop", () => {
 		it("renders a k-icon with the correct type", () => {
 			const wrapper = mount({ label: "Pages", icon: "page" });
-			expect(wrapper.find("k-icon").attributes("type")).toBe("page");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "page"
+			});
 		});
 
 		it("does not render a k-icon when not provided", () => {
 			const wrapper = mount({ label: "Pages" });
-			expect(wrapper.find("k-icon").exists()).toBe(false);
+			expect(wrapper.findComponent(Icon).exists()).toBe(false);
 		});
 	});
 
@@ -114,14 +106,18 @@ describe("k-stat", () => {
 	describe("link prop", () => {
 		it("links the stat to the URL", () => {
 			const wrapper = mount({ link: "https://getkirby.com" });
-			expect(wrapper.element.tagName).toBe("A");
-			expect(wrapper.attributes("href")).toBe("https://getkirby.com");
+			expect(wrapper.findComponent(Link).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "https://getkirby.com"
+			});
 		});
 
 		it("prefers the link over the click handler", () => {
 			const wrapper = mount({ link: "https://getkirby.com", click: vi.fn() });
-			expect(wrapper.element.tagName).toBe("A");
-			expect(wrapper.attributes("href")).toBe("https://getkirby.com");
+			expect(wrapper.findComponent(Link).element).toBe(wrapper.element);
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "https://getkirby.com"
+			});
 		});
 	});
 

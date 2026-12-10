@@ -1,13 +1,17 @@
 import { createApp, type App } from "vue";
 import { config, disableAutoUnmount, enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, beforeEach, vi } from "vitest";
-import Panel from "@/panel/panel";
+import * as components from "@/components/index";
+import I18n from "@/config/i18n";
+import SafeHtml from "@/config/safeHtml";
 import Helpers from "@/helpers";
-import html from "@/panel/html";
 import Libraries from "@/libraries";
 import dayjs from "@/libraries/dayjs";
-import SafeHtml from "@/config/safeHtml";
-import Translation from "@/panel/translation";
+import preserveDataAttrs from "@/mixins/preserveDataAttrs";
+import preserveListeners from "@/mixins/preserveListeners";
+import Legacy from "@/panel/legacy";
+import Panel from "@/panel/panel";
+import { stub } from "./stubs";
 
 declare global {
 	var app: App;
@@ -15,39 +19,72 @@ declare global {
 }
 
 globalThis.app ??= createApp({});
-config.global.plugins = [Helpers, Libraries, SafeHtml];
 
-const translation = Translation();
-
-globalThis.panel = {
-	deprecated: vi.fn(),
-	html,
-	t: translation.translate.bind(translation),
-	th: translation.translateHtml.bind(translation)
-} as unknown as Panel;
-
-config.global.mocks = {
-	$h: (...args: Parameters<Panel["html"]>) => window.panel.html(...args),
-	$t: (...args: Parameters<Panel["t"]>) => window.panel.t(...args),
-	$th: (...args: Parameters<Panel["th"]>) => window.panel.th(...args)
-};
+// read once, as every read of the module namespace runs its getters
+const registry = Object.entries(components);
 
 /**
- * The panel's `k-*` UI components are globally registered
- * in the real app but  not in unit tests. Instead of registering
- * or stubbing every one of them, we let Vue render any unresolved
- * `k-*` component as its literal tag (preserving the attributes and
- * slots the component tests assert against) and silence the resulting
- * "Failed to resolve component" warnings. All other Vue warnings are
- * kept so real problems stay visible.
+ * Mounts components with the app's components, plugins and
+ * mixins (see `src/index.ts`) and a fresh Panel for each test.
+ * Stubs keep the props and events of the real component.
  */
-config.global.config.warnHandler = (msg, instance, trace) => {
-	if (msg.includes("Failed to resolve component: k-")) {
-		return;
+config.global.mixins = [
+	preserveDataAttrs,
+	preserveListeners,
+	{
+		mounted() {
+			// VTU's root shares its element with the mounted component
+			if (this.$options.name !== "VTU_ROOT") {
+				this.$el.__vue__ = this;
+			}
+		}
 	}
+];
+config.global.plugins = [
+	{
+		// like `@/config/components`, which can't be installed
+		// per mount, as it defines custom elements for the window
+		install(app: App) {
+			for (const [name, component] of registry) {
+				app.component(name, component);
+			}
+		}
+	},
+	{
+		install(app: App) {
+			window.panel.app = app;
+			app.config.globalProperties.$panel = window.panel;
+		}
+	},
+	Helpers,
+	Libraries,
+	I18n,
+	SafeHtml,
+	Legacy
+];
+config.global.renderStubDefaultSlot = true;
+config.plugins.createStubs = ({ name, component }) => stub(component, name);
 
-	console.warn(msg + trace);
-};
+/**
+ * The test's Panel is created on first use,
+ * as most tests outside of components don't need one
+ */
+let current: Panel | undefined;
+
+Object.defineProperty(globalThis, "panel", {
+	configurable: true,
+	get() {
+		current ??= Panel.create(app);
+		return current;
+	},
+	set(value: Panel) {
+		current = value;
+	}
+});
+
+beforeEach(() => {
+	current = undefined;
+});
 
 /**
  * Prevent real HTTP requests during tests.

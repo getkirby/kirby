@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import TextareaToolbar from "./TextareaToolbar.vue";
+import Toolbar from "./Toolbar.vue";
 
 type Button = {
 	click: () => void;
@@ -9,25 +10,19 @@ type Button = {
 	shortcut?: string;
 };
 
-const Toolbar = {
-	name: "k-toolbar",
-	props: ["buttons"],
-	methods: { close: vi.fn() },
-	template: "<nav />"
-};
-
 function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaToolbar, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-toolbar": Toolbar }
-		}
+		attrs
 	});
 }
 
 function layout(wrapper: ReturnType<typeof mount>): (Button | "|")[] {
-	return wrapper.findComponent(Toolbar).props("buttons");
+	const props = wrapper.findComponent(Toolbar).props() as {
+		buttons: (Button | "|")[];
+	};
+
+	return props.buttons;
 }
 
 function icons(wrapper: ReturnType<typeof mount>) {
@@ -41,13 +36,9 @@ function button(wrapper: ReturnType<typeof mount>, icon: string): Button {
 }
 
 describe("k-textarea-toolbar", () => {
-	beforeEach(() => {
-		vi.stubGlobal("panel", { ...window.panel, plugins: {} });
-	});
-
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-textarea-toolbar");
+		it.rendersAs(mount, Toolbar, "k-textarea-toolbar");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});
@@ -145,10 +136,9 @@ describe("k-textarea-toolbar", () => {
 			const click = vi.fn(function (this: { command: (name: string) => void }) {
 				this.command("highlight");
 			});
-			vi.stubGlobal("panel", {
-				...window.panel,
-				plugins: { textareaButtons: { highlight: { click, icon: "pen" } } }
-			});
+			window.panel.plugins.textareaButtons = {
+				highlight: { click, icon: "pen" }
+			};
 			const wrapper = mount({ buttons: ["highlight"] });
 			button(wrapper, "pen").click();
 			expect(wrapper.emitted("command")).toStrictEqual([["highlight"]]);
@@ -159,8 +149,9 @@ describe("k-textarea-toolbar", () => {
 	describe("close()", () => {
 		it("closes the k-toolbar", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.close();
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 

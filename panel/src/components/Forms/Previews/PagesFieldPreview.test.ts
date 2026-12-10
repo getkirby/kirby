@@ -1,39 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { reactive } from "vue";
-import { clone } from "@/helpers/object";
 import PagesFieldPreview from "./PagesFieldPreview.vue";
+import TagsFieldPreview from "./TagsFieldPreview.vue";
 
-const helper = {
-	clone,
-	items: vi.fn()
-};
-
-function mount(
-	props = {},
-	attrs = {},
-	$panel: Record<string, unknown> = { language: { code: "en" } }
-) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(PagesFieldPreview, {
 		props,
-		attrs,
-		global: {
-			mocks: {
-				$helper: helper,
-				$panel
-			}
-		}
+		attrs
 	});
 }
 
 describe("k-pages-field-preview", () => {
-	beforeEach(() => {
-		helper.items.mockReset();
-	});
-
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-TAGS-FIELD-PREVIEW", "k-pages-field-preview");
+		it.rendersAs(mount, TagsFieldPreview, "k-pages-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -47,54 +27,54 @@ describe("k-pages-field-preview", () => {
 	// options
 	describe("endpoint option", () => {
 		it("loads the items from the pages endpoint", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "Home" }, { text: "Blog" }]);
+			const get = vi.spyOn(window.panel, "get").mockResolvedValueOnce({
+				items: [{ text: "Home" }, { text: "Blog" }]
+			});
 			mount({ value: ["page://a", "page://b"] });
 			await flushPromises();
 
-			expect(helper.items).toHaveBeenCalledExactlyOnceWith("items/pages", [
-				"page://a",
-				"page://b"
-			]);
+			expect(get).toHaveBeenCalledExactlyOnceWith("items/pages", {
+				query: { items: "page://a,page://b" }
+			});
 		});
 	});
 
 	// watch
 	describe("$panel.language.code watcher", () => {
 		it("reloads the items", async () => {
-			const $panel = reactive({ language: { code: "en" } });
-
-			helper.items.mockResolvedValueOnce([{ text: "Home" }]);
-			const wrapper = mount({ value: ["page://a"] }, {}, $panel);
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockResolvedValueOnce({ items: [{ text: "Home" }] });
+			const wrapper = mount({ value: ["page://a"] });
 			await flushPromises();
 
 			expect(wrapper.vm.tags).toStrictEqual([{ id: "page://a", text: "Home" }]);
 
-			helper.items.mockResolvedValueOnce([{ text: "Startseite" }]);
-			$panel.language.code = "de";
+			get.mockResolvedValueOnce({ items: [{ text: "Startseite" }] });
+			window.panel.language.code = "de";
 			await flushPromises();
 
-			expect(helper.items).toHaveBeenCalledTimes(2);
+			expect(get).toHaveBeenCalledTimes(2);
 			expect(wrapper.vm.tags).toStrictEqual([
 				{ id: "page://a", text: "Startseite" }
 			]);
 		});
 
 		it("ignores a late response for the previous language", async () => {
-			const $panel = reactive({ language: { code: "en" } });
-			let en: (items: object[]) => void = () => {};
-			let de: (items: object[]) => void = () => {};
+			let en: (response: object) => void = () => {};
+			let de: (response: object) => void = () => {};
 
-			helper.items
+			vi.spyOn(window.panel, "get")
 				.mockReturnValueOnce(new Promise((resolve) => (en = resolve)))
 				.mockReturnValueOnce(new Promise((resolve) => (de = resolve)));
 
-			const wrapper = mount({ value: ["page://a"] }, {}, $panel);
-			$panel.language.code = "de";
+			const wrapper = mount({ value: ["page://a"] });
+			window.panel.language.code = "de";
 			await flushPromises();
 
-			de([{ text: "Startseite" }]);
+			de({ items: [{ text: "Startseite" }] });
 			await flushPromises();
-			en([{ text: "Home" }]);
+			en({ items: [{ text: "Home" }] });
 			await flushPromises();
 
 			expect(wrapper.vm.tags).toStrictEqual([
@@ -106,7 +86,9 @@ describe("k-pages-field-preview", () => {
 	// methods
 	describe("collect()", () => {
 		it("shows the stored ID for unknown items", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "Home" }, undefined]);
+			vi.spyOn(window.panel, "get").mockResolvedValueOnce({
+				items: [{ text: "Home" }, null]
+			});
 			const wrapper = mount({ value: ["page://a", "page://b"] });
 			await flushPromises();
 
@@ -122,17 +104,19 @@ describe("k-pages-field-preview", () => {
 		});
 
 		it("reuses the tags of known IDs", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "Home" }]);
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockResolvedValueOnce({ items: [{ text: "Home" }] });
 			const wrapper = mount({ value: ["page://a"] });
 			await flushPromises();
 
-			helper.items.mockResolvedValueOnce([{ text: "Blog" }]);
+			get.mockResolvedValueOnce({ items: [{ text: "Blog" }] });
 			await wrapper.setProps({ value: ["page://b", "page://a"] });
 			await flushPromises();
 
-			expect(helper.items).toHaveBeenLastCalledWith("items/pages", [
-				"page://b"
-			]);
+			expect(get).toHaveBeenLastCalledWith("items/pages", {
+				query: { items: "page://b" }
+			});
 			expect(wrapper.vm.tags).toStrictEqual([
 				{ id: "page://b", text: "Blog" },
 				{ id: "page://a", text: "Home" }
@@ -140,42 +124,43 @@ describe("k-pages-field-preview", () => {
 		});
 
 		it("drops a response for a tag removed while loading", async () => {
-			const request = Promise.withResolvers<unknown[]>();
-			helper.items.mockReturnValueOnce(request.promise);
+			const request = Promise.withResolvers<unknown>();
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockReturnValueOnce(request.promise);
 			const wrapper = mount({ value: ["page://a", "page://b"] });
 
 			// the loading tag of `page://b` is reused, nothing is refetched
 			await wrapper.setProps({ value: ["page://b"] });
-			request.resolve([{ text: "Home" }, { text: "Blog" }]);
+			request.resolve({ items: [{ text: "Home" }, { text: "Blog" }] });
 			await flushPromises();
 
 			// the removed tag must not be written to a missing index
 			expect(wrapper.vm.tags).not.toHaveProperty("-1");
 
-			expect(helper.items).toHaveBeenCalledOnce();
+			expect(get).toHaveBeenCalledOnce();
 			expect(wrapper.vm.tags).toStrictEqual([{ id: "page://b", text: "Blog" }]);
 		});
 	});
 
 	describe("load()", () => {
 		it("loads the items from the field's own route", async () => {
-			helper.items.mockResolvedValueOnce([
-				{ text: "Home" },
-				{ text: "page://b", theme: "negative" }
-			]);
-			const wrapper = mount(
-				{
-					field: { endpoints: { field: "pages/x/fields/items+link" } },
-					value: ["page://a", "page://b"]
-				},
-				{},
-				{ language: { code: "en" }, urls: { api: "/api" } }
-			);
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockResolvedValueOnce([
+					{ text: "Home" },
+					{ text: "page://b", theme: "negative" }
+				]);
+			window.panel.urls.api = "/api";
+			const wrapper = mount({
+				field: { endpoints: { field: "pages/x/fields/items+link" } },
+				value: ["page://a", "page://b"]
+			});
 			await flushPromises();
 
-			expect(helper.items).toHaveBeenCalledExactlyOnceWith(
+			expect(get).toHaveBeenCalledExactlyOnceWith(
 				"/api/pages/x/fields/items+link/items",
-				["page://a", "page://b"]
+				{ query: { items: "page://a,page://b" } }
 			);
 
 			// the route's stand-in for a missing page keeps its theme

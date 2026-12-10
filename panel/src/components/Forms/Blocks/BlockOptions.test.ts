@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Toolbar from "@/components/Forms/Toolbar/Toolbar.vue";
 import BlockOptions from "./BlockOptions.vue";
 
 type Button = {
@@ -11,24 +12,13 @@ type Button = {
 	when?: boolean;
 };
 
-const Toolbar = {
-	name: "k-toolbar",
-	props: ["buttons"],
-	template: "<nav />"
-};
-
 function mount(props = {}, attrs = {}) {
-	return vueMount(BlockOptions, {
-		props,
-		attrs,
-		global: {
-			stubs: { "k-toolbar": Toolbar }
-		}
-	});
+	return vueMount(BlockOptions, { props, attrs });
 }
 
 function buttons(wrapper: ReturnType<typeof mount>): Button[] {
-	return wrapper.findComponent(Toolbar).props("buttons");
+	return (wrapper.findComponent(Toolbar).props() as { buttons: Button[] })
+		.buttons;
 }
 
 function shown(list: (Button | "-")[]) {
@@ -52,7 +42,7 @@ function find(list: (Button | "-")[], icon: string) {
 describe("k-block-options", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "NAV", "k-block-options");
+		it.rendersAs(mount, Toolbar, "k-block-options");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
@@ -186,5 +176,4 @@ describe("k-block-options", () => {
 			expect(handle.key).toBeUndefined();
 		});
 	});
-
 });

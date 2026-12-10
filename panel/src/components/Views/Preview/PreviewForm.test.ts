@@ -1,14 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	type MockInstance,
+	vi
+} from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Item from "@/components/Collection/Item.vue";
-import Link from "@/components/Navigation/Link.vue";
-import { buildUrl } from "@/helpers/url";
+import FormControls from "@/components/Forms/FormControls.vue";
+import ModelForm from "@/components/Forms/ModelForm.vue";
 import PreviewForm from "./PreviewForm.vue";
-
-const panel = {
-	config: { debug: false },
-	view: { path: "/pages/test" }
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewForm, {
@@ -22,10 +25,7 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		attachTo: document.body,
-		global: {
-			mocks: { $panel: panel }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -58,20 +58,12 @@ function loaded(...urls: (string | undefined)[]) {
 
 const original = vi.fn();
 
-const go = vi.fn();
-
 /**
  * Renders a field item with a link into the form,
  * like the model list fields of the form do
  */
 function item(wrapper: ReturnType<typeof mount>, link: string) {
-	const field = vueMount(Item, {
-		props: { link, text: "Child" },
-		global: {
-			components: { "k-link": Link },
-			mocks: { $go: go, $url: buildUrl }
-		}
-	});
+	const field = vueMount(Item, { props: { link, text: "Child" } });
 
 	wrapper.find(".k-preview-form-body").element.append(field.element);
 
@@ -79,6 +71,10 @@ function item(wrapper: ReturnType<typeof mount>, link: string) {
 }
 
 describe("k-preview-form", () => {
+	beforeEach(() => {
+		window.panel.view.path = "/pages/test";
+	});
+
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-preview-form");
@@ -157,24 +153,11 @@ describe("k-preview-form", () => {
 
 		it("redirects clicks on the rendered item title link", async () => {
 			const wrapper = mount();
-			const go = vi.fn();
+			const go = vi
+				.spyOn(window.panel.view, "open")
+				.mockResolvedValue(window.panel.view.state());
 			const field = vueMount(Item, {
-				props: { link: "/pages/test+child", text: "Child" },
-				global: {
-					components: { "k-link": Link },
-					mocks: {
-						$go: go,
-						$url: (path: string) => buildUrl(path, {}, "https://getkirby.com")
-					},
-					// same as the Panel's mixin in `src/index.ts`
-					mixins: [
-						{
-							mounted() {
-								this.$el.__vue__ = this;
-							}
-						}
-					]
-				}
+				props: { link: "/pages/test+child", text: "Child" }
 			});
 
 			wrapper.vm.fixLinks(field.vm);
@@ -221,16 +204,21 @@ describe("k-preview-form", () => {
 
 	// events
 	describe("click event", () => {
+		let go: MockInstance;
+
 		// the Panel runs at `/panel/`
 		beforeEach(() => {
 			const base = document.createElement("base");
 			base.href = "https://getkirby.com/panel/";
 			document.head.append(base);
+
+			go = vi
+				.spyOn(window.panel.view, "open")
+				.mockResolvedValue(window.panel.view.state());
 		});
 
 		afterEach(() => {
 			document.querySelector("base")?.remove();
-			go.mockReset();
 		});
 
 		it("opens the preview form for a page link", () => {
@@ -330,27 +318,27 @@ describe("k-preview-form", () => {
 	});
 
 	describe("discard event", () => {
-		it("passes on the discard of the form controls", async () => {
+		it("passes on the discard of the form controls", () => {
 			const wrapper = mount();
-			await wrapper.find("k-form-controls").trigger("discard");
+			wrapper.findComponent(FormControls).vm.$emit("discard");
 			expect(wrapper.emitted("discard")).toHaveLength(1);
 		});
 	});
 
 	describe("input event", () => {
-		it("passes on the input of the form", async () => {
+		it("passes on the input of the form", () => {
 			const wrapper = mount();
-			await wrapper.find("k-model-form").trigger("input");
+			wrapper.findComponent(ModelForm).vm.$emit("input");
 			expect(wrapper.emitted("input")).toHaveLength(1);
 		});
 	});
 
 	describe("submit event", () => {
-		it("passes on the submit of the form and its controls", async () => {
+		it("passes on the submit of the form and its controls", () => {
 			const wrapper = mount();
 
-			await wrapper.find("k-model-form").trigger("submit");
-			await wrapper.find("k-form-controls").trigger("submit");
+			wrapper.findComponent(ModelForm).vm.$emit("submit");
+			wrapper.findComponent(FormControls).vm.$emit("submit");
 
 			expect(wrapper.emitted("submit")).toHaveLength(2);
 		});

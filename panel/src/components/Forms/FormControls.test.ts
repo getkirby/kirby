@@ -1,32 +1,18 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import DropdownItem from "@/components/Dropdowns/DropdownItem.vue";
+import Button from "@/components/Navigation/Button.vue";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import type { DialogState } from "@/panel/dialog";
 import FormControls from "./FormControls.vue";
 
-const Button = {
-	name: "k-button",
-	props: ["click", "disabled", "icon", "size", "text", "theme", "title"],
-	template: `<button @click="click?.()" />`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	methods: { toggle: vi.fn() },
-	template: "<div><slot /></div>"
-};
-
-function panel() {
-	return {
-		dialog: { open: vi.fn() },
-		user: { email: "me@getkirby.com" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(FormControls, {
 		props,
 		attrs,
 		global: {
-			mocks: { $panel },
-			stubs: { "k-button": Button, "k-dropdown": Dropdown }
+			stubs: { "k-dropdown": true }
 		}
 	});
 }
@@ -36,7 +22,9 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 }
 
 function icons(wrapper: ReturnType<typeof mount>) {
-	return buttons(wrapper).map((button) => button.props("icon"));
+	return buttons(wrapper).map(
+		(button) => (button.props() as { icon?: string }).icon
+	);
 }
 
 describe("k-form-controls", () => {
@@ -44,7 +32,7 @@ describe("k-form-controls", () => {
 	describe("element", () => {
 		const component = (attrs = {}) => mount({ hasDiff: true }, attrs);
 
-		it.rendersAs(component, "K-BUTTON-GROUP", "k-form-controls");
+		it.rendersAs(component, ButtonGroup, "k-form-controls");
 		it.acceptsClass(component);
 		it.acceptsStyle(component);
 
@@ -66,7 +54,7 @@ describe("k-form-controls", () => {
 		it("offers to discard or save the changes", () => {
 			const wrapper = mount({ hasDiff: true });
 			expect(icons(wrapper)).toStrictEqual(["undo", "check", "dots"]);
-			expect(buttons(wrapper)[1].props("text")).toBe("save");
+			expect(buttons(wrapper)[1].props()).toMatchObject({ text: "save" });
 			expect(wrapper.find("p").text()).toBe("form.unsaved");
 		});
 	});
@@ -90,9 +78,11 @@ describe("k-form-controls", () => {
 	describe("isProcessing prop", () => {
 		it("disables the buttons and shows a loader", () => {
 			const wrapper = mount({ hasDiff: true, isProcessing: true });
-			expect(buttons(wrapper).every((button) => button.props("disabled"))).toBe(
-				true
-			);
+			expect(
+				buttons(wrapper).every(
+					(button) => (button.props() as { disabled?: boolean }).disabled
+				)
+			).toBe(true);
 			expect(icons(wrapper)[1]).toBe("loader");
 		});
 	});
@@ -110,31 +100,31 @@ describe("k-form-controls", () => {
 	describe("preview prop", () => {
 		it("links to the preview of the changes", () => {
 			const wrapper = mount({ hasDiff: true, preview: "/preview" });
-			const link = wrapper.find("k-dropdown-item");
-			expect(link.attributes("link")).toBe("/preview");
+			const link = wrapper.findComponent(DropdownItem);
+			expect(link.props()).toMatchObject({ link: "/preview" });
 			expect(link.text()).toBe("form.preview");
 		});
 
 		it("offers no preview by default", () => {
 			const wrapper = mount({ hasDiff: true });
-			expect(wrapper.find("k-dropdown-item").exists()).toBe(false);
+			expect(wrapper.findComponent(DropdownItem).exists()).toBe(false);
 		});
 	});
 
 	describe("size prop", () => {
 		it("defaults to sm", () => {
 			const wrapper = mount({ hasDiff: true });
-			expect(buttons(wrapper)[0].props("size")).toBe("sm");
+			expect(buttons(wrapper)[0].props()).toMatchObject({ size: "sm" });
 		});
 	});
 
 	// methods
 	describe("discard()", () => {
 		it("asks to discard the changes", () => {
-			const $panel = panel();
-			const wrapper = mount({ hasDiff: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ hasDiff: true });
 			wrapper.vm.discard();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(String(dialog.props.text)).toBe("form.discard.confirm");
 			dialog.on.submit();
@@ -142,14 +132,10 @@ describe("k-form-controls", () => {
 		});
 
 		it("names the other editor of the changes", () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ editor: "editor@getkirby.com", hasDiff: true },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ editor: "editor@getkirby.com", hasDiff: true });
 			wrapper.vm.discard();
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(String(dialog.props.text)).toBe("form.discard.confirm.editor");
 		});
 	});
@@ -157,22 +143,24 @@ describe("k-form-controls", () => {
 	// events
 	describe("click event", () => {
 		it("asks to discard with the discard button", async () => {
-			const $panel = panel();
-			const wrapper = mount({ hasDiff: true }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ hasDiff: true });
 			await buttons(wrapper)[0].trigger("click");
-			expect($panel.dialog.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the details with the options button", async () => {
 			const wrapper = mount({ hasDiff: true });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await buttons(wrapper)[2].trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 
 		it("toggles the details with the lock button", async () => {
 			const wrapper = mount({ isLocked: true });
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await buttons(wrapper)[0].trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

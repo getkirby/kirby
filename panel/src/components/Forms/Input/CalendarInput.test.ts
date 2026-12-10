@@ -1,31 +1,26 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import CalendarInput from "./CalendarInput.vue";
+import SelectInput from "./SelectInput.vue";
 
-const Select = {
-	name: "k-select-input",
-	props: ["ariaLabel", "autofocus", "options", "required", "value"],
-	emits: ["input"],
-	template: "<select />"
-};
-
-function mount(props = {}, attrs = {}, weekday = 1) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(CalendarInput, {
 		props,
-		attrs,
-		global: {
-			mocks: { $panel: { translation: { weekday } } },
-			stubs: { "k-select-input": Select }
-		}
+		attrs
 	});
 }
 
 function day(wrapper: ReturnType<typeof mount>, text: string) {
-	return wrapper.find(`.k-calendar-day k-button[text="${text}"]`);
+	return wrapper
+		.findAllComponents(Button)
+		.find(
+			(button) => String((button.props() as { text?: number }).text) === text
+		)!;
 }
 
 function selects(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(Select);
+	return wrapper.findAllComponents(SelectInput);
 }
 
 function hidden(wrapper: ReturnType<typeof mount>) {
@@ -68,17 +63,17 @@ describe("k-calendar-input", () => {
 	describe("autofocus prop", () => {
 		it("focuses the month select", () => {
 			const wrapper = mount({ autofocus: true });
-			expect(selects(wrapper)[0].props("autofocus")).toBe(true);
+			expect(selects(wrapper)[0].props()).toMatchObject({ autofocus: true });
 		});
 	});
 
 	describe("disabled prop", () => {
 		it("disables the days, today and the hidden input", () => {
 			const wrapper = mount({ disabled: true });
-			expect(day(wrapper, "1").attributes("disabled")).toBe("true");
+			expect(day(wrapper, "1").props()).toMatchObject({ disabled: true });
 			expect(
-				wrapper.find(".k-calendar-today k-button").attributes("disabled")
-			).toBe("true");
+				wrapper.find(".k-calendar-today").findComponent(Button).props()
+			).toMatchObject({ disabled: true });
 			expect(hidden(wrapper).element.disabled).toBe(true);
 		});
 	});
@@ -98,16 +93,16 @@ describe("k-calendar-input", () => {
 	describe("max prop", () => {
 		it("disables the days after the maximum", () => {
 			const wrapper = mount({ max: "2022-01-20" });
-			expect(day(wrapper, "20").attributes("disabled")).toBe("false");
-			expect(day(wrapper, "21").attributes("disabled")).toBe("true");
+			expect(day(wrapper, "20").props()).toMatchObject({ disabled: false });
+			expect(day(wrapper, "21").props()).toMatchObject({ disabled: true });
 		});
 	});
 
 	describe("min prop", () => {
 		it("disables the days before the minimum", () => {
 			const wrapper = mount({ min: "2022-01-10" });
-			expect(day(wrapper, "9").attributes("disabled")).toBe("true");
-			expect(day(wrapper, "10").attributes("disabled")).toBe("false");
+			expect(day(wrapper, "9").props()).toMatchObject({ disabled: true });
+			expect(day(wrapper, "10").props()).toMatchObject({ disabled: false });
 		});
 	});
 
@@ -121,8 +116,8 @@ describe("k-calendar-input", () => {
 	describe("value prop", () => {
 		it("shows and selects the day of the value", () => {
 			const wrapper = mount({ value: "2023-03-07" });
-			expect(selects(wrapper)[0].props("value")).toBe(2);
-			expect(selects(wrapper)[1].props("value")).toBe(2023);
+			expect(selects(wrapper)[0].props()).toMatchObject({ value: 2 });
+			expect(selects(wrapper)[1].props()).toMatchObject({ value: 2023 });
 			expect(
 				day(wrapper, "7").element.parentElement?.getAttribute("aria-selected")
 			).toBe("date");
@@ -131,8 +126,8 @@ describe("k-calendar-input", () => {
 
 		it("shows the current month without value", () => {
 			const wrapper = mount();
-			expect(selects(wrapper)[0].props("value")).toBe(0);
-			expect(selects(wrapper)[1].props("value")).toBe(2022);
+			expect(selects(wrapper)[0].props()).toMatchObject({ value: 0 });
+			expect(selects(wrapper)[1].props()).toMatchObject({ value: 2022 });
 		});
 	});
 
@@ -144,7 +139,8 @@ describe("k-calendar-input", () => {
 		});
 
 		it("offsets the first day for weeks starting on Sunday", () => {
-			const wrapper = mount({}, {}, 0);
+			window.panel.translation.set({ weekday: 0 });
+			const wrapper = mount();
 			expect(wrapper.vm.firstWeekday).toBe(6);
 		});
 	});
@@ -152,7 +148,7 @@ describe("k-calendar-input", () => {
 	describe("months computed", () => {
 		it("offers all months", () => {
 			const wrapper = mount();
-			const options = selects(wrapper)[0].props("options");
+			const { options } = selects(wrapper)[0].props() as { options: unknown[] };
 			expect(options).toHaveLength(12);
 			expect(options[0]).toStrictEqual({ text: "January", value: 0 });
 			expect(options[11]).toStrictEqual({ text: "December", value: 11 });
@@ -184,7 +180,8 @@ describe("k-calendar-input", () => {
 		});
 
 		it("starts the week on Sunday", () => {
-			const wrapper = mount({}, {}, 0);
+			window.panel.translation.set({ weekday: 0 });
+			const wrapper = mount();
 			expect(wrapper.find("th").text()).toBe("Sun");
 		});
 	});
@@ -199,7 +196,7 @@ describe("k-calendar-input", () => {
 	describe("years computed", () => {
 		it("offers 20 years around the shown year", () => {
 			const wrapper = mount();
-			const options = selects(wrapper)[1].props("options");
+			const { options } = selects(wrapper)[1].props() as { options: unknown[] };
 			expect(options).toHaveLength(41);
 			expect(options[0]).toStrictEqual({ text: "2002", value: 2002 });
 			expect(options[40]).toStrictEqual({ text: "2042", value: 2042 });
@@ -211,7 +208,7 @@ describe("k-calendar-input", () => {
 		it("shows and selects the new value", async () => {
 			const wrapper = mount({ value: "2022-01-20" });
 			await wrapper.setProps({ value: "2022-05-03" } as never);
-			expect(selects(wrapper)[0].props("value")).toBe(4);
+			expect(selects(wrapper)[0].props()).toMatchObject({ value: 4 });
 			expect(wrapper.vm.isSelected(3)).toBe(true);
 		});
 	});
@@ -309,16 +306,20 @@ describe("k-calendar-input", () => {
 
 		it("shows and emits today", async () => {
 			const wrapper = mount({ value: "2023-03-07" });
-			await wrapper.find(".k-calendar-today k-button").trigger("click");
+			await wrapper
+				.find(".k-calendar-today")
+				.findComponent(Button)
+				.trigger("click");
 			expect(wrapper.vm.month).toBe(0);
 			expect(wrapper.emitted("input")).toStrictEqual([["2022-01-15"]]);
 		});
 
 		it("shows the previous and next month", async () => {
 			const wrapper = mount();
-			await wrapper.find('nav k-button[icon="angle-right"]').trigger("click");
+			const [prev, next] = wrapper.find("nav").findAllComponents(Button);
+			await next.trigger("click");
 			expect(wrapper.vm.month).toBe(1);
-			await wrapper.find('nav k-button[icon="angle-left"]').trigger("click");
+			await prev.trigger("click");
 			expect(wrapper.vm.month).toBe(0);
 		});
 

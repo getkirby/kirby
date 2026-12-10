@@ -94,7 +94,10 @@ export default {
 			}
 
 			if (button.badge) {
-				button.badge.theme ??= this.theme;
+				button.badge = {
+					...button.badge,
+					theme: button.badge.theme ?? this.theme
+				};
 			}
 
 			if (tab.badge === false) {

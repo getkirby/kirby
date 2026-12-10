@@ -1,15 +1,11 @@
 import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import Fields from "./Fields.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(Fields, {
 		props: { tabs: {}, ...props },
-		attrs,
-		global: {
-			mixins: [preserveListeners]
-		}
+		attrs
 	});
 }
 

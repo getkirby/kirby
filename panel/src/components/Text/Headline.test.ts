@@ -1,5 +1,6 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Link from "@/components/Navigation/Link.vue";
 import Headline from "./Headline.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
@@ -18,13 +19,15 @@ describe("k-headline", () => {
 	describe("link prop", () => {
 		it("wraps content in a k-link", () => {
 			const wrapper = mount({ link: "/foo" });
-			expect(wrapper.find("k-link").attributes("to")).toBe("/foo");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "/foo"
+			});
 		});
 
 		it("renders slot without k-link when not provided", () => {
 			const wrapper = mount({}, {}, { default: "Hello" });
 			expect(wrapper.find("a").exists()).toBe(false);
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 			expect(wrapper.text()).toBe("Hello");
 		});
 	});

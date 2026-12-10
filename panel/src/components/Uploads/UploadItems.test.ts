@@ -1,13 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Item from "./UploadItem.vue";
 import UploadItems from "./UploadItems.vue";
-
-const Item = {
-	name: "k-upload-item",
-	props: ["completed", "extension", "id", "name"],
-	emits: ["remove", "rename"],
-	template: "<li />"
-};
 
 const items = [
 	{ extension: "jpg", id: "a", name: "photo" },
@@ -17,8 +11,7 @@ const items = [
 function mount(props = {}, attrs = {}) {
 	return vueMount(UploadItems, {
 		props: { items, ...props },
-		attrs,
-		global: { stubs: { "k-upload-item": Item } }
+		attrs
 	});
 }
 
@@ -36,8 +29,8 @@ describe("k-upload-items", () => {
 			const wrapper = mount();
 			expect(
 				wrapper.findAllComponents(Item).map((item) => item.props())
-			).toStrictEqual([
-				{ completed: undefined, extension: "jpg", id: "a", name: "photo" },
+			).toMatchObject([
+				{ completed: false, extension: "jpg", id: "a", name: "photo" },
 				{ completed: true, extension: "pdf", id: "b", name: "report" }
 			]);
 		});

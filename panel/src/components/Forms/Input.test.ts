@@ -1,15 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import Input from "./Input.vue";
-import StringInput from "./Input/StringInput.vue";
-import TextInput from "./Input/TextInput.vue";
-
-// stands in for the input types that emit `submit`
-const SubmitInput = {
-	emits: ["input", "submit"],
-	template: "<input />"
-};
+import TextareaInput from "./Input/TextareaInput.vue";
 
 function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 	return vueMount(Input, {
@@ -17,17 +9,7 @@ function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 		attrs,
 		slots,
 		// focus only works on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: {
-				"k-string-input": StringInput,
-				"k-submit-input": SubmitInput,
-				"k-text-input": TextInput
-			},
-			directives: { direction: {} },
-			mixins: [preserveListeners]
-		}
+		attachTo: document.body
 	});
 }
 
@@ -37,6 +19,7 @@ describe("k-input", () => {
 		it.rendersAs(mount, "DIV", "k-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// events
@@ -95,8 +78,8 @@ describe("k-input", () => {
 
 	describe("submit event", () => {
 		it("emits the submit of the inner input", () => {
-			const wrapper = mount({ type: "submit" });
-			wrapper.findComponent(SubmitInput).vm.$emit("submit", "foo");
+			const wrapper = mount({ type: "textarea" });
+			wrapper.findComponent(TextareaInput).vm.$emit("submit", "foo");
 			expect(wrapper.emitted("submit")).toStrictEqual([["foo"]]);
 		});
 	});

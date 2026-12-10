@@ -1,25 +1,17 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Headline from "@/components/Text/Headline.vue";
+import Field from "../Field.vue";
 import HeadlineField from "./HeadlineField.vue";
 
-const Field = {
-	name: "k-field",
-	template: `<div><slot name="header" /><slot /></div>`
-};
-
-function mount(props = {}, attrs = {}, stubs = {}) {
-	return vueMount(HeadlineField, { props, attrs, global: { stubs } });
-}
-
-// a literal <k-field> tag only renders the default slot
-function field(props = {}) {
-	return mount(props, {}, { "k-field": Field });
+function mount(props = {}, attrs = {}) {
+	return vueMount(HeadlineField, { props, attrs });
 }
 
 describe("k-headline-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-headline-field");
+		it.rendersAs(mount, Field, "k-headline-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -29,14 +21,16 @@ describe("k-headline-field", () => {
 	describe("help prop", () => {
 		it("passes the help text to the k-field", () => {
 			const wrapper = mount({ help: "Some help" });
-			expect(wrapper.attributes("help")).toBe("Some help");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				help: "Some help"
+			});
 		});
 	});
 
 	describe("label prop", () => {
 		it("renders the label as headline", () => {
-			const wrapper = field({ label: "Details" });
-			const headline = wrapper.find("k-headline");
+			const wrapper = mount({ label: "Details" });
+			const headline = wrapper.findComponent(Headline);
 			expect(headline.text()).toBe("Details");
 			expect(headline.classes()).toContain("h2");
 		});
@@ -45,14 +39,18 @@ describe("k-headline-field", () => {
 	describe("name prop", () => {
 		it("passes the name to the k-field", () => {
 			const wrapper = mount({ name: "details" });
-			expect(wrapper.attributes("name")).toBe("details");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				name: "details"
+			});
 		});
 	});
 
 	describe("type prop", () => {
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "headline" });
-			expect(wrapper.attributes("type")).toBe("headline");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "headline"
+			});
 		});
 	});
 });

@@ -1,32 +1,9 @@
 import { describe, expect, it, onTestFinished } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ImageFrame from "@/components/Layout/Frame/ImageFrame.vue";
+import Background from "../Elements/BlockBackgroundDropdown.vue";
+import Figure from "../Elements/BlockFigure.vue";
 import Image from "./Image.vue";
-
-const Background = {
-	name: "k-block-background-dropdown",
-	props: ["value"],
-	emits: ["input"],
-	template: "<div />"
-};
-const Figure = {
-	name: "k-block-figure",
-	props: [
-		"back",
-		"caption",
-		"captionMarks",
-		"disabled",
-		"emptyIcon",
-		"emptyText",
-		"isEmpty"
-	],
-	emits: ["open", "update"],
-	template: "<figure><slot /></figure>"
-};
-const ImageFrame = {
-	name: "k-image-frame",
-	props: ["alt", "cover", "file", "ratio", "src"],
-	template: "<div />"
-};
 
 const file = "file://a";
 const storage = "kirby.imageBlock.pages/a/fields/blocks.b1";
@@ -40,13 +17,7 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			stubs: {
-				"k-block-background-dropdown": Background,
-				"k-block-figure": Figure,
-				"k-image-frame": ImageFrame
-			}
-		}
+		global: { stubs: { "k-image-frame": true } }
 	});
 }
 
@@ -61,11 +32,11 @@ function frame(wrapper: ReturnType<typeof mount>) {
 describe("k-block-type-image", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE");
+		it.rendersAs(mount, Figure);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a figure with an image placeholder", () => {
-			expect(figure(mount()).props()).toStrictEqual({
+			expect(figure(mount()).props()).toMatchObject({
 				back: "transparent",
 				caption: undefined,
 				captionMarks: true,
@@ -80,7 +51,7 @@ describe("k-block-type-image", () => {
 	// props
 	describe("content prop", () => {
 		it("shows an external image", () => {
-			expect(frame(mount()).props()).toStrictEqual({
+			expect(frame(mount()).props()).toMatchObject({
 				alt: "A",
 				cover: false,
 				file: undefined,
@@ -99,7 +70,7 @@ describe("k-block-type-image", () => {
 					src: "https://a.de/a.jpg"
 				}
 			});
-			expect(frame(wrapper).props()).toStrictEqual({
+			expect(frame(wrapper).props()).toMatchObject({
 				alt: undefined,
 				cover: true,
 				file,

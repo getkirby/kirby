@@ -1,5 +1,6 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import SortHandle from "./SortHandle.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -12,7 +13,7 @@ function mount(props = {}, attrs = {}) {
 describe("k-sort-handle", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-BUTTON", "k-sort-handle");
+		it.rendersAs(mount, Button, "k-sort-handle");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 
@@ -23,12 +24,16 @@ describe("k-sort-handle", () => {
 
 		it("uses the sort icon", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("icon")).toBe("sort");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				icon: "sort"
+			});
 		});
 
 		it("uses sort.drag as title", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("title")).toBe("sort.drag");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				title: "sort.drag"
+			});
 		});
 	});
 });

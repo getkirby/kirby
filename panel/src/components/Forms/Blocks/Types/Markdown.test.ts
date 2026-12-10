@@ -1,22 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Input from "../../Input.vue";
+import TextareaInput from "../../Input/TextareaInput.vue";
 import Markdown from "./Markdown.vue";
-
-const Input = {
-	name: "k-input",
-	props: [
-		"buttons",
-		"disabled",
-		"font",
-		"placeholder",
-		"spellcheck",
-		"type",
-		"value"
-	],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 
 const fieldset = {
 	tabs: {
@@ -27,10 +13,7 @@ const fieldset = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Markdown, {
 		props: { content: { text: "# Hello" }, fieldset, ...props },
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
@@ -41,18 +24,21 @@ function input(wrapper: ReturnType<typeof mount>) {
 describe("k-block-type-markdown", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-type-markdown-input");
+		it.rendersAs(mount, Input, "k-block-type-markdown-input");
 		it.inheritsNoAttrs(mount);
 
 		it("renders a monospace textarea", () => {
-			expect(input(mount()).props()).toStrictEqual({
-				buttons: false,
+			const wrapper = mount();
+			expect(input(wrapper).props()).toMatchObject({
 				disabled: false,
-				font: "monospace",
-				placeholder: "Markdown …",
-				spellcheck: false,
 				type: "textarea",
 				value: "# Hello"
+			});
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				buttons: false,
+				font: "monospace",
+				placeholder: "Markdown …",
+				spellcheck: false
 			});
 		});
 	});
@@ -60,7 +46,9 @@ describe("k-block-type-markdown", () => {
 	// props
 	describe("disabled prop", () => {
 		it("disables the textarea", () => {
-			expect(input(mount({ disabled: true })).props("disabled")).toBe(true);
+			expect(input(mount({ disabled: true })).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -68,7 +56,9 @@ describe("k-block-type-markdown", () => {
 	describe("placeholder computed", () => {
 		it("has no placeholder without text field", () => {
 			const wrapper = mount({ fieldset: {} });
-			expect(input(wrapper).props("placeholder")).toBeUndefined();
+			expect(wrapper.findComponent(TextareaInput).props()).toMatchObject({
+				placeholder: undefined
+			});
 		});
 	});
 

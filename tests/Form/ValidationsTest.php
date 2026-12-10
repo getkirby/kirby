@@ -8,6 +8,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ValidationsField extends InputField
 {
@@ -371,6 +372,50 @@ class ValidationsTest extends TestCase
 		$this->expectExceptionMessage('The value does not match the expected pattern');
 
 		Validations::pattern($field, 'äöüßä');
+	}
+
+	public static function patternNonAsciiProvider(): array
+	{
+		return [
+			// like in the browser, `\d` and `\w` only match ASCII
+			['\d+', '12', true],
+			['\d+', '١٢', false],
+			['\d+', '１２', false],
+			['\w+', 'cafe', true],
+			['\w+', 'привет', false],
+			['x\bπ', 'xπ', true],
+			// like in the browser, `\s` matches Unicode spaces
+			['a\sb', "a\u{A0}b", true],
+			['[a\s]+', "a\u{3000}a", true],
+			['\S+', "a\u{A0}b", false],
+			['[^\s]+', "a\u{A0}b", false],
+			['\\\\s', '\s', true],
+			['ä+', 'ÄÄ', true],
+			// invalid UTF-8 never matches
+			['.+', "caf\xC3", false],
+		];
+	}
+
+	#[DataProvider('patternNonAsciiProvider')]
+	public function testPatternNonAscii(
+		string $pattern,
+		string $value,
+		bool $expected
+	): void {
+		$page  = new Page(['slug' => 'test']);
+		$field = new ValidationsField(
+			pattern: $pattern,
+			model: $page
+		);
+
+		if ($expected === false) {
+			$this->expectException(InvalidArgumentException::class);
+			$this->expectExceptionMessage('The value does not match the expected pattern');
+		} else {
+			$this->expectNotToPerformAssertions();
+		}
+
+		Validations::pattern($field, $value);
 	}
 
 	public function testPatternSlashes(): void

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Definition from "@/components/Layout/Definition.vue";
+import Definitions from "@/components/Layout/Definitions.vue";
+import Checklist from "@/components/Text/Checklist.vue";
 import ValidationIssues from "./ValidationIssues.vue";
 
 function mount(
@@ -15,7 +18,7 @@ function mount(
 describe("k-validation-issues", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-DEFINITIONS", "k-validation-issues");
+		it.rendersAs(mount, Definitions, "k-validation-issues");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 	});
@@ -29,7 +32,7 @@ describe("k-validation-issues", () => {
 					slug: { label: "Slug", issues: {} }
 				}
 			});
-			expect(wrapper.findAll("k-definition")).toHaveLength(2);
+			expect(wrapper.findAllComponents(Definition)).toHaveLength(2);
 		});
 
 		it("uses field label as the definition term", () => {
@@ -38,9 +41,9 @@ describe("k-validation-issues", () => {
 					title: { label: "Page Title", issues: {} }
 				}
 			});
-			expect(wrapper.find("k-definition").attributes("term")).toBe(
-				"Page Title"
-			);
+			expect(wrapper.findComponent(Definition).props()).toMatchObject({
+				term: "Page Title"
+			});
 		});
 
 		it("renders issues from field.issues", () => {
@@ -78,7 +81,7 @@ describe("k-validation-issues", () => {
 
 		it("renders no definitions when fields is empty", () => {
 			const wrapper = mount({ fields: {} });
-			expect(wrapper.findAll("k-definition")).toHaveLength(0);
+			expect(wrapper.findAllComponents(Definition)).toHaveLength(0);
 		});
 
 		it("lists the issues in a negative checklist", () => {
@@ -87,7 +90,9 @@ describe("k-validation-issues", () => {
 					title: { label: "Title", issues: { required: "Title is required" } }
 				}
 			});
-			expect(wrapper.find("k-checklist").attributes("theme")).toBe("negative");
+			expect(wrapper.findComponent(Checklist).props()).toMatchObject({
+				theme: "negative"
+			});
 		});
 	});
 });

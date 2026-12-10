@@ -1,45 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import {
+	beforeEach,
+	describe,
+	expect,
+	it,
+	type MockInstance,
+	vi
+} from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
+import type { DialogState } from "@/panel/dialog";
+import LayoutComponent from "./Layout.vue";
 import Layouts from "./Layouts.vue";
 
 type Block = { content: Record<string, unknown>; id: string; type: string };
 type Column = { blocks: Block[]; id: string; width: string };
 type Layout = { attrs: Record<string, unknown>; columns: Column[]; id: string };
-
-const Draggable = {
-	name: "k-draggable",
-	props: ["handle", "list"],
-	emits: ["sort"],
-	template: "<div><slot /></div>"
-};
-const LayoutStub = {
-	name: "k-layout",
-	props: [
-		"attrs",
-		"columns",
-		"disabled",
-		"endpoints",
-		"fieldsetGroups",
-		"fieldsets",
-		"id",
-		"isSelected",
-		"layouts",
-		"settings"
-	],
-	emits: [
-		"append",
-		"change",
-		"copy",
-		"duplicate",
-		"paste",
-		"prepend",
-		"remove",
-		"select",
-		"updateAttrs",
-		"updateColumn"
-	],
-	template: `<section class="k-layout" />`
-};
 
 const fieldsets = { text: { name: "Text", type: "text" } };
 const layouts = [["1/1"], ["1/2", "1/2"]];
@@ -65,16 +41,9 @@ function rows(): Layout[] {
 	];
 }
 
-const api = { post: vi.fn() };
+let post: MockInstance;
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		notification: { success: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Layouts, {
 		props: {
 			endpoints: { field: "pages/a/fields/layout" },
@@ -84,15 +53,12 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 			...props
 		},
 		attrs,
-		global: {
-			mocks: { $api: api, $panel },
-			stubs: { "k-draggable": Draggable, "k-layout": LayoutStub }
-		}
+		global: { stubs: { "k-blocks": true } }
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(LayoutStub);
+	return wrapper.findAllComponents(LayoutComponent);
 }
 
 function ids(list: { id: string }[] | undefined) {
@@ -103,8 +69,8 @@ function lastInput(wrapper: ReturnType<typeof mount>) {
 	return wrapper.emitted("input")?.at(-1)?.[0] as Layout[] | undefined;
 }
 
-function dialog($panel: ReturnType<typeof panel>) {
-	return $panel.dialog.open.mock.calls.at(-1)?.[0];
+function dialog(open: MockInstance) {
+	return open.mock.calls.at(-1)?.[0] as DialogState;
 }
 
 function clipboard(wrapper: ReturnType<typeof mount>) {
@@ -119,7 +85,8 @@ describe("k-layouts", () => {
 	beforeEach(() => {
 		// the field endpoint returns an empty layout row
 		// for the requested columns
-		api.post.mockImplementation(
+		post = vi.spyOn(window.panel.api, "post");
+		post.mockImplementation(
 			async (path: string, { columns }: { columns: string[] }) => {
 				if (path.endsWith("/paste")) {
 					return [{ attrs: {}, columns: [column("p1", "1/1")], id: "p" }];
@@ -146,10 +113,10 @@ describe("k-layouts", () => {
 			const wrapper = mount({ value });
 			const draggable = wrapper.findComponent(Draggable);
 			expect(draggable.classes()).toContain("k-layouts");
-			expect(draggable.props()).toStrictEqual({ handle: true, list: value });
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"a",
-				"b"
+			expect(draggable.props()).toMatchObject({ handle: true, list: value });
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "a" },
+				{ id: "b" }
 			]);
 		});
 
@@ -171,16 +138,16 @@ describe("k-layouts", () => {
 
 		it("hints at missing fieldsets", () => {
 			const wrapper = mount({ fieldsets: {} });
-			const empty = wrapper.find("k-empty");
+			const empty = wrapper.findComponent(Empty);
 			expect(empty.classes()).toContain("k-layout-empty");
-			expect(empty.attributes("icon")).toBe("dashboard");
+			expect(empty.props()).toMatchObject({ icon: "dashboard" });
 			expect(empty.text()).toBe("field.blocks.fieldsets.empty");
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
 		});
 
 		it("shows an empty state without layouts", () => {
 			const wrapper = mount({ value: [] });
-			const empty = wrapper.find("k-empty");
+			const empty = wrapper.findComponent(Empty);
 			expect(empty.classes()).toContain("k-layout-empty");
 			expect(empty.text()).toBe("field.layout.empty");
 			expect(wrapper.findComponent(Draggable).exists()).toBe(false);
@@ -191,21 +158,21 @@ describe("k-layouts", () => {
 	describe("disabled prop", () => {
 		it("disables the layouts", () => {
 			const wrapper = mount({ disabled: true });
-			expect(items(wrapper)[0].props("disabled")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ disabled: true });
 		});
 
 		it("adds no layout from the empty state", async () => {
-			const $panel = panel();
-			const wrapper = mount({ disabled: true, value: [] }, {}, $panel);
-			await wrapper.find("k-empty").trigger("click");
-			expect($panel.dialog.open).not.toHaveBeenCalled();
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ disabled: true, value: [] });
+			await wrapper.findComponent(Empty).trigger("click");
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("empty prop", () => {
 		it("replaces the empty text", () => {
 			const wrapper = mount({ empty: "No rows yet", value: [] });
-			expect(wrapper.find("k-empty").text()).toBe("No rows yet");
+			expect(wrapper.findComponent(Empty).text()).toBe("No rows yet");
 		});
 	});
 
@@ -213,9 +180,7 @@ describe("k-layouts", () => {
 		it("passes the groups to each layout", () => {
 			const fieldsetGroups = { text: { label: "Text", sets: ["text"] } };
 			const wrapper = mount({ fieldsetGroups });
-			expect(items(wrapper)[0].props("fieldsetGroups")).toStrictEqual(
-				fieldsetGroups
-			);
+			expect(items(wrapper)[0].props()).toMatchObject({ fieldsetGroups });
 		});
 	});
 
@@ -223,7 +188,7 @@ describe("k-layouts", () => {
 		it("passes the settings to each layout", () => {
 			const settings = { tabs: {} };
 			const wrapper = mount({ settings });
-			expect(items(wrapper)[0].props("settings")).toStrictEqual(settings);
+			expect(items(wrapper)[0].props()).toMatchObject({ settings });
 		});
 	});
 
@@ -232,9 +197,10 @@ describe("k-layouts", () => {
 		it("selects a layout on select", async () => {
 			const wrapper = mount();
 			await items(wrapper)[1].vm.$emit("select");
-			expect(
-				items(wrapper).map((item) => item.props("isSelected"))
-			).toStrictEqual([false, true]);
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ isSelected: false },
+				{ isSelected: true }
+			]);
 		});
 	});
 
@@ -243,8 +209,8 @@ describe("k-layouts", () => {
 		it("renders a new value", async () => {
 			const wrapper = mount();
 			await wrapper.setProps({ value: [rows()[1]] } as never);
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"b"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "b" }
 			]);
 		});
 	});
@@ -252,10 +218,10 @@ describe("k-layouts", () => {
 	// methods
 	describe("change()", () => {
 		it("opens the layout selector with the current layout", () => {
-			const $panel = panel();
-			const wrapper = mount({ selector: { size: "large" } }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ selector: { size: "large" } });
 			wrapper.vm.change(1, rows()[1]);
-			expect(dialog($panel)).toMatchObject({
+			expect(dialog(open)).toMatchObject({
 				component: "k-layout-selector",
 				props: {
 					label: "field.layout.change",
@@ -267,35 +233,36 @@ describe("k-layouts", () => {
 		});
 
 		it("changes the layout on submit", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.change(1, rows()[1]);
-			dialog($panel).on.submit(["1/1"]);
+			dialog(open).on.submit(["1/1"]);
 			await flushPromises();
-			expect(api.post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
+			expect(post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
 				attrs: { class: "b" },
 				columns: ["1/1"]
 			});
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("changes a layout on change", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			items(wrapper)[1].vm.$emit("change");
-			expect(dialog($panel).props.value).toStrictEqual(["1/2", "1/2"]);
+			expect(dialog(open).props.value).toStrictEqual(["1/2", "1/2"]);
 		});
 	});
 
 	describe("copy()", () => {
 		it("copies a layout", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const { write } = clipboard(wrapper);
 			const event = new Event("copy");
 			wrapper.vm.copy(event, 1);
 			expect(write).toHaveBeenCalledWith(JSON.stringify(rows()[1]), event);
-			expect($panel.notification.success).toHaveBeenCalledWith({
+			expect(success).toHaveBeenCalledWith({
 				icon: "template",
 				message: "copy.success.multiple"
 			});
@@ -323,12 +290,12 @@ describe("k-layouts", () => {
 		});
 
 		it("copies nothing without layouts", () => {
-			const $panel = panel();
-			const wrapper = mount({ value: [] }, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount({ value: [] });
 			const { write } = clipboard(wrapper);
 			expect(wrapper.vm.copy(new Event("copy"))).toBe(false);
 			expect(write).not.toHaveBeenCalled();
-			expect($panel.notification.success).not.toHaveBeenCalled();
+			expect(success).not.toHaveBeenCalled();
 		});
 
 		it("copies a layout on copy", () => {
@@ -368,7 +335,7 @@ describe("k-layouts", () => {
 			const wrapper = mount();
 			wrapper.vm.nextIndex = 1 as never;
 			await wrapper.vm.onAdd(["1/2", "1/2"]);
-			expect(api.post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
+			expect(post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
 				columns: ["1/2", "1/2"]
 			});
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "n", "b"]);
@@ -409,7 +376,7 @@ describe("k-layouts", () => {
 		it("keeps the attributes", async () => {
 			const wrapper = mount();
 			await change(wrapper, ["1/1"], 1);
-			expect(api.post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
+			expect(post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
 				attrs: { class: "b" },
 				columns: ["1/1"]
 			});
@@ -478,18 +445,17 @@ describe("k-layouts", () => {
 
 	describe("paste()", () => {
 		it("pastes the clipboard at the end", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const { read } = clipboard(wrapper);
 			const event = new Event("paste");
 			await wrapper.vm.paste(event);
 			expect(read).toHaveBeenCalledWith(event);
-			expect(api.post).toHaveBeenCalledWith(
-				"pages/a/fields/layout/layout/paste",
-				{ json: "[]" }
-			);
+			expect(post).toHaveBeenCalledWith("pages/a/fields/layout/layout/paste", {
+				json: "[]"
+			});
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "b", "p"]);
-			expect($panel.notification.success).toHaveBeenCalledWith({
+			expect(success).toHaveBeenCalledWith({
 				icon: "download",
 				message: "paste.success"
 			});
@@ -503,33 +469,33 @@ describe("k-layouts", () => {
 		});
 
 		it("pastes nothing for an empty clipboard", async () => {
-			api.post.mockResolvedValue([]);
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			post.mockResolvedValue([]);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			clipboard(wrapper);
 			await wrapper.vm.paste(new Event("paste"));
 			expect(wrapper.emitted("input")).toBeUndefined();
-			expect($panel.notification.success).toHaveBeenCalledOnce();
+			expect(success).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("pasteboard()", () => {
 		it("opens the pasteboard that pastes at the index", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			clipboard(wrapper);
 			wrapper.vm.pasteboard(1);
-			expect(dialog($panel).component).toBe("k-block-pasteboard");
-			await dialog($panel).on.paste(new Event("paste"));
+			expect(dialog(open).component).toBe("k-block-pasteboard");
+			await dialog(open).on.paste(new Event("paste"));
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "p", "b"]);
 		});
 
 		it("pastes after a layout on paste", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			clipboard(wrapper);
 			items(wrapper)[0].vm.$emit("paste");
-			await dialog($panel).on.paste(new Event("paste"));
+			await dialog(open).on.paste(new Event("paste"));
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "p", "b"]);
 		});
 	});
@@ -556,75 +522,77 @@ describe("k-layouts", () => {
 
 	describe("removeAll()", () => {
 		it("removes all layouts after confirmation", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.removeAll();
-			expect(dialog($panel)).toMatchObject({
+			expect(dialog(open)).toMatchObject({
 				component: "k-remove-dialog",
 				props: { text: "field.layout.delete.confirm.all" }
 			});
 			expect(wrapper.emitted("input")).toBeUndefined();
 
-			dialog($panel).on.submit();
+			dialog(open).on.submit();
 			expect(lastInput(wrapper)).toStrictEqual([]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("select()", () => {
 		it("adds the only layout right away", async () => {
-			const $panel = panel();
-			const wrapper = mount({ layouts: [["1/3", "2/3"]] }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ layouts: [["1/3", "2/3"]] });
 			await wrapper.vm.select(1);
-			expect($panel.dialog.open).not.toHaveBeenCalled();
-			expect(api.post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
+			expect(open).not.toHaveBeenCalled();
+			expect(post).toHaveBeenCalledWith("pages/a/fields/layout/layout", {
 				columns: ["1/3", "2/3"]
 			});
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "n", "b"]);
 		});
 
 		it("opens the layout selector", () => {
-			const $panel = panel();
-			const wrapper = mount({ selector: { columns: 2 } }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ selector: { columns: 2 } });
 			wrapper.vm.select(1);
-			expect(dialog($panel)).toMatchObject({
+			expect(dialog(open)).toMatchObject({
 				component: "k-layout-selector",
 				props: { layouts, selector: { columns: 2 }, value: null }
 			});
 		});
 
 		it("adds the selected layout at the index", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.select(1);
-			dialog($panel).on.submit(["1/2", "1/2"]);
+			dialog(open).on.submit(["1/2", "1/2"]);
 			await flushPromises();
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "n", "b"]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("adds a layout from the empty state", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: [] }, {}, $panel);
-			await wrapper.find("k-empty").trigger("click");
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ value: [] });
+			await wrapper.findComponent(Empty).trigger("click");
 			expect(wrapper.vm.nextIndex).toBe(0);
-			expect(dialog($panel).component).toBe("k-layout-selector");
+			expect(dialog(open).component).toBe("k-layout-selector");
 		});
 
 		it("adds a layout after a layout on append", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			items(wrapper)[0].vm.$emit("append");
 			expect(wrapper.vm.nextIndex).toBe(1);
-			expect(dialog($panel).component).toBe("k-layout-selector");
+			expect(dialog(open).component).toBe("k-layout-selector");
 		});
 
 		it("adds a layout before a layout on prepend", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			items(wrapper)[1].vm.$emit("prepend");
 			expect(wrapper.vm.nextIndex).toBe(1);
-			expect(dialog($panel).component).toBe("k-layout-selector");
+			expect(dialog(open).component).toBe("k-layout-selector");
 		});
 	});
 
