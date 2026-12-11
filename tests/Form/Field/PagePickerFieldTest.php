@@ -420,6 +420,30 @@ class PagePickerFieldTest extends TestCase
 		$this->assertSame($expected, $field->toFormValue());
 	}
 
+	public function testToFormValueWithUuids(): void
+	{
+		$field = $this->field('pagepicker', [
+			'model' => $this->model(),
+			'value' => [
+				'page://my-aa',          // exists
+				'page://my-ab/',         // exists, but not a plain UUID
+				'page://does-not-exist', // does not exist
+				'file://my-aa',          // not a page
+				'file://my-aa:b'         // not a page and invalid
+			]
+		]);
+
+		$expected = [
+			'page://my-aa',
+			'page://my-ab',
+			'page://does-not-exist',
+			'file://my-aa',
+			'file://my-aa:b'
+		];
+
+		$this->assertSame($expected, $field->toFormValue());
+	}
+
 	public function testToModel(): void
 	{
 		$field = $this->field('pagepicker');
@@ -444,6 +468,48 @@ class PagePickerFieldTest extends TestCase
 			'page://my-aa',
 			'page://my-ab',
 			'page://does-not-exist'
+		];
+
+		$this->assertSame($expected, $field->toStoredValue());
+	}
+
+	public function testToStoredValueWithIds(): void
+	{
+		$field = $this->field('pagepicker', [
+			'model' => $this->model(),
+			'store' => 'id',
+			'value' => [
+				'a/aa',                 // exists
+				'page://my-ab',         // exists
+				'page://does-not-exist' // does not exist
+			]
+		]);
+
+		// the missing page keeps its stored ID
+		$expected = [
+			'a/aa',
+			'a/ab',
+			'page://does-not-exist'
+		];
+
+		$this->assertSame($expected, $field->toStoredValue());
+	}
+
+	public function testToStoredValueWithUuids(): void
+	{
+		$field = $this->field('pagepicker', [
+			'model' => $this->model(),
+			'value' => [
+				'page://my-aa',  // exists
+				'page://my-ab/', // exists, but not a plain UUID
+				'file://my-aa'   // not a page
+			]
+		]);
+
+		$expected = [
+			'page://my-aa',
+			'page://my-ab',
+			'file://my-aa'
 		];
 
 		$this->assertSame($expected, $field->toStoredValue());
