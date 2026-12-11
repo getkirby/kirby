@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Data\Data;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -44,6 +45,30 @@ class UserChangeNameTest extends ModelTestCase
 		$user->changeName('Edith Thor');
 
 		$this->assertSame(2, $calls);
+	}
+
+	public function testChangeNameOfOutdatedUser(): void
+	{
+		$id = User::create([
+			'email'    => 'editor@domain.com',
+			'password' => 'topsecret2018',
+			'role'     => 'admin'
+		])->id();
+
+		$file = static::TMP . '/site/accounts/' . $id . '/user.txt';
+
+		Data::write($file, ['text' => 'Old']);
+
+		// load the user from disk
+		$this->app = $this->app->clone();
+		$this->app->impersonate('kirby');
+
+		$user = $this->app->user($id);
+		$user->update(['text' => 'New']);
+		$user->changeName('Edith Thor');
+
+		$this->assertFileExists($file);
+		$this->assertSame('New', Data::read($file)['text']);
 	}
 
 	public function testChangeNameSanitized(): void

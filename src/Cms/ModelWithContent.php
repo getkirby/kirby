@@ -175,7 +175,7 @@ abstract class ModelWithContent extends Model implements Identifiable
 		$props = array_replace_recursive($this->propertyData, $props);
 		$clone = new static($props);
 
-		// Move the clone to a new instance of the same storage class
+		// Switch the clone to a new instance of the same storage class
 		// The storage classes might need to rely on the model instance
 		// and thus we need to make sure that the cloned object is
 		// passed on to the new storage instance
@@ -185,7 +185,13 @@ abstract class ModelWithContent extends Model implements Identifiable
 			default                       => $this->storage()::class
 		};
 
-		$clone->changeStorage($storage);
+		// Copy the content instead of moving it. Otherwise, the content
+		// would be deleted from disk when an outdated model is cloned,
+		// because its content has already been moved to memory.
+		$clone->changeStorage(
+			toStorage: $storage,
+			copy: true
+		);
 
 		return $clone;
 	}
