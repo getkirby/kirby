@@ -3,8 +3,10 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
-use Kirby\Email\PHPMailer;
+use Kirby\Email\Address;
+use Kirby\Email\Email;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Http\Route;
@@ -433,25 +435,89 @@ class AppTest extends TestCase
 
 	public function testEmail(): void
 	{
+		$sent = [];
+
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'components' => [
+				'email' => function (App $kirby, Email $email) use (&$sent): bool {
+					$sent[] = $email;
+					return true;
+				}
+			]
+		]);
+
+		$props = [
+			'from'    => 'no-reply@supercompany.com',
+			'to'      => 'someone@gmail.com',
+			'subject' => 'Thank you for your contact request',
+			'body'    => 'We will never reply'
+		];
+
+		// debug mode only creates the email
+		$email = $app->email($props, ['debug' => true]);
+
+		$this->assertEquals(new Address('no-reply@supercompany.com'), $email->from());
+		$this->assertEquals([new Address('someone@gmail.com')], $email->to());
+		$this->assertSame('Thank you for your contact request', $email->subject());
+		$this->assertSame('We will never reply', $email->body()->text());
+		$this->assertFalse($email->isSent());
+		$this->assertSame([], $sent);
+
+		$email = $app->email($props);
+
+		$this->assertTrue($email->isSent());
+		$this->assertSame([$email], $sent);
+	}
+
+	public function testEmailPreset(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'options' => [
+				'email' => [
+					'presets' => [
+						'contact' => [
+							'from'    => 'no-reply@supercompany.com',
+							'cc'      => 'marketing@supercompany.com',
+							'subject' => 'Thank you for your contact request',
+							'body'    => 'We will never reply'
+						]
+					]
+				]
+			]
+		]);
+
+		$email = $app->email('contact', [
+			'to'      => 'nobody@web.de',
+			'subject' => 'Custom subject',
+			'debug'   => true
+		]);
+
+		$this->assertEquals(new Address('no-reply@supercompany.com'), $email->from());
+		$this->assertSame('Custom subject', $email->subject());
+		$this->assertEquals([new Address('nobody@web.de')], $email->to());
+		$this->assertEquals([new Address('marketing@supercompany.com')], $email->cc());
+		$this->assertFalse($email->isSent());
+	}
+
+	public function testEmailPresetNotFound(): void
+	{
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null'
 			]
 		]);
 
-		$email = $app->email(
-			[
-				'from'    => 'test@getkirby.com',
-				'to'      => 'test@getkirby.com',
-				'body'    => 'test',
-				'subject' => 'Test'
-			],
-			[
-				'debug'   => true
-			]
-		);
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionCode('error.email.preset.notFound');
+		$this->expectExceptionMessageIs('The email preset "not-a-preset" cannot be found');
 
-		$this->assertInstanceOf(PHPMailer::class, $email);
+		$app->email('not-a-preset');
 	}
 
 	public function testEnvironment(): void
@@ -1072,20 +1138,6 @@ class AppTest extends TestCase
 
 		$this->assertInstanceOf(Roles::class, $app->roles());
 	}
-
-	// TODO: debug is not working properly
-	// public function testEmail()
-	// {
-	//     $app = new App();
-	//     $email = $app->email([
-	//         'from' => 'no-reply@supercompany.com',
-	//         'to' => 'someone@gmail.com',
-	//         'subject' => 'Thank you for your contact request',
-	//         'body' => 'We will never reply',
-	//         'debug' => true
-	//     ]);
-	//     $this->assertInstanceOf(\Kirby\Email\Email::class, $email);
-	// }
 
 	public function testRoute(): void
 	{

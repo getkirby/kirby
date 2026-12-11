@@ -6,14 +6,16 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	protected function _email(array $props, $mailer)
+	public const string FIXTURES = __DIR__ . '/fixtures';
+
+	protected function _email(array $props = []): Email
 	{
-		return new $mailer([
+		return new Email(...[
 			'from'    => 'no-reply@supercompany.com',
 			'to'      => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
 			'body'    => 'We will never reply',
 			...$props
-		], true);
+		]);
 	}
 }
