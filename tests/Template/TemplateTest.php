@@ -59,6 +59,21 @@ class TemplateTest extends TestCase
 		$this->assertSame('plugin.php', $template->file());
 	}
 
+	public function testFilePrefersRootOverExtension(): void
+	{
+		new App([
+			'roots' => [
+				'templates' => static::FIXTURES
+			],
+			'templates' => [
+				'email' => 'plugin.php'
+			]
+		]);
+
+		$template = new Template('email', 'text', 'text');
+		$this->assertSame(static::FIXTURES . '/email.text.php', $template->file());
+	}
+
 	public function testHasDefaultType(): void
 	{
 		$template = new Template('test');
