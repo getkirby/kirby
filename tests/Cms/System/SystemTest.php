@@ -3,6 +3,8 @@
 namespace Kirby\Cms;
 
 use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates\Feed;
+use Kirby\Cms\Updates\Status;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
@@ -16,19 +18,19 @@ class SystemTest extends TestCase
 	public const string FIXTURES = __DIR__ . '/fixtures/SystemTest';
 	public const string TMP      = KIRBY_TMP_DIR . '/Cms.System';
 
-	protected static string $updateStatusHost;
+	protected static string $updatesHost;
 
 	protected string|null $subTmp = null;
 
 	public static function setUpBeforeClass(): void
 	{
-		static::$updateStatusHost = UpdateStatus::$host;
-		UpdateStatus::$host = 'file://' . static::FIXTURES;
+		static::$updatesHost = Feed::$host;
+		Feed::$host = 'file://' . static::FIXTURES;
 	}
 
 	public static function tearDownAfterClass(): void
 	{
-		UpdateStatus::$host = static::$updateStatusHost;
+		Feed::$host = static::$updatesHost;
 	}
 
 	protected function setUp(): void
@@ -710,26 +712,127 @@ class SystemTest extends TestCase
 		$this->assertSame($expected, $app->system()->title());
 	}
 
-	public function testUpdateStatus(): void
+	public function testUpdates(): void
 	{
-		$system       = new System($this->app);
-		$updateStatus = $system->updateStatus();
+		$system  = new System($this->app);
+		$updates = $system->updates();
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
+		$this->assertInstanceOf(Updates::class, $updates);
 
 		// instance should be cached
-		$this->assertSame($updateStatus, $system->updateStatus());
+		$this->assertSame($updates, $system->updates());
 
 		// should use the requested data and
 		// suggest feature updates by default
-		$this->assertSame('update', $updateStatus->status());
-		$this->assertSame('88888.8.8', $updateStatus->targetVersion());
+		$this->assertSame(Status::Update, $updates->status());
+		$this->assertSame('88888.8.8', $updates->targetVersion());
 	}
 
-	public function testUpdateStatusCustomData(): void
+	public function testUpdatesDisabled1(): void
 	{
-		$system       = new System($this->app);
-		$updateStatus = $system->updateStatus([
+		$app = $this->app->clone([
+			'options' => [
+				'updates' => [
+					'kirby' => false
+				]
+			]
+		]);
+
+		$system  = new System($app);
+		$updates = $system->updates();
+
+		$this->assertNull($updates);
+	}
+
+	public function testUpdatesDisabled2(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'updates' => false
+			]
+		]);
+
+		$system  = new System($app);
+		$updates = $system->updates();
+
+		$this->assertNull($updates);
+	}
+
+	public function testUpdatesSecurity1(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'updates' => [
+					'kirby' => 'security'
+				]
+			]
+		]);
+
+		$system  = new System($app);
+		$updates = $system->updates();
+
+		$this->assertInstanceOf(Updates::class, $updates);
+
+		// instance should be cached
+		$this->assertSame($updates, $system->updates());
+
+		// should use the requested data and
+		// only suggest security updates
+		$this->assertSame(Status::NotVulnerable, $updates->status());
+		$this->assertNull($updates->targetVersion());
+	}
+
+	public function testUpdatesSecurity2(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'updates' => 'security'
+			]
+		]);
+
+		$system  = new System($app);
+		$updates = $system->updates();
+
+		$this->assertInstanceOf(Updates::class, $updates);
+
+		// instance should be cached
+		$this->assertSame($updates, $system->updates());
+
+		// should use the requested data and
+		// only suggest security updates
+		$this->assertSame(Status::NotVulnerable, $updates->status());
+		$this->assertNull($updates->targetVersion());
+	}
+
+	public function testUpdateStatus(): void
+	{
+		$system = new System($this->app);
+
+		$status = $system->updateStatus();
+
+		$this->assertInstanceOf(UpdateStatus::class, $status);
+		$this->assertSame('update', $status->status());
+		$this->assertSame('88888.8.8', $status->targetVersion());
+	}
+
+	public function testUpdateStatusDisabled(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'updates' => false
+			]
+		]);
+
+		$system = new System($app);
+
+		$this->assertNull($system->updateStatus());
+	}
+
+	public function testUpdateStatusWithData(): void
+	{
+		$system = new System($this->app);
+
+		$status = $system->updateStatus([
 			'latest' => '87654.3.2',
 			'versions' => [
 				'*' => [
@@ -747,90 +850,8 @@ class SystemTest extends TestCase
 			'messages' => []
 		]);
 
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
-
-		// instance should be cached
-		$this->assertSame($updateStatus, $system->updateStatus());
-
-		// should use the passed data
-		$this->assertSame('upgrade', $updateStatus->status());
-		$this->assertSame('87654.3.2', $updateStatus->targetVersion());
-		$this->assertSame('https://other-domain.com/releases/87654', $updateStatus->url());
-	}
-
-	public function testUpdateStatusDisabled1(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'updates' => [
-					'kirby' => false
-				]
-			]
-		]);
-
-		$system       = new System($app);
-		$updateStatus = $system->updateStatus();
-
-		$this->assertNull($updateStatus);
-	}
-
-	public function testUpdateStatusDisabled2(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'updates' => false
-			]
-		]);
-
-		$system       = new System($app);
-		$updateStatus = $system->updateStatus();
-
-		$this->assertNull($updateStatus);
-	}
-
-	public function testUpdateStatusSecurity1(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'updates' => [
-					'kirby' => 'security'
-				]
-			]
-		]);
-
-		$system       = new System($app);
-		$updateStatus = $system->updateStatus();
-
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
-
-		// instance should be cached
-		$this->assertSame($updateStatus, $system->updateStatus());
-
-		// should use the requested data and
-		// only suggest security updates
-		$this->assertSame('not-vulnerable', $updateStatus->status());
-		$this->assertNull($updateStatus->targetVersion());
-	}
-
-	public function testUpdateStatusSecurity2(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'updates' => 'security'
-			]
-		]);
-
-		$system       = new System($app);
-		$updateStatus = $system->updateStatus();
-
-		$this->assertInstanceOf(UpdateStatus::class, $updateStatus);
-
-		// instance should be cached
-		$this->assertSame($updateStatus, $system->updateStatus());
-
-		// should use the requested data and
-		// only suggest security updates
-		$this->assertSame('not-vulnerable', $updateStatus->status());
-		$this->assertNull($updateStatus->targetVersion());
+		$this->assertSame('upgrade', $status->status());
+		$this->assertSame('87654.3.2', $status->targetVersion());
+		$this->assertSame('https://other-domain.com/releases/87654', $status->url());
 	}
 }
