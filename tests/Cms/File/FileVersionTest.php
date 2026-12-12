@@ -21,11 +21,11 @@ class FileVersionTest extends ModelTestCase
 			'content'  => ['title' => 'Test Title']
 		]);
 
-		$version = new FileVersion([
-			'original'      => $original,
-			'url'           => $url = 'https://example.com/test-200x200.jpg',
-			'modifications' => $mods = ['width' => 200]
-		]);
+		$version = new FileVersion(
+			original:      $original,
+			url:           $url = 'https://example.com/test-200x200.jpg',
+			modifications: $mods = ['width' => 200]
+		);
 
 		// public property access
 		$this->assertSame($mods, $version->modifications());
@@ -37,10 +37,10 @@ class FileVersionTest extends ModelTestCase
 		$this->assertSame('Test Title', $version->title()->value());
 
 		// fallback to null when original is not a File
-		$assetVersion = new FileVersion([
-			'original' => new Asset('test.jpg'),
-			'url'      => 'https://example.com/test.jpg'
-		]);
+		$assetVersion = new FileVersion(
+			original: new Asset('test.jpg'),
+			url:      'https://example.com/test.jpg'
+		);
 		$this->assertNull($assetVersion->title());
 	}
 
@@ -58,14 +58,14 @@ class FileVersionTest extends ModelTestCase
 			]
 		]);
 
-		$version = new FileVersion([
-			'original'      => $original,
-			'url'           => $url = 'https://assets.getkirby.com/test-200x200.jpg',
-			'modifications' => $mods = [
+		$version = new FileVersion(
+			original:      $original,
+			url:           $url = 'https://assets.getkirby.com/test-200x200.jpg',
+			modifications: $mods = [
 				'width' => 200,
 				'height' => 200
 			]
-		]);
+		);
 
 		$this->assertSame($url, $version->url());
 		$this->assertSame('Test Title', $version->title()->value());
@@ -86,13 +86,13 @@ class FileVersionTest extends ModelTestCase
 			'parent'   => $page
 		]);
 
-		$version = new FileVersion([
-			'original' => $original,
-			'root'     => static::TMP . '/test-version.jpg',
-			'modifications' => [
+		$version = new FileVersion(
+			original:      $original,
+			root:          static::TMP . '/test-version.jpg',
+			modifications: [
 				'width' => 50,
 			]
-		]);
+		);
 
 		$this->assertFalse($version->exists());
 
@@ -117,12 +117,12 @@ class FileVersionTest extends ModelTestCase
 			'content'  => ['alt' => 'Test text']
 		]);
 
-		$version = new FileVersion([
-			'original'      => $original,
-			'root'          => static::TMP . '/test-version.jpg',
-			'url'           => $url = 'https://example.com/test-version.jpg',
-			'modifications' => ['width' => 50]
-		]);
+		$version = new FileVersion(
+			original:      $original,
+			root:          static::TMP . '/test-version.jpg',
+			url:           $url = 'https://example.com/test-version.jpg',
+			modifications: ['width' => 50]
+		);
 
 		$this->assertSame('<img alt="Test text" src="' . $url . '">', $version->html());
 		$this->assertSame('<img alt="Test text" src="' . $url . '">', (string)$version);
@@ -138,11 +138,11 @@ class FileVersionTest extends ModelTestCase
 			'slug' => 'files'
 		]);
 
-		$version = new FileVersion([
-			'original'      => new File(['filename' => 'test.jpg', 'parent' => $page]),
-			'root'          => $root = static::TMP . '/test-version.jpg',
-			'modifications' => ['width' => 50]
-		]);
+		$version = new FileVersion(
+			original:      new File(['filename' => 'test.jpg', 'parent' => $page]),
+			root:          $root = static::TMP . '/test-version.jpg',
+			modifications: ['width' => 50]
+		);
 
 		$this->assertFalse($version->exists());
 
@@ -189,10 +189,10 @@ class FileVersionTest extends ModelTestCase
 			]
 		]);
 
-		$version = new FileVersion([
-			'original' => $original,
-			'root'     => static::FIXTURES . '/test.jpg'
-		]);
+		$version = new FileVersion(
+			original: $original,
+			root:     static::FIXTURES . '/test.jpg'
+		);
 
 		$this->assertSame('jpg', $version->toArray()['extension']);
 		$this->assertSame(1192, $version->toArray()['size']);
@@ -209,19 +209,19 @@ class FileVersionTest extends ModelTestCase
 			'parent' => $page,
 			'content' => ['alt' => 'Test text']
 		]);
-		$version  = new FileVersion([
-			'original' => $original,
-			'root'     => static::FIXTURES . '/test.txt',
-			'url'      => $url = 'https://assets.getkirby.com/test-200x200.txt',
-		]);
+		$version  = new FileVersion(
+			original: $original,
+			root:     static::FIXTURES . '/test.txt',
+			url:      $url = 'https://assets.getkirby.com/test-200x200.txt',
+		);
 
 		$this->assertSame($url, (string)$version);
 
-		$version  = new FileVersion([
-			'original' => $original,
-			'root'     => static::FIXTURES . '/test.jpg',
-			'url'      => $url = 'https://assets.getkirby.com/test-200x200.jpg',
-		]);
+		$version  = new FileVersion(
+			original: $original,
+			root:     static::FIXTURES . '/test.jpg',
+			url:      $url = 'https://assets.getkirby.com/test-200x200.jpg',
+		);
 
 		$this->assertSame('<img alt="Test text" src="' . $url . '">', (string)$version);
 	}

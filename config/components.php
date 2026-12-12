@@ -108,12 +108,12 @@ return [
 			}
 		}
 
-		return new FileVersion([
-			'modifications' => $options,
-			'original'      => $file,
-			'root'          => $thumbRoot,
-			'url'           => $file->mediaUrl($thumbName),
-		]);
+		return new FileVersion(
+			original:      $file,
+			root:          $thumbRoot,
+			url:           $file->mediaUrl($thumbName),
+			modifications: $options
+		);
 	},
 
 	/**
