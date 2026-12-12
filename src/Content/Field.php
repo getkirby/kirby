@@ -66,7 +66,7 @@ class Field implements Stringable
 	 */
 	public function exists(): bool
 	{
-		return $this->parent->content()->has($this->key);
+		return $this->parent?->content()->has($this->key) ?? false;
 	}
 
 	/**
