@@ -408,7 +408,7 @@ export default {
 	--preview-width: calc(var(--size) + 2px);
 }
 
-@media screen and (max-width: 60rem) {
+@media screen and (width < 60rem) {
 	.k-preview-view-grid:where(
 		[data-mode="compare"],
 		[data-mode="form"]:has(.k-preview-browser)

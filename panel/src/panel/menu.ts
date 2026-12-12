@@ -28,7 +28,7 @@ export function defaults(): MenuState {
  */
 export default function Menu(panel: Panel) {
 	const parent = State("menu", defaults());
-	const media = window.matchMedia("(max-width: 60rem)");
+	const media = window.matchMedia("(width < 60rem)");
 	const menu = reactive({
 		...parent,
 
