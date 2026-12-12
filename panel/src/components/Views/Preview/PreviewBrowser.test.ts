@@ -68,6 +68,26 @@ describe("k-preview-browser", () => {
 		it.acceptsStyle(mount);
 	});
 
+	// props
+	describe("viewport prop", () => {
+		it("renders the page at the viewport width", () => {
+			const wrapper = mount({ viewport: 1440 });
+			expect(wrapper.findComponent(Iframe).props("viewport")).toBe(1440);
+		});
+
+		it("shows the scale of a wider viewport", async () => {
+			const wrapper = mount({ label: "Changes", viewport: 1440 });
+			const scale = () => wrapper.find(".k-preview-browser-scale");
+
+			expect(scale().exists()).toBe(false);
+
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			expect(scale().text()).toBe("50%");
+		});
+	});
+
 	// methods
 	describe("activeIframe()", () => {
 		it("returns the shown iframe", async () => {
@@ -398,6 +418,14 @@ describe("k-preview-browser", () => {
 			page.dispatchEvent(event);
 
 			expect(wrapper.emitted("scroll")).toStrictEqual([[event]]);
+		});
+	});
+
+	describe("onScale()", () => {
+		it("passes on the scale of the site", () => {
+			const wrapper = mount({ viewport: 1440 });
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			expect(wrapper.emitted("scale")).toStrictEqual([[0.5]]);
 		});
 	});
 

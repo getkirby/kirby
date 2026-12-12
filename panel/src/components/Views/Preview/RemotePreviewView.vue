@@ -4,6 +4,9 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="$panel.isLoading ? 'loader' : 'git-branch'" />
 				{{ $t("version.changes") }}
+				<span v-if="scale < 1" class="k-preview-browser-scale">
+					{{ $helper.number.format(scale, { style: "percent" }) }}
+				</span>
 			</k-headline>
 
 			<k-preview-sizes :current="size" :sizes="sizes" @change="onSize" />
@@ -35,8 +38,10 @@
 				ref="browser"
 				:is-pinned="isPinned"
 				:src="src.changes"
+				:viewport="viewport"
 				@navigate="onBrowserNavigate"
 				@pin="togglePin"
+				@scale="scale = $event"
 			/>
 		</main>
 
@@ -53,6 +58,12 @@ import { Preview } from "./PreviewView.vue";
  */
 export default {
 	mixins: [Preview],
+	data() {
+		return {
+			// the browser's scale, shown in the header
+			scale: 1
+		};
+	},
 	mounted() {
 		// open op channel to preview window with form fields
 		this.channel = new BroadcastChannel("preview$" + this.id);

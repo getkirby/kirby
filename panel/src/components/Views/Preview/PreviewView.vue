@@ -27,7 +27,6 @@
 			<k-preview-sizes
 				v-if="!isRemote"
 				:current="size"
-				:mode="mode"
 				:sizes="sizes"
 				@change="onSize"
 			/>
@@ -158,6 +157,17 @@ export const Preview = {
 				[this.isAnimating ? "transition" : null]:
 					"grid-template-columns 0.12s ease"
 			};
+		},
+		/**
+		 * Width to render the site at in the browsers,
+		 * if the selected size has a fixed one
+		 * @since 6.1.0
+		 */
+		viewport() {
+			// the sizes only apply where the browsers sit side by side
+			return this.$panel.isNarrow === true
+				? null
+				: this.pixels(this.sizes[this.size].width);
 		}
 	},
 	mounted() {
@@ -223,6 +233,14 @@ export const Preview = {
 			const isPinned = this.mode === "form" && this.isPinned === true;
 			const browser = isPinned === true ? page(this.src.changes) : null;
 			await this.$panel.view.open(url, { query: { browser } });
+		},
+		/**
+		 * Returns the width of a size in pixels,
+		 * if the size has a fixed one
+		 * @since 6.1.0
+		 */
+		pixels(width) {
+			return /px$/.test(width) === true ? parseFloat(width) : null;
 		},
 		/**
 		 * Reloads the preview view for the current ID
@@ -309,6 +327,7 @@ export default {
 				modified: this.modified,
 				open: this.src[src],
 				src: this.src[src],
+				viewport: this.viewport,
 				mode
 			};
 		},
