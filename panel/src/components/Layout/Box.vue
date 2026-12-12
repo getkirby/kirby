@@ -52,7 +52,7 @@ export default {
 		/**
 		 * Optional icon to display in the box
 		 */
-		icon: String,
+		icon: [String, Boolean],
 		/**
 		 * Choose one of the pre-defined styles
 		 * @values "positive", "negative", "notice", "warning", "info", "passive", "text", "dark", "code", "empty"
