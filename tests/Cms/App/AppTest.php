@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Darkroom\Darkroom;
 use Kirby\Data\Data;
 use Kirby\Email\PHPMailer;
 use Kirby\Exception\InvalidArgumentException;
@@ -404,6 +405,56 @@ class AppTest extends TestCase
 		$this->assertFalse($app->csrf('some invalid string'));
 
 		$session->destroy();
+	}
+
+	public function testDarkroom(): void
+	{
+		$app = new App([
+			'options' => [
+				'thumbs' => [
+					'quality' => 10,
+					'limit'   => 1000
+				]
+			]
+		]);
+
+		$darkroom = $app->darkroom();
+		$this->assertSame($darkroom, $app->darkroom());
+		$this->assertSame(10, $darkroom->defaults->quality);
+		$this->assertSame(1000, $darkroom->settings->limit);
+
+		// without the defaults, but with the settings
+		$darkroom = $app->darkroom(defaults: false);
+		$this->assertSame($darkroom, $app->darkroom(defaults: false));
+		$this->assertNotSame($darkroom, $app->darkroom());
+		$this->assertNull($darkroom->defaults->quality);
+		$this->assertSame(1000, $darkroom->settings->limit);
+	}
+
+	public static function darkroomDriversProvider(): array
+	{
+		return [
+			[[], Darkroom::DRIVERS],
+			[['drivers' => ['vips', 'gd']], ['vips', 'gd']],
+			[['drivers' => ['vips'], 'driver' => 'gd'], ['vips']],
+			// deprecated `thumbs.driver`
+			[['driver' => 'gd'], ['gd']],
+			[['driver' => 'imagick'], ['imagick']],
+			[['driver' => 'im'], Darkroom::DRIVERS],
+		];
+	}
+
+	#[DataProvider('darkroomDriversProvider')]
+	public function testDarkroomDrivers(array $options, array $expected): void
+	{
+		$app = new App([
+			'options' => [
+				'thumbs' => $options
+			]
+		]);
+
+		$this->assertSame($expected, $app->darkroom()->drivers);
+		$this->assertSame($expected, $app->darkroom(defaults: false)->drivers);
 	}
 
 	public function testDebugInfo(): void

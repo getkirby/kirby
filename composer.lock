@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0e29baa76e610849e2b54c01ba9baa08",
+    "content-hash": "d7276381d6116bc28797a9857b8e6d03",
     "packages": [
         {
             "name": "christian-riesen/base32",
@@ -64,59 +64,6 @@
                 "source": "https://github.com/ChristianRiesen/base32/tree/2.0.1"
             },
             "time": "2026-07-11T21:00:30+00:00"
-        },
-        {
-            "name": "claviska/simpleimage",
-            "version": "4.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/claviska/SimpleImage.git",
-                "reference": "f2397d67a06ed3334e5cfc22df55e55fb5f8bae1"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/claviska/SimpleImage/zipball/f2397d67a06ed3334e5cfc22df55e55fb5f8bae1",
-                "reference": "f2397d67a06ed3334e5cfc22df55e55fb5f8bae1",
-                "shasum": ""
-            },
-            "require": {
-                "ext-gd": "*",
-                "league/color-extractor": "0.4.*",
-                "php": ">=8.0"
-            },
-            "require-dev": {
-                "laravel/pint": "^1.5",
-                "phpstan/phpstan": "^1.10"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "claviska": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Cory LaViska",
-                    "homepage": "http://www.abeautifulsite.net/",
-                    "role": "Developer"
-                }
-            ],
-            "description": "A PHP class that makes working with images as simple as possible.",
-            "support": {
-                "issues": "https://github.com/claviska/SimpleImage/issues",
-                "source": "https://github.com/claviska/SimpleImage/tree/4.4.2"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/claviska",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-10-23T20:35:49+00:00"
         },
         {
             "name": "composer/semver",
@@ -433,6 +380,77 @@
             "time": "2020-12-28T12:54:39+00:00"
         },
         {
+            "name": "getkirby/darkroom",
+            "version": "0.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/getkirby/darkroom.git",
+                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
+                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-filter": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "jcupitt/vips": "^2.6.1"
+            },
+            "suggest": {
+                "ext-exif": "To read the raw EXIF tags with Source::exif()",
+                "ext-ffi": "For the vips driver",
+                "ext-gd": "For the gd driver",
+                "ext-imagick": "For the imagick driver",
+                "ext-zlib": "To read and write PNG color profiles",
+                "jcupitt/vips": "For the vips driver (needs libvips)"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Darkroom\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Kirby Team",
+                    "email": "support@getkirby.com",
+                    "homepage": "https://getkirby.com"
+                }
+            ],
+            "description": "Resize, crop, orient and filter images with GD, Imagick or libvips",
+            "homepage": "https://github.com/getkirby/darkroom",
+            "keywords": [
+                "crop",
+                "gd",
+                "image",
+                "imagick",
+                "resize",
+                "thumbnail",
+                "vips"
+            ],
+            "support": {
+                "email": "support@getkirby.com",
+                "issues": "https://github.com/getkirby/darkroom/issues",
+                "source": "https://github.com/getkirby/darkroom"
+            },
+            "funding": [
+                {
+                    "url": "https://getkirby.com/buy",
+                    "type": "custom"
+                }
+            ],
+            "time": "2026-12-12T14:47:14+00:00",
+            "published-time": "2026-12-12T16:21:11+00:00"
+        },
+        {
             "name": "laminas/laminas-escaper",
             "version": "2.19.0",
             "source": {
@@ -537,67 +555,6 @@
                 "source": "https://github.com/lbuchs/WebAuthn/tree/v2.2.0"
             },
             "time": "2024-07-04T07:17:40+00:00"
-        },
-        {
-            "name": "league/color-extractor",
-            "version": "0.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/thephpleague/color-extractor.git",
-                "reference": "21fcac6249c5ef7d00eb83e128743ee6678fe505"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/color-extractor/zipball/21fcac6249c5ef7d00eb83e128743ee6678fe505",
-                "reference": "21fcac6249c5ef7d00eb83e128743ee6678fe505",
-                "shasum": ""
-            },
-            "require": {
-                "ext-gd": "*",
-                "php": "^7.3 || ^8.0"
-            },
-            "replace": {
-                "matthecat/colorextractor": "*"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "~2",
-                "phpunit/phpunit": "^9.5"
-            },
-            "suggest": {
-                "ext-curl": "To download images from remote URLs if allow_url_fopen is disabled for security reasons"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "League\\ColorExtractor\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Mathieu Lechat",
-                    "email": "math.lechat@gmail.com",
-                    "homepage": "http://matthecat.com",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Extract colors from an image as a human would do.",
-            "homepage": "https://github.com/thephpleague/color-extractor",
-            "keywords": [
-                "color",
-                "extract",
-                "human",
-                "image",
-                "palette"
-            ],
-            "support": {
-                "issues": "https://github.com/thephpleague/color-extractor/issues",
-                "source": "https://github.com/thephpleague/color-extractor/tree/0.4.0"
-            },
-            "time": "2022-09-24T15:57:16+00:00"
         },
         {
             "name": "michelf/php-smartypants",
