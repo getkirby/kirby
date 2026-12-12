@@ -455,8 +455,16 @@ return [
 			unset($options['language']);
 		}
 
-		// get a language url for the linked page, if the page can be found
-		if ($kirby->multilang() === true) {
+		// get a language url for the linked page, if the page can be found;
+		// absolute urls never point to a page, unlike UUIDs and `//path`
+		if (
+			$kirby->multilang() === true &&
+			(
+				Url::isAbsolute($path) === false ||
+				str_starts_with($path, '//') === true ||
+				Uuid::is($path) === true
+			)
+		) {
 			$parts = Str::split($path, '#');
 
 			if ($parts[0] ?? null) {
