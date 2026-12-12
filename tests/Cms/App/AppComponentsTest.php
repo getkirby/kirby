@@ -509,4 +509,86 @@ class AppComponentsTest extends TestCase
 			url('articles.xml#section')
 		);
 	}
+
+	public function testUrlWithAbsoluteUrlOnMultilangSite(): void
+	{
+		$app = $this->app->clone([
+			'urls' => [
+				'index' => 'https://getkirby.com'
+			],
+			'languages' => [
+				[
+					'code'    => 'en',
+					'default' => true,
+					'url'     => '/'
+				],
+				[
+					'code'    => 'de',
+					'url'     => '/de'
+				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'         => 'contact',
+						'translations' => [
+							[
+								'code' => 'en',
+								'slug' => 'contact'
+							],
+							[
+								'code' => 'de',
+								'slug' => 'mailto:mail@example'
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$app->setCurrentLanguage('de');
+
+		// absolute urls are never matched against page slugs
+		$this->assertSame('mailto:mail@example.com', url('mailto:mail@example.com'));
+		$this->assertSame('https://example.com/contact', url('https://example.com/contact'));
+		$this->assertSame('tel:+49123456', url('tel:+49123456'));
+	}
+
+	public function testUrlWithUuidAndProtocolRelativePathOnMultilangSite(): void
+	{
+		$app = $this->app->clone([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'urls' => [
+				'index' => 'https://getkirby.com'
+			],
+			'languages' => [
+				[
+					'code'    => 'en',
+					'default' => true,
+					'url'     => '/'
+				],
+				[
+					'code'    => 'de',
+					'url'     => '/de'
+				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'    => 'articles',
+						'content' => [
+							'uuid' => 'articles'
+						]
+					]
+				]
+			]
+		]);
+
+		$app->setCurrentLanguage('de');
+
+		$this->assertSame('https://getkirby.com/de/articles', url('page://articles'));
+		$this->assertSame('https://getkirby.com/de/articles', url('//articles'));
+	}
 }
