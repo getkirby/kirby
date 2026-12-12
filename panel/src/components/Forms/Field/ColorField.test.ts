@@ -85,6 +85,13 @@ describe("k-color-field", () => {
 			});
 		});
 
+		it("leaves the arrow keys to the picker", () => {
+			const wrapper = mount();
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
+				navigate: false
+			});
+		});
+
 		it("renders an input with a preview", () => {
 			const wrapper = mount({ mode: "input", value: "#ff0000" });
 			expect(wrapper.findComponent(ColorFrame).props()).toMatchObject({

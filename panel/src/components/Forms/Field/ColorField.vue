@@ -26,7 +26,11 @@
 					>
 						<k-color-frame :color="value" />
 					</button>
-					<k-dropdown ref="picker" class="k-color-field-picker">
+					<k-dropdown
+						ref="picker"
+						:navigate="false"
+						class="k-color-field-picker"
+					>
 						<k-colorpicker-input
 							ref="color"
 							v-bind="$props"
