@@ -27,7 +27,6 @@
 			<k-preview-sizes
 				v-if="!isRemote"
 				:current="size"
-				:mode="mode"
 				:sizes="sizes"
 				@change="onSize"
 			/>
@@ -50,7 +49,13 @@
 			</k-button-group>
 		</header>
 
-		<main :data-mode="mode" :style="gridStyles" class="k-preview-view-grid">
+		<main
+			ref="grid"
+			:data-mode="mode"
+			:style="{ ...gridStyles, '--preview-split': split + '%' }"
+			class="k-preview-view-grid"
+			@resize="onLayout"
+		>
 			<template v-if="mode === 'form'">
 				<k-preview-browser
 					v-if="!isRemote"
@@ -60,6 +65,18 @@
 					@navigate="onBrowserNavigate"
 					@open="onRemote"
 					@pin="togglePin"
+				/>
+				<div
+					v-if="!isRemote"
+					:aria-label="$t('preview.browser.resize')"
+					:aria-valuenow="Math.round(share)"
+					aria-orientation="vertical"
+					class="k-preview-view-resizer"
+					role="separator"
+					tabindex="0"
+					@keydown.left.prevent="onResizeKey(-2)"
+					@keydown.right.prevent="onResizeKey(2)"
+					@pointerdown="onResize"
 				/>
 
 				<k-preview-form
@@ -114,6 +131,18 @@
 <script>
 import ModelView from "@/components/Views/ModelView.vue";
 
+// the sizes only apply where the browsers sit side by side
+const media = matchMedia("(min-width: 60rem)");
+
+// the browser and the form keep at least 20rem each, as in the styles
+const minimum = 20;
+
+// only px sizes fix the page's width, others like the
+// fluid 100% leave it at the width of the browser
+function fixed(width) {
+	return /px$/.test(width);
+}
+
 export const Preview = {
 	inheritAttrs: false,
 	props: {
@@ -122,6 +151,7 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
+				fluid: { icon: "expand-horizontal", width: "100%" },
 				small: { icon: "mobile", width: "390px" },
 				medium: { icon: "tablet", width: "820px" },
 				large: { icon: "display", width: "1440px" }
@@ -131,12 +161,18 @@ export const Preview = {
 	},
 	data() {
 		const size = localStorage.getItem("kirby$preview$size");
+		const keys = Object.keys(this.sizes);
+
+		// without a stored choice the first fluid size, else the last one
+		const fallback =
+			keys.find((key) => fixed(this.sizes[key].width) === false) ?? keys.at(-1);
 
 		return {
 			channel: null,
 			isAnimating: false,
 			isPinned: false,
-			size: size && this.sizes[size] ? size : Object.keys(this.sizes).pop()
+			isWide: media.matches,
+			size: size && this.sizes[size] ? size : fallback
 		};
 	},
 	computed: {
@@ -146,13 +182,19 @@ export const Preview = {
 				[this.isAnimating ? "transition" : null]:
 					"grid-template-columns 0.12s ease"
 			};
+		},
+		viewport() {
+			const width = this.sizes[this.size].width;
+			return this.isWide && fixed(width) ? width : null;
 		}
 	},
 	mounted() {
 		this.$events.on("keydown.esc", this.exit);
+		media.addEventListener("change", this.onMedia);
 	},
 	unmounted() {
 		this.$events.off("keydown.esc", this.exit);
+		media.removeEventListener("change", this.onMedia);
 	},
 	methods: {
 		/**
@@ -175,6 +217,12 @@ export const Preview = {
 		 */
 		onBrowserNavigate({ browser = null, view = null }) {
 			this.$panel.view.reload({ query: { browser, view } });
+		},
+		/**
+		 * Applies the sizes only from 60rem up
+		 */
+		onMedia(event) {
+			this.isWide = event.matches;
 		},
 		/**
 		 * Sets a view size and remembers it in localStorage
@@ -251,11 +299,30 @@ export default {
 		title: String
 	},
 	data() {
+		const split = parseFloat(localStorage.getItem("kirby$preview$split"));
+
 		return {
 			isRemote: false,
 			// syncs unless turned off before
-			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false"
+			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false",
+			// the grid's content width and the shares that fit, see onLayout()
+			layout: { max: 100, min: 0, width: 0 },
+			split: split > 0 ? split : 68
 		};
+	},
+	computed: {
+		/**
+		 * The browser's share as shown, a share stored
+		 * in a wider window may not fit this one
+		 */
+		share() {
+			const { max, min, width } = this.layout;
+
+			// the browser doesn't grow past the selected size either
+			const size = (parseInt(this.viewport) / width) * 100 || 100;
+
+			return Math.min(Math.max(this.split, min), max, size);
+		}
 	},
 	watch: {
 		mode() {
@@ -263,6 +330,7 @@ export default {
 		}
 	},
 	mounted() {
+		this.$panel.observers.resize.observe(this.$refs.grid);
 		this.$events.on("content.save", this.onChanges);
 		this.$events.on("content.discard", this.onChanges);
 		this.$events.on("content.publish", this.onChanges);
@@ -270,6 +338,9 @@ export default {
 		this.$events.on("page.changeTitle", this.onChanges);
 		this.$events.on("page.sort", this.onChanges);
 		this.$events.on("file.sort", this.onChanges);
+	},
+	beforeUnmount() {
+		this.$panel.observers.resize.unobserve(this.$refs.grid);
 	},
 	unmounted() {
 		this.$events.off("content.save", this.onChanges);
@@ -299,6 +370,7 @@ export default {
 				modified: this.modified,
 				open: this.src[src],
 				src: this.src[src],
+				viewport: this.viewport,
 				mode
 			};
 		},
@@ -321,6 +393,19 @@ export default {
 			Preview.methods.onChanges.call(this);
 			this.announce("host:changes");
 		},
+		/**
+		 * Keeps the grid's content width and the range
+		 * of shares that fit browser and form
+		 */
+		onLayout(event) {
+			const grid = getComputedStyle(this.$refs.grid);
+			const root = getComputedStyle(document.documentElement);
+			const width = event.detail.width;
+			const min = ((minimum * parseFloat(root.fontSize)) / width) * 100;
+			const gap = (parseFloat(grid.columnGap) / width) * 100;
+
+			this.layout = { max: 100 - min - gap, min, width };
+		},
 		onRemote() {
 			this.isRemote = true;
 			this.channel = new BroadcastChannel("preview$" + this.id);
@@ -340,6 +425,37 @@ export default {
 				}
 			});
 		},
+		/**
+		 * Drags the edge between browser and form
+		 */
+		onResize(event) {
+			const handle = event.currentTarget;
+			const { width } = this.layout;
+			const start = this.$refs.browser.$el.offsetWidth;
+			const x = event.clientX;
+			const rtl = this.$panel.direction === "rtl";
+
+			const move = (event) => {
+				const delta = rtl ? x - event.clientX : event.clientX - x;
+				this.resize(((start + delta) / width) * 100);
+			};
+
+			handle.setPointerCapture(event.pointerId);
+			handle.addEventListener("pointermove", move);
+			handle.addEventListener(
+				"lostpointercapture",
+				() => handle.removeEventListener("pointermove", move),
+				{ once: true }
+			);
+		},
+		/**
+		 * Moves the edge between browser and form by arrow key
+		 */
+		onResizeKey(step) {
+			this.resize(
+				this.share + (this.$panel.direction === "rtl" ? -step : step)
+			);
+		},
 		onScroll(source, target) {
 			if (this.isScrollSyncing) {
 				const scrollY = this.$refs[source]?.window?.scrollY ?? 0;
@@ -353,6 +469,14 @@ export default {
 		async onViewNavigate(url) {
 			Preview.methods.onViewNavigate.call(this, url);
 			this.announce("host:view", { url });
+		},
+		/**
+		 * Sets the share of the browser next to the form and remembers it
+		 */
+		resize(split) {
+			const { max, min } = this.layout;
+			this.split = Math.min(Math.max(split, min), max);
+			localStorage.setItem("kirby$preview$split", this.split);
 		}
 	}
 };
@@ -404,8 +528,55 @@ export default {
 	padding: 0 var(--spacing-3) var(--spacing-3);
 	gap: var(--spacing-3);
 	max-height: calc(100vh - 3.5rem);
+	position: relative;
 
 	--preview-width: calc(var(--size) + 2px);
+}
+
+/* fills the gap after the browser column */
+.k-preview-view-resizer {
+	position: absolute;
+	grid-area: 1 / 1 / 2 / 2;
+	inset-block: 0;
+	inset-inline-end: calc(var(--spacing-3) * -1);
+	width: var(--spacing-3);
+	cursor: col-resize;
+	touch-action: none;
+}
+.k-preview-view-resizer::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 4px;
+	height: 2rem;
+	border-radius: var(--rounded);
+	background: var(--color-gray-400);
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+.k-preview-view-grid:hover .k-preview-view-resizer::after {
+	opacity: 1;
+}
+.k-preview-view-resizer:is(:hover, :active, :focus-visible)::after {
+	background: var(--color-focus);
+	opacity: 1;
+}
+/* the ring around the pill fits into the gap */
+.k-preview-view-resizer:focus-visible {
+	outline: 0;
+}
+.k-preview-view-resizer:focus-visible::after {
+	outline: var(--outline);
+	outline-offset: 2px;
+}
+/* keeps the iframes from taking over the pointer while dragging */
+.k-preview-view-grid:has(.k-preview-view-resizer:active) {
+	cursor: col-resize;
+	user-select: none;
+}
+.k-preview-view-grid:has(.k-preview-view-resizer:active) iframe {
+	pointer-events: none;
 }
 
 @media screen and (max-width: 60rem) {
@@ -420,7 +591,8 @@ export default {
 		grid-template-columns: auto auto;
 	}
 
-	.k-preview-sizes {
+	.k-preview-sizes,
+	.k-preview-view-resizer {
 		display: none;
 	}
 }
@@ -437,8 +609,14 @@ export default {
 			min(var(--preview-width), calc(50% - var(--spacing-3) / 2));
 	}
 
+	/* the browser and the form keep at least 20rem each, as in the script */
 	.k-preview-view-grid[data-mode="form"]:has(.k-preview-browser) {
-		grid-template-columns: min(var(--preview-width), 68%) 1fr;
+		grid-template-columns:
+			min(
+				var(--preview-width),
+				clamp(20rem, var(--preview-split), 100% - 20rem - var(--spacing-3))
+			)
+			1fr;
 	}
 }
 

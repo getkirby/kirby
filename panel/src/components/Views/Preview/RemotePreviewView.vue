@@ -35,6 +35,7 @@
 				ref="browser"
 				:is-pinned="isPinned"
 				:src="src.changes"
+				:viewport="viewport"
 				@navigate="onBrowserNavigate"
 				@pin="togglePin"
 			/>

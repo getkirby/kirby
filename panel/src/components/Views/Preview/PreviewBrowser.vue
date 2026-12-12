@@ -4,6 +4,9 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="isLoading ? 'loader' : 'git-branch'" />
 				{{ label }}
+				<span v-if="scale < 1" class="k-preview-browser-scale">
+					{{ $helper.number.format(scale, { style: "percent" }) }}
+				</span>
 			</k-headline>
 
 			<k-button-group>
@@ -46,7 +49,12 @@
 			</k-button-group>
 		</header>
 
-		<div class="k-preview-browser-frame">
+		<div
+			ref="frame"
+			:style="{ '--preview-scale': scale }"
+			class="k-preview-browser-frame"
+			@resize="onResize"
+		>
 			<iframe
 				ref="browserA"
 				:class="['k-preview-browser-iframe', active === 0 ? 'is-active' : null]"
@@ -94,7 +102,13 @@ export default {
 		label: String,
 		src: String,
 		mode: String,
-		open: String
+		open: String,
+		/**
+		 * Viewport width to render the site at,
+		 * scaled down when the browser is narrower
+		 * @since 6.1.0
+		 */
+		viewport: String
 	},
 	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
 	data() {
@@ -103,10 +117,15 @@ export default {
 			active: 0,
 			pending: null,
 			pendingScroll: null,
-			srcs: [this.src, null]
+			srcs: [this.src, null],
+			width: 0
 		};
 	},
 	computed: {
+		scale() {
+			// full size until the frame is measured or without a viewport
+			return Math.min(1, this.width / parseInt(this.viewport)) || 1;
+		},
 		window() {
 			return this.activeIframe()?.contentWindow;
 		}
@@ -115,6 +134,12 @@ export default {
 		src(value) {
 			this.loadSrc(value);
 		}
+	},
+	mounted() {
+		this.$panel.observers.resize.observe(this.$refs.frame);
+	},
+	beforeUnmount() {
+		this.$panel.observers.resize.unobserve(this.$refs.frame);
 	},
 	methods: {
 		/**
@@ -258,6 +283,12 @@ export default {
 			document.addEventListener("scroll", (e) => this.$emit("scroll", e));
 		},
 		/**
+		 * Remembers the width of the frame to scale the viewport to
+		 */
+		onResize(event) {
+			this.width = event.detail.width;
+		},
+		/**
 		 * Refresh the iframe (e.g. for content updates)
 		 */
 		reload() {
@@ -333,6 +364,9 @@ export default {
 .k-preview-browser-header .k-preview-headline {
 	font-size: var(--text-xs);
 }
+.k-preview-browser-scale {
+	color: var(--color-text-dimmed);
+}
 .k-preview-browser-message {
 	font-size: var(--text-xs);
 	display: flex;
@@ -344,11 +378,15 @@ export default {
 	flex-grow: 1;
 	position: relative;
 }
+/* the top left corner is the origin of the scale, also in RTL */
 .k-preview-browser-iframe {
 	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
+	top: 0;
+	left: 0;
+	width: calc(100% / var(--preview-scale));
+	height: calc(100% / var(--preview-scale));
+	transform: scale(var(--preview-scale));
+	transform-origin: top left;
 	border: 0;
 	opacity: 0;
 	pointer-events: none;

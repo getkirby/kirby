@@ -725,6 +725,7 @@
 
 	"preview": "Preview",
 	"preview.browser.pin": "Toggle whether preview navigation should be in sync or independent",
+	"preview.browser.resize": "Resize preview",
 	"preview.browser.scroll": "Sync scroll",
 
 	"progress": "Progress",

@@ -62,12 +62,86 @@ async function load(
 	return page;
 }
 
+/**
+ * Reports a new width of the frame like `$panel.observers.resize`
+ */
+async function resize(wrapper: ReturnType<typeof mount>, width: number) {
+	const frame = wrapper.find(".k-preview-browser-frame");
+	frame.element.dispatchEvent(new CustomEvent("resize", { detail: { width } }));
+	await wrapper.vm.$nextTick();
+
+	return (frame.element as HTMLElement).style.getPropertyValue(
+		"--preview-scale"
+	);
+}
+
 describe("k-preview-browser", () => {
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "DIV", "k-preview-browser");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
+	});
+
+	// props
+	describe("viewport prop", () => {
+		it("scales a wider viewport down to the frame", async () => {
+			const wrapper = mount({ label: "Changes", viewport: "1440px" });
+
+			expect(await resize(wrapper, 720)).toBe("0.5");
+			expect(wrapper.find(".k-preview-browser-scale").text()).toBe("50%");
+		});
+
+		it("keeps a narrower viewport at full size", async () => {
+			const wrapper = mount({ label: "Changes", viewport: "820px" });
+
+			expect(await resize(wrapper, 1000)).toBe("1");
+			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
+		});
+
+		it("keeps full size without a viewport", async () => {
+			const wrapper = mount({ label: "Changes" });
+
+			expect(await resize(wrapper, 720)).toBe("1");
+			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
+		});
+
+		it("keeps full size until the frame is measured", async () => {
+			const wrapper = mount({ label: "Changes", viewport: "1440px" });
+
+			expect(await resize(wrapper, 0)).toBe("1");
+		});
+
+		it("follows a new viewport", async () => {
+			const wrapper = mount({ viewport: "1440px" });
+			await resize(wrapper, 720);
+			await wrapper.setProps({ viewport: "820px" });
+
+			expect(await resize(wrapper, 720)).toBe(String(720 / 820));
+		});
+	});
+
+	// lifecycle
+	describe("beforeUnmount hook", () => {
+		it("stops observing the frame", () => {
+			const unobserve = vi.spyOn(window.panel.observers.resize, "unobserve");
+			const wrapper = mount();
+			const frame = wrapper.find(".k-preview-browser-frame").element;
+			wrapper.unmount();
+
+			expect(unobserve).toHaveBeenCalledWith(frame);
+		});
+	});
+
+	describe("mounted hook", () => {
+		it("observes the frame", () => {
+			const observe = vi.spyOn(window.panel.observers.resize, "observe");
+			const wrapper = mount();
+
+			expect(observe).toHaveBeenCalledWith(
+				wrapper.find(".k-preview-browser-frame").element
+			);
+		});
 	});
 
 	// methods
