@@ -39,6 +39,33 @@ function mount(props = {}, attrs = {}) {
 }
 
 /**
+ * Gives the form mode grid a content width of 1600px with a 12px gap,
+ * the browser a width of 800px and the root a font size of 16px
+ */
+async function layout(wrapper: ReturnType<typeof mount>, rem = 16) {
+	const grid = wrapper.find(".k-preview-view-grid").element;
+	const browser = wrapper.findComponent(PreviewBrowser).element;
+	const realGCS = window.getComputedStyle.bind(window);
+
+	Object.defineProperty(browser, "offsetWidth", { value: 800 });
+	vi.spyOn(window, "getComputedStyle").mockImplementation((el) => {
+		if (el === grid) {
+			return { columnGap: "12px" } as CSSStyleDeclaration;
+		}
+
+		if (el === document.documentElement) {
+			return { fontSize: rem + "px" } as CSSStyleDeclaration;
+		}
+
+		return realGCS(el);
+	});
+
+	// as the resize observer reports it
+	grid.dispatchEvent(new CustomEvent("resize", { detail: { width: 1600 } }));
+	await wrapper.vm.$nextTick();
+}
+
+/**
  * Resizes the window, e.g. across the 60rem breakpoint
  */
 function screen(width: number) {
@@ -83,6 +110,34 @@ describe("k-preview-view", () => {
 	});
 
 	// computed
+	describe("share computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+			localStorage.removeItem("kirby$preview$split");
+		});
+
+		it("reports the share that fits the window", async () => {
+			localStorage.setItem("kirby$preview$split", "90");
+
+			const wrapper = mount({ mode: "form" });
+			await layout(wrapper);
+
+			const handle = wrapper.find(".k-preview-view-resizer");
+			expect(handle.attributes("aria-valuenow")).toBe("79");
+			expect(wrapper.vm.split).toBe(90);
+		});
+
+		it("reports the share the selected size allows", async () => {
+			const wrapper = mount({ mode: "form" });
+			await wrapper.vm.onSize("small");
+			await layout(wrapper);
+
+			// 390px of 1600px
+			const handle = wrapper.find(".k-preview-view-resizer");
+			expect(handle.attributes("aria-valuenow")).toBe("24");
+		});
+	});
+
 	describe("viewport computed", () => {
 		afterEach(() => {
 			localStorage.removeItem("kirby$preview$size");
@@ -128,6 +183,17 @@ describe("k-preview-view", () => {
 	});
 
 	// lifecycle
+	describe("beforeUnmount hook", () => {
+		it("stops observing the grid", () => {
+			const unobserve = vi.spyOn(window.panel.observers.resize, "unobserve");
+			const wrapper = mount({ mode: "form" });
+			const grid = wrapper.find(".k-preview-view-grid").element;
+			wrapper.unmount();
+
+			expect(unobserve).toHaveBeenCalledWith(grid);
+		});
+	});
+
 	describe("mounted hook", () => {
 		const changes = [
 			["content.discard", { api: "pages/photography", language: "en" }],
@@ -157,6 +223,15 @@ describe("k-preview-view", () => {
 
 			await vi.waitFor(() =>
 				expect(messages).toStrictEqual([{ on: "host:changes" }])
+			);
+		});
+
+		it("observes the grid", () => {
+			const observe = vi.spyOn(window.panel.observers.resize, "observe");
+			const wrapper = mount({ mode: "form" });
+
+			expect(observe).toHaveBeenCalledWith(
+				wrapper.find(".k-preview-view-grid").element
 			);
 		});
 	});
@@ -239,6 +314,87 @@ describe("k-preview-view", () => {
 		});
 	});
 
+	describe("onResize()", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$split");
+		});
+
+		it("follows the pointer", async () => {
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("pointerdown", { clientX: 800 });
+			await handle.trigger("pointermove", { clientX: 960 });
+
+			expect(wrapper.vm.split).toBe(60);
+		});
+
+		it("follows the pointer in RTL", async () => {
+			vi.spyOn(window.panel, "direction", "get").mockReturnValue("rtl");
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("pointerdown", { clientX: 800 });
+			await handle.trigger("pointermove", { clientX: 960 });
+
+			expect(wrapper.vm.split).toBe(40);
+		});
+
+		it("stops when the pointer is released", async () => {
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("pointerdown", { clientX: 800 });
+			await handle.trigger("lostpointercapture");
+			await handle.trigger("pointermove", { clientX: 960 });
+
+			expect(wrapper.vm.split).toBe(68);
+		});
+	});
+
+	describe("onResizeKey()", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$split");
+		});
+
+		it("moves the edge with the arrow keys", async () => {
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("keydown", { key: "ArrowLeft" });
+			expect(wrapper.vm.split).toBe(66);
+
+			await handle.trigger("keydown", { key: "ArrowRight" });
+			await handle.trigger("keydown", { key: "ArrowRight" });
+			expect(wrapper.vm.split).toBe(70);
+		});
+
+		it("moves the edge with the arrow keys in RTL", async () => {
+			vi.spyOn(window.panel, "direction", "get").mockReturnValue("rtl");
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("keydown", { key: "ArrowLeft" });
+			expect(wrapper.vm.split).toBe(70);
+		});
+
+		it("moves from the visible edge if the stored share does not fit", async () => {
+			localStorage.setItem("kirby$preview$split", "90");
+
+			const wrapper = mount({ mode: "form" });
+			const handle = wrapper.find(".k-preview-view-resizer");
+			await layout(wrapper);
+
+			await handle.trigger("keydown", { key: "ArrowLeft" });
+			expect(wrapper.vm.split).toBe(77.25);
+		});
+	});
+
 	describe("onScrollSyncing()", () => {
 		afterEach(() => {
 			localStorage.removeItem("kirby$preview$scroll");
@@ -309,6 +465,58 @@ describe("k-preview-view", () => {
 			expect(window.panel.view.open).toHaveBeenCalledWith(
 				"pages/photography/preview/changes"
 			);
+		});
+	});
+
+	describe("resize()", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$split");
+		});
+
+		it("starts with 68% for the browser", () => {
+			const wrapper = mount({ mode: "form" });
+			const grid = wrapper.find(".k-preview-view-grid");
+
+			expect(grid.attributes("style")).toContain("--preview-split: 68%");
+		});
+
+		it("restores a stored share", () => {
+			localStorage.setItem("kirby$preview$split", "40");
+
+			const wrapper = mount({ mode: "form" });
+			const grid = wrapper.find(".k-preview-view-grid");
+			expect(grid.attributes("style")).toContain("--preview-split: 40%");
+		});
+
+		it("sets and remembers the share", async () => {
+			const wrapper = mount({ mode: "form" });
+			await layout(wrapper);
+			wrapper.vm.resize(50);
+			await wrapper.vm.$nextTick();
+
+			const grid = wrapper.find(".k-preview-view-grid");
+			expect(grid.attributes("style")).toContain("--preview-split: 50%");
+			expect(localStorage.getItem("kirby$preview$split")).toBe("50");
+		});
+
+		it("keeps browser and form at least 20rem wide", async () => {
+			const wrapper = mount({ mode: "form" });
+			await layout(wrapper);
+
+			wrapper.vm.resize(10);
+			expect(wrapper.vm.split).toBe(20);
+
+			// 100% minus 20rem for the form and the 12px gap
+			wrapper.vm.resize(90);
+			expect(wrapper.vm.split).toBe(79.25);
+		});
+
+		it("measures the 20rem with the root font size", async () => {
+			const wrapper = mount({ mode: "form" });
+			await layout(wrapper, 20);
+
+			wrapper.vm.resize(10);
+			expect(wrapper.vm.split).toBe(25);
 		});
 	});
 });
