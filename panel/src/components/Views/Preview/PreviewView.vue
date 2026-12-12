@@ -146,6 +146,7 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
+				fluid: { icon: "expand-horizontal", width: "100%" },
 				small: { icon: "mobile", width: "390px" },
 				medium: { icon: "tablet", width: "820px" },
 				large: { icon: "display", width: "1440px" }
@@ -155,12 +156,18 @@ export const Preview = {
 	},
 	data() {
 		const size = localStorage.getItem("kirby$preview$size");
+		const keys = Object.keys(this.sizes);
+
+		// without a stored choice the first fluid size, else the last one
+		const fallback =
+			keys.find((key) => this.pixels(this.sizes[key].width) === null) ??
+			keys.at(-1);
 
 		return {
 			channel: null,
 			isAnimating: false,
 			isPinned: false,
-			size: size && this.sizes[size] ? size : Object.keys(this.sizes).pop()
+			size: size && this.sizes[size] ? size : fallback
 		};
 	},
 	computed: {
