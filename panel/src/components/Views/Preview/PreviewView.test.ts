@@ -109,6 +109,45 @@ describe("k-preview-view", () => {
 		it.inheritsNoAttrs(mount);
 	});
 
+	// props
+	describe("sizes prop", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("offers the fluid size first", () => {
+			const wrapper = mount();
+			const buttons = wrapper.findAll(".k-preview-sizes .k-button");
+
+			expect(buttons.map((button) => button.attributes("title"))).toStrictEqual(
+				["100%", "390px", "820px", "1440px"]
+			);
+		});
+
+		it("starts with the fluid size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("fluid");
+		});
+
+		it("starts with the last size without a fluid one", () => {
+			const wrapper = mount({
+				sizes: {
+					small: { icon: "mobile", width: "390px" },
+					large: { icon: "display", width: "1440px" }
+				}
+			});
+
+			expect(wrapper.vm.size).toBe("large");
+		});
+
+		it("restores a stored size", () => {
+			localStorage.setItem("kirby$preview$size", "small");
+
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("small");
+		});
+	});
+
 	// computed
 	describe("share computed", () => {
 		afterEach(() => {
@@ -143,25 +182,26 @@ describe("k-preview-view", () => {
 			localStorage.removeItem("kirby$preview$size");
 		});
 
-		it("passes the size to the browsers", () => {
+		it("passes the selected size to the browsers", async () => {
 			const wrapper = mount({ mode: "compare" });
-			const browsers = wrapper.findAllComponents(PreviewBrowser);
-
-			expect(
-				browsers.map((browser) => browser.props("viewport"))
-			).toStrictEqual(["1440px", "1440px"]);
-		});
-
-		it("passes the selected size", async () => {
-			const wrapper = mount();
 			await wrapper.vm.onSize("small");
 
-			expect(wrapper.findComponent(PreviewBrowser).props("viewport")).toBe(
-				"390px"
-			);
+			const browsers = wrapper.findAllComponents(PreviewBrowser);
+			expect(
+				browsers.map((browser) => browser.props("viewport"))
+			).toStrictEqual(["390px", "390px"]);
+		});
+
+		it("passes no size for the fluid size", () => {
+			const wrapper = mount();
+
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
 		});
 
 		it("passes no size below 60rem", () => {
+			localStorage.setItem("kirby$preview$size", "large");
 			screen(800);
 			const wrapper = mount();
 
@@ -171,6 +211,7 @@ describe("k-preview-view", () => {
 		});
 
 		it("follows the window across 60rem", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
 			screen(800);
 			const wrapper = mount();
 			screen(1024);
