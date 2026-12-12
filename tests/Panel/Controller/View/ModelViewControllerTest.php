@@ -228,6 +228,39 @@ class ModelViewControllerTest extends TestCase
 		$this->assertSame('bar', $versions['changes']['foo']);
 	}
 
+	public function testVersionsWithFieldWithoutValue(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/test' => [
+					'columns' => [
+						1 => [
+							'fields' => [
+								'views' => ['type' => 'info'],
+								'text'  => ['type' => 'text']
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$model = $this->app->page('test');
+		$model->version('latest')->save([
+			'text'  => 'Text',
+			'views' => '1234',
+			'foo'   => 'bar'
+		]);
+
+		$controller = new TestModelViewController($model);
+		$versions   = $controller->versions();
+
+		$this->assertSame(['text' => 'Text', 'title' => 'Test Page', 'foo' => 'bar'], $versions['latest']);
+		$this->assertSame(['text' => 'Text', 'title' => 'Test Page', 'foo' => 'bar'], $versions['changes']);
+	}
+
 	public function testVersionsWithLockOnlyChanges(): void
 	{
 		$this->model->version('latest')->save([
