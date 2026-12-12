@@ -240,7 +240,7 @@ export default {
 	border-end-end-radius: var(--button-rounded);
 }
 
-@media (max-width: 60rem) {
+@media (width < 60rem) {
 	.k-panel-menu .k-activation-button {
 		margin-bottom: var(--spacing-3);
 	}

@@ -237,6 +237,18 @@ class PluginTest extends TestCase
 		$this->assertInstanceOf(License::class, $license = $plugin->license());
 	}
 
+	public function testLicenseFromInfoList(): void
+	{
+		$plugin = new Plugin(
+			name: 'getkirby/test-plugin',
+			info: [
+				'license' => ['MIT', 'GPL-3.0-or-later']
+			]
+		);
+
+		$this->assertSame('MIT, GPL-3.0-or-later', $plugin->license()->name());
+	}
+
 	public function testLicenseFromString(): void
 	{
 		$plugin = new Plugin(name: 'getkirby/test-plugin', license: 'mit');
