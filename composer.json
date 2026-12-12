@@ -68,12 +68,6 @@
 		"ext-zlib": "Sanitization and validation for svgz files",
 		"jcupitt/vips": "Fastest thumbnails with libvips (needs ext-ffi)"
 	},
-	"repositories": [
-		{
-			"type": "vcs",
-			"url": "https://github.com/getkirby/darkroom"
-		}
-	],
 	"autoload": {
 		"psr-4": {
 			"Kirby\\": "src/"
