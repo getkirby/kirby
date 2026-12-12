@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Closure;
 use Kirby\Filesystem\Asset;
 use Kirby\Filesystem\F;
 use Kirby\Filesystem\File as FilesystemFile;
@@ -17,23 +18,15 @@ use Kirby\Filesystem\File as FilesystemFile;
 class FileVersion extends FilesystemFile
 {
 	/**
-	 * @var array<string, mixed>
+	 * @param array<string, mixed> $modifications
 	 */
-	protected array $modifications;
-	protected File|Asset $original;
-
-	/**
-	 * @param array<string, mixed> $props
-	 */
-	public function __construct(array $props)
-	{
-		parent::__construct(
-			root: $props['root'] ?? null,
-			url:  $props['url'] ?? null
-		);
-
-		$this->original      = $props['original'];
-		$this->modifications = $props['modifications'] ?? [];
+	public function __construct(
+		protected File|Asset $original,
+		string|null $root = null,
+		Closure|string|null $url = null,
+		protected array $modifications = []
+	) {
+		parent::__construct(root: $root, url: $url);
 	}
 
 	/**
