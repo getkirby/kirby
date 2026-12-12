@@ -71,6 +71,49 @@ class Responses
 	}
 
 	/**
+	 * Long page that shows its viewport width,
+	 * to load in iframes
+	 * @since 6.1.0
+	 */
+	public static function page(): Response
+	{
+		$text     = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras mattis consectetur purus sit amet fermentum. Donec ullamcorper nulla non metus auctor fringilla. Maecenas faucibus mollis interdum.';
+		$sections = '';
+
+		foreach (range(1, 24) as $number) {
+			$sections .= '<section><h2>Section ' . $number . '</h2><p>' . $text . '</p></section>';
+		}
+
+		return new Response(<<<HTML
+			<!DOCTYPE html>
+			<html lang="en">
+			<head>
+				<meta charset="utf-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1">
+				<title>Lab page</title>
+				<style>
+					body { margin: 0; font: 1rem/1.5 system-ui, sans-serif }
+					header { position: sticky; top: 0; padding: 1rem 2rem; background: #000; color: #fff }
+					main { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2rem; padding: 2rem }
+					section { padding: 1.5rem; background: #f0f0f0; border-radius: .5rem }
+					h2 { margin-top: 0 }
+				</style>
+			</head>
+			<body>
+				<header>Viewport: <output></output></header>
+				<main>{$sections}</main>
+				<script>
+					const output = document.querySelector('output');
+					const update = () => output.value = innerWidth + 'px';
+					addEventListener('resize', update);
+					update();
+				</script>
+			</body>
+			</html>
+			HTML, 'html');
+	}
+
+	/**
 	 * Successful responses that take long enough
 	 * for loading states to become visible
 	 * @since 6.1.0
