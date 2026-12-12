@@ -126,6 +126,65 @@ class RoleTest extends TestCase
 		$this->assertTrue($editorRole->isAccessible());
 	}
 
+	public function testIsAccessibleBy(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'roles' => [
+				[
+					'name' => 'editor',
+					'permissions' => [
+						'users' => [
+							'access' => false
+						]
+					]
+				],
+				[
+					'name' => 'author',
+					'permissions' => [
+						'user' => [
+							'access' => false
+						]
+					]
+				]
+			],
+			'users' => [
+				[
+					'email' => 'admin@getkirby.com',
+					'role'  => 'admin'
+				],
+				[
+					'email' => 'author@getkirby.com',
+					'role'  => 'author'
+				],
+				[
+					'email' => 'editor@getkirby.com',
+					'role'  => 'editor'
+				]
+			]
+		]);
+
+		$admin  = $app->user('admin@getkirby.com');
+		$author = $app->user('author@getkirby.com');
+		$editor = $app->user('editor@getkirby.com');
+
+		$authorRole = $app->role('author');
+		$editorRole = $app->role('editor');
+
+		// the given user is checked, not the admin who is logged in
+		$app->impersonate('admin@getkirby.com');
+		$this->assertTrue($editorRole->isAccessibleBy($editor));
+		$this->assertFalse($authorRole->isAccessibleBy($editor));
+		$this->assertFalse($authorRole->isAccessibleBy($author));
+
+		// the given admin is checked, not the editor who is logged in
+		$app->impersonate('editor@getkirby.com');
+		$this->assertFalse($authorRole->isAccessible());
+		$this->assertTrue($authorRole->isAccessibleBy($admin));
+	}
+
 	public function testIsAccessibleWithBlueprintOptions(): void
 	{
 		$app = new App([
@@ -177,6 +236,50 @@ class RoleTest extends TestCase
 
 		$role = new Role(['name' => 'editor']);
 		$this->assertFalse($role->isAccessible());
+	}
+
+	public function testIsAvailableAction(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => '/dev/null'
+			],
+			'roles' => [
+				[
+					'name' => 'editor',
+					'permissions' => [
+						'users' => [
+							'create' => false
+						]
+					]
+				]
+			],
+			'users' => [
+				[
+					'email' => 'admin@getkirby.com',
+					'role'  => 'admin'
+				],
+				[
+					'email' => 'editor@getkirby.com',
+					'role'  => 'editor'
+				]
+			]
+		]);
+
+		$admin  = $app->user('admin@getkirby.com');
+		$editor = $app->user('editor@getkirby.com');
+		$role   = $app->role('editor');
+
+		// the given user is checked, not the one who is logged in
+		$app->impersonate('admin@getkirby.com');
+		$this->assertFalse($role->isAvailableAction(action: 'create', user: $editor));
+		$this->assertTrue($role->isAvailableAction(action: 'update', user: $editor));
+
+		$app->impersonate('editor@getkirby.com');
+		$this->assertTrue($role->isAvailableAction(action: 'create', user: $admin));
+
+		// the nobody user can never execute any action
+		$this->assertFalse($role->isAvailableAction(action: 'update', user: User::nobody()));
 	}
 
 	public function testMissingRole(): void

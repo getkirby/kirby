@@ -198,7 +198,7 @@ class UserRulesTest extends ModelTestCase
 
 		$user = $this->app->user('user@domain.com');
 
-		$this->assertCount(0, $user->roles());
+		$this->assertCount(0, $user->assignableRoles());
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionCode('error.user.role.invalid');

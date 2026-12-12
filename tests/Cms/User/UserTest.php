@@ -121,6 +121,49 @@ class UserTest extends ModelTestCase
 		$this->assertSame('test', $user->id());
 	}
 
+	public function testPlaceholder(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'editor']
+			]
+		]);
+
+		$user = User::placeholder('editor');
+
+		$this->assertSame('editor', $user->role()->id());
+		$this->assertSame('test@getkirby.com', $user->email());
+		$this->assertFalse($user->exists());
+	}
+
+	public function testPlaceholderNotInUsers(): void
+	{
+		$user = User::placeholder('admin');
+
+		$this->assertNull($this->app->users()->find($user->id()));
+		$this->assertNull($this->app->user('test@getkirby.com'));
+	}
+
+	public function testPlaceholderWithRole(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'editor']
+			]
+		]);
+
+		$user = User::placeholder($this->app->role('editor'));
+
+		$this->assertSame('editor', $user->role()->id());
+	}
+
+	public function testPlaceholderWithUnknownRole(): void
+	{
+		$user = User::placeholder('does-not-exist');
+
+		$this->assertTrue($user->role()->isNobody());
+	}
+
 	public function testQuery(): void
 	{
 		$user = new User([

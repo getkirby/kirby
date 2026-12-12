@@ -220,4 +220,21 @@ abstract class ModelGuards
 	{
 		return $this->validators;
 	}
+
+	/**
+	 * Returns a copy of the guards that is bound to the given
+	 * user instead.
+	 * @since 6.1.0
+	 */
+	public function withUser(User $user): static
+	{
+		if ($user === $this->user) {
+			return $this;
+		}
+
+		return new static(
+			model: $this->model,
+			user: $user
+		);
+	}
 }

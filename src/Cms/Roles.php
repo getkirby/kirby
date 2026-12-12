@@ -33,24 +33,18 @@ class Roles extends Collection
 	 *
 	 * Use with `$kirby->roles()`. For retrieving
 	 * which roles are available for a specific user,
-	 * use `$user->roles()` without additional filters.
+	 * use `$user->assignableRoles()` without additional filters.
+	 *
+	 * @deprecated 6.1.0 Use `$user->assignableRoles()` to get the roles that can be assigned to a specific user
 	 *
 	 * @return $this|static
 	 */
 	public function canBeChanged(): static
 	{
-		if (App::instance()->user()?->isAdmin() !== true) {
-			return $this->filter('isAccessible', true)->filter(function ($role) {
-				$user = new User([
-					'email' => 'test@getkirby.com',
-					'role'  => $role->id()
-				]);
-
-				return $user->guards()->isAvailable('changeRole');
-			});
-		}
-
-		return $this;
+		return $this->filterByAvailableAction(
+			action: 'changeRole',
+			user: User::ensure()
+		);
 	}
 
 	/**
@@ -64,18 +58,23 @@ class Roles extends Collection
 	 */
 	public function canBeCreated(): static
 	{
-		if (App::instance()->user()?->isAdmin() !== true) {
-			return $this->filter('isAccessible', true)->filter(function ($role) {
-				$user = new User([
-					'email' => 'test@getkirby.com',
-					'role'  => $role->id()
-				]);
+		return $this->canBeCreatedBy(User::ensure());
+	}
 
-				return $user->guards()->isAvailable('create');
-			});
-		}
-
-		return $this;
+	/**
+	 * Returns a filtered list of all
+	 * roles that can be created by the
+	 * given user
+	 * @since 6.1.0
+	 *
+	 * @return $this|static
+	 */
+	public function canBeCreatedBy(User $user): static
+	{
+		return $this->filterByAvailableAction(
+			action: 'create',
+			user: $user
+		);
 	}
 
 	/**
@@ -102,6 +101,28 @@ class Roles extends Collection
 
 		// return the collection sorted by name
 		return $collection->sort('name', 'asc');
+	}
+
+	/**
+	 * Filters the roles by the accessible ones and by those
+	 * for which the action is available to the given user
+	 * on a user with that role. Admins get all roles.
+	 *
+	 * @return $this|static
+	 */
+	protected function filterByAvailableAction(
+		string $action,
+		User $user
+	): static {
+		if ($user->isAdmin() === true) {
+			return $this;
+		}
+
+		return $this->filter(
+			fn (Role $role): bool =>
+				$role->isAccessibleBy($user) === true &&
+				$role->isAvailableAction(action: $action, user: $user) === true
+		);
 	}
 
 	/**

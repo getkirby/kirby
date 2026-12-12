@@ -77,7 +77,7 @@ class UserViewController extends ModelViewController
 			'canChangeEmail'    => $permissions['changeEmail'],
 			'canChangeLanguage' => $permissions['changeLanguage'],
 			'canChangeName'     => $permissions['changeName'],
-			'canChangeRole'     => $this->model->roles()->count() > 1,
+			'canChangeRole'     => $this->model->assignableRoles()->count() > 1,
 			'email'             => $this->model->email(),
 			'language'          => $this->kirby->translation($this->model->language())->name(),
 			'name'              => $this->model->name()->toString(),

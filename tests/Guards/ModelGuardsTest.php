@@ -449,6 +449,43 @@ class ModelGuardsTest extends ModelTestCase
 		$this->assertInstanceOf(PageValidators::class, $this->guards()->validators());
 	}
 
+	public function testWithUser(): void
+	{
+		$this->app = $this->app->clone([
+			'users' => [
+				['email' => 'a@getkirby.com', 'role' => 'admin'],
+				['email' => 'b@getkirby.com', 'role' => 'admin'],
+			]
+		]);
+
+		$this->app->impersonate('a@getkirby.com');
+
+		$a      = $this->app->user('a@getkirby.com');
+		$b      = $this->app->user('b@getkirby.com');
+		$guards = new ModelGuardsTestGuards(
+			model: new Page(['slug' => 'test']),
+			user: $a
+		);
+		$result = $guards->withUser($b);
+
+		$this->assertInstanceOf(ModelGuardsTestGuards::class, $result);
+		$this->assertNotSame($guards, $result);
+		$this->assertSame($b, $result->user());
+		$this->assertSame($a, $guards->user());
+
+		// the authenticated user stays the same
+		$this->assertSame($a, $this->app->user());
+	}
+
+	public function testWithUserWithSameUser(): void
+	{
+		$this->app->impersonate('kirby');
+
+		$guards = PageGuards::for(new Page(['slug' => 'test']));
+
+		$this->assertSame($guards, $guards->withUser($guards->user()));
+	}
+
 	protected function user(): User
 	{
 		return $this->app->user() ?? new User(['id' => 'test']);

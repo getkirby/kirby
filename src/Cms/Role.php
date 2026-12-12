@@ -146,27 +146,27 @@ class Role implements Stringable
 	 */
 	public function isAccessible(): bool
 	{
-		$user = App::instance()->user();
+		return $this->isAccessibleBy(User::ensure());
+	}
 
-		// no access without authenticated user
-		if ($user === null) {
-			return false;
-		}
-
-		// check `user.access` for the current user with the same role
+	/**
+	 * Checks if the role is accessible to the given user
+	 * @since 6.1.0
+	 */
+	public function isAccessibleBy(User $user): bool
+	{
+		// check `user.access` for the user with the same role
 		// (also ensures `access` option of the user's current role)
 		if ($user->role()->is($this) === true) {
-			return $user->isAccessible();
+			return $user->guards()->withUser($user)->isAvailable('access');
 		}
 
 		// check `users.access` for different roles
 		// (also ensures `access` option of the target role)
-		$tmpUser = new User([
-			'email' => 'test@getkirby.com',
-			'role'  => $this->id()
-		]);
-
-		return $tmpUser->isAccessible();
+		return $this->isAvailableAction(
+			action: 'access',
+			user: $user
+		);
 	}
 
 	/**
@@ -175,6 +175,18 @@ class Role implements Stringable
 	public function isAdmin(): bool
 	{
 		return $this->name() === 'admin';
+	}
+
+	/**
+	 * Checks if the given user may execute the action
+	 * on users with this role. A placeholder user with
+	 * this role stands in for all of them.
+	 * @since 6.1.0
+	 * @internal
+	 */
+	public function isAvailableAction(string $action, User $user): bool
+	{
+		return User::placeholder($this->id())->guards()->withUser($user)->isAvailable($action);
 	}
 
 	/**
