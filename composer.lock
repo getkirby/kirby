@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7eca927477a2140f7a150873618e37e1",
+    "content-hash": "d7276381d6116bc28797a9857b8e6d03",
     "packages": [
         {
             "name": "christian-riesen/base32",
@@ -414,45 +414,7 @@
                     "Darkroom\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Darkroom\\Bench\\": "bench/",
-                    "Darkroom\\Playground\\": "playground/",
-                    "Darkroom\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "analyze": [
-                    "@analyze:composer",
-                    "@analyze:psalm"
-                ],
-                "analyze:composer": [
-                    "composer validate --strict --no-check-version --no-check-all"
-                ],
-                "analyze:psalm": [
-                    "cpx vimeo/psalm:7.28.0"
-                ],
-                "bench": [
-                    "cpx phpbench/phpbench:1.7.1 run --report=aggregate"
-                ],
-                "ci": [
-                    "@fix",
-                    "@analyze",
-                    "@test"
-                ],
-                "fix": [
-                    "cpx getkirby/php-cs:0.3.0 fix"
-                ],
-                "playground": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "@putenv PHP_CLI_SERVER_WORKERS=8",
-                    "(sleep 1; open http://127.0.0.1:8080 || xdg-open http://127.0.0.1:8080) > /dev/null 2>&1 &",
-                    "@php -d ffi.enable=1 -S 127.0.0.1:8080 -t playground playground/index.php"
-                ],
-                "test": [
-                    "cpx brianium/paratest:7.31.0"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -481,11 +443,12 @@
             },
             "funding": [
                 {
-                    "type": "custom",
-                    "url": "https://getkirby.com/buy"
+                    "url": "https://getkirby.com/buy",
+                    "type": "custom"
                 }
             ],
-            "time": "2026-12-12T14:47:14+00:00"
+            "time": "2026-12-12T14:47:14+00:00",
+            "published-time": "2026-12-12T16:21:11+00:00"
         },
         {
             "name": "laminas/laminas-escaper",
