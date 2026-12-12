@@ -27,7 +27,6 @@
 			<k-preview-sizes
 				v-if="!isRemote"
 				:current="size"
-				:mode="mode"
 				:sizes="sizes"
 				@change="onSize"
 			/>
@@ -114,6 +113,9 @@
 <script>
 import ModelView from "@/components/Views/ModelView.vue";
 
+// the sizes only apply where the browsers sit side by side
+const media = matchMedia("(min-width: 60rem)");
+
 export const Preview = {
 	inheritAttrs: false,
 	props: {
@@ -136,6 +138,7 @@ export const Preview = {
 			channel: null,
 			isAnimating: false,
 			isPinned: false,
+			isWide: media.matches,
 			size: size && this.sizes[size] ? size : Object.keys(this.sizes).pop()
 		};
 	},
@@ -146,13 +149,18 @@ export const Preview = {
 				[this.isAnimating ? "transition" : null]:
 					"grid-template-columns 0.12s ease"
 			};
+		},
+		viewport() {
+			return this.isWide ? this.sizes[this.size].width : null;
 		}
 	},
 	mounted() {
 		this.$events.on("keydown.esc", this.exit);
+		media.addEventListener("change", this.onMedia);
 	},
 	unmounted() {
 		this.$events.off("keydown.esc", this.exit);
+		media.removeEventListener("change", this.onMedia);
 	},
 	methods: {
 		/**
@@ -175,6 +183,12 @@ export const Preview = {
 		 */
 		onBrowserNavigate({ browser = null, view = null }) {
 			this.$panel.view.reload({ query: { browser, view } });
+		},
+		/**
+		 * Applies the sizes only from 60rem up
+		 */
+		onMedia(event) {
+			this.isWide = event.matches;
 		},
 		/**
 		 * Sets a view size and remembers it in localStorage
@@ -299,6 +313,7 @@ export default {
 				modified: this.modified,
 				open: this.src[src],
 				src: this.src[src],
+				viewport: this.viewport,
 				mode
 			};
 		},

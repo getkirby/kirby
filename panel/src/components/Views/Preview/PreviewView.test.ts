@@ -8,6 +8,7 @@ import {
 	vi
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type { Window as HappyWindow } from "happy-dom";
 import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
 import Panel from "@/components/View/Panel.vue";
@@ -35,6 +36,15 @@ function mount(props = {}, attrs = {}) {
 			}
 		}
 	});
+}
+
+/**
+ * Resizes the window, e.g. across the 60rem breakpoint
+ */
+function screen(width: number) {
+	const { happyDOM } = window as unknown as HappyWindow;
+	happyDOM.setViewport({ width });
+	onTestFinished(() => happyDOM.setViewport({ width: 1024 }));
 }
 
 /**
@@ -70,6 +80,51 @@ describe("k-preview-view", () => {
 	describe("element", () => {
 		it.rendersAs(mount, Panel, "k-preview-view");
 		it.inheritsNoAttrs(mount);
+	});
+
+	// computed
+	describe("viewport computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("passes the size to the browsers", () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = wrapper.findAllComponents(PreviewBrowser);
+
+			expect(
+				browsers.map((browser) => browser.props("viewport"))
+			).toStrictEqual(["1440px", "1440px"]);
+		});
+
+		it("passes the selected size", async () => {
+			const wrapper = mount();
+			await wrapper.vm.onSize("small");
+
+			expect(wrapper.findComponent(PreviewBrowser).props("viewport")).toBe(
+				"390px"
+			);
+		});
+
+		it("passes no size below 60rem", () => {
+			screen(800);
+			const wrapper = mount();
+
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+
+		it("follows the window across 60rem", async () => {
+			screen(800);
+			const wrapper = mount();
+			screen(1024);
+			await wrapper.vm.$nextTick();
+
+			expect(wrapper.findComponent(PreviewBrowser).props("viewport")).toBe(
+				"1440px"
+			);
+		});
 	});
 
 	// lifecycle
@@ -125,6 +180,15 @@ describe("k-preview-view", () => {
 			wrapper.unmount();
 
 			expect(close).toHaveBeenCalledOnce();
+		});
+
+		it("stops following the window across 60rem", () => {
+			screen(800);
+			const wrapper = mount();
+			wrapper.unmount();
+			screen(1024);
+
+			expect(wrapper.vm.isWide).toBe(false);
 		});
 	});
 
