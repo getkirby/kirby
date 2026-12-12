@@ -5,7 +5,6 @@ namespace Kirby\Image;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
 use Kirby\Toolkit\Dom;
-use Kirby\Toolkit\Str;
 
 /**
  * Provides information about an SVG
@@ -49,13 +48,14 @@ class Svg
 	}
 
 	/**
-	 * Whether the SVG sets its own absolute width or height
+	 * Whether the SVG sets its own width or height,
+	 * also in font-relative units without a fixed size
 	 */
 	public function hasNaturalSize(): bool
 	{
 		return
-			$this->length('width') !== null ||
-			$this->length('height') !== null;
+			$this->parseLength('width') !== null ||
+			$this->parseLength('height') !== null;
 	}
 
 	/**
@@ -67,17 +67,33 @@ class Svg
 	}
 
 	/**
-	 * Returns an absolute length attribute
+	 * Returns a length attribute in pixels
 	 */
 	protected function length(string $attr): float|null
 	{
-		$value = $this->attr($attr);
+		$length = $this->parseLength($attr);
 
-		if (Str::endsWith($value, '%') === true) {
+		if ($length === null) {
 			return null;
 		}
 
-		return $this->normalizeFloat((float)$value);
+		$factor = match ($length[1]) {
+			'', 'px' => 1,
+			'in'     => 96,
+			'cm'     => 96 / 2.54,
+			'mm'     => 96 / 25.4,
+			'q'      => 96 / 101.6,
+			'pt'     => 96 / 72,
+			'pc'     => 16,
+			// font-relative units have no fixed size
+			default  => null
+		};
+
+		if ($factor === null) {
+			return null;
+		}
+
+		return $this->normalizeFloat($length[0] * $factor);
 	}
 
 	/**
@@ -93,6 +109,34 @@ class Svg
 		}
 
 		return null;
+	}
+
+	/**
+	 * Splits a length attribute into its number and lowercase
+	 * unit, `null` for percentages and invalid values
+	 * @return list{float, string}|null
+	 * @since 6.1.0
+	 */
+	protected function parseLength(string $attr): array|null
+	{
+		$value = trim($this->attr($attr));
+
+		if (preg_match('/^(\S*?)(px|in|cm|mm|q|pt|pc|em|rem|ex|ch)?$/i', $value, $matches) !== 1) {
+			return null;
+		}
+
+		// `is_numeric()` accepts a trailing dot (`5.`), which is not valid in SVG
+		if (is_numeric($matches[1]) === false || str_ends_with($matches[1], '.') === true) {
+			return null;
+		}
+
+		$number = $this->normalizeFloat((float)$matches[1]);
+
+		if ($number === null) {
+			return null;
+		}
+
+		return [$number, strtolower($matches[2] ?? '')];
 	}
 
 	/**
