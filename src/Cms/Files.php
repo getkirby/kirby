@@ -259,6 +259,6 @@ class Files extends Collection
 			);
 		}
 
-		return new FilesystemFile(['root' => $to]);
+		return new FilesystemFile(root: $to);
 	}
 }
