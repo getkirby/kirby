@@ -4,6 +4,9 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="isLoading ? 'loader' : 'git-branch'" />
 				{{ label }}
+				<span v-if="scale < 1" class="k-preview-browser-scale">
+					{{ $helper.number.format(scale, { style: "percent" }) }}
+				</span>
 			</k-headline>
 
 			<k-button-group>
@@ -50,9 +53,11 @@
 			ref="iframe"
 			:src="src"
 			:title="label ?? $t('preview')"
+			:viewport="viewport"
 			class="k-preview-browser-frame"
 			@load="onLoad"
 			@loadstart="isLoading = true"
+			@scale="onScale"
 		/>
 	</div>
 </template>
@@ -84,12 +89,19 @@ export default {
 		label: String,
 		src: String,
 		mode: String,
-		open: String
+		open: String,
+		/**
+		 * Smallest width to render the site at, in pixels;
+		 * scaled down when the browser is narrower
+		 * @since 6.1.0
+		 */
+		viewport: Number
 	},
-	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
+	emits: ["discard", "navigate", "open", "pin", "scale", "scroll", "submit"],
 	data() {
 		return {
-			isLoading: false
+			isLoading: false,
+			scale: 1
 		};
 	},
 	computed: {
@@ -211,6 +223,14 @@ export default {
 			document.addEventListener("scroll", this.onScroll);
 		},
 		/**
+		 * Shows the scale of the site and passes it on
+		 * @since 6.1.0
+		 */
+		onScale(scale) {
+			this.scale = scale;
+			this.$emit("scale", scale);
+		},
+		/**
 		 * @since 6.1.0
 		 */
 		onScroll(event) {
@@ -281,6 +301,9 @@ export default {
 }
 .k-preview-browser-header .k-preview-headline {
 	font-size: var(--text-xs);
+}
+.k-preview-browser-scale {
+	color: var(--color-text-dimmed);
 }
 .k-preview-browser-message {
 	font-size: var(--text-xs);

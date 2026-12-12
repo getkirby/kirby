@@ -72,6 +72,50 @@ describe("k-preview-view", () => {
 		it.inheritsNoAttrs(mount);
 	});
 
+	// computed
+	describe("viewport computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("passes the selected size to the browsers", async () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = () =>
+				wrapper
+					.findAllComponents(PreviewBrowser)
+					.map((browser) => browser.props("viewport"));
+
+			expect(browsers()).toStrictEqual([1440, 1440]);
+
+			await wrapper.vm.onSize("small");
+
+			expect(browsers()).toStrictEqual([390, 390]);
+		});
+
+		it("passes no size below 60rem", async () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			const browser = wrapper.findComponent(PreviewBrowser);
+
+			expect(browser.props("viewport")).toBeNull();
+
+			window.panel.isNarrow = false;
+			await wrapper.vm.$nextTick();
+
+			expect(browser.props("viewport")).toBe(1440);
+		});
+
+		it("passes no size without a pixel width", () => {
+			const wrapper = mount({
+				sizes: { wide: { icon: "display", width: "60rem" } }
+			});
+
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+	});
+
 	// lifecycle
 	describe("mounted hook", () => {
 		const changes = [
@@ -324,6 +368,15 @@ describe("k-preview-view", () => {
 				"pages/photography+trees/preview/compare",
 				{ query: { browser: null } }
 			);
+		});
+	});
+
+	describe("pixels()", () => {
+		it("returns the width of a fixed size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.pixels("390px")).toBe(390);
+			expect(wrapper.vm.pixels("100%")).toBeNull();
+			expect(wrapper.vm.pixels("60rem")).toBeNull();
 		});
 	});
 });
