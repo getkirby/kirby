@@ -2,7 +2,9 @@ import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Navigate from "@/components/Navigation/Navigate.vue";
 import CheckboxesInput from "./CheckboxesInput.vue";
-import PicklistInput from "./PicklistInput.vue";
+import PicklistInput, {
+	props as PicklistInputProps
+} from "./PicklistInput.vue";
 import RadioInput from "./RadioInput.vue";
 import SearchInput from "./SearchInput.vue";
 import html, { HtmlString } from "@/panel/html";
@@ -124,6 +126,23 @@ describe("k-picklist-input", () => {
 		it("drops the search header when false", () => {
 			const wrapper = mount({ options, search: false });
 			expect(wrapper.find(".k-picklist-input-header").exists()).toBe(false);
+		});
+	});
+
+	describe("value prop", () => {
+		it("selects no radio by default", () => {
+			const wrapper = mount({ multiple: false, options });
+			expect(wrapper.findComponent(RadioInput).props()).toMatchObject({
+				value: undefined
+			});
+		});
+
+		it("accepts no array for a single choice", () => {
+			const { validator } = PicklistInputProps.props.value;
+
+			expect(validator([], { multiple: false })).toBe(false);
+			expect(validator("design", { multiple: false })).toBe(true);
+			expect(validator(["design"], { multiple: true })).toBe(true);
 		});
 	});
 

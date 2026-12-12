@@ -119,9 +119,14 @@ export const props = {
 			type: Boolean,
 			default: true
 		},
+		/**
+		 * The selected values, or the selected value for a single choice
+		 */
 		value: {
 			type: [Array, String],
-			default: () => []
+			default: (props) => (props.multiple === false ? undefined : []),
+			validator: (value, props) =>
+				props.multiple === true || Array.isArray(value) === false
 		}
 	}
 };
