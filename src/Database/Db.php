@@ -208,7 +208,7 @@ Db::$queries['update'] = function (
 	string $table,
 	array $values,
 	mixed $where = null
-): bool {
+): bool|array {
 	return Db::table($table)->where($where)->update($values);
 };
 
@@ -218,7 +218,7 @@ Db::$queries['update'] = function (
  * @param $table The name of the table which should be queried
  * @param $where An optional WHERE clause
  */
-Db::$queries['delete'] = function (string $table, mixed $where = null): bool {
+Db::$queries['delete'] = function (string $table, mixed $where = null): bool|array {
 	return Db::table($table)->where($where)->delete();
 };
 
