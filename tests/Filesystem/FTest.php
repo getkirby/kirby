@@ -1052,7 +1052,7 @@ class FTest extends TestCase
 	public function testUnzip(): void
 	{
 		F::write($file = static::TMP . '/a.txt', 'a');
-		(new Zip($zip = static::TMP . '/a.zip'))->add($file)->save();
+		new Zip($zip = static::TMP . '/a.zip')->add($file)->save();
 
 		$this->assertTrue(F::unzip($zip, static::TMP . '/extracted'));
 		$this->assertSame('a', F::read(static::TMP . '/extracted/a.txt'));

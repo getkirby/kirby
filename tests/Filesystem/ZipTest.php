@@ -46,7 +46,7 @@ class ZipTest extends TestCase
 		F::write($a = static::TMP . '/a/x.txt', 'a');
 		F::write($b = static::TMP . '/b/x.txt', 'b');
 
-		$zip = (new Zip(static::TMP . '/x.zip'))->add($a);
+		$zip = new Zip(static::TMP . '/x.zip')->add($a);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "x.txt" is invalid or used twice');
@@ -60,7 +60,7 @@ class ZipTest extends TestCase
 		F::write(static::TMP . '/folder/x.txt', 'other x');
 		F::write(static::TMP . '/folder/y.txt', 'y');
 
-		$zip = (new Zip($to = static::TMP . '/x.zip'))->add($file);
+		$zip = new Zip($to = static::TMP . '/x.zip')->add($file);
 
 		try {
 			$zip->add(static::TMP . '/folder', '');
@@ -116,7 +116,7 @@ class ZipTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "../a.txt" is invalid or used twice');
 
-		(new Zip(static::TMP . '/a.zip'))->add($file, '../a.txt');
+		new Zip(static::TMP . '/a.zip')->add($file, '../a.txt');
 	}
 
 	public function testAddMissingPath(): void
@@ -126,7 +126,7 @@ class ZipTest extends TestCase
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The file or folder "' . $path . '" does not exist');
 
-		(new Zip(static::TMP . '/a.zip'))->add($path);
+		new Zip(static::TMP . '/a.zip')->add($path);
 	}
 
 	public function testAddSymlink(): void
@@ -224,8 +224,8 @@ class ZipTest extends TestCase
 	{
 		F::write($file = static::TMP . '/a.txt', str_repeat('a', 1000));
 
-		(new Zip($a = static::TMP . '/a.zip'))->add($file)->save();
-		(new Zip($b = static::TMP . '/b.zip'))->add($file)->save(compress: false);
+		new Zip($a = static::TMP . '/a.zip')->add($file)->save();
+		new Zip($b = static::TMP . '/b.zip')->add($file)->save(compress: false);
 
 		$this->assertLessThan(1000, filesize($a));
 		$this->assertGreaterThan(1000, filesize($b));
@@ -245,7 +245,7 @@ class ZipTest extends TestCase
 		F::write($file = static::TMP . '/a.txt', 'new');
 		F::write($to = static::TMP . '/a.zip', 'old');
 
-		$zip = (new Zip($to))->add($file);
+		$zip = new Zip($to)->add($file);
 
 		$this->assertFalse($zip->save());
 		$this->assertSame('old', F::read($to));
@@ -263,7 +263,7 @@ class ZipTest extends TestCase
 		F::write($file = static::TMP . '/a.txt', 'a');
 		chmod($file, 0o000);
 
-		$zip = (new Zip($to = static::TMP . '/a.zip'))->add($file);
+		$zip = new Zip($to = static::TMP . '/a.zip')->add($file);
 
 		try {
 			$this->assertFalse($zip->save());

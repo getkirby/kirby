@@ -202,7 +202,7 @@ abstract class ModelPickerField extends InputField
 		}
 
 		try {
-			return (new Uri($id))->base() === $id;
+			return new Uri($id)->base() === $id;
 		} catch (Throwable) {
 			return false;
 		}

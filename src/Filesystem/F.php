@@ -1030,7 +1030,7 @@ class F
 	 */
 	public static function unzip(string $file, string $to): bool
 	{
-		return (new Zip($file))->extract($to);
+		return new Zip($file)->extract($to);
 	}
 
 	/**
