@@ -3,6 +3,7 @@
 namespace Kirby\Content;
 
 use Kirby\Cms\File;
+use Kirby\Cms\Inventory;
 use Kirby\Cms\Language;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
@@ -375,6 +376,42 @@ class PlainTextStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$this->assertFalse($this->storage->exists(VersionId::changes(), Language::single()));
+	}
+
+	public function testHasLostRoot(): void
+	{
+		$this->setUpSingleLanguage();
+
+		$root = static::TMP . '/content';
+
+		Data::write($root . '/test/article.txt', ['title' => 'Test']);
+		Data::write($root . '/test/test.json', []);
+
+		$page = Page::factory(array_column((new Inventory($root))->children(), null, 'slug')['test']);
+		$file = $page->file('test.json');
+
+		$pageStorage = new PlainTextStorage($page);
+		$fileStorage = new PlainTextStorage($file);
+
+		$this->assertFalse($pageStorage->hasLostRoot());
+		$this->assertFalse($fileStorage->hasLostRoot());
+
+		rename($root . '/test', $root . '/1_test');
+
+		$this->assertTrue($pageStorage->hasLostRoot());
+		$this->assertTrue($fileStorage->hasLostRoot());
+	}
+
+	public function testHasLostRootForVirtualModel(): void
+	{
+		$this->setUpSingleLanguage();
+
+		$page = new Page(['slug' => 'virtual']);
+		$file = new File(['filename' => 'test.jpg', 'parent' => $page]);
+
+		$this->assertDirectoryDoesNotExist($page->root());
+		$this->assertFalse((new PlainTextStorage($page))->hasLostRoot());
+		$this->assertFalse((new PlainTextStorage($file))->hasLostRoot());
 	}
 
 	public function testModifiedNoneExistingMultiLanguage(): void
