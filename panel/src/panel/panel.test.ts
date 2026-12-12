@@ -268,6 +268,44 @@ describe("panel", () => {
 		});
 	});
 
+	describe("isNarrow", () => {
+		it("should be true below 60rem", async () => {
+			vi.spyOn(window, "matchMedia").mockReturnValue({
+				matches: true,
+				addEventListener: vi.fn()
+			} as unknown as MediaQueryList);
+
+			const panel = Panel.create(app);
+			expect(panel.isNarrow).toStrictEqual(true);
+		});
+
+		it("should follow the window across 60rem", async () => {
+			const media = { matches: false, addEventListener: vi.fn() };
+			const matchMedia = window.matchMedia.bind(window);
+
+			vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+				query.includes("60rem")
+					? (media as unknown as MediaQueryList)
+					: matchMedia(query)
+			);
+
+			const panel = Panel.create(app);
+			const resize = vi.spyOn(panel.menu, "resize");
+			const states: boolean[] = [];
+
+			watch(
+				() => panel.isNarrow,
+				(state) => states.push(state),
+				{ flush: "sync" }
+			);
+
+			media.addEventListener.mock.calls[0][1]({ matches: true });
+
+			expect(states).toStrictEqual([true]);
+			expect(resize).toHaveBeenCalledOnce();
+		});
+	});
+
 	describe("open", () => {
 		it("should set the state from an object", async () => {
 			const panel = Panel.create(app);

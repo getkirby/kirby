@@ -28,7 +28,6 @@ export function defaults(): MenuState {
  */
 export default function Menu(panel: Panel) {
 	const parent = State("menu", defaults());
-	const media = window.matchMedia("(width < 60rem)");
 	const menu = reactive({
 		...parent,
 
@@ -39,7 +38,7 @@ export default function Menu(panel: Panel) {
 		blur(event?: Event): void {
 			const menu = document.querySelector(".k-panel-menu");
 
-			if (!menu || !event || media.matches === false) {
+			if (!menu || !event || panel.isNarrow === false) {
 				return;
 			}
 
@@ -61,7 +60,7 @@ export default function Menu(panel: Panel) {
 		close(): void {
 			this.isOpen = false;
 
-			if (media.matches === false) {
+			if (panel.isNarrow === false) {
 				localStorage.setItem("kirby$menu", "true");
 			}
 		},
@@ -71,7 +70,7 @@ export default function Menu(panel: Panel) {
 		 * @internal
 		 */
 		escape(): void {
-			if (media.matches === false) {
+			if (panel.isNarrow === false) {
 				return;
 			}
 
@@ -84,7 +83,7 @@ export default function Menu(panel: Panel) {
 		open(): void {
 			this.isOpen = true;
 
-			if (media.matches === false) {
+			if (panel.isNarrow === false) {
 				localStorage.removeItem("kirby$menu");
 			}
 		},
@@ -95,7 +94,7 @@ export default function Menu(panel: Panel) {
 		 */
 		resize(): void {
 			// when resizing to mobile, make sure menu starts closed
-			if (media.matches) {
+			if (panel.isNarrow === true) {
 				return this.close();
 			}
 
@@ -129,9 +128,6 @@ export default function Menu(panel: Panel) {
 
 	// outside click event
 	panel.events.on("click", menu.blur.bind(menu));
-
-	// only register the resize event once
-	media.addEventListener("change", menu.resize.bind(menu));
 
 	return menu;
 }
