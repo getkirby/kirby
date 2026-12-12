@@ -211,11 +211,16 @@ abstract class ModelWithContent extends Model implements Identifiable
 		$versionId = VersionId::$render ?? 'latest';
 		$version   = $this->version($versionId);
 
-		if ($version->exists($language) === true) {
-			return $version->content($language);
+		// fall back to the latest version if the rendered version doesn't exist;
+		// the latest version needs no check, it is the fallback anyway
+		if (
+			$version->isLatest() === false &&
+			$version->exists($language) === false
+		) {
+			$version = $this->version();
 		}
 
-		return $this->version()->content($language);
+		return $version->content($language);
 	}
 
 	/**
