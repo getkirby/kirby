@@ -86,8 +86,15 @@ export default {
 					element.contains(document.activeElement)
 			);
 
+			// an element it doesn't count sits between
+			// the last one before it and the next one
 			if (index === -1) {
-				index = 0;
+				index =
+					elements.findLastIndex(
+						(element) =>
+							element.compareDocumentPosition(document.activeElement) &
+							Node.DOCUMENT_POSITION_FOLLOWING
+					) + 0.5;
 			}
 
 			switch (next) {
@@ -95,13 +102,13 @@ export default {
 					next = 0;
 					break;
 				case "next":
-					next = index + 1;
+					next = Math.floor(index + 1);
 					break;
 				case "last":
 					next = elements.length - 1;
 					break;
 				case "prev":
-					next = index - 1;
+					next = Math.ceil(index - 1);
 					break;
 			}
 
