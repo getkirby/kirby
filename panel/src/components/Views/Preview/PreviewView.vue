@@ -206,13 +206,11 @@ export const Preview = {
 		 * Opens a new preview view
 		 */
 		async onViewNavigate(url) {
-			// when the view changes via a link in the preview form (e.g. a field),
-			// store the current browser src and scroll position, open the view
-			// then offer the browser to restore src and scroll position
-			// (which the browser will decide based on whether it's pinned or not)
-			const browser = this.$refs.browser?.store();
-			await this.$panel.view.open(url);
-			this.$refs.browser?.restore(browser);
+			// a pinned form browser stays on its page,
+			// also when the new view reloads it later
+			const isPinned = this.mode === "form" && this.isPinned === true;
+			const browser = isPinned === true ? this.src.changes : null;
+			await this.$panel.view.open(url, { query: { browser } });
 		},
 		/**
 		 * Reloads the preview view for the current ID
