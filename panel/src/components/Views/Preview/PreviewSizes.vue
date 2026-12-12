@@ -35,6 +35,7 @@ export default {
 					icon: this.sizes[size].icon,
 					size: "sm",
 					theme: this.current === size ? "info-icon" : null,
+					title: this.sizes[size].width,
 					variant: "filled"
 				};
 			}
