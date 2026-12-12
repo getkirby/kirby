@@ -798,8 +798,17 @@ class FTest extends TestCase
 
 		$this->assertTrue(F::remove($b));
 
-		$this->assertFileDoesNotExist($a);
-		$this->assertTrue(is_link($b));
+		$this->assertFileExists($a);
+		$this->assertFalse(is_link($b));
+	}
+
+	public function testRemoveLinkDangling(): void
+	{
+		symlink(static::TMP . '/missing.jpg', $a = static::TMP . '/a.jpg');
+
+		$this->assertTrue(F::remove($a));
+
+		$this->assertFalse(is_link($a));
 	}
 
 	public function testRemoveLiteralAsterisk(): void
@@ -822,7 +831,7 @@ class FTest extends TestCase
 
 		$this->assertTrue(F::remove($a));
 
-		$this->assertTrue(is_link($a));
+		$this->assertFalse(is_link($a));
 		$this->assertFileExists($b);
 	}
 
