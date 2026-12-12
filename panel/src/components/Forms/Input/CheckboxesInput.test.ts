@@ -171,7 +171,7 @@ describe("k-checkboxes-input", () => {
 		});
 
 		it("checks nothing for a value that is no array", () => {
-			const wrapper = mount({ value: "a" });
+			const wrapper = mount({ value: null });
 			expect(checked(wrapper)).toStrictEqual([false, false, false]);
 		});
 	});

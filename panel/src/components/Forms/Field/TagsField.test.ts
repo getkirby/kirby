@@ -67,6 +67,15 @@ describe("k-tags-field", () => {
 		});
 	});
 
+	describe("icon prop", () => {
+		it("falls back to the tag icon in the empty state", () => {
+			const wrapper = mount({ accept: "options" });
+			expect(wrapper.findComponent(Empty).props()).toMatchObject({
+				icon: "tag"
+			});
+		});
+	});
+
 	describe("options prop", () => {
 		it("keeps a value without option as custom tag when accepting all", () => {
 			const wrapper = mount({ accept: "all", options, value: ["a", "b"] });
