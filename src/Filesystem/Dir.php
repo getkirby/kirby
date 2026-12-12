@@ -264,7 +264,9 @@ class Dir
 		return Helpers::handleErrors(
 			fn (): bool => mkdir($dir),
 			// if the dir was already created (race condition),
-			fn (int $errno, string $errstr): bool => Str::endsWith($errstr, 'File exists'),
+			fn (int $errno, string $errstr): bool =>
+				Str::endsWith($errstr, 'File exists') === true &&
+				is_dir($dir) === true,
 			// consider it a success
 			true
 		);
