@@ -70,6 +70,23 @@ describe("k-picklist-input", () => {
 				false
 			]);
 		});
+
+		it("keeps all options enabled for a single choice", () => {
+			const wrapper = mount({
+				max: 1,
+				multiple: false,
+				options,
+				value: "design"
+			});
+			const props = wrapper.findComponent(RadioInput).props() as {
+				options: { disabled: boolean }[];
+			};
+
+			expect(props.options.map((option) => option.disabled)).toEqual([
+				false,
+				false
+			]);
+		});
 	});
 
 	describe("multiple prop", () => {

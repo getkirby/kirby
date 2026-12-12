@@ -200,7 +200,9 @@ export default {
 			});
 		},
 		isFull() {
-			return this.max && this.value.length >= this.max;
+			return (
+				this.multiple === true && this.max && this.value.length >= this.max
+			);
 		},
 		placeholder() {
 			if (this.search.placeholder) {
