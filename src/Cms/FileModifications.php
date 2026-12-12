@@ -81,6 +81,24 @@ trait FileModifications
 	}
 
 	/**
+	 * The given values or a preset from the option by name,
+	 * the default one without values; `[]` if there is none
+	 * @since 7.0.0
+	 */
+	protected function preset(
+		string $option,
+		array|string|null $values
+	): array {
+		if (is_array($values) === true && $values !== []) {
+			return $values;
+		}
+
+		$preset = $this->kirby()->option($option . '.' . ($values ?: 'default'));
+
+		return is_array($preset) === true ? $preset : [];
+	}
+
+	/**
 	 * Sets the JPEG compression quality
 	 */
 	#[BlockCollectionAccess]
@@ -129,12 +147,9 @@ trait FileModifications
 	#[BlockCollectionAccess]
 	public function srcset(array|string|null $sizes = null): string|null
 	{
-		// a set by name, the default one without sizes
-		if (is_array($sizes) === false || $sizes === []) {
-			$sizes = $this->kirby()->option('thumbs.srcsets.' . ($sizes ?: 'default'));
-		}
+		$sizes = $this->preset('thumbs.srcsets', $sizes);
 
-		if (is_array($sizes) === false || $sizes === []) {
+		if ($sizes === []) {
 			return null;
 		}
 
@@ -178,12 +193,9 @@ trait FileModifications
 	public function thumb(
 		array|string|null $options = null
 	): FileVersion|File|Asset {
-		// a preset by name, the default one without options
-		if (is_array($options) === false || $options === []) {
-			$options = $this->kirby()->option('thumbs.presets.' . ($options ?: 'default'));
-		}
+		$options = $this->preset('thumbs.presets', $options);
 
-		if (is_array($options) === false || $options === []) {
+		if ($options === []) {
 			return $this;
 		}
 
