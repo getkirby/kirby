@@ -22,7 +22,7 @@
 						class="k-input-icon-button"
 						@click="$refs.calendar.toggle()"
 					/>
-					<k-dropdown ref="calendar" align-x="end">
+					<k-dropdown ref="calendar" align-x="end" :navigate="false">
 						<k-calendar-input
 							:value="iso.date"
 							:min="min"

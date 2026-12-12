@@ -45,6 +45,7 @@
 						:aria-current="isToday(day) ? 'date' : false"
 						:aria-selected="isSelected(day) ? 'date' : false"
 						class="k-calendar-day"
+						@keydown="onKeydown($event, day)"
 					>
 						<k-button
 							v-if="day"
@@ -275,6 +276,44 @@ export default {
 		 */
 		isToday(day) {
 			return this.toDate(day).isSame(this.today, "day");
+		},
+		/**
+		 * Moves the focus to the previous or next day (←/→)
+		 * or week (↑/↓), within the min and max dates
+		 * @param {KeyboardEvent} event
+		 * @param {number} day day number
+		 */
+		async onKeydown(event, day) {
+			const rtl = getComputedStyle(this.$el).direction === "rtl";
+			const steps = {
+				ArrowDown: 7,
+				ArrowLeft: rtl ? 1 : -1,
+				ArrowRight: rtl ? -1 : 1,
+				ArrowUp: -7
+			};
+
+			if (steps[event.key] === undefined) {
+				return;
+			}
+
+			event.preventDefault();
+
+			const date = this.toDate(day).add(steps[event.key], "day");
+
+			if (
+				date.isBefore(this.mindate, "day") ||
+				date.isAfter(this.maxdate, "day")
+			) {
+				return;
+			}
+
+			this.show(date);
+			await this.$nextTick();
+
+			this.$el
+				.querySelectorAll(".k-calendar-day")
+				[this.firstWeekday + date.date() - 1].querySelector("button")
+				.focus();
 		},
 		/**
 		 * Shows the following month
