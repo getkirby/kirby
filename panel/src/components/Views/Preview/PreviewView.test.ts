@@ -13,6 +13,7 @@ import Button from "@/components/Navigation/Button.vue";
 import Split from "@/components/Layout/Split.vue";
 import Panel from "@/components/View/Panel.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
+import PreviewSizes from "./PreviewSizes.vue";
 import PreviewView from "./PreviewView.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -71,6 +72,48 @@ describe("k-preview-view", () => {
 	describe("element", () => {
 		it.rendersAs(mount, Panel, "k-preview-view");
 		it.inheritsNoAttrs(mount);
+	});
+
+	// props
+	describe("sizes prop", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("offers the fluid size first", () => {
+			const wrapper = mount();
+			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
+
+			expect(Object.keys(sizes)).toStrictEqual([
+				"fluid",
+				"small",
+				"medium",
+				"large"
+			]);
+		});
+
+		it("starts with the fluid size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("fluid");
+		});
+
+		it("starts with the last size without a fluid one", () => {
+			const wrapper = mount({
+				sizes: {
+					small: { icon: "mobile", width: "390px" },
+					large: { icon: "display", width: "1440px" }
+				}
+			});
+
+			expect(wrapper.vm.size).toBe("large");
+		});
+
+		it("restores a stored size", () => {
+			localStorage.setItem("kirby$preview$size", "small");
+
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("small");
+		});
 	});
 
 	// computed
@@ -148,14 +191,20 @@ describe("k-preview-view", () => {
 					.findAllComponents(PreviewBrowser)
 					.map((browser) => browser.props("viewport"));
 
-			expect(browsers()).toStrictEqual([1440, 1440]);
-
 			await wrapper.vm.onSize("small");
 
 			expect(browsers()).toStrictEqual([390, 390]);
 		});
 
+		it("passes no size for the fluid size", () => {
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+
 		it("passes no size below 60rem", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
 			window.panel.isNarrow = true;
 			const wrapper = mount();
 			const browser = wrapper.findComponent(PreviewBrowser);
