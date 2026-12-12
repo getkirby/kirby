@@ -50,32 +50,45 @@
 		</header>
 
 		<main :data-mode="mode" :style="gridStyles" class="k-preview-view-grid">
-			<template v-if="mode === 'form'">
-				<k-preview-browser
-					v-if="!isRemote"
-					ref="browser"
-					v-bind="browserProps('form')"
-					:open="$panel.view.path + '/remote'"
-					@navigate="onBrowserNavigate"
-					@open="onRemote"
-					@pin="togglePin"
-				/>
-
-				<k-preview-form
-					v-bind="browserProps('form')"
-					:api="api"
-					:blueprint="blueprint"
-					:content="content"
-					:diff="diff"
-					:lock="lock"
-					:tabs="tabs"
-					:tab="tab"
-					@discard="onDiscard"
-					@input="onInput"
-					@navigate="onViewNavigate"
-					@submit="onSubmit"
-				/>
-			</template>
+			<k-split
+				v-if="mode === 'form'"
+				:axis="$panel.isNarrow ? 'block' : 'inline'"
+				:label="$t('preview')"
+				:max="$panel.isNarrow ? null : 'var(--preview-width)'"
+				:min="$panel.isNarrow ? '10rem' : '20rem'"
+				:style="gridStyles"
+				:value="share"
+				class="k-preview-view-split"
+				@change="onSplit"
+			>
+				<template #start>
+					<k-preview-browser
+						v-if="!isRemote"
+						ref="browser"
+						v-bind="browserProps('form')"
+						:open="$panel.view.path + '/remote'"
+						@navigate="onBrowserNavigate"
+						@open="onRemote"
+						@pin="togglePin"
+					/>
+				</template>
+				<template #end>
+					<k-preview-form
+						v-bind="browserProps('form')"
+						:api="api"
+						:blueprint="blueprint"
+						:content="content"
+						:diff="diff"
+						:lock="lock"
+						:tabs="tabs"
+						:tab="tab"
+						@discard="onDiscard"
+						@input="onInput"
+						@navigate="onViewNavigate"
+						@submit="onSubmit"
+					/>
+				</template>
+			</k-split>
 
 			<template v-else-if="mode === 'compare'">
 				<k-preview-browser
@@ -279,11 +292,31 @@ export default {
 		title: String
 	},
 	data() {
+		const stacked = parseFloat(localStorage.getItem("kirby$preview$stacked"));
+
 		return {
 			isRemote: false,
 			// syncs unless turned off before
-			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false"
+			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false",
+			// the browser's share next to the form per size, see onSplit()
+			shares: JSON.parse(localStorage.getItem("kirby$preview$shares")) ?? {},
+			// the browser's share above the form, see onSplit()
+			stacked: stacked >= 0 ? stacked : null
 		};
+	},
+	computed: {
+		/**
+		 * Browser's share next to the form as moved for the
+		 * selected size, else a fixed size fits the browser
+		 * @since 6.1.0
+		 */
+		share() {
+			if (this.$panel.isNarrow === true) {
+				return this.stacked ?? 50;
+			}
+
+			return this.shares[this.size] ?? (this.viewport !== null ? 100 : 68);
+		}
 	},
 	watch: {
 		mode() {
@@ -379,6 +412,21 @@ export default {
 			this.isScrollSyncing = !this.isScrollSyncing;
 			localStorage.setItem("kirby$preview$scroll", this.isScrollSyncing);
 		},
+		/**
+		 * Remembers the browser's share next to the form for
+		 * the selected size, or above the form below 60rem
+		 * @since 6.1.0
+		 */
+		onSplit(split) {
+			if (this.$panel.isNarrow === true) {
+				this.stacked = split;
+				localStorage.setItem("kirby$preview$stacked", split);
+				return;
+			}
+
+			this.shares[this.size] = split;
+			localStorage.setItem("kirby$preview$shares", JSON.stringify(this.shares));
+		},
 		async onViewNavigate(url) {
 			Preview.methods.onViewNavigate.call(this, url);
 			this.announce("host:view", { url });
@@ -438,10 +486,7 @@ export default {
 }
 
 @media screen and (width < 60rem) {
-	.k-preview-view-grid:where(
-		[data-mode="compare"],
-		[data-mode="form"]:has(.k-preview-browser)
-	) {
+	.k-preview-view-grid[data-mode="compare"] {
 		grid-template-rows: 1fr 1fr;
 	}
 
@@ -455,7 +500,7 @@ export default {
 }
 
 @media screen and (min-width: 60rem) {
-	.k-preview-view-grid:has(.k-preview-browser) {
+	.k-preview-view-grid:not([data-mode="form"]) {
 		grid-template-columns: min(var(--preview-width), 100%);
 		justify-content: space-around;
 	}
@@ -464,10 +509,6 @@ export default {
 		grid-template-columns:
 			min(var(--preview-width), calc(50% - var(--spacing-3) / 2))
 			min(var(--preview-width), calc(50% - var(--spacing-3) / 2));
-	}
-
-	.k-preview-view-grid[data-mode="form"]:has(.k-preview-browser) {
-		grid-template-columns: min(var(--preview-width), 68%) 1fr;
 	}
 }
 
