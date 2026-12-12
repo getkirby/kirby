@@ -26,6 +26,7 @@ import {
 import getMarkAttrs from "./getMarkAttrs";
 import getNodeAttrs from "./getNodeAttrs";
 import insertNode from "./insertNode";
+import listInputRule from "./listInputRule";
 import markInputRule from "./markInputRule";
 import markIsActive from "./markIsActive";
 import markPasteRule from "./markPasteRule";
@@ -63,6 +64,7 @@ const utils = {
 	getMarkAttrs,
 	getNodeAttrs,
 	insertNode,
+	listInputRule,
 	markInputRule,
 	markIsActive,
 	markPasteRule,
