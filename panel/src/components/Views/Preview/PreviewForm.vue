@@ -170,4 +170,8 @@ export default {
 	overflow-y: auto;
 	height: calc(100% - var(--input-height));
 }
+/* Firefox focuses the scroll container, the card would clip an outer ring */
+.k-preview-form-body:focus-visible {
+	outline-offset: -2px;
+}
 </style>
