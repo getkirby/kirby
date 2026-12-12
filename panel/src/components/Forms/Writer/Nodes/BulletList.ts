@@ -24,7 +24,12 @@ export default class BulletList extends Node {
 	}
 
 	inputRules({ type, utils }: NodeContext): InputRule[] {
-		return [utils.wrappingInputRule(/^\s*([-+*])\s$/, type)];
+		const regexp = /^\s*([-+*])\s$/;
+
+		return [
+			utils.wrappingInputRule(regexp, type),
+			utils.listInputRule(regexp, type)
+		];
 	}
 
 	keys({ type, schema, utils }: NodeContext): Record<string, Command> {
