@@ -307,6 +307,15 @@ class DirTest extends TestCase
 		Dir::make($test);
 	}
 
+	public function testMakeLinkDangling(): void
+	{
+		Dir::make(static::TMP);
+		symlink(static::TMP . '/missing', $link = static::TMP . '/link');
+
+		$this->assertFalse(@Dir::make($link));
+		$this->assertDirectoryDoesNotExist($link);
+	}
+
 	public function testModified(): void
 	{
 		Dir::make(static::TMP);
