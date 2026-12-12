@@ -5,6 +5,7 @@ namespace Kirby\Cms;
 use Closure;
 use Kirby\Blueprint\Blueprint;
 use Kirby\Content\Lock;
+use Kirby\Content\PlainTextStorage;
 use Kirby\Content\Version;
 use Kirby\Content\VersionId;
 use Kirby\Content\Versions;
@@ -356,6 +357,76 @@ class ModelWithContentTest extends TestCase
 		VersionId::$render = null;
 
 		$this->assertSame('Original Title', $page->content()->title()->value());
+	}
+
+	public function testContentWithMissingChanges(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'foo',
+					]
+				],
+			]
+		]);
+
+		$page = $app->page('foo');
+
+		$page->version('latest')->save([
+			'title' => 'Original Title'
+		]);
+
+		VersionId::$render = VersionId::changes();
+
+		// falls back to the latest version
+		$this->assertSame('Original Title', $page->content()->title()->value());
+
+		VersionId::$render = null;
+	}
+
+	public function testContentWithoutExistsCheck(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'foo',
+					]
+				],
+			]
+		]);
+
+		$page    = $app->page('foo');
+		$storage = new class ($page) extends PlainTextStorage {
+			public int $checks = 0;
+
+			public function exists(VersionId $versionId, Language $language): bool
+			{
+				$this->checks++;
+				return parent::exists($versionId, $language);
+			}
+		};
+
+		$page->changeStorage($storage);
+		$page->version('latest')->save([
+			'title' => 'Title'
+		]);
+
+		$this->assertSame('Title', $page->content()->title()->value());
+
+		// cached content is served without checking the disk again
+		$storage->checks = 0;
+
+		$this->assertSame('Title', $page->content()->title()->value());
+		$this->assertSame('Title', $page->title()->value());
+		$this->assertSame(0, $storage->checks);
 	}
 
 	public function testCreateContent(): void
