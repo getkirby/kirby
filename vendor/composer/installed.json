@@ -393,17 +393,17 @@
         },
         {
             "name": "getkirby/darkroom",
-            "version": "0.4.0",
-            "version_normalized": "0.4.0.0",
+            "version": "0.5.0",
+            "version_normalized": "0.5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getkirby/darkroom.git",
-                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b"
+                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
-                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
+                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/eeaeafa913d8686ddc80bb53b5d1feed616dc409",
+                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409",
                 "shasum": ""
             },
             "require": {
@@ -421,7 +421,8 @@
                 "ext-zlib": "To read and write PNG color profiles",
                 "jcupitt/vips": "For the vips driver (needs libvips)"
             },
-            "time": "2026-12-12T14:47:14+00:00",
+            "time": "2026-12-13T17:13:57+00:00",
+            "published-time": "2026-12-13T17:16:42+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -429,45 +430,7 @@
                     "Darkroom\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Darkroom\\Bench\\": "bench/",
-                    "Darkroom\\Playground\\": "playground/",
-                    "Darkroom\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "analyze": [
-                    "@analyze:composer",
-                    "@analyze:psalm"
-                ],
-                "analyze:composer": [
-                    "composer validate --strict --no-check-version --no-check-all"
-                ],
-                "analyze:psalm": [
-                    "cpx vimeo/psalm:7.28.0"
-                ],
-                "bench": [
-                    "cpx phpbench/phpbench:1.7.1 run --report=aggregate"
-                ],
-                "ci": [
-                    "@fix",
-                    "@analyze",
-                    "@test"
-                ],
-                "fix": [
-                    "cpx getkirby/php-cs:0.3.0 fix"
-                ],
-                "playground": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "@putenv PHP_CLI_SERVER_WORKERS=8",
-                    "(sleep 1; open http://127.0.0.1:8080 || xdg-open http://127.0.0.1:8080) > /dev/null 2>&1 &",
-                    "@php -d ffi.enable=1 -S 127.0.0.1:8080 -t playground playground/index.php"
-                ],
-                "test": [
-                    "cpx brianium/paratest:7.31.0"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -496,8 +459,8 @@
             },
             "funding": [
                 {
-                    "type": "custom",
-                    "url": "https://getkirby.com/buy"
+                    "url": "https://getkirby.com/buy",
+                    "type": "custom"
                 }
             ],
             "install-path": "../getkirby/darkroom"

@@ -8,6 +8,7 @@ use Closure;
 use Darkroom\Exception\Exception;
 use Darkroom\Exception\LimitException;
 use Darkroom\Exception\UnsupportedException;
+use Darkroom\Formats\Jpeg\Writer as Jpeg;
 use Darkroom\Formats\Writer;
 use InvalidArgumentException;
 
@@ -128,6 +129,63 @@ final class Darkroom
 		);
 	}
 
+	/**
+	 * Adds the source's gain map to a JPEG thumb, scaled along
+	 * by the driver, for screens that show the photo in HDR
+	 */
+	protected function gainmap(
+		Driver $driver,
+		Plan $plan,
+		string $file
+	): void {
+		$map = $plan->format === Format::Jpeg ? $plan->source->gainmap() : '';
+
+		if ($map === '') {
+			return;
+		}
+
+		// the primary image's orientation applies to its map as well,
+		// whose profile, if any, describes its gains, not colors to convert
+		$orientation = $plan->source->orientation();
+		$exif        = $plan->source->keep([], $orientation);
+		$turned      = Writer::embed($map, Format::Jpeg, $exif, '');
+		$source      = $file . '.map';
+		$target      = $file . '.map.jpg';
+
+		$this->temps[$source] = true;
+		$this->temps[$target] = true;
+
+		try {
+			file_put_contents($source, $turned);
+
+			$open   = $this->open($source);
+			$scaled = $plan->gainmap($open);
+
+			$driver->process($scaled, $target);
+
+			$thumb = @file_get_contents($file);
+			$small = @file_get_contents($target);
+
+			if ($thumb === false || $small === false) {
+				throw new Exception(
+					message: 'Can\'t read the thumb: ' . $file
+				);
+			}
+
+			$data = Jpeg::join($thumb, $small, $map);
+
+			file_put_contents($file, $data);
+		} finally {
+			foreach ([$source, $target] as $temp) {
+				unset($this->temps[$temp]);
+
+				if (is_file($temp) === true) {
+					unlink($temp);
+				}
+			}
+		}
+	}
+
 	public function info(): array
 	{
 		$info = [];
@@ -188,7 +246,8 @@ final class Darkroom
 
 	/**
 	 * Writes the source's EXIF tags that the plan keeps and the
-	 * driver's profile into the thumb, if its format can hold them
+	 * driver's profile into the thumb, if its format can hold them,
+	 * and the code points of an HDR signal, which no library writes
 	 */
 	protected function meta(
 		Plan $plan,
@@ -197,8 +256,13 @@ final class Darkroom
 	): void {
 		$kept = Meta::kept($plan->strip);
 		$exif = $plan->source->keep($kept);
+		$hdr  = $plan->isHdr();
 
-		if ($exif === '' && $icc === null) {
+		if (
+			$exif === '' &&
+			$icc === null &&
+			$hdr === false
+		) {
 			return;
 		}
 
@@ -211,6 +275,12 @@ final class Darkroom
 		}
 
 		$data = Writer::embed($thumb, $plan->format, $exif, $icc);
+
+		if ($hdr === true) {
+			$cicp = $plan->source->cicp();
+			$peak = $plan->source->peak();
+			$data = Writer::signal($data, $plan->format, $cicp, $peak);
+		}
 
 		file_put_contents($file, $data);
 	}
@@ -299,6 +369,8 @@ final class Darkroom
 		$this->write($dst, function (string $temp) use ($driver, $plan): void {
 			$driver->process($plan, $temp);
 
+			$this->gainmap($driver, $plan, $temp);
+
 			$icc = $driver->icc($plan);
 
 			$this->meta($plan, $temp, $icc);
@@ -335,7 +407,7 @@ final class Darkroom
 	/**
 	 * Copies the image atomically without decoding it and removes its
 	 * EXIF tags based on `$strip`, else the defaults; it always keeps
-	 * the color profile and orientation
+	 * the color profile, orientation and gain map
 	 *
 	 * @param bool|list<Meta|string>|null $strip
 	 *
