@@ -17,11 +17,6 @@ use TypeError;
 #[CoversClass(Str::class)]
 class StrTest extends TestCase
 {
-	public static function setUpBeforeClass(): void
-	{
-		Str::$language = [];
-	}
-
 	public function testAccepted(): void
 	{
 		$this->assertSame([

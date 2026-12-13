@@ -7,12 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageMethodsTest extends ModelTestCase
 {
-	protected function setUp(): void
-	{
-		parent::setUp();
-		Page::$methods = [];
-	}
-
 	public function testPageMethod(): void
 	{
 		Page::$methods = [

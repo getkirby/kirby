@@ -154,7 +154,6 @@ class LoginViewControllerTest extends TestCase
 	{
 		parent::setUp();
 
-		TestChallenge::$available   = true;
 		Challenges::$challenges['test']           = TestChallenge::class;
 		Challenges::$challenges['test2']          = TestChallenge2::class;
 		Challenges::$challenges['test-null-form'] = TestNullFormChallenge::class;

@@ -166,16 +166,6 @@ class ChallengesTest extends TestCase
 	{
 		parent::setUp();
 
-		DummyChallenge::$available  = true;
-		DummyChallenge::$enabled    = true;
-		DummyChallenge::$singleUse  = false;
-		DummyChallenge::$created    = [];
-		DummyChallenge::$verified   = [];
-		DummyChallenge::$pending    = null;
-		DummyChallenge::$throw      = null;
-		DummyChallenge2::$available = true;
-		ProviderChallenge::$checked = [];
-
 		Challenges::$challenges['broken']     = BrokenChallenge::class;
 		Challenges::$challenges['dummy']      = DummyChallenge::class;
 		Challenges::$challenges['dummy2']     = DummyChallenge2::class;

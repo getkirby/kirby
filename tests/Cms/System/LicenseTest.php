@@ -15,12 +15,6 @@ class LicenseTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/LicenseTest';
 
-	protected function setUp(): void
-	{
-		parent::setUp();
-		MockTime::reset();
-	}
-
 	public function code(LicenseType $type = LicenseType::Basic): string
 	{
 		return $type->prefix() . '1234' . Str::random(28);

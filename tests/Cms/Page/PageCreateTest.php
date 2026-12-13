@@ -29,13 +29,6 @@ class NewUncreatablePage extends Page
 #[CoversClass(Page::class)]
 class PageCreateTest extends ModelTestCase
 {
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		Page::$models = [];
-	}
-
 	/**
 	 * Changing status in page.create:after should not recreate the draft.
 	 */

@@ -9,11 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class PaginationTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		Pagination::$validate = true;
-	}
-
 	public function testClone(): void
 	{
 		$pagination = new Pagination();

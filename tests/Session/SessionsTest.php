@@ -8,7 +8,6 @@ use Kirby\Exception\LogicException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Http\Cookie;
 use Kirby\TestCase;
-use Kirby\Tests\MockTime;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionClass;
 use TypeError;
@@ -25,8 +24,6 @@ class SessionsTest extends TestCase
 	{
 		$this->store    = new TestStore();
 		$this->sessions = Sessions::factory($this->store);
-
-		MockTime::$time = 1337000000;
 	}
 
 	protected function tearDown(): void

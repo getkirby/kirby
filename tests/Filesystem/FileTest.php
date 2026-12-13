@@ -27,8 +27,6 @@ class FileTest extends TestCase
 	protected function setUp(): void
 	{
 		Dir::copy(static::FIXTURES, static::tmp());
-
-		Functions::$mocks = [];
 	}
 
 	protected function tearDown(): void

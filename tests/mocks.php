@@ -60,11 +60,6 @@ namespace Kirby\Tests {
 	class MockTime
 	{
 		public static int $time = 1337000000;
-
-		public static function reset(): void
-		{
-			static::$time = 1337000000;
-		}
 	}
 }
 

@@ -19,8 +19,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		parent::setUp();
 
-		Email::$debug  = true;
-		Email::$emails = [];
+		Email::$debug = true;
 
 		$this->app = $this->app->clone([
 			// the challenge derives its sender address from the host
