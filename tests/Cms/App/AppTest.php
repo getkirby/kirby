@@ -634,6 +634,7 @@ class AppTest extends TestCase
 
 	public function testInstance(): void
 	{
+		App::destroy();
 		$this->assertNull(App::instance(lazy: true));
 
 		$instance1 = new App();
