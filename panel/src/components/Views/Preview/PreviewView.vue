@@ -25,7 +25,7 @@
 			</k-button-group>
 
 			<k-preview-sizes
-				v-if="!isRemote"
+				v-if="!isRemote && !$panel.isNarrow"
 				:current="size"
 				:sizes="sizes"
 				@change="onSize"
@@ -499,10 +499,6 @@ export default {
 
 	.k-preview-view-header {
 		grid-template-columns: auto auto;
-	}
-
-	.k-preview-sizes {
-		display: none;
 	}
 }
 

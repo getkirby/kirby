@@ -92,6 +92,12 @@ describe("k-preview-view", () => {
 			]);
 		});
 
+		it("leaves out the sizes below 60rem", () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			expect(wrapper.findComponent(PreviewSizes).exists()).toBe(false);
+		});
+
 		it("starts with the fluid size", () => {
 			const wrapper = mount();
 			expect(wrapper.vm.size).toBe("fluid");

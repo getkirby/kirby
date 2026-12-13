@@ -3,7 +3,9 @@
 		<header class="k-preview-view-header">
 			<k-headline class="k-preview-headline">
 				<k-icon :type="$panel.isLoading ? 'loader' : 'git-branch'" />
-				{{ $t("version.changes") }}
+				<span class="k-remote-preview-view-label">
+					{{ $t("version.changes") }}
+				</span>
 				<span v-if="scale < 1" class="k-preview-browser-scale">
 					{{ $helper.number.format(scale, { style: "percent" }) }}
 				</span>
@@ -64,6 +66,12 @@ export default {
 			scale: 1
 		};
 	},
+	computed: {
+		viewport() {
+			// a single browser shows the sizes at any width
+			return this.pixels(this.sizes[this.size].width);
+		}
+	},
 	mounted() {
 		// open op channel to preview window with form fields
 		this.channel = new BroadcastChannel("preview$" + this.id);
@@ -113,5 +121,26 @@ export default {
 	display: flex;
 	gap: var(--spacing-2);
 	padding-inline: var(--button-padding);
+}
+
+/* one browser at the selected size, also on narrow screens */
+.k-remote-preview-view .k-preview-view-grid {
+	grid-template-columns: min(var(--preview-width), 100%);
+	justify-content: space-around;
+}
+
+@media screen and (width < 60rem) {
+	/* the version label gives way to the sizes */
+	.k-remote-preview-view .k-preview-view-header {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+	.k-remote-preview-view .k-preview-headline {
+		max-width: 100%;
+	}
+	.k-remote-preview-view-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 }
 </style>
