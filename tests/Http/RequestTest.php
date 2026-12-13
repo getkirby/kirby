@@ -40,11 +40,7 @@ class RequestTest extends TestCase
 
 	public function testAuthTrack(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertFalse($app->response()->usesAuth());
 

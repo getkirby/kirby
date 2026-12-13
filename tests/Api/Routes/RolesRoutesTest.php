@@ -15,9 +15,6 @@ class RolesRoutesTest extends TestCase
 			'options' => [
 				'api.allowImpersonation' => true
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name'  => 'admin',

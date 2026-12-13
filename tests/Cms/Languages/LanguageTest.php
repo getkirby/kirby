@@ -51,9 +51,6 @@ class LanguageTest extends TestCase
 	public function testBaseUrl($kirbyUrl, $url, $expected): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => $kirbyUrl
 			]

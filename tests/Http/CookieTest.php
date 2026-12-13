@@ -52,11 +52,7 @@ class CookieTest extends TestCase
 
 	public function testGetSetTrack(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertSame([], $app->response()->usesCookies());
 
@@ -79,9 +75,6 @@ class CookieTest extends TestCase
 		$this->assertSame('706666d6d0d099f2eca6184e752ae30e43e70c436ca1d3fbec6a82877bb62a96+bar', $_COOKIE['foo']);
 
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'cookie' => [
 					'key' => 'VerySecureLongRandomString'

@@ -80,9 +80,6 @@ class AppPluginsTest extends TestCase
 	public function testApi(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'api' => [
 				'routes' => [
 					[
@@ -169,9 +166,6 @@ class AppPluginsTest extends TestCase
 			'options' => [
 				'api.allowImpersonation' => true
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 		]);
 
 		$app->impersonate('kirby');
@@ -214,9 +208,6 @@ class AppPluginsTest extends TestCase
 		]);
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'api' => [
 				'authentication' => fn () => true
 			],
@@ -232,9 +223,6 @@ class AppPluginsTest extends TestCase
 	public function testAreas(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'areas' => [
 				'todos' => fn () => []
 			]
@@ -315,9 +303,6 @@ class AppPluginsTest extends TestCase
 	public function testBlueprint(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/test' => $file = 'test.yml'
 			]
@@ -352,9 +337,6 @@ class AppPluginsTest extends TestCase
 		]);
 
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'collections' => [
 				'test' => fn () => $pages
 			],
@@ -371,9 +353,6 @@ class AppPluginsTest extends TestCase
 		Collection::$filters = [];
 
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'collectionFilters' => [
 				'**' => $filter = [
 					'validator' => fn ($value, $test) => $value === 'foo'
@@ -391,9 +370,6 @@ class AppPluginsTest extends TestCase
 	{
 		$pages = new Pages([]);
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'commands' => [
 				'test' => $command = [
 					'command' => function () {
@@ -408,9 +384,6 @@ class AppPluginsTest extends TestCase
 	public function testController(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'controllers' => [
 				'test' => fn () => ['foo' => 'bar']
 			]
@@ -474,9 +447,6 @@ class AppPluginsTest extends TestCase
 		require_once static::FIXTURES . '/fields/DummyField.php';
 
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'fields' => [
 				'dummy' => DummyField::class
 			]
@@ -498,9 +468,6 @@ class AppPluginsTest extends TestCase
 	public function testFieldMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'fieldMethods' => [
 				'test' => fn () => 'test'
 			]
@@ -516,9 +483,6 @@ class AppPluginsTest extends TestCase
 	public function testFilePreviews(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'filePreviews' => [
 				DummyFilePreview::class
 			]
@@ -530,9 +494,6 @@ class AppPluginsTest extends TestCase
 	public function testFileTypes(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'fileTypes' => [
 				'm4p' => [
 					'mime' => 'video/m4p',
@@ -593,9 +554,6 @@ class AppPluginsTest extends TestCase
 	public function testKirbyTag(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'tags' => [
 				'test' => [
 					'html' => fn () => 'test'
@@ -616,9 +574,6 @@ class AppPluginsTest extends TestCase
 	public function testNativeComponents(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			],
@@ -637,9 +592,6 @@ class AppPluginsTest extends TestCase
 	{
 		// simple
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'testOption' => 'testValue'
 			]
@@ -651,9 +603,6 @@ class AppPluginsTest extends TestCase
 	public function testPageMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'pageMethods' => [
 				'test' => fn () => 'test'
 			]
@@ -669,9 +618,6 @@ class AppPluginsTest extends TestCase
 	public function testPageModel(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'pageModels' => [
 				'dummy' => DummyPage::class
 			]
@@ -705,9 +651,6 @@ class AppPluginsTest extends TestCase
 	public function testPagesMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'pagesMethods' => [
 				'test' => fn () => 'test'
 			]
@@ -723,9 +666,6 @@ class AppPluginsTest extends TestCase
 	public function testPermission(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'permissions' => [
 				'test-category' => [
 					'test-action' => true,
@@ -744,11 +684,7 @@ class AppPluginsTest extends TestCase
 
 	public function testPermissionPlugin(): void
 	{
-		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$kirby = new App();
 
 		$plugin = new Plugin('kirby/manual', [
 			'permissions' => [
@@ -844,9 +780,6 @@ class AppPluginsTest extends TestCase
 
 		// simple
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'test.plugin' => [
 					'foo' => 'another-bar'
@@ -871,9 +804,6 @@ class AppPluginsTest extends TestCase
 		]);
 
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'test.plugin' => [
 					'foo' => [
@@ -896,9 +826,6 @@ class AppPluginsTest extends TestCase
 		]);
 
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'test.plugin' => [
 					'foo' => ['three']
@@ -912,9 +839,6 @@ class AppPluginsTest extends TestCase
 	public function testRoutes(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'routes' => [
 				[
 					'pattern' => 'test',
@@ -929,9 +853,6 @@ class AppPluginsTest extends TestCase
 	public function testRoutesCallback(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'routes' => fn () => [
 				[
 					'pattern' => 'test',
@@ -946,9 +867,6 @@ class AppPluginsTest extends TestCase
 	public function testSnippet(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'snippets' => [
 				'header' => $file = 'header.php'
 			]
@@ -960,9 +878,6 @@ class AppPluginsTest extends TestCase
 	public function testTemplate(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'templates' => [
 				'project' => $file = 'project.php'
 			]
@@ -974,9 +889,6 @@ class AppPluginsTest extends TestCase
 	public function testThirdPartyExtensions(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'tags' => [
 				'test' => $testTag = function () {
 				},
@@ -996,9 +908,6 @@ class AppPluginsTest extends TestCase
 	public function testTranslation(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'translations' => [
 				'en' => [
 					'test' => 'English Test'
@@ -1031,11 +940,7 @@ class AppPluginsTest extends TestCase
 			]
 		]);
 
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 
 		I18n::$locale = 'en';
 
@@ -1048,11 +953,7 @@ class AppPluginsTest extends TestCase
 
 	public function testTranslationsWithWarmCache(): void
 	{
-		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$kirby = new App();
 
 		// warm all translation caches before the strings are registered
 		I18n::$locale = 'de';
@@ -1076,9 +977,6 @@ class AppPluginsTest extends TestCase
 	public function testUserMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'userMethods' => [
 				'test' => fn () => 'test'
 			]
@@ -1097,9 +995,6 @@ class AppPluginsTest extends TestCase
 	public function testUserModel(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'userModels' => [
 				'dummy' => DummyUser::class
 			]
@@ -1116,9 +1011,6 @@ class AppPluginsTest extends TestCase
 	public function testUsersMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'usersMethods' => [
 				'test' => fn () => 'test'
 			]

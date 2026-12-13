@@ -12,9 +12,6 @@ class UsersTest extends TestCase
 	public function testAddById(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				['email' => 'a@getkirby.com'],
 				['email' => 'b@getkirby.com'],
@@ -141,9 +138,6 @@ class UsersTest extends TestCase
 	public function testFiles(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'email' => 'a@getkirby.com',

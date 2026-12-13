@@ -17,9 +17,6 @@ class UserIsTest extends ModelTestCase
 					'options' => ['access' => false]
 				]
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor'
@@ -57,9 +54,6 @@ class UserIsTest extends ModelTestCase
 	public function testIsAccessibleUsersUser()
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor-global',
@@ -142,9 +136,6 @@ class UserIsTest extends ModelTestCase
 					'options' => ['list' => false]
 				]
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor'
@@ -182,9 +173,6 @@ class UserIsTest extends ModelTestCase
 	public function testIsListableDependentOnAccess()
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor-both',
@@ -218,9 +206,6 @@ class UserIsTest extends ModelTestCase
 	public function testIsListableUsersUser()
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor-global',

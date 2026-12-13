@@ -229,9 +229,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentForInvalidTranslation(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],
@@ -798,9 +795,6 @@ class ModelWithContentTest extends TestCase
 	public function testTranslation(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],
@@ -854,9 +848,6 @@ class ModelWithContentTest extends TestCase
 	public function testTranslationWithInvalidLanguauge(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],

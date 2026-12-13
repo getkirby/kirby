@@ -23,9 +23,6 @@ class BlueprintOptionsTest extends TestCase
 				['name' => 'admin'],
 				['name' => 'editor']
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				['email' => 'admin@getkirby.com', 'role' => 'admin'],
 				['email' => 'editor@getkirby.com', 'role' => 'editor']

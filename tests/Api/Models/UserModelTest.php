@@ -149,9 +149,6 @@ class UserModelTest extends ModelTestCase
 				['name' => 'editor-' . $uuid],
 				['name' => 'restricted-' . $uuid],
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				['email' => 'a@test.com', 'name' => 'A User', 'role' => 'editor-' . $uuid],
 				['email' => 'b@test.com', 'name' => 'B User', 'role' => 'editor-' . $uuid],
@@ -180,9 +177,6 @@ class UserModelTest extends ModelTestCase
 			'roles' => [
 				['name' => 'editor-' . $uuid],
 				['name' => 'restricted-' . $uuid],
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			],
 			'users' => [
 				['email' => 'a@test.com', 'name' => 'A User', 'role' => 'editor-' . $uuid],

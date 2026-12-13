@@ -30,11 +30,7 @@ class BlueprintTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$this->app = new App();
 
 		$this->model = new Page(['slug' => 'a']);
 
@@ -888,9 +884,6 @@ class BlueprintTest extends TestCase
 	public function testSectionAndFieldOfSameNameKeepStoredValues(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/note' => [
 					'fields' => [
@@ -940,9 +933,6 @@ class BlueprintTest extends TestCase
 	public function testSectionAndFieldOfSameNameRenderInTheTab(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/album' => [
 					'tabs' => [
@@ -1167,9 +1157,6 @@ class BlueprintTest extends TestCase
 	public function testTitleTranslatedFallbackForRoles(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code' => 'en',

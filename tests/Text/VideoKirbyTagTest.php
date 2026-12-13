@@ -31,9 +31,6 @@ class VideoKirbyTagTest extends TestCase
 	public function testAutoplayAttrsOverride(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[
@@ -60,9 +57,6 @@ class VideoKirbyTagTest extends TestCase
 	public function testAutoplayRelatedAttrs(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[

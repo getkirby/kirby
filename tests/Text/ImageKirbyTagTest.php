@@ -116,9 +116,6 @@ class ImageKirbyTagTest extends TestCase
 	public function testWithParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[

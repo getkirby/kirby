@@ -12,9 +12,6 @@ class BlueprintExtendAndUnsetTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/base' => [
 					'title'  => 'base',
