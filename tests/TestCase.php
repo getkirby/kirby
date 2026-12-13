@@ -17,11 +17,18 @@ use Kirby\Toolkit\Str;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+use ReflectionClass;
+use ReflectionProperty;
 
 abstract class TestCase extends BaseTestCase
 {
 	protected int $activeErrorHandlers = 0;
 	protected App $app;
+
+	/**
+	 * Static properties and their values before the test
+	 */
+	private array $staticProps = [];
 
 	#[Before]
 	final protected function setUpApp(): void
@@ -42,6 +49,49 @@ abstract class TestCase extends BaseTestCase
 			dirname(__DIR__) . '/i18n/translations/' . basename($locale) . '.json',
 			fail: false
 		);
+	}
+
+	#[Before(priority: 1)]
+	final protected function setUpStaticProps(): void
+	{
+		// shared by all test classes,
+		// as they inherit this final method
+		static $props = [];
+		static $count = 0;
+
+		$classes = get_declared_classes();
+
+		// only reflect the classes declared since the last test,
+		// e.g. by a test file just loaded
+		foreach (array_slice($classes, $count) as $class) {
+			$reflection = new ReflectionClass($class);
+			$file       = $reflection->getFileName();
+
+			if (
+				$file === false ||
+				(
+					str_starts_with($file, KIRBY_DIR . '/src/') === false &&
+					str_starts_with($file, KIRBY_DIR . '/tests/') === false
+				)
+			) {
+				continue;
+			}
+
+			foreach ($reflection->getProperties(ReflectionProperty::IS_STATIC) as $property) {
+				if ($property->getDeclaringClass()->getName() === $class) {
+					$props[] = $property;
+				}
+			}
+		}
+
+		$count = count($classes);
+
+		// before the other hooks change any of them
+		foreach ($props as $property) {
+			if ($property->isInitialized() === true) {
+				$this->staticProps[] = [$property, $property->getValue()];
+			}
+		}
 	}
 
 	#[Before]
@@ -66,13 +116,21 @@ abstract class TestCase extends BaseTestCase
 		}
 	}
 
-	#[After]
+	#[After(priority: -1)]
+	final protected function tearDownStaticProps(): void
+	{
+		foreach ($this->staticProps as [$property, $value]) {
+			$property->setValue(null, $value);
+		}
+
+		$this->staticProps = [];
+	}
+
+	#[After(priority: -2)]
 	final protected function tearDownTmp(): void
 	{
+		// after mocked filesystem functions have been restored
 		Dir::remove(static::tmp());
-
-		// bootstrap default from `PhpUnitExtension`
-		Core::$indexRoot = '/dev/null';
 	}
 
 	public function assertError(
