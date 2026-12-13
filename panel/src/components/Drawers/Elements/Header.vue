@@ -81,8 +81,8 @@ export default {
 }
 
 .k-drawer-breadcrumb {
-	flex: 1 1 auto;
-	min-width: 0;
+	flex: 1 1 0;
+	min-width: calc(var(--height-sm) + 4px);
 }
 
 .k-drawer-options {
