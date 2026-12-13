@@ -1545,6 +1545,21 @@ class PagesTest extends TestCase
 		$this->assertSame(['a', 'b', 'c'], $merged->keys());
 	}
 
+	public function testMergePagesWithNumericIds(): void
+	{
+		$pages = new Pages([
+			new Page(['slug' => '2023']),
+			new Page(['slug' => '2024'])
+		]);
+
+		$merged = $pages
+			->filterBy('slug', '2023')
+			->merge($pages->filterBy('slug', '2024'));
+
+		$this->assertSame([2023, 2024], $merged->keys());
+		$this->assertSame('2024', $merged->find('2024')->id());
+	}
+
 	public function testMergeWithMissingId(): void
 	{
 		$app = new App([
@@ -1566,21 +1581,6 @@ class PagesTest extends TestCase
 
 		$result = $pages->merge(['does-not-exist', 'b']);
 		$this->assertSame(['a', 'b'], $result->keys());
-	}
-
-	public function testMergePagesWithNumericIds(): void
-	{
-		$pages = new Pages([
-			new Page(['slug' => '2023']),
-			new Page(['slug' => '2024'])
-		]);
-
-		$merged = $pages
-			->filterBy('slug', '2023')
-			->merge($pages->filterBy('slug', '2024'));
-
-		$this->assertSame([2023, 2024], $merged->keys());
-		$this->assertSame('2024', $merged->find('2024')->id());
 	}
 
 	public function testNotTemplate(): void
