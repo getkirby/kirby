@@ -21,11 +21,6 @@ class ImagickTest extends TestCase
 		Dir::make(static::TMP);
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	protected function call(
 		object $object,
 		string $method,

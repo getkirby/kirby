@@ -3,7 +3,6 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 
 class UsersCollectionTest extends CollectionTestCase
 {
@@ -22,7 +21,6 @@ class UsersCollectionTest extends CollectionTestCase
 		]);
 
 		$this->api = $this->app->api();
-		Dir::make(static::TMP);
 
 		$this->app->impersonate('kirby');
 	}

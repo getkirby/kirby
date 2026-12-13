@@ -15,7 +15,6 @@ class ChangesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
 		$this->setUpSingleLanguage(site: [
 			'children' => [
 				[
@@ -36,11 +35,6 @@ class ChangesTest extends TestCase
 		]);
 
 		$this->page = $this->app->page('article');
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function testDiscard(): void

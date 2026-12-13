@@ -21,11 +21,6 @@ class ImageMagickTest extends TestCase
 		Dir::make(static::TMP);
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public static function coalesceProvider(): array
 	{
 		return [

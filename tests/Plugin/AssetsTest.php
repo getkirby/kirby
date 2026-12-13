@@ -4,7 +4,6 @@ namespace Kirby\Plugin;
 
 use Kirby\Cms\App;
 use Kirby\Exception\LogicException;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,11 +38,6 @@ class AssetsTest extends TestCase
 				'plugins' => $root
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testAppCallInvalid(): void

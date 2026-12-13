@@ -23,14 +23,6 @@ class ImageFilePreviewTest extends TestCase
 				'index' => static::TMP
 			]
 		]);
-
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-		parent::tearDown();
 	}
 
 	public function testAccepts(): void

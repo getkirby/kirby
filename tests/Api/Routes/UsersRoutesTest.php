@@ -6,7 +6,6 @@ use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
@@ -67,7 +66,6 @@ class UsersRoutesTest extends TestCase
 	{
 		$this->app->session()->destroy();
 		Field::$types = [];
-		Dir::remove(static::TMP);
 	}
 
 	protected function setUpAppWithoutUserAccess(): App

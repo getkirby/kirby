@@ -4,7 +4,6 @@ namespace Kirby\Content;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -24,14 +23,6 @@ class FieldTest extends TestCase
 				'content' => static::FIXTURES
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Dir::remove(static::TMP);
 	}
 
 	protected function field($value = '', $parent = null): Field

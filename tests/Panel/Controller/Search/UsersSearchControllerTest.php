@@ -15,8 +15,6 @@ class UsersSearchControllerTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP
@@ -29,11 +27,6 @@ class UsersSearchControllerTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function testItem(): void

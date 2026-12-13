@@ -3,7 +3,6 @@
 namespace Kirby\Panel;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -12,8 +11,6 @@ abstract class TestCase extends BaseTestCase
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP,
@@ -25,8 +22,6 @@ abstract class TestCase extends BaseTestCase
 	{
 		// clear session file first
 		$this->app->session()->destroy();
-
-		Dir::remove(static::TMP);
 
 		// clear fake json requests
 		$_GET = [];

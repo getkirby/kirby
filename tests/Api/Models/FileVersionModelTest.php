@@ -7,7 +7,6 @@ use Kirby\Cms\FileVersion;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Cms\User;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/FileVersion.php')]
@@ -34,11 +33,6 @@ class FileVersionModelTest extends ModelTestCase
 				'title' => 'Test Title'
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testExists(): void

@@ -30,7 +30,6 @@ class AppTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		Dir::remove(static::TMP);
 		$_SERVER = $this->_SERVER;
 	}
 

@@ -2,7 +2,6 @@
 
 namespace Kirby\Cache;
 
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
@@ -11,11 +10,6 @@ use ReflectionMethod;
 class FileCacheTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cache.FileCache';
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
 
 	public function testConstruct(): void
 	{

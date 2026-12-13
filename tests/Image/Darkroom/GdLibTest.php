@@ -37,11 +37,6 @@ class GdLibTest extends TestCase
 		Dir::make(static::TMP);
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testProcess(): void
 	{
 		$gd = new GdLib();

@@ -61,7 +61,6 @@ class DatabaseTest extends TestCase
 	protected function tearDown(): void
 	{
 		Database::$connections = [];
-		$this->tearDownTmp();
 	}
 
 	public function testAffected(): void

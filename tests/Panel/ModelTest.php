@@ -7,7 +7,6 @@ use Kirby\Cms\File as ModelFile;
 use Kirby\Cms\Page as ModelPage;
 use Kirby\Cms\Site as ModelSite;
 use Kirby\Filesystem\Asset;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Panel\Controller\View\ModelViewController;
 use Kirby\Panel\Controller\View\PageViewController;
@@ -55,13 +54,6 @@ class ModelTest extends TestCase
 				'index' => static::TMP,
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	protected function panel(array $props = [])

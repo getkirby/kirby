@@ -13,16 +13,6 @@ class ZipTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Filesystem.Zip';
 
-	protected function setUp(): void
-	{
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-	}
-
 	public function testAdd(): void
 	{
 		F::write($file = static::TMP . '/a.txt', 'a');

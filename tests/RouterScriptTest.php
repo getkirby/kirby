@@ -18,7 +18,6 @@ class RouterScriptTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->server = $_SERVER;
-		$this->setUpTmp();
 
 		F::write(static::TMP . '/site/index.php', '<?php');
 		F::write(static::TMP . '/site/asset.txt', 'asset');
@@ -29,7 +28,6 @@ class RouterScriptTest extends TestCase
 	protected function tearDown(): void
 	{
 		$_SERVER = $this->server;
-		$this->tearDownTmp();
 		parent::tearDown();
 	}
 

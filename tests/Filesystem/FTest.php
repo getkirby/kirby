@@ -32,8 +32,6 @@ class FTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		Dir::remove(static::TMP);
-
 		if ($this->hasErrorHandler === true) {
 			restore_error_handler();
 			$this->hasErrorHandler = false;

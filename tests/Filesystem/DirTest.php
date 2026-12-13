@@ -44,7 +44,6 @@ class DirTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		Dir::remove(static::TMP);
 		Dir::$ignore = $this->ignore;
 	}
 

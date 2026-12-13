@@ -28,7 +28,6 @@ class SessionAuthTest extends TestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	public function testInstance(): void

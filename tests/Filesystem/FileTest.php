@@ -39,7 +39,6 @@ class FileTest extends TestCase
 		}
 
 		Functions::$mocks = [];
-		Dir::remove(static::TMP);
 	}
 
 	protected function _file($file = 'test.js')

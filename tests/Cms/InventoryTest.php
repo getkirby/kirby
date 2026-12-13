@@ -14,15 +14,9 @@ class InventoryTest extends TestCase
 {
 	public const TMP = KIRBY_TMP_DIR . '/Cms.Inventory';
 
-	protected function setUp(): void
-	{
-		static::setUpTmp();
-	}
-
 	protected function tearDown(): void
 	{
 		parent::tearDown();
-		static::tearDownTmp();
 		Inventory::$numSeparator = '_';
 		Page::$models = [];
 	}

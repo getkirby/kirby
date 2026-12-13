@@ -19,9 +19,4 @@ class CollectionTestCase extends TestCase
 
 		$this->api = $this->app->api();
 	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-	}
 }

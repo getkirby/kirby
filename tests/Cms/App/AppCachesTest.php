@@ -5,18 +5,10 @@ namespace Kirby\Cms;
 use Kirby\Cache\FileCache;
 use Kirby\Cache\NullCache;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 
 class AppCachesTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.AppCaches';
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		Dir::remove(static::TMP);
-	}
 
 	public function app(array $props = [])
 	{

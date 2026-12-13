@@ -46,8 +46,6 @@ class RemoteTest extends TestCase
 		Remote::$defaults = $this->defaults;
 		unset(IniStore::$data['curl.cainfo']);
 
-		Dir::remove(static::TMP);
-
 		parent::tearDown();
 	}
 

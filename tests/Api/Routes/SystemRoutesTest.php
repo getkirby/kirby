@@ -14,8 +14,6 @@ class SystemRoutesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		static::setUpTmp();
-
 		$this->app = new App([
 			'options' => [
 				'api' => [
@@ -44,8 +42,6 @@ class SystemRoutesTest extends TestCase
 	public function tearDown(): void
 	{
 		chmod($this->app->root('content'), 0o755);
-
-		static::tearDownTmp();
 	}
 
 	protected function assertUserWithAuthView(array $user): void

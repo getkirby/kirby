@@ -5,7 +5,6 @@ namespace Kirby\Api;
 use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
 
@@ -37,7 +36,6 @@ class AuthRoutesTest extends TestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	public function testCodeWithoutCSRF(): void

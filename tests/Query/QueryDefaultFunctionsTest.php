@@ -4,7 +4,6 @@ namespace Kirby\Query;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Pages;
-use Kirby\Filesystem\Dir;
 use Kirby\Image\QrCode;
 use Kirby\Query\Runners\DefaultRunner;
 use Kirby\TestCase;
@@ -23,11 +22,6 @@ class QueryDefaultFunctionsTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testCollection(): void

@@ -7,7 +7,6 @@ use Kirby\Cms\App;
 use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\TestCase;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Plugin::class)]
@@ -37,8 +36,6 @@ class PluginTest extends TestCase
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP
@@ -49,11 +46,6 @@ class PluginTest extends TestCase
 				'remote' => ['protocols' => CURLPROTO_FILE]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function test__call(): void

@@ -4,7 +4,6 @@ namespace Kirby\Panel\Areas;
 
 use Kirby\Cms\App;
 use Kirby\Cms\User;
-use Kirby\Filesystem\Dir;
 use Kirby\Http\Response;
 use Kirby\TestCase;
 use Kirby\Toolkit\Str;
@@ -30,16 +29,12 @@ abstract class AreaTestCase extends TestCase
 				]
 			]
 		]);
-
-		Dir::make(static::TMP);
 	}
 
 	protected function tearDown(): void
 	{
 		// clear session file first
 		$this->app->session()->destroy();
-
-		Dir::remove(static::TMP);
 
 		// clean up server fakes
 		unset($_SERVER['SERVER_SOFTWARE'], $_SERVER['HTTP_X_PANEL_TRANSLATION']);

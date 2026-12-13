@@ -10,7 +10,6 @@ use Kirby\Data\Data;
 use Kirby\Exception\Exception as KirbyException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Form\Fields;
 use Kirby\TestCase;
@@ -33,13 +32,6 @@ class BlueprintTest extends TestCase
 		$this->app = new App();
 
 		$this->model = new Page(['slug' => 'a']);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testAcceptedFileTemplates(): void

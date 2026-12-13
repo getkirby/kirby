@@ -7,6 +7,7 @@ use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -118,7 +119,7 @@ class UserValidatorsTest extends ModelTestCase
 	public function testAvatarMimeWithInvalidMime(): void
 	{
 		$source = static::TMP . '/fake-image.jpg';
-		file_put_contents($source, 'this is not an image');
+		F::write($source, 'this is not an image');
 
 		$validators = $this->validators();
 

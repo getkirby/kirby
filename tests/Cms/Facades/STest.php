@@ -2,8 +2,6 @@
 
 namespace Kirby\Cms;
 
-use Kirby\Filesystem\Dir;
-
 class STest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.STest';
@@ -15,13 +13,6 @@ class STest extends TestCase
 				'index' => static::TMP
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testInstance(): void

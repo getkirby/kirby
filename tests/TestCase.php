@@ -61,6 +61,14 @@ abstract class TestCase extends BaseTestCase
 		}
 	}
 
+	#[After]
+	final protected function tearDownTmp(): void
+	{
+		if ($this->hasTmp() === true) {
+			Dir::remove(static::TMP);
+		}
+	}
+
 	public function assertError(
 		int $expectedErrorType,
 		string $expectedErrorMessage,
@@ -209,13 +217,6 @@ abstract class TestCase extends BaseTestCase
 	{
 		if ($this->hasTmp() === true) {
 			Dir::make(static::TMP);
-		}
-	}
-
-	protected function tearDownTmp(): void
-	{
-		if ($this->hasTmp() === true) {
-			Dir::remove(static::TMP);
 		}
 	}
 }

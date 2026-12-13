@@ -2,7 +2,6 @@
 
 namespace Kirby\Panel;
 
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -23,11 +22,6 @@ class PluginsTest extends TestCase
 	protected string $jsA;
 	protected string $jsB;
 	protected string $jsC;
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
 
 	public function createPlugins(): void
 	{

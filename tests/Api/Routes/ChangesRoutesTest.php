@@ -4,7 +4,6 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -31,12 +30,6 @@ class ChangesRoutesTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testUnlock(): void

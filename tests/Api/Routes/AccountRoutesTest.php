@@ -6,7 +6,6 @@ use Kirby\Auth\Exception\RateLimitException;
 use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
@@ -54,14 +53,12 @@ class AccountRoutesTest extends TestCase
 		]);
 
 		$this->app->impersonate('test@getkirby.com');
-		Dir::make(static::TMP);
 	}
 
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
 		Field::$types = [];
-		Dir::remove(static::TMP);
 	}
 
 	public function testAvatar(): void

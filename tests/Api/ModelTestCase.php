@@ -20,11 +20,6 @@ class ModelTestCase extends TestCase
 		$this->api = $this->app->api();
 	}
 
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-	}
-
 	public function assertAttr($object, $attr, $value): void
 	{
 		$this->assertSame($this->attr($object, $attr), $value);

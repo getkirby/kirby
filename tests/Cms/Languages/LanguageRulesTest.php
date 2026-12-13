@@ -17,8 +17,6 @@ class LanguageRulesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP
@@ -38,11 +36,6 @@ class LanguageRulesTest extends TestCase
 				['email' => 'test@getkirby.com', 'role' => 'editor']
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function testCreate(): void

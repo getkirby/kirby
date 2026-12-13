@@ -4,7 +4,6 @@ namespace Kirby\Sane;
 
 use FilesystemIterator;
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase as BaseTestCase;
 use RecursiveDirectoryIterator;
@@ -23,11 +22,6 @@ abstract class TestCase extends BaseTestCase
 				'index' => 'https://getkirby.com/subfolder'
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	/**

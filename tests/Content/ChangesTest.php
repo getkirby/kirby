@@ -17,8 +17,6 @@ class ChangesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		parent::setUpTmp();
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP
@@ -51,11 +49,6 @@ class ChangesTest extends TestCase
 		$this->app->impersonate('kirby');
 
 		Uuids::populate();
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDownTmp();
 	}
 
 	public function testCache(): void

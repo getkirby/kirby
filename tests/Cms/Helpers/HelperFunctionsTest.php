@@ -30,12 +30,6 @@ class HelperFunctionsTest extends TestCase
 		Dir::make(static::TMP . '/site');
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Dir::remove(static::TMP);
-	}
-
 	public function testAsset(): void
 	{
 		$asset = asset('something.jpg');

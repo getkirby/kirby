@@ -12,18 +12,11 @@ abstract class TestCase extends BaseTestCase
 
 	protected function setUp(): void
 	{
-		parent::setUpTmp();
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP,
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDownTmp();
 	}
 
 	public function assertCollect(string $collectorClass, array $expectedKeys): void

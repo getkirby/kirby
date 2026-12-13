@@ -25,13 +25,6 @@ class KirbyTagsTest extends TestCase
 				'index' => static::TMP
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public static function globalOptionsProvider(): array

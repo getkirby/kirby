@@ -3,7 +3,6 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 
 class PagesRoutesTest extends TestCase
@@ -20,12 +19,6 @@ class PagesRoutesTest extends TestCase
 				'index' => static::TMP,
 			]
 		]);
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testChildren(): void

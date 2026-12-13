@@ -9,7 +9,6 @@ use Kirby\Auth\Service\WebauthnTest;
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\UserNotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Panel\Ui\Button;
 use Kirby\Panel\Ui\Component;
@@ -38,14 +37,11 @@ class WebauthnMethodTest extends TestCase
 			// masking behaviour is covered separately with debug off
 			'options' => ['auth' => ['debug' => true]]
 		]);
-
-		Dir::make(static::TMP);
 	}
 
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	protected function method(): WebauthnMethod

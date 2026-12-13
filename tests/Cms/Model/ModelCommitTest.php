@@ -11,18 +11,6 @@ class ModelCommitTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.ModelCommit';
 
-	protected function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		$this->tearDownTmp();
-	}
-
 	public function testAfter(): void
 	{
 		$phpunit = $this;

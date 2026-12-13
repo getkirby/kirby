@@ -3,7 +3,6 @@
 namespace Kirby\Text;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 
 class ImageKirbyTagTest extends TestCase
@@ -17,13 +16,6 @@ class ImageKirbyTagTest extends TestCase
 				'index' => static::TMP
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testWithCaption(): void

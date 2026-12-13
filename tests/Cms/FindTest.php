@@ -4,7 +4,6 @@ namespace Kirby\Cms;
 
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Find::class)]
@@ -19,8 +18,6 @@ class FindTest extends TestCase
 				'index' => static::TMP
 			]
 		]);
-
-		Dir::make(static::TMP);
 	}
 
 	public function testFileForPage(): void

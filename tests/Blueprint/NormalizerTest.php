@@ -20,15 +20,6 @@ class NormalizerTest extends TestCase
 				['slug' => 'a']
 			]
 		]);
-
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-
-		parent::tearDown();
 	}
 
 	protected function normalizer(array $props = []): Normalizer

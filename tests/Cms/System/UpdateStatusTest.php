@@ -4,7 +4,6 @@ namespace Kirby\Cms\System;
 
 use Kirby\Cms\License;
 use Kirby\Data\Json;
-use Kirby\Filesystem\Dir;
 use Kirby\Plugin\Plugin;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,11 +28,6 @@ class UpdateStatusTest extends TestCase
 	public static function tearDownAfterClass(): void
 	{
 		UpdateStatus::$host = static::$host;
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	protected function app(string $version, string|null $activation = null): MockApp

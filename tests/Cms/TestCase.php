@@ -28,8 +28,6 @@ abstract class TestCase extends BaseTestCase
 	{
 		parent::tearDown();
 
-		$this->tearDownTmp();
-
 		// mock class
 		ErrorLog::$log = '';
 	}

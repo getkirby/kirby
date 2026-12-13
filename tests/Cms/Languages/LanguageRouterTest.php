@@ -3,7 +3,6 @@
 namespace Kirby\Cms;
 
 use Kirby\Exception\NotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 
 class LanguageRouterTest extends TestCase
@@ -12,8 +11,6 @@ class LanguageRouterTest extends TestCase
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-
 		$this->app = new App([
 			'roots' => [
 				'index' => static::TMP
@@ -25,11 +22,6 @@ class LanguageRouterTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testRouteForMultipleLanguages(): void

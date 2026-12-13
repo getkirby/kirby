@@ -39,11 +39,6 @@ class LanguagesTest extends TestCase
 		$this->languages = $this->app->languages();
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testCodes(): void
 	{
 		$app = new App([

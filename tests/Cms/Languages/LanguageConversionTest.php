@@ -3,23 +3,12 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Language::class)]
 class LanguageConversionTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageConversion';
-
-	protected function setUp(): void
-	{
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
 
 	public function testConvertFromMultiLanguageToSingleLanguage(): void
 	{
