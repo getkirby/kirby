@@ -268,6 +268,7 @@ export default {
 		/**
 		 * Restore an iframe URL and scroll position
 		 * (only when iframe browser is pinned)
+		 * @deprecated 6.0.3 Open the preview view with the `browser` query instead
 		 */
 		restore({ src, scroll }) {
 			// if the browser isn't pinned, we keep it as loaded with the view
@@ -293,6 +294,7 @@ export default {
 		/**
 		 * Returns the current iframe URL and scroll position,
 		 * so that these can be restored, if needed
+		 * @deprecated 6.0.3 Only needed for the deprecated `restore()`
 		 */
 		store() {
 			return {
