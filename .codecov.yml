@@ -30,6 +30,12 @@ coverage:
         target: auto
         informational: true # don't fail because of frontend tests for now
 
+flag_management:
+  default_rules:
+    # reuse the last coverage of a flag for commits
+    # whose path-filtered workflow didn't run
+    carryforward: true
+
 flags:
   backend:
     paths:
