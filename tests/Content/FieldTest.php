@@ -32,7 +32,6 @@ class FieldTest extends TestCase
 	{
 		parent::tearDown();
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	protected function field($value = '', $parent = null): Field

@@ -34,7 +34,6 @@ class UsersSearchControllerTest extends TestCase
 	protected function tearDown(): void
 	{
 		$this->tearDownTmp();
-		App::destroy();
 	}
 
 	public function testItem(): void

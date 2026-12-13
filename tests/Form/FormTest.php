@@ -2,7 +2,6 @@
 
 namespace Kirby\Form;
 
-use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\Language;
 use Kirby\Cms\ModelWithContent;
@@ -35,7 +34,6 @@ class FormTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
 		$this->tearDownTmp();
 	}
 

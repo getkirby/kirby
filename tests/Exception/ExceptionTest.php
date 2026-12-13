@@ -21,11 +21,6 @@ class WillFail
 #[CoversClass(Exception::class)]
 class ExceptionTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testDebugInfo(): void
 	{
 		$exception = new Exception(

@@ -27,7 +27,6 @@ abstract class TestCase extends BaseTestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
 		Dir::remove(static::TMP);
 	}
 

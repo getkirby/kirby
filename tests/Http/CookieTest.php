@@ -22,8 +22,6 @@ class CookieTest extends TestCase
 	{
 		Cookie::$key = $this->cookieKey;
 		$_COOKIE     = $this->cookies;
-
-		App::destroy();
 	}
 
 	public function testExists(): void

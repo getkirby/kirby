@@ -18,7 +18,6 @@ class ResponseTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
 		HeadersSent::$value = false;
 		Uri::$current = null;
 	}

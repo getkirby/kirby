@@ -46,7 +46,6 @@ class SystemRoutesTest extends TestCase
 		chmod($this->app->root('content'), 0o755);
 
 		static::tearDownTmp();
-		App::destroy();
 	}
 
 	protected function assertUserWithAuthView(array $user): void

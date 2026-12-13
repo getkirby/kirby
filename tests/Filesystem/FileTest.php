@@ -39,7 +39,6 @@ class FileTest extends TestCase
 		}
 
 		Functions::$mocks = [];
-		App::destroy();
 		Dir::remove(static::TMP);
 	}
 

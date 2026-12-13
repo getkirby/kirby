@@ -39,7 +39,6 @@ class KirbyTagTest extends TestCase
 	{
 		KirbyTag::$aliases = [];
 		KirbyTag::$types = [];
-		App::destroy();
 	}
 
 	public function test__call(): void

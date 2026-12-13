@@ -62,7 +62,6 @@ class AccountRoutesTest extends TestCase
 		$this->app->session()->destroy();
 		Field::$types = [];
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	public function testAvatar(): void

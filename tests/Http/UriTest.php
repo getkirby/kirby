@@ -18,7 +18,6 @@ class UriTest extends TestCase
 
 	protected function setUp(): void
 	{
-		App::destroy();
 		Uri::$current = null;
 	}
 

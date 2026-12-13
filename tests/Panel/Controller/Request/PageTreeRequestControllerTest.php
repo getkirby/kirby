@@ -66,11 +66,6 @@ class PageTreeRequestControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testEntryWhenUuidsDisabled(): void
 	{
 		$this->app = $this->app->clone([

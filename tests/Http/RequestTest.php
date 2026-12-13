@@ -15,11 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Request::class)]
 class RequestTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function test__debuginfo(): void
 	{
 		$request = new Request();

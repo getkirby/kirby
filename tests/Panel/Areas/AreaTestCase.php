@@ -43,8 +43,6 @@ abstract class AreaTestCase extends TestCase
 
 		// clean up server fakes
 		unset($_SERVER['SERVER_SOFTWARE'], $_SERVER['HTTP_X_PANEL_TRANSLATION']);
-
-		App::destroy();
 	}
 
 	protected function app(array $params): App

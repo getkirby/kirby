@@ -22,7 +22,6 @@ class CollectionTestCase extends TestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
 		$this->tearDownTmp();
 	}
 }
