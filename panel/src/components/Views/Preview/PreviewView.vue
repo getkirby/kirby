@@ -114,6 +114,18 @@
 <script>
 import ModelView from "@/components/Views/ModelView.vue";
 
+/**
+ * Returns the URL of a preview without the preview
+ * params, which the view adds again itself
+ */
+function page(src) {
+	const url = new URL(src);
+	url.searchParams.delete("_preview");
+	url.searchParams.delete("_token");
+	url.searchParams.delete("_version");
+	return url.toString();
+}
+
 export const Preview = {
 	inheritAttrs: false,
 	props: {
@@ -209,7 +221,7 @@ export const Preview = {
 			// a pinned form browser stays on its page,
 			// also when the new view reloads it later
 			const isPinned = this.mode === "form" && this.isPinned === true;
-			const browser = isPinned === true ? this.src.changes : null;
+			const browser = isPinned === true ? page(this.src.changes) : null;
 			await this.$panel.view.open(url, { query: { browser } });
 		},
 		/**
