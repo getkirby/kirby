@@ -58,7 +58,7 @@ class LicenseTest extends TestCase
 			code: $code = LicenseType::Free->prefix()
 		);
 
-		$this->assertNUll($license->code());
+		$this->assertNull($license->code());
 	}
 
 	public function testContent(): void
