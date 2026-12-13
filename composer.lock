@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "adbbc0af2d506d54b00b0b7fbce3b9a7",
+    "content-hash": "7a9139b27d97eb0ce1db396c41cb15a7",
     "packages": [
         {
             "name": "christian-riesen/base32",
@@ -381,16 +381,16 @@
         },
         {
             "name": "getkirby/darkroom",
-            "version": "0.4.0",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getkirby/darkroom.git",
-                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b"
+                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
-                "reference": "bd8cf0a90136ee46788646be07edbc1bd5d26d4b",
+                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/eeaeafa913d8686ddc80bb53b5d1feed616dc409",
+                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409",
                 "shasum": ""
             },
             "require": {
@@ -447,8 +447,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-12T14:47:14+00:00",
-            "published-time": "2026-12-12T16:21:11+00:00"
+            "time": "2026-12-13T17:13:57+00:00",
+            "published-time": "2026-12-13T17:16:42+00:00"
         },
         {
             "name": "laminas/laminas-escaper",
