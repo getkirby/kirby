@@ -10,13 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Cors::class)]
 class CorsTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		unset($_COOKIE['foo']);
-
-		parent::tearDown();
-	}
-
 	public function testArrayFormats(): void
 	{
 		$this->kirby([

@@ -1082,8 +1082,6 @@ class ApiTest extends TestCase
 
 		$this->assertInstanceOf(HttpResponse::class, $result);
 		$this->assertSame(json_encode($expected), $result->body());
-
-		unset($_SERVER['DOCUMENT_ROOT']);
 	}
 
 	public function testRenderExceptionWithDebugging2(): void
@@ -1291,8 +1289,6 @@ class ApiTest extends TestCase
 
 		$this->assertInstanceOf(HttpResponse::class, $result);
 		$this->assertSame(json_encode($expected), $result->body());
-
-		unset($_SERVER['DOCUMENT_ROOT']);
 	}
 
 	public function testRenderNull(): void

@@ -11,22 +11,12 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 #[CoversNothing]
 class RouterScriptTest extends TestCase
 {
-	protected array $server;
-
 	protected function setUp(): void
 	{
-		$this->server = $_SERVER;
-
 		F::write(static::tmp() . '/site/index.php', '<?php');
 		F::write(static::tmp() . '/site/asset.txt', 'asset');
 		F::write(static::tmp() . '/site2/secret.txt', 'secret');
 		F::write(static::tmp() . '/other/secret.txt', 'secret');
-	}
-
-	protected function tearDown(): void
-	{
-		$_SERVER = $this->server;
-		parent::tearDown();
 	}
 
 	/**

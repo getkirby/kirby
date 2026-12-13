@@ -23,11 +23,6 @@ class ResponderTest extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		unset($_COOKIE['foo'], $_SERVER['HTTP_AUTHORIZATION']);
-	}
-
 	public function testCache(): void
 	{
 		$responder = new Responder();

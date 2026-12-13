@@ -20,18 +20,6 @@ class AppTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
 
-	protected $_SERVER;
-
-	protected function setUp(): void
-	{
-		$this->_SERVER = $_SERVER;
-	}
-
-	protected function tearDown(): void
-	{
-		$_SERVER = $this->_SERVER;
-	}
-
 	public function testBlueprints(): void
 	{
 		$app = new App([
@@ -998,8 +986,6 @@ class AppTest extends TestCase
 
 		$_ENV['KIRBY_RENDER'] = 'true';
 		$this->assertNotNull($app->render());
-
-		unset($_ENV['KIRBY_RENDER']);
 	}
 
 	public function testRolesFromFixtures(): void

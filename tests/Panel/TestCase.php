@@ -16,16 +16,6 @@ abstract class TestCase extends BaseTestCase
 	{
 		// clear session file first
 		$this->app->session()->destroy();
-
-		// clear fake json requests
-		$_GET = [];
-
-		// clean up $_SERVER
-		unset(
-			$_SERVER['SERVER_SOFTWARE'],
-			$_SERVER['HTTP_X_LANGUAGE'],
-			$_SERVER['HTTP_X_PANEL_TRANSLATION']
-		);
 	}
 
 	public function setRequest(array $data = []): App

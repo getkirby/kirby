@@ -7,18 +7,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class AppLanguagesTest extends TestCase
 {
-	protected string|null $acceptLang;
-
-	protected function setUp(): void
-	{
-		$this->acceptLang = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null;
-	}
-
-	protected function tearDown(): void
-	{
-		$_SERVER['HTTP_ACCEPT_LANGUAGE'] = $this->acceptLang;
-	}
-
 	public static function detectedLanguageProvider(): array
 	{
 		return [

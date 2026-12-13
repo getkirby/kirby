@@ -10,18 +10,15 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class CookieTest extends TestCase
 {
 	protected string $cookieKey;
-	protected array $cookies;
 
 	protected function setUp(): void
 	{
 		$this->cookieKey = Cookie::$key;
-		$this->cookies   = $_COOKIE;
 	}
 
 	protected function tearDown(): void
 	{
 		Cookie::$key = $this->cookieKey;
-		$_COOKIE     = $this->cookies;
 	}
 
 	public function testExists(): void
