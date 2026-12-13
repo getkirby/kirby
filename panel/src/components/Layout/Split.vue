@@ -132,6 +132,8 @@ export default {
 		 * changed share when it is released
 		 */
 		onDrag(event) {
+			event.preventDefault();
+
 			const handle = event.currentTarget;
 			const key = this.axis === "block" ? "clientY" : "clientX";
 			const origin = event[key];
