@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageRepresentationTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageRepresentation';
-
 	public function testRepresentationWithExistingTemplate(): void
 	{
 		$this->app = $this->app->clone([

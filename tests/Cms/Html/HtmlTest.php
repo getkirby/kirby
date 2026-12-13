@@ -10,15 +10,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class HtmlTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.Html';
 
 	protected function setUp(): void
 	{
-		Dir::copy(static::FIXTURES, static::TMP);
+		Dir::copy(static::FIXTURES, static::tmp());
 
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
@@ -75,7 +74,7 @@ class HtmlTest extends TestCase
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/test-plugin',
-			root: $root = static::TMP . '/plugin'
+			root: $root = static::tmp() . '/plugin'
 		);
 		touch($root . '/assets/styles.css', 1337000000);
 		$result = Html::css($plugin);
@@ -142,7 +141,7 @@ class HtmlTest extends TestCase
 	{
 		$plugin = new Plugin(
 			name: 'getkirby/test-plugin',
-			root: $root = static::TMP . '/plugin'
+			root: $root = static::tmp() . '/plugin'
 		);
 		touch($root . '/assets/scripts.js', 1337000000);
 		$result = Html::js($plugin);
@@ -160,7 +159,7 @@ class HtmlTest extends TestCase
 
 	public function testSvgWithAbsolutePath(): void
 	{
-		$result = Html::svg(static::TMP . '/test.svg');
+		$result = Html::svg(static::tmp() . '/test.svg');
 		$this->assertSame('<svg>test</svg>', trim($result));
 	}
 

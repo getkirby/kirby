@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/models/System.php')]
 class SystemModelTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.SystemApiModel';
-
 	public function testTranslationWithInaccessibleUser(): void
 	{
 		static::setUpTmp();
@@ -23,7 +21,7 @@ class SystemModelTest extends ModelTestCase
 				],
 			],
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [

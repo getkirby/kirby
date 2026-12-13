@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class UserAvatarTest extends ModelTestCase
 {
 	public const FIXTURES = __DIR__ . '/../../Api/Routes/fixtures';
-	public const TMP = KIRBY_TMP_DIR . '/Cms.UserAvatar';
 
 	public function setUp(): void
 	{
@@ -29,7 +28,7 @@ class UserAvatarTest extends ModelTestCase
 
 	protected function avatarSource(): string
 	{
-		$source = static::TMP . '/tmp-avatar.jpg';
+		$source = static::tmp() . '/tmp-avatar.jpg';
 		$this->assertTrue(F::copy(static::FIXTURES . '/avatar.jpg', $source, true));
 		return $source;
 	}
@@ -222,7 +221,7 @@ class UserAvatarTest extends ModelTestCase
 
 		$this->assertFileExists($user->root() . '/profile.jpg');
 
-		$source = static::TMP . '/tmp-avatar.png';
+		$source = static::tmp() . '/tmp-avatar.png';
 		F::copy(static::FIXTURES . '/avatar.jpg', $source);
 
 		$result = $user->replaceAvatar($source, 'png');

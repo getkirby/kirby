@@ -11,8 +11,6 @@ use ReflectionMethod;
 #[CoversClass(PagePermissions::class)]
 class PagePermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.PagePermissions';
-
 	protected function permissions(array|bool $permissions = []): PagePermissions
 	{
 		$this->app = $this->app->clone([

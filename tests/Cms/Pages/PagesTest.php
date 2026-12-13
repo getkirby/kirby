@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Pages::class)]
 class PagesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Pages';
-
 	public function pages()
 	{
 		return new Pages([
@@ -406,7 +404,7 @@ class PagesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [

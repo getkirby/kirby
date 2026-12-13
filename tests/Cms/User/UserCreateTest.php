@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserCreateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserCreate';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

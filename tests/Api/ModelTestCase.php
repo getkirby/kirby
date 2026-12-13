@@ -13,7 +13,7 @@ class ModelTestCase extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null',
+				'index' => static::tmp(),
 			],
 		]);
 

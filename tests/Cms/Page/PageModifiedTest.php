@@ -8,14 +8,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageModifiedTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageModified';
-
 	public function testModifiedInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();
 
 		// create the english page
-		F::write($file = static::TMP . '/content/test/test.en.txt', 'test');
+		F::write($file = static::tmp() . '/content/test/test.en.txt', 'test');
 		touch($file, $modified = \time() + 2);
 
 		$page = $this->app->page('test');
@@ -23,7 +21,7 @@ class PageModifiedTest extends ModelTestCase
 		$this->assertSame($modified, $page->modified());
 
 		// create the german page
-		F::write($file = static::TMP . '/content/test/test.de.txt', 'test');
+		F::write($file = static::tmp() . '/content/test/test.de.txt', 'test');
 		touch($file, $modified = \time() + 5);
 
 		// change the language
@@ -38,11 +36,11 @@ class PageModifiedTest extends ModelTestCase
 		$this->setUpMultiLanguage();
 
 		// create the english page
-		F::write($file = static::TMP . '/content/test/test.en.txt', 'test');
+		F::write($file = static::tmp() . '/content/test/test.en.txt', 'test');
 		touch($file, $modifiedEnContent = \time() + 2);
 
 		// create the german page
-		F::write($file = static::TMP . '/content/test/test.de.txt', 'test');
+		F::write($file = static::tmp() . '/content/test/test.de.txt', 'test');
 		touch($file, $modifiedDeContent = \time() + 5);
 
 		$page = $this->app->page('test');
@@ -54,7 +52,7 @@ class PageModifiedTest extends ModelTestCase
 	public function testModifiedInSingleLanguageMode(): void
 	{
 		// create a page
-		F::write($file = static::TMP . '/content/test/test.txt', 'test');
+		F::write($file = static::tmp() . '/content/test/test.txt', 'test');
 
 		$modified = filemtime($file);
 		$page     = $this->app->page('test');

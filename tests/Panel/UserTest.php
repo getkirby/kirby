@@ -26,13 +26,12 @@ class UserForceLocked extends ModelUser
 class UserTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.User';
 
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			]
 		]);
 	}
@@ -62,7 +61,7 @@ class UserTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'blueprints' => [
 				'users/editor' => [
@@ -85,7 +84,7 @@ class UserTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'site' => [
 				'children' => [

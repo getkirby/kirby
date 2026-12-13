@@ -16,8 +16,6 @@ use WeakReference;
 #[CoversClass(Remote::class)]
 class RemoteTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Http.Remote';
-
 	protected string|false $cwd;
 	protected array $defaults;
 
@@ -36,7 +34,7 @@ class RemoteTest extends TestCase
 			'key'  => 'value'
 		];
 
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	protected function tearDown(): void
@@ -246,7 +244,7 @@ class RemoteTest extends TestCase
 		unset(IniStore::$data['curl.cainfo']);
 
 		// explicit internal CA with an existing file named like the constant
-		chdir(static::TMP);
+		chdir(static::tmp());
 		touch(Remote::CA_INTERNAL);
 		$request = Remote::get('https://getkirby.com', [
 			'ca' => Remote::CA_INTERNAL
@@ -280,7 +278,7 @@ class RemoteTest extends TestCase
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
 
 		// system CA with an existing file named like the constant
-		chdir(static::TMP);
+		chdir(static::tmp());
 		touch(Remote::CA_SYSTEM);
 		$request = Remote::get('https://getkirby.com', [
 			'ca' => Remote::CA_SYSTEM

@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageCloneTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageClone';
-
 	public function testClone(): void
 	{
 		$original = new Page([
@@ -31,7 +29,7 @@ class PageCloneTest extends ModelTestCase
 			'slug' => 'test'
 		]);
 
-		Data::write(static::TMP . '/content/test/default.txt', $content = [
+		Data::write(static::tmp() . '/content/test/default.txt', $content = [
 			'title'    => 'Title',
 			'subtitle' => 'Subtitle'
 		]);
@@ -50,12 +48,12 @@ class PageCloneTest extends ModelTestCase
 			'slug' => 'test',
 		]);
 
-		Data::write(static::TMP . '/content/test/default.en.txt', $contentEN = [
+		Data::write(static::tmp() . '/content/test/default.en.txt', $contentEN = [
 			'title'    => 'Title EN',
 			'subtitle' => 'Subtitle EN'
 		]);
 
-		Data::write(static::TMP . '/content/test/default.de.txt', $contentDE = [
+		Data::write(static::tmp() . '/content/test/default.de.txt', $contentDE = [
 			'title'    => 'Title DE',
 			'subtitle' => 'Subtitle DE'
 		]);

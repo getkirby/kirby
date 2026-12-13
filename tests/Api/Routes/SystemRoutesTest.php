@@ -10,8 +10,6 @@ use Kirby\TestCase;
 
 class SystemRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SystemRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
@@ -24,7 +22,7 @@ class SystemRoutesTest extends TestCase
 				]
 			],
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'users/editor' => [

@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Versions::class)]
 class VersionsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.Versions';
-
 	public function testDeleteMultiLanguage(): void
 	{
 		$this->setUpMultiLanguage();

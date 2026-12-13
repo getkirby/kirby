@@ -9,22 +9,20 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Doc::class)]
 class DocTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Lab.Doc';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'panel' => static::TMP . '/panel'
+				'panel' => static::tmp() . '/panel'
 			]
 		]);
 
-		Data::write(static::TMP . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
-		Data::write(static::TMP . '/panel/dist/ui/Button.json', ['sourceFile' => 'dist/Button.vue']);
-		Data::write(static::TMP . '/panel/tmp/Box.json', ['sourceFile' => 'tmp/Box.vue']);
-		Data::write(static::TMP . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Button.json', ['sourceFile' => 'dist/Button.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Box.json', ['sourceFile' => 'tmp/Box.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
 	}
 
 	public function setDevMode(): void
@@ -37,7 +35,7 @@ class DocTest extends TestCase
 			]
 		]);
 
-		touch(static::TMP . '/panel/.vite-running');
+		touch(static::tmp() . '/panel/.vite-running');
 	}
 
 	public function testExists(): void

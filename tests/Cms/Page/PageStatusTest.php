@@ -16,8 +16,6 @@ class PageStatusWithContentTestModel extends Page
 #[CoversClass(Page::class)]
 class PageStatusTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageStatus';
-
 	public function testIsDraft(): void
 	{
 		$page = new Page([
@@ -44,12 +42,12 @@ class PageStatusTest extends ModelTestCase
 	public function testIsDraftWithStatusFromContent(): void
 	{
 		Data::write(
-			file: static::TMP . '/content/a/default.txt',
+			file: static::tmp() . '/content/a/default.txt',
 			data: ['status' => 'draft']
 		);
 
 		Data::write(
-			file: static::TMP . '/content/b/default.txt',
+			file: static::tmp() . '/content/b/default.txt',
 			data: ['status' => 'listed']
 		);
 
@@ -66,7 +64,7 @@ class PageStatusTest extends ModelTestCase
 	public function testIsDraftWithStatusFromContentInDraftsDirectory(): void
 	{
 		Data::write(
-			file: static::TMP . '/content/_drafts/a/default.txt',
+			file: static::tmp() . '/content/_drafts/a/default.txt',
 			data: ['status' => 'listed']
 		);
 

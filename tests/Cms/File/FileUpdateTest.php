@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileUpdateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileUpdate';
-
 	public function testUpdate(): void
 	{
 		$file = new File([

@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileContentFileDataTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileContentFileData';
-
 	public function testContentFileDataInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();

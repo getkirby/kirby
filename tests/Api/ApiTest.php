@@ -30,8 +30,6 @@ class ExtendedModel extends stdClass
 
 class ApiTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.Api';
-
 	protected Api $api;
 	protected string $locale;
 
@@ -39,7 +37,7 @@ class ApiTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [

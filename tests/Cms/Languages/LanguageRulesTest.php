@@ -13,13 +13,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageRules::class)]
 class LanguageRulesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageRules';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'roles' => [
 				'editor' => [

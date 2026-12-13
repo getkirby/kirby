@@ -8,11 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageFilesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageFiles';
-
 	public function testCreateFile(): void
 	{
-		F::write($source = static::TMP . '/source.md', '');
+		F::write($source = static::tmp() . '/source.md', '');
 
 		$page = Page::create([
 			'slug' => 'test'

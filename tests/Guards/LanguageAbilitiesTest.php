@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageAbilities::class)]
 class LanguageAbilitiesTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.LanguageAbilities';
-
 	public function testDeleteWithDefaultLanguage(): void
 	{
 		$this->setUpMultiLanguage();

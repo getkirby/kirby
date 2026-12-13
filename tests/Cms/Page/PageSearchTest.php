@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageSearchTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageSearch';
-
 	public function testSearch(): void
 	{
 		$page = new Page([

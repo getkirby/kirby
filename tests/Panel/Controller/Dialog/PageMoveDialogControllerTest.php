@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageMoveDialogController::class)]
 class PageMoveDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageMoveDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

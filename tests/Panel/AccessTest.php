@@ -10,13 +10,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Access::class)]
 class AccessTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Access';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			]
 		]);
 	}

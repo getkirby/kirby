@@ -8,8 +8,6 @@ use Kirby\Tests\MockTime;
 
 class LimitsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Limits';
-
 	public string|null $failedEmail = null;
 
 	protected Limits $limits;
@@ -20,7 +18,7 @@ class LimitsTest extends TestCase
 		$self      = $this;
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				['email' => 'marge@simpsons.com'],
@@ -34,7 +32,7 @@ class LimitsTest extends TestCase
 			]
 		]);
 
-		Dir::make(static::TMP . '/site/accounts');
+		Dir::make(static::tmp() . '/site/accounts');
 		$this->limits = new Limits($this->app);
 	}
 
@@ -42,7 +40,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.1.123.234');
@@ -62,7 +60,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.1 (9 trials) and marge are both below
@@ -77,7 +75,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.3.123.234');
@@ -100,7 +98,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.2.123.234');
@@ -120,7 +118,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.2 (10 trials) is blocked at the IP level,
@@ -146,7 +144,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.1 (9 trials) is below the limit and no email
@@ -163,7 +161,7 @@ class LimitsTest extends TestCase
 	public function testFile(): void
 	{
 		$this->assertSame(
-			static::TMP . '/site/accounts/.logins',
+			static::tmp() . '/site/accounts/.logins',
 			$this->limits->file()
 		);
 	}
@@ -172,7 +170,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.1.123.234');
@@ -236,7 +234,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.1 (9 trials) is below the limit; with no
@@ -253,7 +251,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.cleanup.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// should delete expired and old entries and add by-email array
@@ -270,11 +268,11 @@ class LimitsTest extends TestCase
 		$this->assertSame($expected, $this->limits->log());
 		$this->assertFileEquals(
 			static::FIXTURES . '/logins.cleanup-cleaned.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// should handle missing .logins file
-		unlink(static::TMP . '/site/accounts/.logins');
+		unlink(static::tmp() . '/site/accounts/.logins');
 
 		$expected = [
 			'by-ip'    => [],
@@ -282,16 +280,16 @@ class LimitsTest extends TestCase
 		];
 
 		$this->assertSame($expected, $this->limits->log());
-		$this->assertFileDoesNotExist(static::TMP . '/site/accounts/.logins');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/accounts/.logins');
 
 		// should handle invalid .logins file
 		file_put_contents(
-			static::TMP . '/site/accounts/.logins',
+			static::tmp() . '/site/accounts/.logins',
 			'some gibberish'
 		);
 
 		$this->assertSame($expected, $this->limits->log());
-		$this->assertFileDoesNotExist(static::TMP . '/site/accounts/.logins');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/accounts/.logins');
 	}
 
 	public function testLogRemovesLegacyKeysWithoutExpiredEntries(): void
@@ -333,7 +331,7 @@ class LimitsTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.1.123.234');
@@ -386,7 +384,7 @@ class LimitsTest extends TestCase
 		$this->assertSame($expected, $this->limits->log());
 		$this->assertSame(
 			json_encode($expected),
-			file_get_contents(static::TMP . '/site/accounts/.logins')
+			file_get_contents(static::tmp() . '/site/accounts/.logins')
 		);
 	}
 

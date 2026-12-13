@@ -17,7 +17,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileValidatorsTest extends ModelTestCase
 {
 	public const FIXTURES = __DIR__ . '/../Cms/File/fixtures/files';
-	public const TMP      = KIRBY_TMP_DIR . '/Guards.FileValidators';
 
 	protected function file(string $filename): File
 	{

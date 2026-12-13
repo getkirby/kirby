@@ -312,7 +312,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -345,7 +345,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 		]);
 
@@ -359,7 +359,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -406,7 +406,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'content' => [
@@ -490,7 +490,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'smartypants' => true
@@ -676,7 +676,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'date.handler' => 'strftime'
@@ -814,7 +814,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 
@@ -840,7 +840,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'content' => [
@@ -886,7 +886,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -918,7 +918,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -1075,7 +1075,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -1103,7 +1103,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'content' => [
@@ -1124,7 +1124,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -1264,7 +1264,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
@@ -1304,7 +1304,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -1342,7 +1342,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				['email' => 'a@company.com'],
@@ -1367,7 +1367,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'content' => [
@@ -1388,7 +1388,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				['email' => 'a@company.com'],

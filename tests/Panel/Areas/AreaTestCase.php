@@ -10,13 +10,11 @@ use Kirby\Toolkit\Str;
 
 abstract class AreaTestCase extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Areas.AreaTestCase';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'request' => [
 				'query' => [

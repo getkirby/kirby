@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Database::class)]
 class DatabaseTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Database.Database';
-
 	protected function setUp(): void
 	{
 		$this->database = new Database([
@@ -482,7 +480,7 @@ class DatabaseTest extends TestCase
 	{
 		$this->setUpTmp();
 
-		$file     = static::TMP . '/locked.sqlite';
+		$file     = static::tmp() . '/locked.sqlite';
 		$database = new Database([
 			'database' => $file,
 			'type'     => 'sqlite'

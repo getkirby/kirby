@@ -7,13 +7,11 @@ use Kirby\TestCase;
 
 class ImageKirbyTagTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Text.ImageKirbyTag';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 	}

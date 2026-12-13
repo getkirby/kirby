@@ -9,13 +9,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageTreeRequestController::class)]
 class PageTreeRequestControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Request.PageTreeRequestController';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -144,7 +142,7 @@ class PageTreeRequestControllerTest extends TestCase
 
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/secret-' . $uuid => [

@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/routes/site.php')]
 class SiteRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
@@ -18,7 +16,7 @@ class SiteRoutesTest extends TestCase
 				'api.allowImpersonation' => true
 			],
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'site' => [
 				'content' => [

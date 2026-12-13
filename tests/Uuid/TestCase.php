@@ -21,7 +21,7 @@ abstract class TestCase extends BaseTestCase
 	{
 		return new App([
 			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null',
+				'index' => static::tmp(),
 			],
 			'options' => [
 				'url' => 'https://getkirby.com'

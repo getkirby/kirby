@@ -10,7 +10,6 @@ use Kirby\Tests\ErrorLog;
 class BlockTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.Block';
 
 	protected Page $page;
 
@@ -181,7 +180,7 @@ class BlockTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::TMP,
+				'index'   => static::tmp(),
 				'content' => static::FIXTURES . '/files'
 			]
 		]);

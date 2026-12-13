@@ -13,8 +13,6 @@ use ReflectionMethod;
 #[CoversClass(FileAbilities::class)]
 class FileAbilitiesTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.FileAbilities';
-
 	protected function abilities(): FileAbilities
 	{
 		$file = new File([

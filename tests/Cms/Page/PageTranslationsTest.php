@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageTranslationsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageTranslations';
-
 	public function testSetContentInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();
@@ -31,8 +29,8 @@ class PageTranslationsTest extends ModelTestCase
 		$this->assertSame($content, $page->content('en')->toArray());
 		$this->assertSame($content, $page->content('de')->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.en.txt');
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.de.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.en.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.de.txt');
 	}
 
 	public function testSetContentInSingleLanguageMode(): void
@@ -51,7 +49,7 @@ class PageTranslationsTest extends ModelTestCase
 		$this->assertSame($content, $translation->content());
 		$this->assertSame($content, $page->content()->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.txt');
 	}
 
 	public function testSetTranslationsInMultiLanguageMode(): void
@@ -91,8 +89,8 @@ class PageTranslationsTest extends ModelTestCase
 		$this->assertSame($contentDE, $translationDE->content());
 		$this->assertSame($contentDE, $page->content('de')->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.en.txt');
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.de.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.en.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.de.txt');
 	}
 
 	public function testSetTranslationsInSingleLanguageMode(): void
@@ -118,7 +116,7 @@ class PageTranslationsTest extends ModelTestCase
 		$this->assertSame($content, $translation->content());
 		$this->assertSame($content, $page->content()->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.txt');
 	}
 
 	public function testTranslationsInMultiLanguageMode(): void
@@ -156,15 +154,15 @@ class PageTranslationsTest extends ModelTestCase
 			'slug' => 'test',
 		]);
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.en.txt');
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.de.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.en.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.de.txt');
 
-		Data::write(static::TMP . '/content/test/default.en.txt', $contentEN = [
+		Data::write(static::tmp() . '/content/test/default.en.txt', $contentEN = [
 			'title'    => 'Title EN',
 			'subtitle' => 'Subtitle EN'
 		]);
 
-		Data::write(static::TMP . '/content/test/default.de.txt', $contentDE = [
+		Data::write(static::tmp() . '/content/test/default.de.txt', $contentDE = [
 			'title'    => 'Title DE',
 			'subtitle' => 'Subtitle DE'
 		]);
@@ -181,9 +179,9 @@ class PageTranslationsTest extends ModelTestCase
 			'slug' => 'test',
 		]);
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.txt');
 
-		Data::write(static::TMP . '/content/test/default.txt', $content = [
+		Data::write(static::tmp() . '/content/test/default.txt', $content = [
 			'title'    => 'Title',
 			'subtitle' => 'Subtitle'
 		]);

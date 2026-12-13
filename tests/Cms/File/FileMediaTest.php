@@ -8,15 +8,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileMediaTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileMedia';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => self::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'content.salt' => 'test'
@@ -26,7 +24,7 @@ class FileMediaTest extends ModelTestCase
 
 	public function testMediaDir(): void
 	{
-		F::write($root = static::TMP . '/content/test.jpg', 'test');
+		F::write($root = static::tmp() . '/content/test.jpg', 'test');
 		touch($root, 5432112345);
 
 		$file = new File([
@@ -34,12 +32,12 @@ class FileMediaTest extends ModelTestCase
 			'parent'   => $this->app->site()
 		]);
 
-		$this->assertSame(self::TMP . '/media/site/08756f3115-5432112345', $file->mediaDir());
+		$this->assertSame(static::tmp() . '/media/site/08756f3115-5432112345', $file->mediaDir());
 	}
 
 	public function testMediaHash(): void
 	{
-		F::write($root = static::TMP . '/content/test.jpg', 'test');
+		F::write($root = static::tmp() . '/content/test.jpg', 'test');
 		touch($root, 5432112345);
 
 		$file = new File([
@@ -52,7 +50,7 @@ class FileMediaTest extends ModelTestCase
 
 	public function testMediaRoot(): void
 	{
-		F::write($root = static::TMP . '/content/test.jpg', 'test');
+		F::write($root = static::tmp() . '/content/test.jpg', 'test');
 		touch($root, 5432112345);
 
 		$file = new File([
@@ -60,8 +58,8 @@ class FileMediaTest extends ModelTestCase
 			'parent'   => $this->app->site()
 		]);
 
-		$this->assertSame(self::TMP . '/media/site/08756f3115-5432112345/test.jpg', $file->mediaRoot());
-		$this->assertSame(self::TMP . '/media/site/08756f3115-5432112345/test-120x.jpg', $file->mediaRoot('test-120x.jpg'));
+		$this->assertSame(static::tmp() . '/media/site/08756f3115-5432112345/test.jpg', $file->mediaRoot());
+		$this->assertSame(static::tmp() . '/media/site/08756f3115-5432112345/test-120x.jpg', $file->mediaRoot('test-120x.jpg'));
 	}
 
 	public function testMediaToken(): void
@@ -99,7 +97,7 @@ class FileMediaTest extends ModelTestCase
 
 	public function testMediaUrl(): void
 	{
-		F::write($root = static::TMP . '/content/test.jpg', 'test');
+		F::write($root = static::tmp() . '/content/test.jpg', 'test');
 		touch($root, 5432112345);
 
 		$file = new File([

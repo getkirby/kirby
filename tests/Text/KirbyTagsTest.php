@@ -16,13 +16,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class KirbyTagsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Text.KirbyTags';
 
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 	}

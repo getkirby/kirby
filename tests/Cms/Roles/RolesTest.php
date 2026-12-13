@@ -7,7 +7,6 @@ use Kirby\Data\Data;
 class RolesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.Roles';
 
 	public function testCanBeChanged(): void
 	{
@@ -246,24 +245,24 @@ class RolesTest extends TestCase
 		new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
 				'users/admin' => function () {
-					return static::TMP . '/custom/admin.yml';
+					return static::tmp() . '/custom/admin.yml';
 				},
 				'users/editor' => function () {
-					return static::TMP . '/custom/editor.yml';
+					return static::tmp() . '/custom/editor.yml';
 				}
 			]
 		]);
 
-		Data::write(static::TMP . '/custom/admin.yml', [
+		Data::write(static::tmp() . '/custom/admin.yml', [
 			'name' => 'admin',
 			'title' => 'Admin'
 		]);
 
-		Data::write(static::TMP . '/custom/editor.yml', [
+		Data::write(static::tmp() . '/custom/editor.yml', [
 			'name' => 'editor',
 			'title' => 'Editor'
 		]);

@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserCredentialDrawerController::class)]
 class UserTotpDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.UserTotpDrawerController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

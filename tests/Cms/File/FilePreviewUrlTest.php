@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FilePreviewUrlTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FilePreviewUrl';
-
 	public function testPreviewUrlForDraft(): void
 	{
 		$page = new Page([

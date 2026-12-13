@@ -11,8 +11,6 @@ use ReflectionMethod;
 #[CoversClass(SiteAbilities::class)]
 class SiteAbilitiesTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.SiteAbilities';
-
 	public function testError(): void
 	{
 		$abilities = new SiteAbilities(

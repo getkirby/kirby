@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.User';
-
 	public function testAvatar(): void
 	{
 		$user = new User([
@@ -39,7 +37,7 @@ class UserTest extends ModelTestCase
 
 	public function testCloneReadsCredentialsAgain(): void
 	{
-		Data::write($file = static::TMP . '/site/accounts/test/index.php', [
+		Data::write($file = static::tmp() . '/site/accounts/test/index.php', [
 			'email'    => 'test@getkirby.com',
 			'language' => 'en',
 			'name'     => 'Old name',
@@ -166,7 +164,7 @@ class UserTest extends ModelTestCase
 
 	protected function userWithBrokenBlueprint(bool $debug): User
 	{
-		F::write($file = static::TMP . '/broken.yml', 'label: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'label: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [

@@ -9,7 +9,6 @@ use Kirby\TestCase as BaseTestCase;
 abstract class TestCase extends BaseTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Auth';
 
 	protected Auth $auth;
 
@@ -20,7 +19,7 @@ abstract class TestCase extends BaseTestCase
 
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'server' => [
 				'SERVER_NAME' => 'getkirby.com',

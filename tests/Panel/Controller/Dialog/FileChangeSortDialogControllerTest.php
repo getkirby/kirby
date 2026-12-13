@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileChangeSortDialogControllerTest extends FileDialogControllerTestCase
 {
 	public const string CONTROLLER = FileChangeSortDialogController::class;
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.FileChangeSortDialogController';
 
 	protected function assertLoad(File $file): void
 	{

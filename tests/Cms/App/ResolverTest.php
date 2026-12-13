@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class ResolverTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.App.Resolver';
 
 	/**
 	 * Asserts that resolving the given path throws a NotFoundException
@@ -504,12 +503,12 @@ class ResolverTest extends TestCase
 
 	public function testResolvePageContentNegotiation(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
-		F::write(static::TMP . '/test.md.php', '# Markdown');
+		F::write(static::tmp() . '/test.php', 'html');
+		F::write(static::tmp() . '/test.md.php', '# Markdown');
 
 		$app = $this->app->clone([
 			'roots' => [
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -554,15 +553,15 @@ class ResolverTest extends TestCase
 
 	public function testResolvePageContentNegotiationFromCache(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
-		F::write(static::TMP . '/test.json.php', '{}');
+		F::write(static::tmp() . '/test.php', 'html');
+		F::write(static::tmp() . '/test.json.php', '{}');
 
 		$props = [
 			'options' => [
 				'cache.pages' => true
 			],
 			'roots' => [
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -608,9 +607,9 @@ class ResolverTest extends TestCase
 
 	public function testResolvePageContentNegotiationMergesVary(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
+		F::write(static::tmp() . '/test.php', 'html');
 		F::write(
-			static::TMP . '/test.json.php',
+			static::tmp() . '/test.json.php',
 			'<?php $kirby->response()->header("Vary", "Accept-Language"); ?>{}'
 		);
 
@@ -621,7 +620,7 @@ class ResolverTest extends TestCase
 				]
 			],
 			'roots' => [
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'server' => [
 				'HTTP_ORIGIN' => 'https://app.test'
@@ -736,16 +735,16 @@ class ResolverTest extends TestCase
 
 	public function testResolvePageRepresentation(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
-		F::write(static::TMP . '/test.xml.php', 'xml');
+		F::write(static::tmp() . '/test.php', 'html');
+		F::write(static::tmp() . '/test.xml.php', 'xml');
 		F::write(
-			static::TMP . '/test.png.php',
+			static::tmp() . '/test.png.php',
 			'<?php $kirby->response()->type("image/jpeg"); ?>png'
 		);
 
 		$app = $this->app->clone([
 			'roots' => [
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -778,11 +777,11 @@ class ResolverTest extends TestCase
 
 	public function testResolvePageWithoutRepresentations(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
+		F::write(static::tmp() . '/test.php', 'html');
 
 		$app = $this->app->clone([
 			'roots' => [
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [

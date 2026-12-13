@@ -8,8 +8,6 @@ use ReflectionClass;
 #[CoversClass(File::class)]
 class FileCommitTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileCommit';
-
 	public function testCommit(): void
 	{
 		$phpunit = $this;

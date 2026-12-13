@@ -9,8 +9,6 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR;
-
 	protected ModelWithContent $model;
 
 	protected function tearDown(): void

@@ -64,8 +64,6 @@ class SwitchTestChallenge2 extends Challenge
 #[CoversClass(LoginRequestController::class)]
 class LoginRequestControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Request.LoginRequestController';
-
 	protected static string $code;
 	protected static string $password;
 

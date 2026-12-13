@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserCreateDialogController::class)]
 class UserCreateDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.UserCreateDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -90,7 +88,7 @@ class UserCreateDialogControllerTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 

@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Area::class)]
 class AreaTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Area';
-
 	public function testBreadcrumbLabel(): void
 	{
 		$area = new Area(id: 'test', label: 'Test');

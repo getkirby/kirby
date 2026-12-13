@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguagesViewController::class)]
 class LanguagesViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.LanguagesViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

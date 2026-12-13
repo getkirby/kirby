@@ -7,8 +7,6 @@ use Kirby\TestCase;
 
 class PagesRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PagesRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
@@ -16,7 +14,7 @@ class PagesRoutesTest extends TestCase
 				'api.allowImpersonation' => true
 			],
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			]
 		]);
 	}

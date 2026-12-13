@@ -27,8 +27,6 @@ class ExtendedModelValidators extends ModelValidators
 #[CoversClass(ModelValidators::class)]
 class ModelValidatorsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.ModelValidators';
-
 	public function testEnsure(): void
 	{
 		$this->assertNull($this->validators()->ensure('changeTitle', 'New title'));

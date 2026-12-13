@@ -64,9 +64,7 @@ abstract class TestCase extends BaseTestCase
 	#[After]
 	final protected function tearDownTmp(): void
 	{
-		if ($this->hasTmp() === true) {
-			Dir::remove(static::TMP);
-		}
+		Dir::remove(static::tmp());
 	}
 
 	public function assertError(
@@ -167,15 +165,6 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
-	 * Checks if the test class extending this test case class
-	 * has defined a temporary directory
-	 */
-	protected function hasTmp(): bool
-	{
-		return defined(static::class . '::TMP');
-	}
-
-	/**
 	 * Set up a new multi language app instance with
 	 * English and German pre-installed
 	 */
@@ -193,7 +182,7 @@ abstract class TestCase extends BaseTestCase
 				]
 			],
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => $site ?? []
 		]);
@@ -207,7 +196,7 @@ abstract class TestCase extends BaseTestCase
 	): void {
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => $site ?? []
 		]);
@@ -215,8 +204,15 @@ abstract class TestCase extends BaseTestCase
 
 	protected function setUpTmp(): void
 	{
-		if ($this->hasTmp() === true) {
-			Dir::make(static::TMP);
-		}
+		Dir::make(static::tmp());
+	}
+
+	/**
+	 * Temporary directory of the test class,
+	 * removed after each test
+	 */
+	protected static function tmp(): string
+	{
+		return KIRBY_TMP_DIR . '/' . str_replace('\\', '.', static::class);
 	}
 }

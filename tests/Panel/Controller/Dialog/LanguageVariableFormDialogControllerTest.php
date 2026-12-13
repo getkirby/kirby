@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageVariableFormDialogController::class)]
 class LanguageVariableFormDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.LanguageVariableFormDialogController';
-
 	protected Language $language;
 
 	protected function setUp(): void

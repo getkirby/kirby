@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Version::class)]
 class VersionTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.Version';
-
 	public function testContentFileInvalidStorage(): void
 	{
 		$this->setUpSingleLanguage();
@@ -814,7 +812,7 @@ class VersionTest extends TestCase
 			model: $this->app->site(),
 			id: VersionId::latest()
 		);
-		$expected = substr(hash_hmac('sha1', '{"url":"' . $siteUrl . '","versionId":"latest"}', static::TMP . '/content'), 0, 10);
+		$expected = substr(hash_hmac('sha1', '{"url":"' . $siteUrl . '","versionId":"latest"}', static::tmp() . '/content'), 0, 10);
 		$this->assertSame($expected, $version->previewToken());
 
 		// homepage
@@ -822,7 +820,7 @@ class VersionTest extends TestCase
 			model: $this->app->site()->page('home'),
 			id: VersionId::latest()
 		);
-		$expected = substr(hash_hmac('sha1', '{"url":"' . $siteUrl . '","versionId":"latest"}', static::TMP . '/content'), 0, 10);
+		$expected = substr(hash_hmac('sha1', '{"url":"' . $siteUrl . '","versionId":"latest"}', static::tmp() . '/content'), 0, 10);
 		$this->assertSame($expected, $version->previewToken());
 
 		// another page
@@ -830,7 +828,7 @@ class VersionTest extends TestCase
 			model: $this->model,
 			id: VersionId::latest()
 		);
-		$expected = substr(hash_hmac('sha1', '{"url":"' . $pageUrl . '","versionId":"latest"}', static::TMP . '/content'), 0, 10);
+		$expected = substr(hash_hmac('sha1', '{"url":"' . $pageUrl . '","versionId":"latest"}', static::tmp() . '/content'), 0, 10);
 		$this->assertSame($expected, $version->previewToken());
 	}
 
@@ -940,7 +938,7 @@ class VersionTest extends TestCase
 
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 

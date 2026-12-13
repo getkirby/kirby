@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Plugins::class)]
 class PluginsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Plugins';
-
 	protected string $cssA;
 	protected string $cssB;
 	protected string $cssC;
@@ -27,7 +25,7 @@ class PluginsTest extends TestCase
 	{
 		// PHP includes each plugin file only once,
 		// so every test needs its own plugin folder
-		$root = static::TMP . '/plugins/' . $this->name();
+		$root = static::tmp() . '/plugins/' . $this->name();
 
 		$this->app = $this->app->clone([
 			'roots' => ['plugins' => $root]

@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/models/User.php')]
 class UserModelTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.UserModel';
-
 	protected User $user;
 
 	protected function setUp(): void
@@ -58,7 +56,7 @@ class UserModelTest extends ModelTestCase
 		$uuid = uuid();
 
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
+			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [
 					'options' => [
@@ -99,7 +97,7 @@ class UserModelTest extends ModelTestCase
 		$uuid = uuid();
 
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
+			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [
 					'options' => [

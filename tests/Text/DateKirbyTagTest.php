@@ -9,13 +9,11 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/tags.php')]
 class DateKirbyTagTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Text.DateKirbyTag';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 	}

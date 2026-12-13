@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(RemotePreviewViewController::class)]
 class RemotePreviewViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.RemotePreviewViewController';
-
 	public function testLoad(): void
 	{
 		$this->app->impersonate('kirby');

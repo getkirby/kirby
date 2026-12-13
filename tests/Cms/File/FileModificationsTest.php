@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(File::class)]
 class FileModificationsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileModifications';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

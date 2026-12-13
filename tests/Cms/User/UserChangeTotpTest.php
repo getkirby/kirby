@@ -11,11 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeTotpTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeTotp';
-
 	public function testChangeTotp(): void
 	{
-		$file = static::TMP . '/site/accounts/admin/.htpasswd';
+		$file = static::tmp() . '/site/accounts/admin/.htpasswd';
 		F::write($file, 'a very secure hash');
 
 		$user = new User(['id' => 'admin']);

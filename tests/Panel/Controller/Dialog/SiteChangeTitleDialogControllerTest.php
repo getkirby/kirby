@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SiteChangeTitleDialogController::class)]
 class SiteChangeTitleDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.SiteChangeTitleDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

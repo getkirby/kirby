@@ -6,13 +6,11 @@ use Kirby\Cms\App;
 
 class UsersCollectionTest extends CollectionTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.UsersCollection';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				['email' => 'a@getkirby.com'],

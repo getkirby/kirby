@@ -8,13 +8,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Language::class)]
 class LanguageConversionTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageConversion';
-
 	public function testConvertFromMultiLanguageToSingleLanguage(): void
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 		]);
 
@@ -81,7 +79,7 @@ class LanguageConversionTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 		]);
 
@@ -125,7 +123,7 @@ class LanguageConversionTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 		]);
 

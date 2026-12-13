@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeSecretTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeSecret';
-
 	protected User $admin;
 	protected User $editor;
 
@@ -45,7 +43,7 @@ class UserChangeSecretTest extends ModelTestCase
 
 	public function testChangeSecret(): void
 	{
-		$file = static::TMP . '/site/accounts/admin/.htpasswd';
+		$file = static::tmp() . '/site/accounts/admin/.htpasswd';
 		F::write($file, 'a very secure hash');
 
 		$user = $this->admin;
@@ -65,7 +63,7 @@ class UserChangeSecretTest extends ModelTestCase
 
 	public function testChangeSecretKeepsUserLoggedIn(): void
 	{
-		$file = static::TMP . '/site/accounts/admin/.htpasswd';
+		$file = static::tmp() . '/site/accounts/admin/.htpasswd';
 		F::write($file, 'a very secure hash');
 
 		$user = $this->admin;

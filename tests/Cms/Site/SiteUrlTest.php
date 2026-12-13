@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Site::class)]
 class SiteUrlTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteUrl';
-
 	public function testUrlInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();

@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class PageRenderTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/PageRenderTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.PageRender';
 
 	protected function setUp(): void
 	{
@@ -21,7 +20,7 @@ class PageRenderTest extends ModelTestCase
 
 		$this->app = new App([
 			'roots' => [
-				'index'       => static::TMP,
+				'index'       => static::tmp(),
 				'controllers' => static::FIXTURES . '/controllers',
 				'templates'   => static::FIXTURES . '/templates'
 			],

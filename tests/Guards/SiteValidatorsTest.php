@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SiteValidators::class)]
 class SiteValidatorsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.SiteValidators';
-
 	public function testEnsureChangeTitle(): void
 	{
 		$validators = $this->validators(new Site());

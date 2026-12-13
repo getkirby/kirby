@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ChangesRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.ChangesRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
@@ -18,7 +16,7 @@ class ChangesRoutesTest extends TestCase
 				'api.allowImpersonation' => true
 			],
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'site' => [
 				'children' => [

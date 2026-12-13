@@ -10,8 +10,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageContentTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageContent';
-
 	public function testContent(): void
 	{
 		$page = new Page(['slug' => 'test']);
@@ -37,7 +35,7 @@ class PageContentTest extends ModelTestCase
 		$this->assertSame($content, $page->content('en')->toArray());
 		$this->assertSame($content, $page->content('de')->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.en.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.en.txt');
 	}
 
 	public function testSetContentInSingleLanguageMode(): void
@@ -54,7 +52,7 @@ class PageContentTest extends ModelTestCase
 
 		$this->assertSame($content, $page->content()->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.txt');
 	}
 
 	public function testSetContentWithChaoticFieldNames(): void

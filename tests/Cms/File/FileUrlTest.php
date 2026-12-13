@@ -9,7 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileUrlTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileUrl';
 
 	protected function setUp(): void
 	{
@@ -17,7 +16,7 @@ class FileUrlTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => self::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'content.salt' => 'test'
@@ -50,7 +49,7 @@ class FileUrlTest extends ModelTestCase
 
 	public function testUrlMedia(): void
 	{
-		F::copy(self::FIXTURES . '/test.pdf', $root = self::TMP . '/content/test.pdf');
+		F::copy(self::FIXTURES . '/test.pdf', $root = static::tmp() . '/content/test.pdf');
 		touch($root, 1234567890);
 
 		$file = new File([

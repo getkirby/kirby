@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageChangeStatusTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageChangeStatus';
-
 	public function testChangeStatusFromDraftToDraft(): void
 	{
 		$parent = new Page([

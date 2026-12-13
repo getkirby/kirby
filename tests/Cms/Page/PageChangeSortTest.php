@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Page::class)]
 class PageChangeSortTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageChangeSort';
-
 	public function site(): Site
 	{
 		return $this->app->site();
@@ -132,8 +130,8 @@ class PageChangeSortTest extends ModelTestCase
 
 		$this->assertSame('Sorted', $page->headline()->value());
 		$this->assertSame(3, $page->num());
-		$this->assertDirectoryExists(static::TMP . '/content/3_b');
-		$this->assertFileExists(static::TMP . '/content/3_b/default.txt');
+		$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+		$this->assertFileExists(static::tmp() . '/content/3_b/default.txt');
 	}
 
 	public function testMassSorting(): void
@@ -163,9 +161,9 @@ class PageChangeSortTest extends ModelTestCase
 			$this->site()->children()->keys()
 		);
 
-		$this->assertDirectoryExists(static::TMP . '/content/4_a');
-		$this->assertDirectoryExists(static::TMP . '/content/3_b');
-		$this->assertDirectoryExists(static::TMP . '/content/2_c');
-		$this->assertDirectoryExists(static::TMP . '/content/1_d');
+		$this->assertDirectoryExists(static::tmp() . '/content/4_a');
+		$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+		$this->assertDirectoryExists(static::tmp() . '/content/2_c');
+		$this->assertDirectoryExists(static::tmp() . '/content/1_d');
 	}
 }

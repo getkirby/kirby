@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileChangeTemplateTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileChangeTemplate';
 
 	public function testChangeTemplate(): void
 	{
@@ -23,7 +22,7 @@ class FileChangeTemplateTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/test' => [
@@ -493,7 +492,7 @@ class FileChangeTemplateTest extends ModelTestCase
 	{
 		$app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/test' => [

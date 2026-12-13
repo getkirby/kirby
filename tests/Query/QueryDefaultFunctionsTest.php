@@ -11,8 +11,6 @@ use Kirby\Toolkit\I18n;
 
 class QueryDefaultFunctionsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Query.QueryDefaultFunctions';
-
 	protected function setUp(): void
 	{
 		new App([
@@ -84,7 +82,7 @@ class QueryDefaultFunctionsTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [

@@ -120,8 +120,6 @@ class BlueprintsModelWithContent extends ExtendedModelWithContent
 #[CoversClass(ModelWithContent::class)]
 class ModelWithContentTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.ModelWithContent';
-
 	public static function modelsProvider(): array
 	{
 		$app = new App([
@@ -260,7 +258,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -285,7 +283,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'languages' => true
@@ -322,7 +320,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -360,7 +358,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -389,7 +387,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -430,7 +428,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/test' => [
@@ -471,7 +469,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/test' => [
@@ -515,7 +513,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/test' => [
@@ -583,7 +581,7 @@ class ModelWithContentTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [

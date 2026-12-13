@@ -49,8 +49,6 @@ class ModelsCollectorMock extends ModelsCollector
 #[CoversClass(ModelsCollector::class)]
 class ModelsCollectorTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Collector.ModelsCollector';
-
 	public function testCollectByQuery(): void
 	{
 		$this->assertCollectByQuery(ModelsCollectorMock::class, 'test', ['a', 'b']);

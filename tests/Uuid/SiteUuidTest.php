@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SiteUuid::class)]
 class SiteUuidTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.SiteUuid';
-
 	public function testId(): void
 	{
 		$site = $this->app->site();

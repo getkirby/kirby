@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Status::class)]
 class StatusTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Status';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

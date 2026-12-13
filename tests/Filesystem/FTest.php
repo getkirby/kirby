@@ -15,7 +15,6 @@ use stdClass;
 class FTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/f';
-	public const string TMP      = KIRBY_TMP_DIR . '/Filesystem.F';
 
 	protected bool $hasErrorHandler = false;
 	protected string $sample;
@@ -24,10 +23,10 @@ class FTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->sample = static::FIXTURES . '/test.txt';
-		$this->test   = static::TMP . '/moved.txt';
+		$this->test   = static::tmp() . '/moved.txt';
 
-		Dir::remove(static::TMP);
-		Dir::make(static::TMP);
+		Dir::remove(static::tmp());
+		Dir::make(static::tmp());
 	}
 
 	protected function tearDown(): void
@@ -68,7 +67,7 @@ class FTest extends TestCase
 
 	public function testCopy(): void
 	{
-		$origin = static::TMP . '/a.txt';
+		$origin = static::tmp() . '/a.txt';
 		F::write($origin, 'test');
 
 		$this->assertFileDoesNotExist($this->test);
@@ -90,11 +89,11 @@ class FTest extends TestCase
 
 	public function testExistsIn(): void
 	{
-		$this->assertFalse(F::exists($this->test, static::TMP));
+		$this->assertFalse(F::exists($this->test, static::tmp()));
 		touch($this->test);
-		$this->assertTrue(F::exists($this->test, static::TMP));
-		$this->assertTrue(F::exists(static::TMP . '/../Filesystem.F/moved.txt', static::TMP));
-		$this->assertTrue(F::exists($this->test, dirname(static::TMP)));
+		$this->assertTrue(F::exists($this->test, static::tmp()));
+		$this->assertTrue(F::exists(static::tmp() . '/../' . basename(static::tmp()) . '/moved.txt', static::tmp()));
+		$this->assertTrue(F::exists($this->test, dirname(static::tmp())));
 		$this->assertFalse(F::exists($this->test, static::FIXTURES));
 	}
 
@@ -152,8 +151,8 @@ class FTest extends TestCase
 
 	public function testLink(): void
 	{
-		$src  = static::TMP . '/a.txt';
-		$link = static::TMP . '/b.txt';
+		$src  = static::tmp() . '/a.txt';
+		$link = static::tmp() . '/b.txt';
 
 		F::write($src, 'test');
 
@@ -163,8 +162,8 @@ class FTest extends TestCase
 
 	public function testLinkExistingLink(): void
 	{
-		$src  = static::TMP . '/a.txt';
-		$link = static::TMP . '/b.txt';
+		$src  = static::tmp() . '/a.txt';
+		$link = static::tmp() . '/b.txt';
 
 		F::write($src, 'test');
 		F::link($src, $link);
@@ -174,8 +173,8 @@ class FTest extends TestCase
 
 	public function testLinkSymlink(): void
 	{
-		$src  = static::TMP . '/a.txt';
-		$link = static::TMP . '/b.txt';
+		$src  = static::tmp() . '/a.txt';
+		$link = static::tmp() . '/b.txt';
 
 		F::write($src, 'test');
 
@@ -185,8 +184,8 @@ class FTest extends TestCase
 
 	public function testLinkWithMissingSource(): void
 	{
-		$src  = static::TMP . '/a.txt';
-		$link = static::TMP . '/b.txt';
+		$src  = static::tmp() . '/a.txt';
+		$link = static::tmp() . '/b.txt';
 
 		$this->expectExceptionMessage('Expection');
 		$this->expectExceptionMessage('The file "' . $src . '" does not exist and cannot be linked');
@@ -197,24 +196,24 @@ class FTest extends TestCase
 	public function testLoad(): void
 	{
 		// basic behavior
-		F::write($file = static::TMP . '/test.php', '<?php return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php return "foo";');
 		$this->assertSame('foo', F::load($file));
 
 		// non-existing file
 		$this->assertSame('foo', F::load('does-not-exist.php', 'foo'));
 
 		// type mismatch
-		F::write($file = static::TMP . '/test.php', '<?php return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php return "foo";');
 		$expected = ['a' => 'b'];
 		$this->assertSame($expected, F::load($file, $expected));
 
 		// type mismatch with overwritten $fallback
-		F::write($file = static::TMP . '/test.php', '<?php $fallback = "test"; return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php $fallback = "test"; return "foo";');
 		$expected = ['a' => 'b'];
 		$this->assertSame($expected, F::load($file, $expected));
 
 		// with data
-		F::write($file = static::TMP . '/test.php', '<?php return $variable;');
+		F::write($file = static::tmp() . '/test.php', '<?php return $variable;');
 		$this->assertSame('foobar', F::load($file, null, ['variable' => 'foobar']));
 
 		// with overwritten $data
@@ -224,11 +223,11 @@ class FTest extends TestCase
 		$this->assertSame('foobar', F::load($file, null, ['variable' => 'foobar', 'file' => null]));
 
 		// protection against accidental output (without output)
-		F::write($file = static::TMP . '/test.php', '<?php return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php return "foo";');
 		$this->assertSame('foo', F::load($file, allowOutput: false));
 
 		// no protection against accidental output (with output)
-		F::write($file = static::TMP . '/test.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
 		$this->assertSame('foo', F::load($file));
 	}
 
@@ -237,7 +236,7 @@ class FTest extends TestCase
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessage('Disallowed output from file file.php:123, possible accidental whitespace?');
 
-		F::write($file = static::TMP . '/test.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
+		F::write($file = static::tmp() . '/test.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
 
 		F::load($file, allowOutput: false);
 	}
@@ -248,7 +247,7 @@ class FTest extends TestCase
 		$this->expectExceptionMessage('Disallowed output, possible accidental whitespace?');
 		$this->expectOutputString(' ');
 
-		F::write($file = static::TMP . '/test.php', ' <?php return "foo";');
+		F::write($file = static::tmp() . '/test.php', ' <?php return "foo";');
 
 		F::load($file, allowOutput: false);
 	}
@@ -258,11 +257,11 @@ class FTest extends TestCase
 		// create a file that uses require_once internally
 		// (simulating a config file that splits config into multiple files)
 		F::write(
-			static::TMP . '/included.php',
+			static::tmp() . '/included.php',
 			'<?php return ["foo" => "bar"];'
 		);
 		F::write(
-			$file = static::TMP . '/config.php',
+			$file = static::tmp() . '/config.php',
 			'<?php return require_once __DIR__ . "/included.php";'
 		);
 
@@ -305,18 +304,18 @@ class FTest extends TestCase
 	public function testLoadOnce(): void
 	{
 		// basic behavior
-		F::write($file = static::TMP . '/test1.php', '<?php return "foo";');
+		F::write($file = static::tmp() . '/test1.php', '<?php return "foo";');
 		$this->assertTrue(F::loadOnce($file));
 
 		// non-existing file
 		$this->assertFalse(F::loadOnce('does-not-exist.php'));
 
 		// protection against accidental output (without output)
-		F::write($file = static::TMP . '/test2.php', '<?php return "foo";');
+		F::write($file = static::tmp() . '/test2.php', '<?php return "foo";');
 		$this->assertTrue(F::loadOnce($file, allowOutput: false));
 
 		// no protection against accidental output (with output)
-		F::write($file = static::TMP . '/test3.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
+		F::write($file = static::tmp() . '/test3.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
 		$this->assertTrue(F::loadOnce($file));
 	}
 
@@ -325,7 +324,7 @@ class FTest extends TestCase
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessage('Disallowed output from file file.php:123, possible accidental whitespace?');
 
-		F::write($file = static::TMP . '/test4.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
+		F::write($file = static::tmp() . '/test4.php', '<?php Kirby\Http\HeadersSent::$value = true; return "foo";');
 
 		F::loadOnce($file, allowOutput: false);
 	}
@@ -358,7 +357,7 @@ class FTest extends TestCase
 
 	public function testMove(): void
 	{
-		F::write($origin = static::TMP . '/a.txt', 'test');
+		F::write($origin = static::tmp() . '/a.txt', 'test');
 
 		// simply move file
 		$this->assertFileDoesNotExist($this->test);
@@ -396,12 +395,12 @@ class FTest extends TestCase
 			$tmpDir = sys_get_temp_dir();
 		}
 
-		if (stat(static::TMP)['dev'] === stat($tmpDir)['dev']) {
+		if (stat(static::tmp())['dev'] === stat($tmpDir)['dev']) {
 			$this->markTestSkipped('Temporary directory "' . $tmpDir . '" is on the same filesystem');
 			return;
 		}
 
-		F::write($origin = static::TMP . '/a.txt', 'test');
+		F::write($origin = static::tmp() . '/a.txt', 'test');
 		$this->test = $tmpDir . '/kirby-test-' . uniqid();
 
 		// simply move file
@@ -437,8 +436,8 @@ class FTest extends TestCase
 	{
 		$locale = I18n::$locale;
 
-		F::write($a = static::TMP . '/a.txt', 'test');
-		F::write($b = static::TMP . '/b.txt', 'test');
+		F::write($a = static::tmp() . '/a.txt', 'test');
+		F::write($b = static::tmp() . '/b.txt', 'test');
 
 		// for file path
 		$this->assertSame('4 B', F::niceSize($a));
@@ -682,13 +681,13 @@ class FTest extends TestCase
 		// a sibling directory whose name starts with
 		// the parent's name (`site2` vs `site`) must not
 		// pass the containment check
-		Dir::make(static::TMP . '/site');
-		F::write($file = static::TMP . '/site2/secret.txt', 'secret');
+		Dir::make(static::tmp() . '/site');
+		F::write($file = static::tmp() . '/site2/secret.txt', 'secret');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The file is not within the parent directory');
 
-		F::realpath($file, static::TMP . '/site');
+		F::realpath($file, static::tmp() . '/site');
 	}
 
 	public function testRelativePath(): void
@@ -751,7 +750,7 @@ class FTest extends TestCase
 
 	public function testRemove(): void
 	{
-		F::write($a = static::TMP . '/a.jpg', '');
+		F::write($a = static::tmp() . '/a.jpg', '');
 
 		$this->assertFileExists($a);
 
@@ -762,7 +761,7 @@ class FTest extends TestCase
 
 	public function testRemoveAlreadyRemoved(): void
 	{
-		$this->assertFileDoesNotExist($a = static::TMP . '/a.jpg');
+		$this->assertFileDoesNotExist($a = static::tmp() . '/a.jpg');
 
 		$this->assertTrue(F::remove($a));
 
@@ -771,7 +770,7 @@ class FTest extends TestCase
 
 	public function testRemoveDirectory(): void
 	{
-		Dir::make($a = static::TMP . '/a');
+		Dir::make($a = static::tmp() . '/a');
 
 		$this->assertDirectoryExists($a);
 
@@ -782,15 +781,15 @@ class FTest extends TestCase
 
 	public function testRemoveGlob(): void
 	{
-		F::write($a = static::TMP . '/a.jpg', '');
-		F::write($b = static::TMP . '/a.1234.jpg', '');
-		F::write($c = static::TMP . '/a.3456.jpg', '');
+		F::write($a = static::tmp() . '/a.jpg', '');
+		F::write($b = static::tmp() . '/a.1234.jpg', '');
+		F::write($c = static::tmp() . '/a.3456.jpg', '');
 
 		$this->assertFileExists($a);
 		$this->assertFileExists($b);
 		$this->assertFileExists($c);
 
-		F::remove(static::TMP . '/a*.jpg');
+		F::remove(static::tmp() . '/a*.jpg');
 
 		$this->assertFileDoesNotExist($a);
 		$this->assertFileDoesNotExist($b);
@@ -799,8 +798,8 @@ class FTest extends TestCase
 
 	public function testRemoveLink(): void
 	{
-		F::write($a = static::TMP . '/a.jpg', '');
-		symlink($a, $b = static::TMP . '/b.jpg');
+		F::write($a = static::tmp() . '/a.jpg', '');
+		symlink($a, $b = static::tmp() . '/b.jpg');
 
 		$this->assertFileExists($a);
 		$this->assertTrue(is_link($b));
@@ -813,7 +812,7 @@ class FTest extends TestCase
 
 	public function testRemoveLinkDangling(): void
 	{
-		symlink(static::TMP . '/missing.jpg', $a = static::TMP . '/a.jpg');
+		symlink(static::tmp() . '/missing.jpg', $a = static::tmp() . '/a.jpg');
 
 		$this->assertTrue(F::remove($a));
 
@@ -822,9 +821,9 @@ class FTest extends TestCase
 
 	public function testRemoveLiteralAsterisk(): void
 	{
-		F::write($a = static::TMP . '/a*.jpg', '');
-		F::write($b = static::TMP . '/a (1).jpg', '');
-		F::write($c = static::TMP . '/a.jpg', '');
+		F::write($a = static::tmp() . '/a*.jpg', '');
+		F::write($b = static::tmp() . '/a (1).jpg', '');
+		F::write($c = static::tmp() . '/a.jpg', '');
 
 		$this->assertTrue(F::remove($a));
 
@@ -835,8 +834,8 @@ class FTest extends TestCase
 
 	public function testRemoveLiteralAsteriskLink(): void
 	{
-		symlink(static::TMP . '/missing.jpg', $a = static::TMP . '/a*.jpg');
-		F::write($b = static::TMP . '/a (1).jpg', '');
+		symlink(static::tmp() . '/missing.jpg', $a = static::tmp() . '/a*.jpg');
+		F::write($b = static::tmp() . '/a (1).jpg', '');
 
 		$this->assertTrue(F::remove($a));
 
@@ -846,7 +845,7 @@ class FTest extends TestCase
 
 	public function testRename(): void
 	{
-		F::write($origin = static::TMP . '/a.txt', 'test');
+		F::write($origin = static::tmp() . '/a.txt', 'test');
 
 		// simply rename file
 		$this->assertFileDoesNotExist($this->test);
@@ -939,9 +938,9 @@ class FTest extends TestCase
 
 	public function testSimilar(): void
 	{
-		F::write($a = static::TMP . '/a.jpg', '');
-		F::write($b = static::TMP . '/a.1234.jpg', '');
-		F::write($c = static::TMP . '/a.3456.jpg', '');
+		F::write($a = static::tmp() . '/a.jpg', '');
+		F::write($b = static::tmp() . '/a.1234.jpg', '');
+		F::write($c = static::tmp() . '/a.3456.jpg', '');
 
 		$expected = [
 			$b,
@@ -954,8 +953,8 @@ class FTest extends TestCase
 
 	public function testSize(): void
 	{
-		F::write($a = static::TMP . '/a.txt', 'test');
-		F::write($b = static::TMP . '/b.txt', 'test');
+		F::write($a = static::tmp() . '/a.txt', 'test');
+		F::write($b = static::tmp() . '/b.txt', 'test');
 
 		$this->assertSame(4, F::size($a));
 		$this->assertSame(4, F::size($b));
@@ -988,7 +987,7 @@ class FTest extends TestCase
 
 	public function testTypeWithoutExtension(): void
 	{
-		F::write($file = static::TMP . '/test', '<?php echo "foo"; ?>');
+		F::write($file = static::tmp() . '/test', '<?php echo "foo"; ?>');
 
 		$this->assertSame('text/x-php', F::mime($file));
 		$this->assertSame('code', F::type($file));
@@ -1002,34 +1001,34 @@ class FTest extends TestCase
 
 	public function testTypeWithTmpExtension(): void
 	{
-		F::write($file = static::TMP . '/test.tmp', '<?php echo "foo"; ?>');
+		F::write($file = static::tmp() . '/test.tmp', '<?php echo "foo"; ?>');
 
 		$this->assertSame('text/x-php', F::mime($file));
 		$this->assertSame('code', F::type($file));
 
-		F::write($file = static::TMP . '/test.TMP', '<?php echo "foo"; ?>');
+		F::write($file = static::tmp() . '/test.TMP', '<?php echo "foo"; ?>');
 
 		$this->assertSame('code', F::type($file));
 	}
 
 	public function testUnlink(): void
 	{
-		touch(static::TMP . '/file');
-		symlink(static::TMP . '/file', static::TMP . '/link-exists');
-		symlink(static::TMP . '/invalid', static::TMP . '/link-invalid');
+		touch(static::tmp() . '/file');
+		symlink(static::tmp() . '/file', static::tmp() . '/link-exists');
+		symlink(static::tmp() . '/invalid', static::tmp() . '/link-invalid');
 
-		$this->assertTrue(F::unlink(static::TMP . '/file'));
-		$this->assertTrue(F::unlink(static::TMP . '/link-exists'));
-		$this->assertTrue(F::unlink(static::TMP . '/link-invalid'));
+		$this->assertTrue(F::unlink(static::tmp() . '/file'));
+		$this->assertTrue(F::unlink(static::tmp() . '/link-exists'));
+		$this->assertTrue(F::unlink(static::tmp() . '/link-invalid'));
 
-		$this->assertFileDoesNotExist(static::TMP . '/file');
-		$this->assertFalse(is_link(static::TMP . '/link-exists'));
-		$this->assertFalse(is_link(static::TMP . '/link-invalid'));
+		$this->assertFileDoesNotExist(static::tmp() . '/file');
+		$this->assertFalse(is_link(static::tmp() . '/link-exists'));
+		$this->assertFalse(is_link(static::tmp() . '/link-invalid'));
 	}
 
 	public function testUnlinkAlredyDeleted(): void
 	{
-		$this->assertTrue(F::unlink(static::TMP . '/does-not-exist'));
+		$this->assertTrue(F::unlink(static::tmp() . '/does-not-exist'));
 	}
 
 	public function testUnlinkFolder(): void
@@ -1043,27 +1042,27 @@ class FTest extends TestCase
 			$this->assertSame(E_WARNING, $errno);
 
 			// PHP 8.6+ omits the arguments unless `error_include_args` is on
-			$path = preg_quote(static::TMP . '/folder', '/');
+			$path = preg_quote(static::tmp() . '/folder', '/');
 			$this->assertMatchesRegularExpression(
 				'/^unlink\((' . $path . ')?\): (Is a directory|Operation not permitted)$/',
 				$errstr
 			);
 		});
 
-		mkdir(static::TMP . '/folder');
+		mkdir(static::tmp() . '/folder');
 
-		$this->assertFalse(F::unlink(static::TMP . '/folder'));
+		$this->assertFalse(F::unlink(static::tmp() . '/folder'));
 
 		$this->assertTrue($called);
 	}
 
 	public function testUnzip(): void
 	{
-		F::write($file = static::TMP . '/a.txt', 'a');
-		(new Zip($zip = static::TMP . '/a.zip'))->add($file)->save();
+		F::write($file = static::tmp() . '/a.txt', 'a');
+		(new Zip($zip = static::tmp() . '/a.zip'))->add($file)->save();
 
-		$this->assertTrue(F::unzip($zip, static::TMP . '/extracted'));
-		$this->assertSame('a', F::read(static::TMP . '/extracted/a.txt'));
+		$this->assertTrue(F::unzip($zip, static::tmp() . '/extracted'));
+		$this->assertSame('a', F::read(static::tmp() . '/extracted/a.txt'));
 	}
 
 	public function testUpdateAbortsWhenModifierReturnsNonString(): void
@@ -1090,7 +1089,7 @@ class FTest extends TestCase
 
 	public function testUpdateCreatesFileAndParentDir(): void
 	{
-		$target = static::TMP . '/nested/dir/new.txt';
+		$target = static::tmp() . '/nested/dir/new.txt';
 		$this->assertFileDoesNotExist($target);
 
 		$received = null;
@@ -1143,7 +1142,7 @@ class FTest extends TestCase
 	{
 		// a directory cannot be opened with `fopen()` in `c+` mode,
 		// so `modify()` returns false without invoking the modifier
-		Dir::make($dir = static::TMP . '/a-directory');
+		Dir::make($dir = static::tmp() . '/a-directory');
 
 		$called = false;
 		$result = F::update($dir, function () use (&$called) {
@@ -1212,7 +1211,7 @@ class FTest extends TestCase
 
 	public function testWriteCreatesParentDirectory(): void
 	{
-		$file = static::TMP . '/a/b/test.txt';
+		$file = static::tmp() . '/a/b/test.txt';
 
 		$this->assertTrue(F::write($file, 'my content'));
 		$this->assertSame('my content', F::read($file));
@@ -1220,7 +1219,7 @@ class FTest extends TestCase
 
 	public function testWriteDoesNotRecreateVanishedDirectory(): void
 	{
-		$dir  = static::TMP . '/page';
+		$dir  = static::tmp() . '/page';
 		$file = $dir . '/test.txt';
 
 		F::write($file, 'old content');
@@ -1254,7 +1253,7 @@ class FTest extends TestCase
 		try {
 			$this->assertFalse(F::write($this->test, 'new content'));
 			$this->assertSame('old content', F::read($this->test));
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
+			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 		} finally {
 			Functions::$mocks = [];
 		}
@@ -1287,7 +1286,7 @@ class FTest extends TestCase
 			$this->assertSame($inode, fileinode($this->test));
 
 			// the temporary file must not stay behind
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
+			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 		} finally {
 			Functions::$mocks = [];
 		}
@@ -1302,7 +1301,7 @@ class FTest extends TestCase
 			$this->assertSame('my content', F::read($this->test));
 
 			// the temporary file must not stay behind
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
+			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 		} finally {
 			Functions::$mocks = [];
 		}
@@ -1327,7 +1326,7 @@ class FTest extends TestCase
 		F::write($this->test, 'old content');
 
 		$inode = fileinode($this->test);
-		$other = static::TMP . '-elsewhere';
+		$other = static::tmp() . '-elsewhere';
 
 		Dir::make($other);
 
@@ -1363,7 +1362,7 @@ class FTest extends TestCase
 		F::write($this->test, 'first');
 		F::write($this->test, 'second');
 
-		$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
+		$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 	}
 
 	public function testWriteNewFileGetsDefaultMode(): void
@@ -1408,8 +1407,8 @@ class FTest extends TestCase
 
 	public function testWriteReplacesSymlinkTarget(): void
 	{
-		$target = static::TMP . '/target.txt';
-		$link   = static::TMP . '/link.txt';
+		$target = static::tmp() . '/target.txt';
+		$link   = static::tmp() . '/link.txt';
 
 		F::write($target, 'old content');
 		symlink($target, $link);
@@ -1482,8 +1481,8 @@ class FTest extends TestCase
 
 	public function testWriteWithDanglingSymlink(): void
 	{
-		$target = static::TMP . '/missing.txt';
-		$link   = static::TMP . '/link.txt';
+		$target = static::tmp() . '/missing.txt';
+		$link   = static::tmp() . '/link.txt';
 
 		symlink($target, $link);
 
@@ -1503,7 +1502,7 @@ class FTest extends TestCase
 			$this->markTestSkipped('Cannot test a read-only directory as root');
 		}
 
-		$dir  = static::TMP . '/readonly';
+		$dir  = static::tmp() . '/readonly';
 		$file = $dir . '/test.txt';
 
 		F::write($file, 'old content');
@@ -1553,13 +1552,13 @@ class FTest extends TestCase
 
 	public function testZip(): void
 	{
-		F::write($a = static::TMP . '/a.txt', 'a');
-		F::write($b = static::TMP . '/b.txt', 'b');
+		F::write($a = static::tmp() . '/a.txt', 'a');
+		F::write($b = static::tmp() . '/b.txt', 'b');
 
-		$this->assertTrue(F::zip($a, $to = static::TMP . '/a.zip'));
+		$this->assertTrue(F::zip($a, $to = static::tmp() . '/a.zip'));
 		$this->assertTrue(F::zip([$a, 'second.txt' => $b], $to, overwrite: true, compress: false));
 
-		$this->assertTrue(F::unzip($to, $dir = static::TMP . '/extracted'));
+		$this->assertTrue(F::unzip($to, $dir = static::tmp() . '/extracted'));
 		$this->assertSame('a', F::read($dir . '/a.txt'));
 		$this->assertSame('b', F::read($dir . '/second.txt'));
 	}

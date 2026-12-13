@@ -10,13 +10,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageVariable::class)]
 class LanguageVariableTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageVariable';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'languages' => [
 				[

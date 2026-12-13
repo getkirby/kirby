@@ -10,12 +10,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Webauthn::class)]
 class WebauthnTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Webauthn';
-
 	protected function app(array $props = []): App
 	{
 		return new App([
-			'roots' => ['index' => static::TMP],
+			'roots' => ['index' => static::tmp()],
 			'urls'  => ['index' => 'https://example.com'],
 			'site'  => ['content' => ['title' => 'Example Site']],
 			...$props

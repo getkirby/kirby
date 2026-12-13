@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.User';
-
 	protected User $user;
 
 	protected function setUp(): void
@@ -47,8 +45,8 @@ class UserTest extends TestCase
 			]
 		]);
 
-		F::write(static::TMP . '/site/accounts/homer/.htpasswd', $password);
-		touch(static::TMP . '/site/accounts/homer/.htpasswd', 1337000000);
+		F::write(static::tmp() . '/site/accounts/homer/.htpasswd', $password);
+		touch(static::tmp() . '/site/accounts/homer/.htpasswd', 1337000000);
 
 		$this->auth = $this->app->auth();
 		$this->user = new User($this->auth, $this->app);

@@ -17,8 +17,6 @@ class TestSearchController extends SearchController
 #[CoversClass(SearchController::class)]
 class SearchControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.SearchController';
-
 	public function testFactory(): void
 	{
 		$controller = TestSearchController::factory();
@@ -32,7 +30,7 @@ class SearchControllerTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'request' => [
 				'query' => [

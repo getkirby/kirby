@@ -14,7 +14,6 @@ use ReflectionClass;
 class LicenseTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/LicenseTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.License';
 
 	protected function setUp(): void
 	{
@@ -327,7 +326,7 @@ class LicenseTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'url' => 'https://getkirby.com'
@@ -357,8 +356,8 @@ class LicenseTest extends TestCase
 		// a free license self-signs and validates while local
 		$this->app->clone([
 			'roots' => [
-				'index'   => static::TMP,
-				'license' => static::TMP . '/.license'
+				'index'   => static::tmp(),
+				'license' => static::tmp() . '/.license'
 			],
 			'options' => [
 				'url' => 'https://sandbox.test',
@@ -384,8 +383,8 @@ class LicenseTest extends TestCase
 		// validate once the site is publicly accessible
 		$this->app->clone([
 			'roots' => [
-				'index'   => static::TMP,
-				'license' => static::TMP . '/.license'
+				'index'   => static::tmp(),
+				'license' => static::tmp() . '/.license'
 			],
 			'options' => [
 				'url' => 'https://sandbox.com',
@@ -502,7 +501,7 @@ class LicenseTest extends TestCase
 		// reads the reissue backoff bookkeeping from the file
 		$this->app = new App([
 			'roots' => [
-				'license' => $root = static::TMP . '/.license'
+				'license' => $root = static::tmp() . '/.license'
 			]
 		]);
 
@@ -584,8 +583,8 @@ class LicenseTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::TMP,
-				'license' => static::TMP . '/.license'
+				'index'   => static::tmp(),
+				'license' => static::tmp() . '/.license'
 			]
 		]);
 
@@ -654,7 +653,7 @@ class LicenseTest extends TestCase
 
 		$this->app = new App([
 			'roots' => [
-				'license' => static::TMP . '/.license'
+				'license' => static::tmp() . '/.license'
 			]
 		]);
 

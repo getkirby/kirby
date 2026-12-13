@@ -64,8 +64,6 @@ class ProviderMethod extends Method
 #[CoversClass(Methods::class)]
 class MethodsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Methods';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -109,7 +107,7 @@ class MethodsTest extends TestCase
 
 	public function testAuthenticateBlockedIp(): void
 	{
-		$accounts = static::TMP . '/site/accounts';
+		$accounts = static::tmp() . '/site/accounts';
 		Dir::make($accounts);
 		copy(static::FIXTURES . '/logins.json', $accounts . '/.logins');
 
@@ -134,7 +132,7 @@ class MethodsTest extends TestCase
 
 	public function testAuthenticateNotBlockedBelowLimit(): void
 	{
-		$accounts = static::TMP . '/site/accounts';
+		$accounts = static::tmp() . '/site/accounts';
 		Dir::make($accounts);
 		copy(static::FIXTURES . '/logins.json', $accounts . '/.logins');
 
@@ -320,8 +318,8 @@ class MethodsTest extends TestCase
 			]
 		]);
 
-		Dir::make(static::TMP);
-		$log      = static::TMP . '/error.log';
+		Dir::make(static::tmp());
+		$log      = static::tmp() . '/error.log';
 		$original = ini_set('error_log', $log);
 
 		try {
@@ -345,8 +343,8 @@ class MethodsTest extends TestCase
 			]
 		]);
 
-		Dir::make(static::TMP);
-		$log      = static::TMP . '/error.log';
+		Dir::make(static::tmp());
+		$log      = static::tmp() . '/error.log';
 		$original = ini_set('error_log', $log);
 
 		try {

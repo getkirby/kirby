@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserUpdateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserUpdate';
-
 	public function testUpdate(): void
 	{
 		$user = new User(['email' => 'editor@domain.com']);

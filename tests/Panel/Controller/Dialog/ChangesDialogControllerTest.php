@@ -20,7 +20,7 @@ class ChangesDialogControllerTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			'users' => [
 				[
@@ -96,7 +96,7 @@ class ChangesDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'files/secret-' . $uuid => [
@@ -226,7 +226,7 @@ class ChangesDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'pages/secret-' . $uuid => [
@@ -359,7 +359,7 @@ class ChangesDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [

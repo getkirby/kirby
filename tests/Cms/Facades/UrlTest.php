@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Url::class)]
 class UrlTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Url';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
@@ -69,7 +67,7 @@ class UrlTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'

@@ -11,7 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FieldTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Content.Field';
 
 	protected function setUp(): void
 	{
@@ -19,7 +18,7 @@ class FieldTest extends TestCase
 
 		new App([
 			'roots' => [
-				'index'   => static::TMP,
+				'index'   => static::tmp(),
 				'content' => static::FIXTURES
 			]
 		]);

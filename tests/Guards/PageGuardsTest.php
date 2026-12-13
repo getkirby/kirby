@@ -42,8 +42,6 @@ class PageGuardsTestGuards extends PageGuards
 #[CoversClass(PageGuards::class)]
 class PageGuardsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.PageGuards';
-
 	protected function guards(Page|null $page = null): PageGuards
 	{
 		return new PageGuards(

@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class PluginTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Plugin';
 
 	protected static ClassLoader $classLoader;
 	protected static string $updateStatusHost;
@@ -38,7 +37,7 @@ class PluginTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				// the fixtures are served from the local filesystem,

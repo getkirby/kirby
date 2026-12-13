@@ -23,8 +23,6 @@ use Symfony\Component\Yaml\Exception\ParseException;
 #[CoversClass(Normalizer::class)]
 class BlueprintTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Blueprint';
-
 	protected ModelWithContent $model;
 
 	protected function setUp(): void
@@ -282,7 +280,7 @@ class BlueprintTest extends TestCase
 
 	public function testExtendWithInvalidYaml(): void
 	{
-		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'title: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [
@@ -297,7 +295,7 @@ class BlueprintTest extends TestCase
 
 	public function testExtendWithInvalidYamlInDebugMode(): void
 	{
-		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'title: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [
@@ -445,14 +443,14 @@ class BlueprintTest extends TestCase
 		$this->app = $this->app->clone([
 			'roots' => [
 				'index' => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
-				'pages/test' => fn () => static::TMP . '/custom/test.yml'
+				'pages/test' => fn () => static::tmp() . '/custom/test.yml'
 			]
 		]);
 
-		Data::write(static::TMP . '/custom/test.yml', ['title' => 'Test']);
+		Data::write(static::tmp() . '/custom/test.yml', ['title' => 'Test']);
 
 		$blueprint = Blueprint::factory(new Page(['slug' => 'test']), 'pages/test');
 
@@ -480,7 +478,7 @@ class BlueprintTest extends TestCase
 
 	public function testFactoryWithInvalidYaml(): void
 	{
-		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'title: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [
@@ -496,7 +494,7 @@ class BlueprintTest extends TestCase
 
 	public function testFactoryWithInvalidYamlInDebugMode(): void
 	{
-		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'title: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [
@@ -683,18 +681,18 @@ class BlueprintTest extends TestCase
 		$this->app = $this->app->clone([
 			'roots' => [
 				'index'      => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			]
 		]);
 
-		Data::write(static::TMP . '/files/gallery/photo.yml', ['title' => 'Photo']);
+		Data::write(static::tmp() . '/files/gallery/photo.yml', ['title' => 'Photo']);
 
 		$this->assertSame('Photo', Blueprint::find('files/gallery/photo')['title']);
 	}
 
 	public function testFindWithInvalidYaml(): void
 	{
-		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
+		F::write($file = static::tmp() . '/broken.yml', 'title: @broken');
 
 		$this->app = $this->app->clone([
 			'blueprints' => [
@@ -732,13 +730,13 @@ class BlueprintTest extends TestCase
 		$this->app = $this->app->clone([
 			'roots' => [
 				'index'      => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			]
 		]);
 
 		// the type folders have to exist for the path to resolve
-		Data::write(static::TMP . '/files/gallery/photo.yml', ['title' => 'Photo']);
-		Data::write(static::TMP . '/pages/public.yml', ['title' => 'Public']);
+		Data::write(static::tmp() . '/files/gallery/photo.yml', ['title' => 'Photo']);
+		Data::write(static::tmp() . '/pages/public.yml', ['title' => 'Public']);
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The blueprint "' . $name . '" could not be loaded');

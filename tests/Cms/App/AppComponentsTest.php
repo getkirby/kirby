@@ -29,8 +29,6 @@ class CustomEmailProvider extends Email
 
 class AppComponentsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.AppComponents';
-
 	protected function setUp(): void
 	{
 		$this->app = new App();
@@ -327,18 +325,18 @@ class AppComponentsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'roots' => [
-				'snippets' => static::TMP
+				'snippets' => static::tmp()
 			],
 			'snippets' => [
-				'plugin' => static::TMP . '/plugin-snippet.php' // explicitly different filename
+				'plugin' => static::tmp() . '/plugin-snippet.php' // explicitly different filename
 			]
 		]);
 
-		F::write(static::TMP . '/variable.php', '<?= $message;');
-		F::write(static::TMP . '/item.php', '<?= $item->method();');
-		F::write(static::TMP . '/test.php', 'test');
-		F::write(static::TMP . '/fallback.php', 'fallback');
-		F::write(static::TMP . '/plugin-snippet.php', 'plugin');
+		F::write(static::tmp() . '/variable.php', '<?= $message;');
+		F::write(static::tmp() . '/item.php', '<?= $item->method();');
+		F::write(static::tmp() . '/test.php', 'test');
+		F::write(static::tmp() . '/fallback.php', 'fallback');
+		F::write(static::tmp() . '/plugin-snippet.php', 'plugin');
 
 		// simple string
 		$this->assertSame('test', $app->snippet('test'));
@@ -416,7 +414,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app->clone([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			]
 		]);
 
@@ -554,7 +552,7 @@ class AppComponentsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'

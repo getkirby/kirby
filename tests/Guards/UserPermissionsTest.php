@@ -11,8 +11,6 @@ use ReflectionMethod;
 #[CoversClass(UserPermissions::class)]
 class UserPermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.UserPermissions';
-
 	protected function permissions(
 		string $email = 'admin@getkirby.com',
 		array|bool $permissions = []

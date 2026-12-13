@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ViewDocumentResponse::class)]
 class ViewDocumentResponseTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Response.ViewDocumentResponse';
-
 	public function testBody(): void
 	{
 		$response = new ViewDocumentResponse();

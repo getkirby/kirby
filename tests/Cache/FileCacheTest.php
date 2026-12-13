@@ -9,12 +9,10 @@ use ReflectionMethod;
 #[CoversClass(FileCache::class)]
 class FileCacheTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cache.FileCache';
-
 	public function testConstruct(): void
 	{
 		$cache = new FileCache([
-			'root' => $root = static::TMP
+			'root' => $root = static::tmp()
 		]);
 
 		$this->assertSame($root, $cache->root());
@@ -24,7 +22,7 @@ class FileCacheTest extends TestCase
 	public function testConstructWithPrefix(): void
 	{
 		$cache = new FileCache([
-			'root'   => $root = static::TMP,
+			'root'   => $root = static::tmp(),
 			'prefix' => 'test'
 		]);
 
@@ -35,7 +33,7 @@ class FileCacheTest extends TestCase
 	public function testEnabled(): void
 	{
 		$cache = new FileCache([
-			'root' => static::TMP
+			'root' => static::tmp()
 		]);
 
 		$this->assertTrue($cache->enabled());
@@ -44,7 +42,7 @@ class FileCacheTest extends TestCase
 	public function testEnabledNotWritable(): void
 	{
 		$cache = new FileCache([
-			'root' => $root = static::TMP
+			'root' => $root = static::tmp()
 		]);
 
 		chmod($root, 0o444);
@@ -57,56 +55,56 @@ class FileCacheTest extends TestCase
 		$method = new ReflectionMethod(FileCache::class, 'file');
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP
+			'root' => $root = static::tmp()
 		]);
 		$this->assertSame($root . '/test', $method->invoke($cache, 'test'));
 
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'extension' => 'cache'
 		]);
 		$this->assertSame($root . '/test.cache', $method->invoke($cache, 'test'));
 
 		$cache = new FileCache([
-			'root'   => $root = static::TMP,
+			'root'   => $root = static::tmp(),
 			'prefix' => 'test1'
 		]);
 		$this->assertSame($root . '/test1/test', $method->invoke($cache, 'test'));
 
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'prefix'    => 'test1',
 			'extension' => 'cache'
 		]);
 		$this->assertSame($root . '/test1/test.cache', $method->invoke($cache, 'test'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/_empty/test', $method->invoke($cache, '/test'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/test/_empty', $method->invoke($cache, 'test/'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/test/_backslash/foo/bar', $method->invoke($cache, 'test\\foo/bar'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/test/_backslash/_empty/foo/_backslash/bar', $method->invoke($cache, 'test\\/foo\\bar'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/_empty/test/_empty', $method->invoke($cache, '/test/'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame(
 			$root . '/_9d891e731f75deae56884d79e9816736b7488080/_9d891e731f75deae56884d79e9816736b7488080/test',
@@ -114,7 +112,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame(
 			$root . '/_9d891e731f75deae56884d79e9816736b7488080/test-cache_4caff0c1d0c8eb128ed9896b4b0258ef2848816b',
@@ -122,12 +120,12 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame($root . '/_3a52ce780950d4d969792a2559cd519d7ee8c727/test-page', $method->invoke($cache, './test-page'));
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame(
 			$root . '/_3a52ce780950d4d969792a2559cd519d7ee8c727/test-cache_4caff0c1d0c8eb128ed9896b4b0258ef2848816b',
@@ -135,7 +133,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame(
 			$root . '/_9d891e731f75deae56884d79e9816736b7488080/pages/test/_empty',
@@ -143,7 +141,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 		]);
 		$this->assertSame(
 			$root . '/_9d891e731f75deae56884d79e9816736b7488080/pages/test-cache_4caff0c1d0c8eb128ed9896b4b0258ef2848816b',
@@ -151,7 +149,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'extension' => 'cache'
 		]);
 		$this->assertSame(
@@ -160,7 +158,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root'   => $root = static::TMP,
+			'root'   => $root = static::tmp(),
 			'prefix' => 'prefix'
 		]);
 		$this->assertSame(
@@ -169,7 +167,7 @@ class FileCacheTest extends TestCase
 		);
 
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'prefix'    => 'prefix',
 			'extension' => 'cache'
 		]);
@@ -186,7 +184,7 @@ class FileCacheTest extends TestCase
 	public function testFlush(): void
 	{
 		$cache = new FileCache([
-			'root' => $root = static::TMP
+			'root' => $root = static::tmp()
 		]);
 
 		$cache->set('a', 'A basic value');
@@ -208,11 +206,11 @@ class FileCacheTest extends TestCase
 	public function testFlushWithPrefix(): void
 	{
 		$cache1 = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 			'prefix' => 'test1'
 		]);
 		$cache2 = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 			'prefix' => 'test2'
 		]);
 
@@ -241,7 +239,7 @@ class FileCacheTest extends TestCase
 	public function testOperations(): void
 	{
 		$cache = new FileCache([
-			'root' => $root = static::TMP
+			'root' => $root = static::tmp()
 		]);
 
 		$time = time();
@@ -270,7 +268,7 @@ class FileCacheTest extends TestCase
 	public function testOperationsWithExtension(): void
 	{
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'extension' => 'cache'
 		]);
 
@@ -298,11 +296,11 @@ class FileCacheTest extends TestCase
 	public function testOperationsWithPrefix(): void
 	{
 		$cache1 = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 			'prefix' => 'test1'
 		]);
 		$cache2 = new FileCache([
-			'root' => $root = static::TMP,
+			'root' => $root = static::tmp(),
 			'prefix' => 'test2'
 		]);
 
@@ -338,7 +336,7 @@ class FileCacheTest extends TestCase
 	public function testRemoveEmptyDirectories(): void
 	{
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'extension' => 'cache'
 		]);
 
@@ -359,7 +357,7 @@ class FileCacheTest extends TestCase
 	public function testRemoveEmptyDirectoriesWithNotEmptyDirs(): void
 	{
 		$cache = new FileCache([
-			'root'      => $root = static::TMP,
+			'root'      => $root = static::tmp(),
 			'extension' => 'cache'
 		]);
 
@@ -383,7 +381,7 @@ class FileCacheTest extends TestCase
 	public function testSetInvalidValue(): void
 	{
 		$cache = new FileCache([
-			'root' => static::TMP
+			'root' => static::tmp()
 		]);
 
 		// existing entry gets overwritten with an empty entry

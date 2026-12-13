@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(FileUuid::class)]
 class FileUuidTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.FileUuid';
-
 	public function testFindByCache(): void
 	{
 		$file = $this->app->file('page-a/test.pdf');
@@ -140,7 +138,7 @@ class FileUuidTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'languages' => true

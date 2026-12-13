@@ -8,13 +8,11 @@ use Kirby\Exception\InvalidArgumentException;
 
 class AppCachesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.AppCaches';
-
 	public function app(array $props = [])
 	{
 		return new App([
 			'roots' => [
-				'index' => static::TMP,
+				'index' => static::tmp(),
 			],
 			...$props
 		]);
@@ -45,7 +43,7 @@ class AppCachesTest extends TestCase
 			'options' => [
 				'cache.pages' => [
 					'type' => 'file',
-					'root' => $root = static::TMP . '/cache'
+					'root' => $root = static::tmp() . '/cache'
 				]
 			]
 		]);
@@ -66,7 +64,7 @@ class AppCachesTest extends TestCase
 			'options' => [
 				'cache.pages' => [
 					'type' => 'file',
-					'root' => $root = static::TMP . '/cache'
+					'root' => $root = static::tmp() . '/cache'
 				]
 			]
 		]);

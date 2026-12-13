@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PageUuid::class)]
 class PageUuidTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.PageUuid';
-
 	public function testClearRecursiveIncludesDrafts(): void
 	{
 		$app = $this->app->clone([
@@ -183,7 +181,7 @@ class PageUuidTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
@@ -296,7 +294,7 @@ class PageUuidTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'

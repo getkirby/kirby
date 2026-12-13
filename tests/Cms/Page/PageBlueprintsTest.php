@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageBlueprintsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageBlueprints';
-
 	public function testBlueprints(): void
 	{
 		$this->app = $this->app->clone([

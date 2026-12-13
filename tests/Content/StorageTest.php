@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Storage::class)]
 class StorageTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.Storage';
-
 	public function testAllMultiLanguageForFile(): void
 	{
 		$this->setUpMultiLanguage();

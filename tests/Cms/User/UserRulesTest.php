@@ -18,7 +18,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class UserRulesTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserRules';
 
 	protected function setUp(): void
 	{
@@ -777,7 +776,7 @@ class UserRulesTest extends ModelTestCase
 
 	public function testValidAvatarWithInvalidMime(): void
 	{
-		$source = static::TMP . '/fake-image.jpg';
+		$source = static::tmp() . '/fake-image.jpg';
 		F::write($source, 'this is not an image');
 
 		$user = $this->app->impersonate('user@domain.com');

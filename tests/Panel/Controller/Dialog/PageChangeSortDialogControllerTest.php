@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageChangeSortDialogController::class)]
 class PageChangeSortDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageChangeSortDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

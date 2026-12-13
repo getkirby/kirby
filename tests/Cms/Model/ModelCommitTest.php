@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelCommit::class)]
 class ModelCommitTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.ModelCommit';
-
 	public function testAfter(): void
 	{
 		$phpunit = $this;

@@ -13,13 +13,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Changes::class)]
 class ChangesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.Changes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [

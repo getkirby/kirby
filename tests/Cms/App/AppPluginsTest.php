@@ -72,7 +72,6 @@ class DummyFilePreview
 class AppPluginsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AppPlugins';
 
 	// used for testPluginLoader()
 	public static bool $calledPluginsLoadedHook = false;
@@ -239,7 +238,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'authChallenges' => [
 				'dummy' => DummyChallenge::class
@@ -283,7 +282,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'authMethods' => [
 				'dummy' => DummyAuthMethod::class
@@ -315,7 +314,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'cacheTypes' => [
 				'file' => DummyCache::class
@@ -395,11 +394,11 @@ class AppPluginsTest extends TestCase
 	public function testExtensionsFromFolders(): void
 	{
 		Page::$models = [];
-		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::TMP);
+		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::tmp());
 
 		$kirby = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			]
 		]);
 
@@ -708,12 +707,12 @@ class AppPluginsTest extends TestCase
 		$phpUnit  = $this;
 		$executed = 0;
 
-		Dir::copy(static::FIXTURES . '/AppPluginsTest', $tmp = static::TMP);
+		Dir::copy(static::FIXTURES . '/AppPluginsTest', $tmp = static::tmp());
 
 		$kirby = new App([
 			'roots' => [
-				'index'   => static::TMP,
-				'plugins' => static::TMP . '/site/plugins-loader'
+				'index'   => static::tmp(),
+				'plugins' => static::tmp() . '/site/plugins-loader'
 			],
 			'hooks' => [
 				'system.loadPlugins:after' => function () use ($phpUnit, &$executed, $tmp) {
@@ -753,12 +752,12 @@ class AppPluginsTest extends TestCase
 
 	public function testPluginLoaderAnonymous(): void
 	{
-		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::TMP);
+		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::tmp());
 
 		$kirby = new App([
 			'roots' => [
-				'index'   => static::TMP,
-				'plugins' => $dir = static::TMP . '/site/plugins-loader-anonymous'
+				'index'   => static::tmp(),
+				'plugins' => $dir = static::tmp() . '/site/plugins-loader-anonymous'
 			]
 		]);
 

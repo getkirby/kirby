@@ -14,8 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageValidators::class)]
 class LanguageValidatorsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.LanguageValidators';
-
 	public function testCode(): void
 	{
 		$validators = $this->validators(new Language(['code' => 'en']));

@@ -18,14 +18,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(WebauthnMethod::class)]
 class WebauthnMethodTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Method.Webauthn';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = new App([
-			'roots'   => ['index' => static::TMP],
+			'roots'   => ['index' => static::tmp()],
 			'urls'    => ['index' => 'https://example.com'],
 			'users'   => [
 				['id' => 'marge', 'email' => 'marge@simpsons.com'],
@@ -68,7 +66,7 @@ class WebauthnMethodTest extends TestCase
 
 		// store the credential in the user's secrets on disk
 		F::write(
-			static::TMP . '/site/accounts/' . $userId . '/.htpasswd',
+			static::tmp() . '/site/accounts/' . $userId . '/.htpasswd',
 			"\n" . json_encode([
 				'webauthn' => [[
 					'id'        => $assert['id'],
@@ -169,7 +167,7 @@ class WebauthnMethodTest extends TestCase
 		// a non-zero signature counter is written back to the credential,
 		// although nobody is logged in yet
 		$payload = $this->register('marge', signCount: 7);
-		touch(static::TMP . '/site/accounts/marge/.htpasswd', 1337000000);
+		touch(static::tmp() . '/site/accounts/marge/.htpasswd', 1337000000);
 
 		$user = $this->method()->authenticate(null, $payload);
 

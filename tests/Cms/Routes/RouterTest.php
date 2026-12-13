@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class RouterTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Router';
-
 	public function testBadMethodRoute(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -569,13 +567,13 @@ class RouterTest extends TestCase
 
 	public function testMultilangPageRepresentationRoute(): void
 	{
-		F::write($template = static::TMP . '/test.php', 'html');
-		F::write($template = static::TMP . '/test.xml.php', 'xml');
+		F::write($template = static::tmp() . '/test.php', 'html');
+		F::write($template = static::tmp() . '/test.xml.php', 'xml');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -627,13 +625,13 @@ class RouterTest extends TestCase
 
 	public function testMultilangPageRepresentationRouteWithoutLanguageCode(): void
 	{
-		F::write($template = static::TMP . '/test.php', 'html');
-		F::write($template = static::TMP . '/test.xml.php', 'xml');
+		F::write($template = static::tmp() . '/test.php', 'html');
+		F::write($template = static::tmp() . '/test.xml.php', 'xml');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -826,13 +824,13 @@ class RouterTest extends TestCase
 
 	public function testPageRepresentationRoute(): void
 	{
-		F::write($template = static::TMP . '/test.php', 'html');
-		F::write($template = static::TMP . '/test.xml.php', 'xml');
+		F::write($template = static::tmp() . '/test.php', 'html');
+		F::write($template = static::tmp() . '/test.xml.php', 'xml');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [

@@ -9,15 +9,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageControllerTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageController';
-
 	public function testControllerForACustomTemplate(): void
 	{
-		F::write(static::TMP . '/template.php', 'Test Template');
+		F::write(static::tmp() . '/template.php', 'Test Template');
 
 		$this->app = $this->app->clone([
 			'templates' => [
-				'test' => static::TMP . '/template.php',
+				'test' => static::tmp() . '/template.php',
 			],
 			'controllers' => [
 				'test' => function (Page $page) {

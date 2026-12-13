@@ -38,7 +38,7 @@ abstract class TestCase extends BaseTestCase
 			return $fixtureRoot;
 		}
 
-		$tmpRoot = static::TMP . '/' . static::$type . '/' . $name;
+		$tmpRoot = static::tmp() . '/' . static::$type . '/' . $name;
 		F::copy($fixtureRoot, $tmpRoot);
 		return $tmpRoot;
 	}

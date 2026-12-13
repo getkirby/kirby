@@ -69,8 +69,6 @@ class MockLazyCollectionWithInitialization extends MockLazyCollection
 #[CoversClass(LazyCollection::class)]
 class LazyCollectionTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.LazyCollection';
-
 	public function testChunk(): void
 	{
 		$collection = new MockLazyCollectionWithInitialization();

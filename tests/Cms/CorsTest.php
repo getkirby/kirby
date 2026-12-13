@@ -10,14 +10,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Cors::class)]
 class CorsTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.Cors';
-
 	protected function tearDown(): void
 	{
 		unset($_COOKIE['foo']);
 
-		if (Dir::exists(static::TMP) === true) {
-			Dir::remove(static::TMP);
+		if (Dir::exists(static::tmp()) === true) {
+			Dir::remove(static::tmp());
 		}
 
 		parent::tearDown();
@@ -381,11 +379,11 @@ class CorsTest extends TestCase
 
 	public function testPageCacheWithSpecificOrigins(): void
 	{
-		Dir::make(static::TMP, true);
+		Dir::make(static::tmp(), true);
 
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				'cors' => [
@@ -402,14 +400,14 @@ class CorsTest extends TestCase
 				]
 			],
 			'templates' => [
-				'test' => static::TMP . '/test.php'
+				'test' => static::tmp() . '/test.php'
 			],
 			'server' => [
 				'HTTP_ORIGIN' => 'https://app1.com'
 			]
 		]);
 
-		F::write(static::TMP . '/test.php', 'CORS test');
+		F::write(static::tmp() . '/test.php', 'CORS test');
 
 		$cache = $app->cache('pages');
 		$page = $app->page('test');

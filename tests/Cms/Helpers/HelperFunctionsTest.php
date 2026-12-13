@@ -12,22 +12,21 @@ use Kirby\Toolkit\Obj;
 class HelperFunctionsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/HelpersTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.HelperFunctions';
 
 	protected function setUp(): void
 	{
-		Dir::copy(static::FIXTURES, static::TMP);
+		Dir::copy(static::FIXTURES, static::tmp());
 
 		$this->app = new Kirby([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]
 		]);
 
-		Dir::make(static::TMP . '/site');
+		Dir::make(static::tmp() . '/site');
 	}
 
 	public function testAsset(): void

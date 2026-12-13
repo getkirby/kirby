@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageAbilities::class)]
 class PageAbilitiesTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.PageAbilities';
-
 	protected function abilities(string $slug): PageAbilities
 	{
 		return new PageAbilities(

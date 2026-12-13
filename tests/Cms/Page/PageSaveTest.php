@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageSaveTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageSave';
-
 	public function testSaveInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();
@@ -22,8 +20,8 @@ class PageSaveTest extends ModelTestCase
 		$this->assertSame([], $original->content('en')->toArray());
 		$this->assertSame([], $original->content('de')->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.en.txt');
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.de.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.en.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.de.txt');
 
 		$savedEN = $original->save($contentEN = [
 			'title' => 'Test Title EN',
@@ -33,8 +31,8 @@ class PageSaveTest extends ModelTestCase
 			'title' => 'Test Title DE',
 		], 'de');
 
-		$savedENContentOnDisk = Data::read(static::TMP . '/content/test/default.en.txt');
-		$savedDEContentOnDisk = Data::read(static::TMP . '/content/test/default.de.txt');
+		$savedENContentOnDisk = Data::read(static::tmp() . '/content/test/default.en.txt');
+		$savedDEContentOnDisk = Data::read(static::tmp() . '/content/test/default.de.txt');
 
 		$this->assertNotSame($original, $savedEN);
 		$this->assertSame($contentEN, $savedEN->content()->toArray());
@@ -54,13 +52,13 @@ class PageSaveTest extends ModelTestCase
 
 		$this->assertSame([], $original->content()->toArray());
 
-		$this->assertFileDoesNotExist(static::TMP . '/content/test/default.txt');
+		$this->assertFileDoesNotExist(static::tmp() . '/content/test/default.txt');
 
 		$saved = $original->save($content = [
 			'title' => 'Test Title',
 		]);
 
-		$savedContentOnDisk = Data::read(static::TMP . '/content/test/default.txt');
+		$savedContentOnDisk = Data::read(static::tmp() . '/content/test/default.txt');
 
 		$this->assertNotSame($original, $saved);
 		$this->assertSame($content, $saved->content()->toArray());

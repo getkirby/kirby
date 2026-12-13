@@ -10,11 +10,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Handler::class)]
 class HandlerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Data.Handler';
-
 	public function testReadFileMissing(): void
 	{
-		$file = static::TMP . '/does-not-exist.json';
+		$file = static::tmp() . '/does-not-exist.json';
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The file "' . $file . '" does not exist or cannot be read');
@@ -29,7 +27,7 @@ class HandlerTest extends TestCase
 			'email' => 'homer@simpson.com'
 		];
 
-		$file = static::TMP . '/data.json';
+		$file = static::tmp() . '/data.json';
 
 		CustomHandler::write($file, $data);
 		$this->assertFileExists($file);

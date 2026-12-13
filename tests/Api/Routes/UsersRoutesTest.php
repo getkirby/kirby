@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 class UsersRoutesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.UsersRoutes';
 
 	protected static string $passwordA;
 	protected static string $passwordB;
@@ -41,7 +40,7 @@ class UsersRoutesTest extends TestCase
 				]
 			],
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				[

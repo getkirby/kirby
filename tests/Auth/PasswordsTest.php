@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Passwords::class)]
 class PasswordsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Passwords';
-
 	protected function assertInvalid(
 		Passwords $policy,
 		string $password,
@@ -36,7 +34,7 @@ class PasswordsTest extends TestCase
 	public function testFactoryCallableShorthand(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
+			'roots'   => ['index' => static::tmp()],
 			'options' => [
 				'auth' => [
 					'passwords' => fn ($password) => str_contains($password, 'lizard')
@@ -51,7 +49,7 @@ class PasswordsTest extends TestCase
 
 	public function testFactoryDefault(): void
 	{
-		$app    = new App(['roots' => ['index' => static::TMP]]);
+		$app    = new App(['roots' => ['index' => static::tmp()]]);
 		$policy = Passwords::factory($app);
 
 		$this->assertValid($policy, '12345678');
@@ -61,7 +59,7 @@ class PasswordsTest extends TestCase
 	public function testFactoryExplicit(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
+			'roots'   => ['index' => static::tmp()],
 			'options' => [
 				'auth' => [
 					'passwords' => [
@@ -87,7 +85,7 @@ class PasswordsTest extends TestCase
 	public function testFactoryPresetShorthand(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
+			'roots'   => ['index' => static::tmp()],
 			'options' => ['auth' => ['passwords' => ['minlength' => 12]]]
 		]);
 
@@ -99,7 +97,7 @@ class PasswordsTest extends TestCase
 	public function testFactoryRegexShorthand(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
+			'roots'   => ['index' => static::tmp()],
 			'options' => ['auth' => ['passwords' => '/^[a-z]{8,}$/']]
 		]);
 

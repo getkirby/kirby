@@ -13,8 +13,6 @@ use ZipArchive;
 #[CoversClass(Files::class)]
 class FilesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Files';
-
 	public function testAddById(): void
 	{
 		$app = new App([
@@ -138,7 +136,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'files' => [
@@ -179,7 +177,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'hooks' => [
 				'file.delete:before' => function () {
@@ -222,7 +220,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -265,7 +263,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'files' => [
@@ -311,7 +309,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'files' => [
@@ -376,7 +374,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -385,8 +383,8 @@ class FilesTest extends TestCase
 			]
 		]);
 
-		F::write($a = static::TMP . '/content/test/a.txt', 'foo');
-		F::write($b = static::TMP . '/content/test/b.txt', 'bar');
+		F::write($a = static::tmp() . '/content/test/a.txt', 'foo');
+		F::write($b = static::tmp() . '/content/test/b.txt', 'bar');
 
 		$files = Files::factory([
 			['filename' => 'a.txt', 'root' => $a],
@@ -433,11 +431,11 @@ class FilesTest extends TestCase
 
 	public function testZip(): void
 	{
-		F::write(static::TMP . '/content/a/a.jpg', 'a');
-		F::write(static::TMP . '/content/a/b.jpg', 'b');
+		F::write(static::tmp() . '/content/a/a.jpg', 'a');
+		F::write(static::tmp() . '/content/a/b.jpg', 'b');
 
-		$app  = new App(['roots' => ['index' => static::TMP]]);
-		$to   = static::TMP . '/a.zip';
+		$app  = new App(['roots' => ['index' => static::tmp()]]);
+		$to   = static::tmp() . '/a.zip';
 		$file = $app->page('a')->files()->zip($to);
 
 		$this->assertInstanceOf(FilesystemFile::class, $file);
@@ -458,23 +456,23 @@ class FilesTest extends TestCase
 
 	public function testZipDuplicateFilenames(): void
 	{
-		F::write(static::TMP . '/content/a/a.jpg', 'a');
-		F::write(static::TMP . '/content/b/a.jpg', 'b');
+		F::write(static::tmp() . '/content/a/a.jpg', 'a');
+		F::write(static::tmp() . '/content/b/a.jpg', 'b');
 
-		$app = new App(['roots' => ['index' => static::TMP]]);
+		$app = new App(['roots' => ['index' => static::tmp()]]);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "a.jpg" is invalid or used twice');
 
-		$app->site()->index()->files()->zip(static::TMP . '/a.zip');
+		$app->site()->index()->files()->zip(static::tmp() . '/a.zip');
 	}
 
 	public function testZipExistingTarget(): void
 	{
-		F::write(static::TMP . '/content/a/a.jpg', 'a');
-		F::write($to = static::TMP . '/a.zip', 'old');
+		F::write(static::tmp() . '/content/a/a.jpg', 'a');
+		F::write($to = static::tmp() . '/a.zip', 'old');
 
-		$app = new App(['roots' => ['index' => static::TMP]]);
+		$app = new App(['roots' => ['index' => static::tmp()]]);
 
 		$this->assertTrue($app->page('a')->files()->zip($to, overwrite: true)->exists());
 

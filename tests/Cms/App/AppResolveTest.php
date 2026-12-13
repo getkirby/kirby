@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(App::class)]
 class AppResolveTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.AppResolve';
-
 	public function testResolve(): void
 	{
 		$app = new App([
@@ -114,13 +112,13 @@ class AppResolveTest extends TestCase
 
 	public function testResolveWithLanguage(): void
 	{
-		F::write(static::TMP . '/test.php', 'html');
-		F::write(static::TMP . '/test.xml.php', 'xml');
+		F::write(static::tmp() . '/test.php', 'html');
+		F::write(static::tmp() . '/test.xml.php', 'xml');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [

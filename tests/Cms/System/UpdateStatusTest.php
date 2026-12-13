@@ -14,7 +14,6 @@ use ReflectionProperty;
 class UpdateStatusTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/UpdateStatusTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.System.UpdateStatus';
 
 	protected static array $data = [];
 	protected static string $host;
@@ -35,7 +34,7 @@ class UpdateStatusTest extends TestCase
 		MockApp::$version = $version;
 		$app = new MockApp([
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'options' => [
 				// the fixtures are served from the local filesystem,

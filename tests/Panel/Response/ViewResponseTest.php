@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ViewResponse::class)]
 class ViewResponseTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Response.ViewResponse';
-
 	public function testError(): void
 	{
 		$error = ViewResponse::error('Error message');

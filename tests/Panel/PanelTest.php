@@ -11,17 +11,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Panel::class)]
 class PanelTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Panel';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		// fix installation issues by creating directories
-		Dir::make(static::TMP . '/content');
-		Dir::make(static::TMP . '/media');
-		Dir::make(static::TMP . '/site/accounts');
-		Dir::make(static::TMP . '/site/sessions');
+		Dir::make(static::tmp() . '/content');
+		Dir::make(static::tmp() . '/media');
+		Dir::make(static::tmp() . '/site/accounts');
+		Dir::make(static::tmp() . '/site/sessions');
 
 		// let's pretend we are on a supported server
 		$_SERVER['SERVER_SOFTWARE'] = 'php';
@@ -59,7 +57,7 @@ class PanelTest extends TestCase
 	#[DataProvider('browsersProvider')]
 	public function testBrowsers(string $content, array $expected): void
 	{
-		$root = static::TMP . '/browserslist';
+		$root = static::tmp() . '/browserslist';
 		F::write($root . '/.browserslistrc', $content);
 
 		$app = $this->app->clone(['roots' => ['panel' => $root]]);
@@ -77,7 +75,7 @@ class PanelTest extends TestCase
 
 	public function testBrowsersWithMissingFile(): void
 	{
-		$app = $this->app->clone(['roots' => ['panel' => static::TMP]]);
+		$app = $this->app->clone(['roots' => ['panel' => static::tmp()]]);
 
 		$this->assertSame([], $app->panel()->browsers());
 	}

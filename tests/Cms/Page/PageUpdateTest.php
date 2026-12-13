@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Page::class)]
 class PageUpdateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageUpdate';
-
 	public function assertCorrectlyUpdatedPage(
 		Page $modified,
 		Page $original,
@@ -46,13 +44,13 @@ class PageUpdateTest extends ModelTestCase
 		$stalePage = $this->app->site()->find('b')->clone();
 		$freshPage = $this->app->site()->find('b');
 
-		$this->assertSame(static::TMP . '/content/2_b', $stalePage->root());
+		$this->assertSame(static::tmp() . '/content/2_b', $stalePage->root());
 
 		$freshPage = $freshPage->changeSort(3);
 
-		$this->assertSame(static::TMP . '/content/3_b', $freshPage->root());
-		$this->assertDirectoryExists(static::TMP . '/content/3_b');
-		$this->assertDirectoryDoesNotExist(static::TMP . '/content/2_b');
+		$this->assertSame(static::tmp() . '/content/3_b', $freshPage->root());
+		$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/content/2_b');
 
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessage('The page was moved during a concurrent operation.');
@@ -60,9 +58,9 @@ class PageUpdateTest extends ModelTestCase
 		try {
 			$stalePage->update(['headline' => 'Test']);
 		} finally {
-			$this->assertDirectoryDoesNotExist(static::TMP . '/content/2_b');
-			$this->assertDirectoryExists(static::TMP . '/content/3_b');
-			$this->assertFileDoesNotExist(static::TMP . '/content/2_b/default.txt');
+			$this->assertDirectoryDoesNotExist(static::tmp() . '/content/2_b');
+			$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+			$this->assertFileDoesNotExist(static::tmp() . '/content/2_b/default.txt');
 		}
 	}
 

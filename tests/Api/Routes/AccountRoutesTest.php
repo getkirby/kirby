@@ -13,7 +13,6 @@ use Kirby\TestCase;
 class AccountRoutesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AccountRoutes';
 
 	protected static string $password;
 
@@ -37,7 +36,7 @@ class AccountRoutesTest extends TestCase
 				]
 			],
 			'roots' => [
-				'index' => static::TMP
+				'index' => static::tmp()
 			],
 			'users' => [
 				[
