@@ -164,28 +164,21 @@ export default {
 		onClick(e) {
 			const link = e.target.closest("a");
 
-			if (!link) {
-				return;
-			}
-
-			if (!link.href || link.onclick) {
+			if (link === null || link.href === "" || link.onclick !== null) {
 				return;
 			}
 
 			// open external links and Panel links in new tab
 			if (this.isSiteLink(link) === false || this.isPanelLink(link) === true) {
 				link.target = "_blank";
-				return true;
+				return;
 			}
 
-			// catch internal links and emit navigate event
-			e.preventDefault(e);
+			e.preventDefault();
 
-			if (this.isPinned) {
-				// we only want to refresh the browser for the target
+			if (this.isPinned === true) {
 				this.$emit("navigate", { browser: link.href });
 			} else {
-				// we want to refresh the whole view for the target
 				this.$emit("navigate", { view: link.href });
 			}
 		},
