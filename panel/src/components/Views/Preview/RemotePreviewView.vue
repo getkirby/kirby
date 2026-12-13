@@ -35,7 +35,7 @@
 			</k-button-group>
 		</header>
 
-		<main :style="gridStyles" class="k-preview-view-grid">
+		<main :style="styles" class="k-preview-view-grid">
 			<k-preview-browser
 				ref="browser"
 				:is-pinned="isPinned"
@@ -62,30 +62,14 @@ export default {
 	mixins: [Preview],
 	data() {
 		return {
-			// the browser's scale, shown in the header
 			scale: 1
 		};
 	},
-	computed: {
-		viewport() {
-			// a single browser shows the sizes at any width
-			return this.pixels(this.sizes[this.size].width);
-		}
-	},
 	mounted() {
-		// open op channel to preview window with form fields
-		this.channel = new BroadcastChannel("preview$" + this.id);
-
-		this.channel.addEventListener("message", (event) => {
-			if (event.data.on === "host:changes") {
-				return this.onChanges();
-			}
-			if (event.data.on === "host:view") {
-				return this.onViewNavigate(event.data.url);
-			}
-			if (event.data.on === "remote:exit") {
-				return this.exit();
-			}
+		this.connect({
+			"host:changes": this.onChanges,
+			"host:view": ({ url }) => this.onViewNavigate(url),
+			"remote:exit": this.exit
 		});
 
 		// when window is closed, let preview view know
@@ -105,8 +89,8 @@ export default {
 			Preview.methods.onBrowserNavigate.call(this, { browser, view });
 			this.announce("remote:browser", { browser, view });
 		},
-		async onViewNavigate(url) {
-			Preview.methods.onViewNavigate.call(this, url + "/remote");
+		onViewNavigate(url) {
+			return Preview.methods.onViewNavigate.call(this, url + "/remote");
 		},
 		togglePin() {
 			Preview.methods.togglePin.call(this);
@@ -117,12 +101,6 @@ export default {
 </script>
 
 <style>
-.k-remote-preview-view-title {
-	display: flex;
-	gap: var(--spacing-2);
-	padding-inline: var(--button-padding);
-}
-
 /* one browser at the selected size, also on narrow screens */
 .k-remote-preview-view .k-preview-view-grid {
 	grid-template-columns: min(var(--preview-width), 100%);

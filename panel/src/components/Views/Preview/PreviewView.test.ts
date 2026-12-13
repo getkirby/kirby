@@ -123,7 +123,7 @@ describe("k-preview-view", () => {
 	});
 
 	// computed
-	describe("share computed", () => {
+	describe("split computed", () => {
 		// a size without a fixed width leaves the share to the user
 		const sizes = { full: { icon: "expand-horizontal", width: "100%" } };
 
@@ -178,7 +178,7 @@ describe("k-preview-view", () => {
 			const split = mount({ mode: "form" }).findComponent(Split);
 			expect(split.props()).toMatchObject({
 				axis: "block",
-				max: null,
+				max: undefined,
 				min: "10rem",
 				value: 50
 			});
