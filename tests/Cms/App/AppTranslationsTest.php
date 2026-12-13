@@ -14,13 +14,10 @@ class AppTranslationsTest extends TestCase
 	public const string FIXTURES = __DIR__ . '/fixtures';
 	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AppTranslations';
 
-	protected array $locale = [];
 	protected string|null $localeSuffix = null;
 
 	protected function setUp(): void
 	{
-		$this->locale = Locale::get();
-
 		// test which locale suffix the system supports
 		setlocale(LC_ALL, 'de_DE.' . $this->localeSuffix);
 		if (setlocale(LC_ALL, '0') === 'de_DE.' . $this->localeSuffix) {
@@ -52,14 +49,6 @@ class AppTranslationsTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		Locale::set($this->locale);
-		$this->locale = [];
 	}
 
 	public function app()

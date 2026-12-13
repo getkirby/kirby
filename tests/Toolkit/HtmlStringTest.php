@@ -11,15 +11,7 @@ class HtmlStringTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		I18n::$locale       = 'en';
-		I18n::$load         = null;
-		I18n::$fallback     = 'en';
-		I18n::$translations = [];
-	}
-
-	protected function tearDown(): void
-	{
-		I18n::$translations = [];
+		I18n::$load = null;
 	}
 
 	public function testJsonEncodeDecode(): void

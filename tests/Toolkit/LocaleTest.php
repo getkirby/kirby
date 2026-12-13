@@ -10,14 +10,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Locale::class)]
 class LocaleTest extends TestCase
 {
-	protected array $locales = [];
 	protected string $localeSuffix = '';
 
 	protected function setUp(): void
 	{
-		// make a backup of the current locales
-		$this->locales = Locale::get();
-
 		// test which locale suffix the system supports
 		setlocale(LC_ALL, 'de_DE.' . $this->localeSuffix);
 
@@ -31,11 +27,6 @@ class LocaleTest extends TestCase
 		// now set a baseline
 		setlocale(LC_ALL, 'C');
 		locale_set_default('en-US');
-	}
-
-	protected function tearDown(): void
-	{
-		Locale::set($this->locales);
 	}
 
 	public function testExport(): void
