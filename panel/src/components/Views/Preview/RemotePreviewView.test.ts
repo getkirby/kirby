@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@test/unit";
+import { afterEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PreviewBrowser from "./PreviewBrowser.vue";
 import RemotePreviewView from "./RemotePreviewView.vue";
@@ -35,6 +35,23 @@ describe("k-remote-preview-view", () => {
 			await wrapper.vm.$nextTick();
 
 			expect(scale().text()).toBe("50%");
+		});
+	});
+
+	// computed
+	describe("viewport computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("passes the size below 60rem too", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+
+			expect(wrapper.findComponent(PreviewBrowser).props("viewport")).toBe(
+				1440
+			);
 		});
 	});
 });
