@@ -2,8 +2,6 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
-use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
@@ -21,13 +19,13 @@ class ExtendedModelAbilities extends ModelAbilities
 }
 
 #[CoversClass(ModelAbilities::class)]
-class ModelAbilitiesTest extends ModelTestCase
+class ModelAbilitiesTest extends TestCase
 {
 	protected function abilities(): ExtendedModelAbilities
 	{
 		return new ExtendedModelAbilities(
 			model: $this->app->site(),
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 
@@ -76,10 +74,5 @@ class ModelAbilitiesTest extends ModelTestCase
 	public function testMayWithFailingAbility(): void
 	{
 		$this->assertFalse($this->abilities()->may('update'));
-	}
-
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
 	}
 }

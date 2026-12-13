@@ -3,7 +3,6 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\Language;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
@@ -39,7 +38,7 @@ class ModelGuardsTestGuards extends PageGuards
 }
 
 #[CoversClass(ModelGuards::class)]
-class ModelGuardsTest extends ModelTestCase
+class ModelGuardsTest extends TestCase
 {
 	/**
 	 * Asserts that the value is in no argument of the stack trace,

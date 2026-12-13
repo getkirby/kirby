@@ -2,7 +2,6 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
@@ -40,7 +39,7 @@ class PageGuardsTestGuards extends PageGuards
 }
 
 #[CoversClass(PageGuards::class)]
-class PageGuardsTest extends ModelTestCase
+class PageGuardsTest extends TestCase
 {
 	protected function guards(Page|null $page = null): PageGuards
 	{

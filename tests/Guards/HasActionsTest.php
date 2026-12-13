@@ -2,7 +2,6 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -62,7 +61,7 @@ class HasActionsValidators extends PageValidators
 }
 
 #[CoversTrait(HasActions::class)]
-class HasActionsTest extends ModelTestCase
+class HasActionsTest extends TestCase
 {
 	protected function object(string $class): object
 	{

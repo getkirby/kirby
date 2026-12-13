@@ -3,13 +3,11 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\Language;
-use Kirby\Cms\ModelTestCase;
-use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(LanguageAbilities::class)]
-class LanguageAbilitiesTest extends ModelTestCase
+class LanguageAbilitiesTest extends TestCase
 {
 	public function testDeleteWithDefaultLanguage(): void
 	{
@@ -17,7 +15,7 @@ class LanguageAbilitiesTest extends ModelTestCase
 
 		$abilities = new LanguageAbilities(
 			model: $this->app->language('en'),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -42,7 +40,7 @@ class LanguageAbilitiesTest extends ModelTestCase
 
 		$abilities = new LanguageAbilities(
 			model: $this->app->language('en'),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -64,7 +62,7 @@ class LanguageAbilitiesTest extends ModelTestCase
 
 		$abilities = new LanguageAbilities(
 			model: $this->app->language('en'),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertNull($abilities->ensure('delete'));
@@ -74,7 +72,7 @@ class LanguageAbilitiesTest extends ModelTestCase
 	{
 		$abilities = new LanguageAbilities(
 			model: Language::single(),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -89,14 +87,9 @@ class LanguageAbilitiesTest extends ModelTestCase
 
 		$abilities = new LanguageAbilities(
 			model: $this->app->language('de'),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertNull($abilities->ensure('delete'));
-	}
-
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
 	}
 }

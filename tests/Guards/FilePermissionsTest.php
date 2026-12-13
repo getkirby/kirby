@@ -3,14 +3,13 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\File;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(FilePermissions::class)]
-class FilePermissionsTest extends ModelTestCase
+class FilePermissionsTest extends TestCase
 {
 	protected function permissions(array|bool $permissions = []): FilePermissions
 	{

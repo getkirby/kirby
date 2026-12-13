@@ -2,14 +2,12 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Site;
-use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SiteValidators::class)]
-class SiteValidatorsTest extends ModelTestCase
+class SiteValidatorsTest extends TestCase
 {
 	public function testEnsureChangeTitle(): void
 	{
@@ -38,16 +36,11 @@ class SiteValidatorsTest extends ModelTestCase
 		$validators->validateTitle('');
 	}
 
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
-	}
-
 	protected function validators(Site $site): SiteValidators
 	{
 		return new SiteValidators(
 			model: $site,
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 }

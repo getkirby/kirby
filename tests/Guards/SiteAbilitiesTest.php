@@ -2,20 +2,18 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
-use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(SiteAbilities::class)]
-class SiteAbilitiesTest extends ModelTestCase
+class SiteAbilitiesTest extends TestCase
 {
 	public function testError(): void
 	{
 		$abilities = new SiteAbilities(
 			model: $this->app->site(),
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -23,10 +21,5 @@ class SiteAbilitiesTest extends ModelTestCase
 
 		$method = new ReflectionMethod($abilities, 'error');
 		$method->invoke($abilities, 'test');
-	}
-
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
 	}
 }

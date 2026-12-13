@@ -3,15 +3,13 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\File;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
-use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(FileAbilities::class)]
-class FileAbilitiesTest extends ModelTestCase
+class FileAbilitiesTest extends TestCase
 {
 	protected function abilities(): FileAbilities
 	{
@@ -22,7 +20,7 @@ class FileAbilitiesTest extends ModelTestCase
 
 		return new FileAbilities(
 			model: $file,
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 
@@ -63,7 +61,7 @@ class FileAbilitiesTest extends ModelTestCase
 
 		$abilities = new FileAbilities(
 			model: $file,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertGreaterThan(1, count($file->blueprints()));
@@ -81,7 +79,7 @@ class FileAbilitiesTest extends ModelTestCase
 
 		$abilities = new FileAbilities(
 			model: $file,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertCount(1, $file->blueprints());
@@ -101,10 +99,5 @@ class FileAbilitiesTest extends ModelTestCase
 
 		$method = new ReflectionMethod($abilities, 'error');
 		$method->invoke($abilities, 'test');
-	}
-
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
 	}
 }

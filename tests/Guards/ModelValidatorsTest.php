@@ -2,7 +2,6 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
@@ -25,7 +24,7 @@ class ExtendedModelValidators extends ModelValidators
 }
 
 #[CoversClass(ModelValidators::class)]
-class ModelValidatorsTest extends ModelTestCase
+class ModelValidatorsTest extends TestCase
 {
 	public function testEnsure(): void
 	{

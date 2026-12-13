@@ -3,13 +3,12 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\Language;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(LanguagePermissions::class)]
-class LanguagePermissionsTest extends ModelTestCase
+class LanguagePermissionsTest extends TestCase
 {
 	protected function permissions(array|bool $permissions = []): LanguagePermissions
 	{
