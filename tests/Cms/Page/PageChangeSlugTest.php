@@ -146,8 +146,8 @@ class PageChangeSlugTest extends ModelTestCase
 
 		$this->assertTrue($modified->exists());
 		$this->assertSame($expected, $modified->slug());
-		$this->assertIsPage($modified, $site->$in()->get($expected));
-		$this->assertIsPage($modified, $site->childrenAndDrafts()->get($expected));
+		$this->assertSame($modified, $site->$in()->get($expected));
+		$this->assertSame($modified, $site->childrenAndDrafts()->get($expected));
 		$this->assertSame($newRoot, $modified->root());
 	}
 }

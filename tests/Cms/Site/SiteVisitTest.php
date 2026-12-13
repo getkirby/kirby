@@ -79,8 +79,8 @@ class SiteVisitTest extends ModelTestCase
 
 		$page = $site->visit('test');
 
-		$this->assertIsPage('test', $site->page());
-		$this->assertIsPage($page, $site->page());
+		$this->assertSame('test', $site->page()->id());
+		$this->assertSame($page, $site->page());
 	}
 
 	public function testVisitWithoutLanguageCode(): void
@@ -114,7 +114,7 @@ class SiteVisitTest extends ModelTestCase
 		$site = new Site();
 		$page = $site->visit(new Page(['slug' => 'test']));
 
-		$this->assertIsPage('test', $site->page());
-		$this->assertIsPage($page, $site->page());
+		$this->assertSame('test', $site->page()->id());
+		$this->assertSame($page, $site->page());
 	}
 }

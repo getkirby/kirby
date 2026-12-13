@@ -22,7 +22,7 @@ class AppResolveTest extends TestCase
 		// the resolver result is passed through
 		$result = $app->resolve('test');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test', $result->id());
 	}
 

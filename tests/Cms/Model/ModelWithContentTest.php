@@ -664,7 +664,7 @@ class ModelWithContentTest extends TestCase
 			'slug' => 'foo',
 			'site' => $site
 		]);
-		$this->assertIsSite($site, $model->site());
+		$this->assertSame($site, $model->site());
 	}
 
 	public function testToSafeHtmlString(): void

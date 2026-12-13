@@ -52,7 +52,7 @@ class PageModelTest extends ModelTestCase
 			'model' => 'test'
 		]);
 
-		$this->assertIsPage($page);
+		$this->assertInstanceOf(Page::class, $page);
 		$this->assertFalse(method_exists($page, 'test'));
 	}
 

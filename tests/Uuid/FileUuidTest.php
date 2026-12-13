@@ -4,6 +4,7 @@ namespace Kirby\Uuid;
 
 use Generator;
 use Kirby\Cms\App;
+use Kirby\Cms\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -24,7 +25,7 @@ class FileUuidTest extends TestCase
 
 		// retrieve from cache
 		$this->assertTrue($uuid->isCached());
-		$this->assertIsFile($file, $uuid->model(true));
+		$this->assertSame($file, $uuid->model(true));
 	}
 
 	public function testFindByCacheRejectsForeignFile(): void
@@ -43,7 +44,7 @@ class FileUuidTest extends TestCase
 		$this->assertNull($uuid->model(true));
 
 		// the stale entry gets corrected from the index
-		$this->assertIsFile($file, $uuid->model());
+		$this->assertSame($file, $uuid->model());
 		$this->assertSame('test.pdf', Uuids::cache()->get($uuid->key())['filename']);
 	}
 
@@ -62,7 +63,7 @@ class FileUuidTest extends TestCase
 		$this->assertNull($uuid->model(true));
 
 		// the stale entry gets corrected from the index
-		$this->assertIsFile($file, $uuid->model());
+		$this->assertSame($file, $uuid->model());
 		$this->assertSame('test.pdf', Uuids::cache()->get($uuid->key())['filename']);
 	}
 
@@ -72,7 +73,7 @@ class FileUuidTest extends TestCase
 		$uuid  = new FileUuid('file://my-file');
 		$this->assertFalse($uuid->isCached());
 		$this->assertNull($uuid->model(true));
-		$this->assertIsFile($file, $uuid->model());
+		$this->assertSame($file, $uuid->model());
 		$this->assertTrue($uuid->isCached());
 
 		// not found
@@ -121,7 +122,7 @@ class FileUuidTest extends TestCase
 	{
 		$index = FileUuid::index();
 		$this->assertInstanceOf(Generator::class, $index);
-		$this->assertIsFile($index->current());
+		$this->assertInstanceOf(File::class, $index->current());
 		$this->assertSame(4, iterator_count($index));
 	}
 

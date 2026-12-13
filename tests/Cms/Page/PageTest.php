@@ -149,7 +149,7 @@ class PageTest extends ModelTestCase
 			'site' => $site
 		]);
 
-		$this->assertIsSite($site, $page->site());
+		$this->assertSame($site, $page->site());
 	}
 
 	public function testSiteWithInvalidValue(): void

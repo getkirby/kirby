@@ -348,6 +348,6 @@ class FileModificationsTest extends ModelTestCase
 	public function testThumbWithNoOptions(): void
 	{
 		$file = $this->app->file('test.jpg');
-		$this->assertIsFile($file, $file->thumb([]));
+		$this->assertSame($file, $file->thumb([]));
 	}
 }

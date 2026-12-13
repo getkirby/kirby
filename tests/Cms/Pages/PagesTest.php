@@ -594,9 +594,9 @@ class PagesTest extends TestCase
 
 	public function testFind(): void
 	{
-		$this->assertIsPage('a', $this->pages()->find('a'));
-		$this->assertIsPage('b', $this->pages()->find('b'));
-		$this->assertIsPage('c', $this->pages()->find('c'));
+		$this->assertSame('a', $this->pages()->find('a')->id());
+		$this->assertSame('b', $this->pages()->find('b')->id());
+		$this->assertSame('c', $this->pages()->find('c')->id());
 	}
 
 	public function testFindByDeadUuidNoIndex(): void
@@ -634,14 +634,14 @@ class PagesTest extends TestCase
 		]);
 
 		$pages = $app->site()->children();
-		$this->assertIsPage('a', $pages->find('page://test-a'));
-		$this->assertIsPage('b', $pages->find('page://test-b'));
-		$this->assertIsPage('c', $pages->find('page://test-c'));
+		$this->assertSame('a', $pages->find('page://test-a')->id());
+		$this->assertSame('b', $pages->find('page://test-b')->id());
+		$this->assertSame('c', $pages->find('page://test-c')->id());
 
-		$this->assertIsPage('a', $app->page('page://test-a'));
-		$this->assertIsPage('b', $app->page('page://test-b'));
-		$this->assertIsPage('c', $app->page('page://test-c'));
-		$this->assertIsPage('c/d', $app->page('page://test-d'));
+		$this->assertSame('a', $app->page('page://test-a')->id());
+		$this->assertSame('b', $app->page('page://test-b')->id());
+		$this->assertSame('c', $app->page('page://test-c')->id());
+		$this->assertSame('c/d', $app->page('page://test-d')->id());
 	}
 
 	public function testFindChildren(): void
@@ -664,35 +664,35 @@ class PagesTest extends TestCase
 			]
 		]);
 
-		$this->assertIsPage('grandma', $site->children()->find('grandma'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma/'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother/'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma')->children()->find('mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma')->children()->find('grandma/mother'));
+		$this->assertSame('grandma', $site->children()->find('grandma')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma/')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother/')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma')->children()->find('mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma')->children()->find('grandma/mother')->id());
 		$this->assertNull($site->children()->find('mother'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child/'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child.json'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('grandma/mother/child'));
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child/')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child.json')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('grandma/mother/child')->id());
 		$this->assertNull($site->children()->find('child'));
 
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child/'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json'));
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child/')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json')->id());
 		$this->assertNull($site->find('grandma')->grandChildren()->find('grandma/mother'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('mother'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('mother/child'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('child'));
 
 		$pages = new Pages($site->children()->find('grandma', 'grandma/mother', 'grandma/mother/child'));
-		$this->assertIsPage('grandma', $pages->find('grandma'));
-		$this->assertIsPage('grandma/mother', $pages->find('grandma/mother'));
+		$this->assertSame('grandma', $pages->find('grandma')->id());
+		$this->assertSame('grandma/mother', $pages->find('grandma/mother')->id());
 		$this->assertNull($pages->find('mother'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('grandma/mother/child'));
+		$this->assertSame('grandma/mother/child', $pages->find('grandma/mother/child')->id());
 		$this->assertNull($pages->find('child'));
 		$this->assertNull($pages->find(null));
 	}
@@ -757,62 +757,62 @@ class PagesTest extends TestCase
 
 		$site = $app->site();
 
-		$this->assertIsPage('grandma', $site->children()->find('grandma'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma/'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother/'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma')->children()->find('mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma')->children()->find('grandma/mother'));
+		$this->assertSame('grandma', $site->children()->find('grandma')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma/')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother/')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma')->children()->find('mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma')->children()->find('grandma/mother')->id());
 		$this->assertNull($site->children()->find('mother'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child/'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child.json'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma')->children()->find('mother')->children()->find('child'));
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child/')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child.json')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother')->children()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma')->children()->find('mother')->children()->find('child')->id());
 		$this->assertNull($site->children()->find('child'));
 
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child/'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json'));
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child/')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json')->id());
 		$this->assertNull($site->find('grandma')->grandChildren()->find('grandma/mother'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('mother'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('mother/child'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('child'));
 
 		$pages = new Pages($site->children()->find('grandma', 'grandma/mother', 'grandma/mother/child'));
-		$this->assertIsPage('grandma', $pages->find('grandma'));
-		$this->assertIsPage('grandma/mother', $pages->find('grandma/mother'));
+		$this->assertSame('grandma', $pages->find('grandma')->id());
+		$this->assertSame('grandma/mother', $pages->find('grandma/mother')->id());
 		$this->assertNull($pages->find('mother'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('grandma/mother/child'));
+		$this->assertSame('grandma/mother/child', $pages->find('grandma/mother/child')->id());
 		$this->assertNull($pages->find('child'));
 
 		$app->setCurrentLanguage('de');
 
-		$this->assertIsPage('grandma', $site->children()->find('oma'));
-		$this->assertIsPage('grandma', $site->children()->find('oma/'));
-		$this->assertIsPage('grandma', $site->children()->find('oma.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('oma/mutter/'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('oma/mutter.json'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('oma')->children()->find('mutter'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('oma')->children()->find('mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('oma')->children()->find('grandma/mother'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter/kind'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter/kind/'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter/kind.json'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('kind'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mother'));
-		$this->assertIsPage('grandma/mother', $site->children()->find('grandma/mutter'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma/mother/kind'));
-		$this->assertIsPage('grandma', $site->children()->find('grandma'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('grandma')->children()->find('mother')->children()->find('child'));
-		$this->assertIsPage('grandma/mother/child', $site->children()->find('oma')->children()->find('mutter')->children()->find('kind'));
+		$this->assertSame('grandma', $site->children()->find('oma')->id());
+		$this->assertSame('grandma', $site->children()->find('oma/')->id());
+		$this->assertSame('grandma', $site->children()->find('oma.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('oma/mutter/')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('oma/mutter.json')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('oma')->children()->find('mutter')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('oma')->children()->find('mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('oma')->children()->find('grandma/mother')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter/kind')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter/kind/')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter/kind.json')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('kind')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma/mutter')->children()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mother')->id());
+		$this->assertSame('grandma/mother', $site->children()->find('grandma/mutter')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma/mother/kind')->id());
+		$this->assertSame('grandma', $site->children()->find('grandma')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('grandma')->children()->find('mother')->children()->find('child')->id());
+		$this->assertSame('grandma/mother/child', $site->children()->find('oma')->children()->find('mutter')->children()->find('kind')->id());
 		$this->assertNull($site->children()->find('child'));
 		$this->assertNull($site->children()->find('kind'));
 		$this->assertNull($site->children()->find('oma/mother'));
@@ -821,11 +821,11 @@ class PagesTest extends TestCase
 		$this->assertNull($site->children()->find('grandmother/mutter/child'));
 		$this->assertNull($site->children()->find('grandmother/mutter/kind'));
 
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind/'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind.json'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json'));
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind/')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('oma/mutter/kind.json')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $site->find('grandma')->grandChildren()->find('grandma/mother/child.json')->id());
 		$this->assertNull($site->find('grandma')->grandChildren()->find('grandma/mutter/child'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('oma/mutter'));
 		$this->assertNull($site->find('grandma')->grandChildren()->find('grandma/mother'));
@@ -837,17 +837,17 @@ class PagesTest extends TestCase
 		$this->assertNull($site->find('grandma')->grandChildren()->find('child'));
 
 		$pages = new Pages($site->children()->find('grandma', 'grandma/mother', 'grandma/mother/child'));
-		$this->assertIsPage('grandma', $pages->find('grandma'));
-		$this->assertIsPage('grandma', $pages->find('oma'));
-		$this->assertIsPage('grandma/mother', $pages->find('grandma/mother'));
-		$this->assertIsPage('grandma/mother', $pages->find('grandma/mutter'));
-		$this->assertIsPage('grandma/mother', $pages->find('oma/mutter'));
+		$this->assertSame('grandma', $pages->find('grandma')->id());
+		$this->assertSame('grandma', $pages->find('oma')->id());
+		$this->assertSame('grandma/mother', $pages->find('grandma/mother')->id());
+		$this->assertSame('grandma/mother', $pages->find('grandma/mutter')->id());
+		$this->assertSame('grandma/mother', $pages->find('oma/mutter')->id());
 		$this->assertNull($pages->find('mother'));
 		$this->assertNull($pages->find('mutter'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('grandma/mother/child'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('grandma/mother/kind'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('grandma/mutter/kind'));
-		$this->assertIsPage('grandma/mother/child', $pages->find('oma/mutter/kind'));
+		$this->assertSame('grandma/mother/child', $pages->find('grandma/mother/child')->id());
+		$this->assertSame('grandma/mother/child', $pages->find('grandma/mother/kind')->id());
+		$this->assertSame('grandma/mother/child', $pages->find('grandma/mutter/kind')->id());
+		$this->assertSame('grandma/mother/child', $pages->find('oma/mutter/kind')->id());
 		$this->assertNull($pages->find('oma/mother/kind'));
 		$this->assertNull($pages->find('child'));
 		$this->assertNull($pages->find('kind'));
@@ -925,45 +925,45 @@ class PagesTest extends TestCase
 
 		$site = $app->site();
 
-		$this->assertIsPage('aaa', $site->children()->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $site->children()->find('aaa/bbb'));
-		$this->assertIsPage('aaa/bbb', $site->children()->find('aaa')->children()->find('bbb'));
-		$this->assertIsPage('zzz', $site->children()->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $site->children()->find('zzz/yyy'));
-		$this->assertIsPage('zzz/yyy', $site->children()->find('zzz')->children()->find('yyy'));
+		$this->assertSame('aaa', $site->children()->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $site->children()->find('aaa/bbb')->id());
+		$this->assertSame('aaa/bbb', $site->children()->find('aaa')->children()->find('bbb')->id());
+		$this->assertSame('zzz', $site->children()->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $site->children()->find('zzz/yyy')->id());
+		$this->assertSame('zzz/yyy', $site->children()->find('zzz')->children()->find('yyy')->id());
 
 		$pages = new Pages($site->children()->find('aaa', 'aaa/bbb', 'zzz', 'zzz/yyy'));
-		$this->assertIsPage('aaa', $pages->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $pages->find('aaa/bbb'));
-		$this->assertIsPage('zzz', $pages->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $pages->find('zzz/yyy'));
+		$this->assertSame('aaa', $pages->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $pages->find('aaa/bbb')->id());
+		$this->assertSame('zzz', $pages->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $pages->find('zzz/yyy')->id());
 
 		$pages = new Pages($site->children()->find('aaa', 'aaa/bbb', 'zzz'));
-		$this->assertIsPage('aaa', $pages->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $pages->find('aaa/bbb'));
-		$this->assertIsPage('zzz', $pages->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $pages->find('zzz/yyy'));
+		$this->assertSame('aaa', $pages->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $pages->find('aaa/bbb')->id());
+		$this->assertSame('zzz', $pages->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $pages->find('zzz/yyy')->id());
 
 		$app->setCurrentLanguage('de');
 
-		$this->assertIsPage('aaa', $site->children()->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $site->children()->find('aaa/bbb'));
-		$this->assertIsPage('aaa/bbb', $site->children()->find('aaa')->children()->find('bbb'));
-		$this->assertIsPage('zzz', $site->children()->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $site->children()->find('zzz/yyy'));
-		$this->assertIsPage('zzz/yyy', $site->children()->find('zzz')->children()->find('yyy'));
+		$this->assertSame('aaa', $site->children()->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $site->children()->find('aaa/bbb')->id());
+		$this->assertSame('aaa/bbb', $site->children()->find('aaa')->children()->find('bbb')->id());
+		$this->assertSame('zzz', $site->children()->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $site->children()->find('zzz/yyy')->id());
+		$this->assertSame('zzz/yyy', $site->children()->find('zzz')->children()->find('yyy')->id());
 
 		$pages = new Pages($site->children()->find('aaa', 'aaa/bbb', 'zzz', 'zzz/yyy'));
-		$this->assertIsPage('aaa', $pages->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $pages->find('aaa/bbb'));
-		$this->assertIsPage('zzz', $pages->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $pages->find('zzz/yyy'));
+		$this->assertSame('aaa', $pages->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $pages->find('aaa/bbb')->id());
+		$this->assertSame('zzz', $pages->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $pages->find('zzz/yyy')->id());
 
 		$pages = new Pages($site->children()->find('aaa', 'aaa/bbb', 'zzz'));
-		$this->assertIsPage('aaa', $pages->find('aaa'));
-		$this->assertIsPage('aaa/bbb', $pages->find('aaa/bbb'));
-		$this->assertIsPage('zzz', $pages->find('zzz'));
-		$this->assertIsPage('zzz/yyy', $pages->find('zzz/yyy'));
+		$this->assertSame('aaa', $pages->find('aaa')->id());
+		$this->assertSame('aaa/bbb', $pages->find('aaa/bbb')->id());
+		$this->assertSame('zzz', $pages->find('zzz')->id());
+		$this->assertSame('zzz/yyy', $pages->find('zzz/yyy')->id());
 	}
 
 	public function testFindMultiple(): void
@@ -987,8 +987,8 @@ class PagesTest extends TestCase
 
 	public function testFindWithExtension(): void
 	{
-		$this->assertIsPage('a', $this->pages()->find('a.xml'));
-		$this->assertIsPage('b', $this->pages()->find('b.json'));
+		$this->assertSame('a', $this->pages()->find('a.xml')->id());
+		$this->assertSame('b', $this->pages()->find('b.json')->id());
 	}
 
 	public function testImages(): void

@@ -22,7 +22,7 @@ class ItemTest extends TestCase
 
 		$this->assertNotNull($item->id());
 		$this->assertSame($this->app, $item->kirby());
-		$this->assertIsSite($item->parent());
+		$this->assertInstanceOf(Site::class, $item->parent());
 		$this->assertInstanceOf(Items::class, $item->siblings());
 	}
 

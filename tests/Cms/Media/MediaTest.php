@@ -119,7 +119,7 @@ class MediaTest extends TestCase
 		// get file object
 		$file  = $this->app->file('test.jpg');
 		Dir::make($file->mediaDir());
-		$this->assertIsFile($file);
+		$this->assertInstanceOf(File::class, $file);
 
 		// create job file
 		$jobString = '{"width":64,"height":64,"quality":null,"crop":"center","filename":"test.jpg"}';
@@ -183,7 +183,7 @@ class MediaTest extends TestCase
 		// get file object
 		$file  = $this->app->file('test.jpg');
 		Dir::make(static::tmp() . '/media/assets/content/' . $file->mediaHash());
-		$this->assertIsFile($file);
+		$this->assertInstanceOf(File::class, $file);
 
 		// create job file
 		$jobString = '{"width":64,"height":64,"quality":null,"crop":"center","filename":"test.jpg"}';
@@ -236,7 +236,7 @@ class MediaTest extends TestCase
 
 		// get file object
 		$file = $this->app->file('test.jpg');
-		$this->assertIsFile($file);
+		$this->assertInstanceOf(File::class, $file);
 
 		// create job file with specific marker before calling thumb()
 		$dir = $file->mediaDir() . '/.jobs';

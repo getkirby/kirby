@@ -577,7 +577,7 @@ class FieldMethodsTest extends FieldTest
 		$blocks = $field->toBlocks();
 
 		$this->assertInstanceOf(Blocks::class, $blocks);
-		$this->assertIsPage($blocks->parent());
+		$this->assertInstanceOf(Page::class, $blocks->parent());
 		$this->assertCount(count($data), $blocks);
 		$this->assertCount(count($data), $blocks->data());
 

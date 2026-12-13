@@ -330,7 +330,7 @@ class AppPluginsTest extends TestCase
 			],
 		]);
 
-		$this->assertIsPage($page, $kirby->collection('test')->first());
+		$this->assertSame($page, $kirby->collection('test')->first());
 	}
 
 	public function testCollectionFilters(): void

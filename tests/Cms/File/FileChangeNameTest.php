@@ -51,14 +51,14 @@ class FileChangeNameTest extends ModelTestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'file.changeName:before' => function (File $file, $name) use ($phpunit, &$calls) {
-					$phpunit->assertIsFile($file);
+					$phpunit->assertInstanceOf(File::class, $file);
 					$phpunit->assertSame('foo', $name);
 					$phpunit->assertSame('test.pdf', $file->filename());
 					$calls++;
 				},
 				'file.changeName:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
-					$phpunit->assertIsFile($newFile);
-					$phpunit->assertIsFile($oldFile);
+					$phpunit->assertInstanceOf(File::class, $newFile);
+					$phpunit->assertInstanceOf(File::class, $oldFile);
 					$phpunit->assertSame('foo.pdf', $newFile->filename());
 					$phpunit->assertSame('test.pdf', $oldFile->filename());
 					$calls++;

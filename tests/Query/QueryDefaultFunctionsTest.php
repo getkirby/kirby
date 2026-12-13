@@ -3,7 +3,11 @@
 namespace Kirby\Query;
 
 use Kirby\Cms\App;
+use Kirby\Cms\File;
+use Kirby\Cms\Page;
 use Kirby\Cms\Pages;
+use Kirby\Cms\Site;
+use Kirby\Cms\User;
 use Kirby\Image\QrCode;
 use Kirby\Query\Runners\DefaultRunner;
 use Kirby\TestCase;
@@ -60,10 +64,10 @@ class QueryDefaultFunctionsTest extends TestCase
 		]);
 
 		$query = new Query('file("test.jpg")');
-		$this->assertIsFile($query->resolve());
+		$this->assertInstanceOf(File::class, $query->resolve());
 
 		$query = new Query('file("a/test.jpg")');
-		$this->assertIsFile($query->resolve());
+		$this->assertInstanceOf(File::class, $query->resolve());
 
 		$query = new Query('file("b/test.jpg")');
 		$this->assertNull($query->resolve());
@@ -75,7 +79,7 @@ class QueryDefaultFunctionsTest extends TestCase
 		$this->assertInstanceOf(App::class, $query->resolve());
 
 		$query = new Query('kirby.site');
-		$this->assertIsSite($query->resolve());
+		$this->assertInstanceOf(Site::class, $query->resolve());
 	}
 
 	public function testPage(): void
@@ -129,10 +133,10 @@ class QueryDefaultFunctionsTest extends TestCase
 		]);
 
 		$query = new Query('site');
-		$this->assertIsSite($query->resolve());
+		$this->assertInstanceOf(Site::class, $query->resolve());
 
 		$query = new Query('site.children.first');
-		$this->assertIsPage($query->resolve());
+		$this->assertInstanceOf(Page::class, $query->resolve());
 	}
 
 	public function testT(): void
@@ -163,7 +167,7 @@ class QueryDefaultFunctionsTest extends TestCase
 		]);
 
 		$query = new Query('user("user://user-a")');
-		$this->assertIsUser($query->resolve());
+		$this->assertInstanceOf(User::class, $query->resolve());
 
 		$query = new Query('user("user://user-a").email');
 		$this->assertSame('foo@bar.com', $query->resolve());

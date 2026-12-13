@@ -283,18 +283,18 @@ class HelperFunctionsTest extends TestCase
 		]);
 
 		$image = image('test/pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('/sitefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		// get the first image of the current page
 		$app->site()->visit('test');
 		$image = image();
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('does-not-exist.jpg');
 		$this->assertNull($image);

@@ -103,7 +103,7 @@ class FileTest extends ModelTestCase
 			'parent'   => $page
 		]);
 
-		$this->assertIsPage($page, $file->page());
+		$this->assertSame($page, $file->page());
 
 		$user = new User([]);
 		$file = new File([

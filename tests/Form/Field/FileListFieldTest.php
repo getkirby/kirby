@@ -605,13 +605,13 @@ class FileListFieldTest extends TestCase
 
 	public function testParentModelDefault(): void
 	{
-		$this->assertIsPage('photography', $this->filelist()->parentModel());
+		$this->assertSame('photography', $this->filelist()->parentModel()->id());
 	}
 
 	public function testParentModelFromQuery(): void
 	{
 		$field = $this->filelist(['parent' => 'page.children.first']);
-		$this->assertIsPage('photography/trees', $field->parentModel());
+		$this->assertSame('photography/trees', $field->parentModel()->id());
 	}
 
 	public function testParentModelInvalidType(): void

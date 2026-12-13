@@ -966,7 +966,7 @@ class AuthTest extends TestCase
 		$this->app->visitor()->ip('10.3.123.234');
 		$user = $this->auth->validatePassword('test@xn--exmple-cua.com', 'springfield123');
 
-		$this->assertIsUser($user);
+		$this->assertInstanceOf(User::class, $user);
 		$this->assertSame('test@exämple.com', $user->email());
 	}
 
@@ -981,7 +981,7 @@ class AuthTest extends TestCase
 
 		$user = $this->auth->validatePassword('test@exämple.com', 'springfield123');
 
-		$this->assertIsUser($user);
+		$this->assertInstanceOf(User::class, $user);
 		$this->assertSame('test@exämple.com', $user->email());
 	}
 }
