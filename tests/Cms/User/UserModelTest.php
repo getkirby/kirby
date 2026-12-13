@@ -17,12 +17,6 @@ class UserModelTest extends ModelTestCase
 		User::$models = [];
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		User::$models = [];
-	}
-
 	public function testModel(): void
 	{
 		User::extendModels([

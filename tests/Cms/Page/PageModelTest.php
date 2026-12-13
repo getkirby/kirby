@@ -21,12 +21,6 @@ class PageModelTest extends ModelTestCase
 		Page::$models = [];
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Page::$models = [];
-	}
-
 	public function testModel(): void
 	{
 		Page::extendModels([

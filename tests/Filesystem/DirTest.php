@@ -34,18 +34,6 @@ class DirTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/dir';
 
-	protected array $ignore;
-
-	protected function setUp(): void
-	{
-		$this->ignore = Dir::$ignore;
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::$ignore = $this->ignore;
-	}
-
 	public function testCopy(): void
 	{
 		$src    = static::FIXTURES . '/copy';
@@ -346,11 +334,7 @@ class DirTest extends TestCase
 		// right after it was listed
 		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
-		try {
-			$this->assertSame($time, Dir::modified(static::tmp()));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertSame($time, Dir::modified(static::tmp()));
 	}
 
 	public function testMove(): void
@@ -463,11 +447,7 @@ class DirTest extends TestCase
 			return \scandir($dir);
 		};
 
-		try {
-			$this->assertSame([], Dir::read($dir));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertSame([], Dir::read($dir));
 	}
 
 	public function testRealpath(): void
@@ -572,12 +552,8 @@ class DirTest extends TestCase
 		// call should clear all content and delete the directory.
 		Functions::$mocks['rename'] = fn () => false;
 
-		try {
-			$this->assertTrue(Dir::remove(static::tmp()));
-			$this->assertDirectoryDoesNotExist(static::tmp());
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertTrue(Dir::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveFallbackSucceedsOnRetry(): void
@@ -592,13 +568,8 @@ class DirTest extends TestCase
 		Functions::$mocks['rename']         = fn () => false;
 		DirFlakyRemoveRecursive::$failCount = 2;
 
-		try {
-			$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
-			$this->assertDirectoryDoesNotExist($dir);
-		} finally {
-			Functions::$mocks                   = [];
-			DirFlakyRemoveRecursive::$failCount = 0;
-		}
+		$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
+		$this->assertDirectoryDoesNotExist($dir);
 	}
 
 	public function testRemoveLeavesNoTmpSiblings(): void
@@ -675,12 +646,8 @@ class DirTest extends TestCase
 			return false;
 		};
 
-		try {
-			$this->assertTrue(Dir::remove($dir));
-			$this->assertDirectoryDoesNotExist($dir);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertTrue(Dir::remove($dir));
+		$this->assertDirectoryDoesNotExist($dir);
 	}
 
 	public function testRemoveWithContents(): void
@@ -801,10 +768,6 @@ class DirTest extends TestCase
 		// right after it was listed
 		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
-		try {
-			$this->assertFalse(Dir::wasModifiedAfter(static::tmp(), $time));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(Dir::wasModifiedAfter(static::tmp(), $time));
 	}
 }

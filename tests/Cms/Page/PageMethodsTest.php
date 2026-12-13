@@ -13,12 +13,6 @@ class PageMethodsTest extends ModelTestCase
 		Page::$methods = [];
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Page::$methods = [];
-	}
-
 	public function testPageMethod(): void
 	{
 		Page::$methods = [

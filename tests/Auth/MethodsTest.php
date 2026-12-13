@@ -84,18 +84,6 @@ class MethodsTest extends TestCase
 		Methods::$methods['oauth-gitlab'] = ProviderMethod::class;
 	}
 
-	protected function tearDown(): void
-	{
-		unset(
-			Methods::$methods['broken'],
-			Methods::$methods['broken-sdk'],
-			Methods::$methods['oauth-github'],
-			Methods::$methods['oauth-gitlab']
-		);
-
-		parent::tearDown();
-	}
-
 	public function testAuthenticate(): void
 	{
 		$methods = $this->app->auth()->methods();

@@ -64,12 +64,8 @@ class PageTest extends ModelTestCase
 
 		Inventory::$numSeparator = '-';
 
-		try {
-			$page = new Page(['slug' => 'about', 'num' => 1]);
-			$this->assertSame('1-about', $page->dirname());
-		} finally {
-			Inventory::$numSeparator = '_';
-		}
+		$page = new Page(['slug' => 'about', 'num' => 1]);
+		$this->assertSame('1-about', $page->dirname());
 	}
 
 	public function testId(): void

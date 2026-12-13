@@ -201,21 +201,6 @@ class ChallengesTest extends TestCase
 		$this->challenges = new Challenges($this->auth, $this->app);
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		unset(
-			Challenges::$challenges['broken'],
-			Challenges::$challenges['dummy'],
-			Challenges::$challenges['dummy2'],
-			Challenges::$challenges['dummy3'],
-			Challenges::$challenges['sms'],
-			Challenges::$challenges['sms-twilio'],
-			Challenges::$challenges['sms-vonage']
-		);
-
-	}
-
 	protected function session(): Session
 	{
 		return $this->app->session();

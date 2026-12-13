@@ -100,16 +100,6 @@ class LoginRequestControllerTest extends TestCase
 		]);
 	}
 
-	public function tearDown(): void
-	{
-		Email::$debug = false;
-		unset(
-			Challenges::$challenges['switch-test'],
-			Challenges::$challenges['switch-test2']
-		);
-		parent::tearDown();
-	}
-
 	public function testAuthenticateRedirectsAfterLogin(): void
 	{
 		$this->app = $this->app->clone([

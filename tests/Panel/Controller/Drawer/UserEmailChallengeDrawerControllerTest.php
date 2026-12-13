@@ -50,14 +50,6 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		Email::$debug  = false;
-		Email::$emails = [];
-
-		parent::tearDown();
-	}
-
 	/**
 	 * Opts the test user into the email challenge
 	 */

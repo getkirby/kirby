@@ -36,8 +36,6 @@ class FileTest extends TestCase
 		if (file_exists(static::tmp() . '/unreadable.txt') === true) {
 			chmod(static::tmp() . '/unreadable.txt', 0o755);
 		}
-
-		Functions::$mocks = [];
 	}
 
 	protected function _file($file = 'test.js')

@@ -141,9 +141,7 @@ class MediaTest extends TestCase
 
 	public function testThumbComponentUsesTempFile(): void
 	{
-		$originalDarkroomTypes = Darkroom::$types;
 		Darkroom::$types['tracking-test'] = MediaTestTrackingDarkroom::class;
-		MediaTestTrackingDarkroom::$processedFile = null;
 
 		App::destroy();
 		$this->app = new App([
@@ -156,20 +154,16 @@ class MediaTest extends TestCase
 		Dir::make(static::tmp() . '/media');
 		F::copy(static::FIXTURES . '/files/test.jpg', $source = static::tmp() . '/content/test.jpg');
 
-		try {
-			$this->assertSame(
-				$destination = static::tmp() . '/media/test.jpg',
-				$this->app->thumb($source, $destination, [
-					'width'  => 64,
-					'height' => 64,
-					'crop'   => 'center'
-				])
-			);
-		} finally {
-			Darkroom::$types = $originalDarkroomTypes;
-			$processedFile = MediaTestTrackingDarkroom::$processedFile;
-			MediaTestTrackingDarkroom::$processedFile = null;
-		}
+		$this->assertSame(
+			$destination = static::tmp() . '/media/test.jpg',
+			$this->app->thumb($source, $destination, [
+				'width'  => 64,
+				'height' => 64,
+				'crop'   => 'center'
+			])
+		);
+
+		$processedFile = MediaTestTrackingDarkroom::$processedFile;
 
 		$this->assertNotNull($processedFile);
 		$this->assertNotSame($destination, $processedFile);

@@ -9,18 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Cookie::class)]
 class CookieTest extends TestCase
 {
-	protected string $key;
-
-	protected function setUp(): void
-	{
-		$this->key = HttpCookie::$key;
-	}
-
-	protected function tearDown(): void
-	{
-		HttpCookie::$key = $this->key;
-	}
-
 	public function testConstruct(): void
 	{
 		// defaults

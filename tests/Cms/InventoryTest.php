@@ -12,13 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Inventory::class)]
 class InventoryTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Inventory::$numSeparator = '_';
-		Page::$models = [];
-	}
-
 	protected function create(array $items): void
 	{
 		foreach ($items as $item) {

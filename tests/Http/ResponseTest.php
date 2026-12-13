@@ -16,12 +16,6 @@ class ResponseTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
 
-	protected function tearDown(): void
-	{
-		HeadersSent::$value = false;
-		Uri::$current = null;
-	}
-
 	public function testBody(): void
 	{
 		$response = new Response();

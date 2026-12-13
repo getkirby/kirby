@@ -100,12 +100,6 @@ class SystemViewControllerTest extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		Cookie::$key = 'KirbyHttpCookieKey';
-		parent::tearDown();
-	}
-
 	protected function installPlugins(): void
 	{
 		App::plugin(

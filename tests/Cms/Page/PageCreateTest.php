@@ -36,13 +36,6 @@ class PageCreateTest extends ModelTestCase
 		Page::$models = [];
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		Page::$models = [];
-	}
-
 	/**
 	 * Changing status in page.create:after should not recreate the draft.
 	 */

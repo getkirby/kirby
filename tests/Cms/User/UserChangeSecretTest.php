@@ -38,7 +38,6 @@ class UserChangeSecretTest extends ModelTestCase
 	{
 		parent::tearDown();
 		$this->app->session()->destroy();
-		MockTime::reset();
 	}
 
 	public function testChangeSecret(): void

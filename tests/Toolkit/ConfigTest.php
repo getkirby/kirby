@@ -9,11 +9,6 @@ class ConfigTest extends TestCase
 		Config::set('testvar', 'testvalue');
 	}
 
-	protected function tearDown(): void
-	{
-		Config::$data = [];
-	}
-
 	public function testGet(): void
 	{
 		$this->assertSame('testvalue', Config::get('testvar'));

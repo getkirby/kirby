@@ -9,18 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Cookie::class)]
 class CookieTest extends TestCase
 {
-	protected string $cookieKey;
-
-	protected function setUp(): void
-	{
-		$this->cookieKey = Cookie::$key;
-	}
-
-	protected function tearDown(): void
-	{
-		Cookie::$key = $this->cookieKey;
-	}
-
 	public function testExists(): void
 	{
 		Cookie::set('foo', 'bar');

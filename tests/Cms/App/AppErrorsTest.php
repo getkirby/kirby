@@ -43,9 +43,6 @@ class AppErrorsTest extends TestCase
 
 		parent::tearDown();
 		$this->originalApp = null;
-
-		// reset to the value set by tests/bootstrap.php
-		App::$enableWhoops = false;
 	}
 
 	/**

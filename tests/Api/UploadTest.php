@@ -27,11 +27,6 @@ class UploadTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		IniStore::$data = [];
-	}
-
 	protected function api(array $props = []): Api
 	{
 		return new Api($props);

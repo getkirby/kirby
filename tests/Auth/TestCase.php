@@ -34,7 +34,5 @@ abstract class TestCase extends BaseTestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Email::$debug = false;
-		Email::$emails = [];
 	}
 }

@@ -54,14 +54,6 @@ class ChallengeTest extends TestCase
 		$this->user = $this->app->user('marge');
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		AttemptChallenge::$singleUse = false;
-		AttemptChallenge::$throws    = false;
-	}
-
 	protected function challenge(): AttemptChallenge
 	{
 		return new AttemptChallenge(
