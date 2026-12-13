@@ -55,6 +55,13 @@ describe("k-date-field", () => {
 			});
 		});
 
+		it("leaves the arrow keys to the calendar", () => {
+			const wrapper = mount();
+			expect(inputs(wrapper)[0].findComponent(Dropdown).props()).toMatchObject({
+				navigate: false
+			});
+		});
+
 		it("offers no calendar when turned off", () => {
 			const wrapper = mount({ calendar: false });
 			expect(wrapper.findComponent(Calendar).exists()).toBe(false);

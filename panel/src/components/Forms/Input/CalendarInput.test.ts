@@ -7,7 +7,8 @@ import SelectInput from "./SelectInput.vue";
 function mount(props = {}, attrs = {}) {
 	return vueMount(CalendarInput, {
 		props,
-		attrs
+		attrs,
+		attachTo: document.body
 	});
 }
 
@@ -25,6 +26,25 @@ function selects(wrapper: ReturnType<typeof mount>) {
 
 function hidden(wrapper: ReturnType<typeof mount>) {
 	return wrapper.find<HTMLInputElement>("input.input-hidden");
+}
+
+// presses a key on a focused day and waits for the focus to move
+async function press(
+	wrapper: ReturnType<typeof mount>,
+	text: string,
+	key: string
+) {
+	const button = day(wrapper, text).element as HTMLButtonElement;
+	const event = new KeyboardEvent("keydown", {
+		bubbles: true,
+		cancelable: true,
+		key
+	});
+	button.focus();
+	button.dispatchEvent(event);
+	await wrapper.vm.$nextTick();
+	await wrapper.vm.$nextTick();
+	return event;
 }
 
 describe("k-calendar-input", () => {
@@ -342,6 +362,66 @@ describe("k-calendar-input", () => {
 			await wrapper.vm.$nextTick();
 			expect(wrapper.vm.month).toBe(6);
 			expect(wrapper.vm.year).toBe(2030);
+		});
+	});
+
+	describe("keydown event", () => {
+		it("moves the focus to the previous and next day", async () => {
+			const wrapper = mount();
+			await press(wrapper, "15", "ArrowRight");
+			expect(document.activeElement).toBe(day(wrapper, "16").element);
+			await press(wrapper, "15", "ArrowLeft");
+			expect(document.activeElement).toBe(day(wrapper, "14").element);
+		});
+
+		it("moves the focus to the previous and next week", async () => {
+			const wrapper = mount();
+			await press(wrapper, "15", "ArrowDown");
+			expect(document.activeElement).toBe(day(wrapper, "22").element);
+			await press(wrapper, "15", "ArrowUp");
+			expect(document.activeElement).toBe(day(wrapper, "8").element);
+		});
+
+		it("shows the next month", async () => {
+			const wrapper = mount();
+			await press(wrapper, "31", "ArrowRight");
+			expect(wrapper.vm.month).toBe(1);
+			expect(document.activeElement).toBe(day(wrapper, "1").element);
+		});
+
+		it("shows the previous month and year", async () => {
+			const wrapper = mount();
+			await press(wrapper, "1", "ArrowUp");
+			expect(wrapper.vm.month).toBe(11);
+			expect(wrapper.vm.year).toBe(2021);
+			expect(document.activeElement).toBe(day(wrapper, "25").element);
+		});
+
+		it("stops at the maximum", async () => {
+			const wrapper = mount({ max: "2022-01-20" });
+			const event = await press(wrapper, "20", "ArrowRight");
+			expect(event.defaultPrevented).toBe(true);
+			expect(document.activeElement).toBe(day(wrapper, "20").element);
+		});
+
+		it("stops at the minimum", async () => {
+			const wrapper = mount({ min: "2022-01-10" });
+			const event = await press(wrapper, "10", "ArrowUp");
+			expect(event.defaultPrevented).toBe(true);
+			expect(document.activeElement).toBe(day(wrapper, "10").element);
+		});
+
+		it("mirrors left and right in a right-to-left layout", async () => {
+			const wrapper = mount({}, { style: { direction: "rtl" } });
+			await press(wrapper, "15", "ArrowLeft");
+			expect(document.activeElement).toBe(day(wrapper, "16").element);
+		});
+
+		it("leaves other keys to the day", async () => {
+			const wrapper = mount();
+			const event = await press(wrapper, "15", "Enter");
+			expect(event.defaultPrevented).toBe(false);
+			expect(document.activeElement).toBe(day(wrapper, "15").element);
 		});
 	});
 });

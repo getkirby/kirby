@@ -661,6 +661,17 @@ class QueryTest extends TestCase
 		$this->assertSame(2, $pagination->pages());
 	}
 
+	public function testPageWithDebug(): void
+	{
+		$result = $this->database
+			->table('users')
+			->debug()
+			->page(1, 10);
+
+		$this->assertStringStartsWith('SELECT * FROM "users"', $result['query']);
+		$this->assertSame(5, $result['totalcount']);
+	}
+
 	public function testPrimaryKeyName(): void
 	{
 		$user = $this->database

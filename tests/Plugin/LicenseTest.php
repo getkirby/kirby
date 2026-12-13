@@ -51,6 +51,14 @@ class LicenseTest extends TestCase
 		$this->assertSame('active', $license->status()->value());
 	}
 
+	public function testFromList(): void
+	{
+		$license = License::from($this->plugin(), ['MIT', 'GPL-3.0-or-later']);
+		$this->assertSame('MIT, GPL-3.0-or-later', $license->name());
+		$this->assertNull($license->link());
+		$this->assertSame('active', $license->status()->value());
+	}
+
 	public function testFromNull(): void
 	{
 		$license = License::from($this->plugin(), null);
