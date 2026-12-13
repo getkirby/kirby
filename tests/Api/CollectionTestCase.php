@@ -11,11 +11,7 @@ class CollectionTestCase extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
-		]);
+		$this->app = new App();
 
 		$this->api = $this->app->api();
 	}

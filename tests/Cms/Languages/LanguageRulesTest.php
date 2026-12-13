@@ -16,9 +16,6 @@ class LanguageRulesTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'roles' => [
 				'editor' => [
 					'name' => 'editor',

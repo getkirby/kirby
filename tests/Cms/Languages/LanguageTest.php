@@ -17,11 +17,7 @@ class LanguageTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$this->app = new App();
 	}
 
 	public static function baseUrlProvider(): array
@@ -168,9 +164,6 @@ class LanguageTest extends TestCase
 		$phpunit = $this;
 
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'hooks' => [
 				'language.delete:before' => function (Language $language) use ($phpunit, &$calls) {
 					$phpunit->assertInstanceOf(Language::class, $language);
@@ -310,11 +303,7 @@ class LanguageTest extends TestCase
 
 	public function testEnsureInSingleLanguageMode(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		new App();
 
 		$language = Language::ensure();
 
@@ -323,11 +312,7 @@ class LanguageTest extends TestCase
 
 	public function testExists(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		new App();
 
 		$language = new Language([
 			'code' => 'de'
@@ -699,11 +684,7 @@ class LanguageTest extends TestCase
 
 	public function testRoot(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$app = new App();
 
 		$language = new Language([
 			'code' => 'de'
@@ -738,7 +719,6 @@ class LanguageTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index'     => static::tmp(),
 				'languages' => static::tmp()
 			]
 		]);
@@ -850,11 +830,7 @@ class LanguageTest extends TestCase
 
 	public function testUpdateDefault(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$app = new App();
 
 		$app->impersonate('kirby');
 
@@ -904,9 +880,6 @@ class LanguageTest extends TestCase
 		Dir::make(static::tmp() . '/content');
 
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'hooks' => [
 				'language.update:before' => function (Language $language, array $input) use ($phpunit, &$calls) {
 					$phpunit->assertInstanceOf(Language::class, $language);

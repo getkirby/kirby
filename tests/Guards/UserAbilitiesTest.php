@@ -298,9 +298,6 @@ class UserAbilitiesTest extends ModelTestCase
 	public function testCreateFirstUser(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'roles' => [
 				['name' => 'admin']
 			]
@@ -409,9 +406,6 @@ class UserAbilitiesTest extends ModelTestCase
 	public function testDeleteLastUser(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'roles' => [
 				['name' => 'editor']
 			],

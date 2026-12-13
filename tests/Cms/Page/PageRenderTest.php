@@ -20,7 +20,6 @@ class PageRenderTest extends ModelTestCase
 
 		$this->app = new App([
 			'roots' => [
-				'index'       => static::tmp(),
 				'controllers' => static::FIXTURES . '/controllers',
 				'templates'   => static::FIXTURES . '/templates'
 			],

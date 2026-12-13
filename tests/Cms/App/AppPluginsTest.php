@@ -237,9 +237,6 @@ class AppPluginsTest extends TestCase
 	public function testAuthChallenge(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'authChallenges' => [
 				'dummy' => DummyChallenge::class
 			],
@@ -281,9 +278,6 @@ class AppPluginsTest extends TestCase
 	public function testAuthMethod(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'authMethods' => [
 				'dummy' => DummyAuthMethod::class
 			],
@@ -313,9 +307,6 @@ class AppPluginsTest extends TestCase
 	public function testCacheType(): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'cacheTypes' => [
 				'file' => DummyCache::class
 			],
@@ -396,11 +387,7 @@ class AppPluginsTest extends TestCase
 		Page::$models = [];
 		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::tmp());
 
-		$kirby = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$kirby = new App();
 
 		$expected = [
 			'regular' => 'regularPage',
@@ -711,7 +698,6 @@ class AppPluginsTest extends TestCase
 
 		$kirby = new App([
 			'roots' => [
-				'index'   => static::tmp(),
 				'plugins' => static::tmp() . '/site/plugins-loader'
 			],
 			'hooks' => [
@@ -756,7 +742,6 @@ class AppPluginsTest extends TestCase
 
 		$kirby = new App([
 			'roots' => [
-				'index'   => static::tmp(),
 				'plugins' => $dir = static::tmp() . '/site/plugins-loader-anonymous'
 			]
 		]);

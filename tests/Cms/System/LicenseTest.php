@@ -325,9 +325,6 @@ class LicenseTest extends TestCase
 	public function testIsOnCorrectDomain(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'url' => 'https://getkirby.com'
 			]
@@ -356,7 +353,6 @@ class LicenseTest extends TestCase
 		// a free license self-signs and validates while local
 		$this->app->clone([
 			'roots' => [
-				'index'   => static::tmp(),
 				'license' => static::tmp() . '/.license'
 			],
 			'options' => [
@@ -383,7 +379,6 @@ class LicenseTest extends TestCase
 		// validate once the site is publicly accessible
 		$this->app->clone([
 			'roots' => [
-				'index'   => static::tmp(),
 				'license' => static::tmp() . '/.license'
 			],
 			'options' => [
@@ -583,7 +578,6 @@ class LicenseTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::tmp(),
 				'license' => static::tmp() . '/.license'
 			]
 		]);

@@ -13,9 +13,6 @@ class FileMediaTest extends ModelTestCase
 		parent::setUp();
 
 		$this->app = $this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'content.salt' => 'test'
 			]

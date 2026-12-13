@@ -14,9 +14,6 @@ class LanguagesTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -40,9 +37,6 @@ class LanguagesTest extends TestCase
 	public function testCodes(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -62,11 +56,7 @@ class LanguagesTest extends TestCase
 
 		$this->assertSame(['en', 'de'], $app->languages()->codes());
 
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$app = new App();
 
 		$this->assertSame(['default'], $app->languages()->codes());
 	}
@@ -102,11 +92,7 @@ class LanguagesTest extends TestCase
 
 	public function testEnsureInSingleLanguageMode(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		new App();
 
 		$languages = Languages::ensure();
 

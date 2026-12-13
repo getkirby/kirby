@@ -26,7 +26,6 @@ class FileModelTest extends ModelTestCase
 	public function testNextInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'files/next-restricted' => [
 					'options' => ['list' => false]
@@ -79,7 +78,6 @@ class FileModelTest extends ModelTestCase
 	public function testParent(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/parent-restricted' => [
 					'options' => ['list' => false]
@@ -123,7 +121,6 @@ class FileModelTest extends ModelTestCase
 	public function testParents(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/parents-restricted' => [
 					'options' => ['list' => false]
@@ -183,7 +180,6 @@ class FileModelTest extends ModelTestCase
 	public function testPrevInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'files/prev-restricted' => [
 					'options' => ['list' => false]

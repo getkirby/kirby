@@ -20,9 +20,6 @@ class HomeTest extends TestCase
 		$_SERVER['SERVER_SOFTWARE'] = 'php';
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'options' => [
 				'panel' => [
 					'install' => true

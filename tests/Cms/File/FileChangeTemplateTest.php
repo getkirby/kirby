@@ -21,9 +21,6 @@ class FileChangeTemplateTest extends ModelTestCase
 		$phpunit = $this;
 
 		$app = $this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -491,9 +488,6 @@ class FileChangeTemplateTest extends ModelTestCase
 	public function testChangeTemplateWhenStorageFails(): void
 	{
 		$app = $this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'sections' => [

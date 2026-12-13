@@ -12,9 +12,6 @@ class MenuTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'users' => [
 				[
 					'id'    => 'test',

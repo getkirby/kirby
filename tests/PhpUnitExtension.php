@@ -65,7 +65,8 @@ final class PhpUnitExtension implements Extension
 		// to reduce the impact of memory leaks
 		App::$enableWhoops = false;
 
-		// prevent PHPUnit tests from accessing files outside the repo
+		// prevent PHPUnit tests from accessing files outside the repo;
+		// `Kirby\TestCase` points it to the test's tmp folder for each test
 		Core::$indexRoot = '/dev/null';
 
 		// check if the `dump()` helper was overridden, e.g. by Herd

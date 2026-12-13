@@ -3,6 +3,7 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
+use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/System.php')]
@@ -10,7 +11,7 @@ class SystemModelTest extends ModelTestCase
 {
 	public function testTranslationWithInaccessibleUser(): void
 	{
-		static::setUpTmp();
+		Dir::make(static::tmp());
 
 		$uuid = uuid();
 
@@ -19,9 +20,6 @@ class SystemModelTest extends ModelTestCase
 				'api' => [
 					'allowImpersonation' => true,
 				],
-			],
-			'roots' => [
-				'index' => static::tmp(),
 			],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [

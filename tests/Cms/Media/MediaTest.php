@@ -149,9 +149,6 @@ class MediaTest extends TestCase
 		$this->app = new App([
 			'options' => [
 				'thumbs.driver' => 'tracking-test'
-			],
-			'roots'   => [
-				'index' => static::tmp()
 			]
 		]);
 

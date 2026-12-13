@@ -35,9 +35,6 @@ class AccountRoutesTest extends TestCase
 					'name' => 'editor'
 				]
 			],
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				[
 					'email'    => 'test@getkirby.com',

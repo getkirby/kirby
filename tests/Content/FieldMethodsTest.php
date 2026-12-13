@@ -311,9 +311,6 @@ class FieldMethodsTest extends FieldTest
 	public function testPermalinksToUrls(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -343,11 +340,7 @@ class FieldMethodsTest extends FieldTest
 
 	public function testPermalinksToUrlsWithMissingUUID(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
-		]);
+		$app = new App();
 
 		$field  = $this->field('<p>This is a <a href="/@/page/my-page">test</a></p>.');
 		$result = $field->permalinksToUrls();
@@ -358,9 +351,6 @@ class FieldMethodsTest extends FieldTest
 	public function testPermalinksToUrlsWithUuids(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -405,9 +395,6 @@ class FieldMethodsTest extends FieldTest
 	public function testQueryWithoutParent(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'content' => [
 					'title' => 'Kirby',
@@ -489,9 +476,6 @@ class FieldMethodsTest extends FieldTest
 	public function testSmartypantsWithKirbytext(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'smartypants' => true
 			]
@@ -675,9 +659,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToDateWithDateHandler(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'date.handler' => 'strftime'
 			]
@@ -812,11 +793,7 @@ class FieldMethodsTest extends FieldTest
 
 	public function testToFile(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		new App();
 
 		$page = new Page([
 			'content' => [
@@ -839,9 +816,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToFileDeadUuidNoIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -885,9 +859,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToFilesFromDifferentPage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -917,9 +888,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToFilesWithoutParent(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1074,9 +1042,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToPage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],
@@ -1102,9 +1067,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToPageDeadUuidNoIndex(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -1123,9 +1085,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToPages(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],
@@ -1263,9 +1222,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToUrlCustom(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]
@@ -1303,9 +1259,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToUrlUuid(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1341,9 +1294,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToUser(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				['email' => 'a@company.com'],
 				['email' => 'b@company.com'],
@@ -1366,9 +1316,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToUserDeadUuidNoIndex(): void
 	{
 		new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -1387,9 +1334,6 @@ class FieldMethodsTest extends FieldTest
 	public function testToUsers(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				['email' => 'a@company.com'],
 				['email' => 'b@company.com']

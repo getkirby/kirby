@@ -12,9 +12,6 @@ class PageTreeRequestControllerTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -141,9 +138,6 @@ class PageTreeRequestControllerTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/secret-' . $uuid => [
 					'options' => ['list' => false]

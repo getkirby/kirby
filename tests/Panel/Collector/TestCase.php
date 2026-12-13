@@ -10,11 +10,7 @@ abstract class TestCase extends BaseTestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$this->app = new App();
 	}
 
 	public function assertCollect(string $collectorClass, array $expectedKeys): void

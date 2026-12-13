@@ -20,9 +20,6 @@ abstract class TestCase extends BaseTestCase
 	protected function app(): App
 	{
 		return new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'options' => [
 				'url' => 'https://getkirby.com'
 			],

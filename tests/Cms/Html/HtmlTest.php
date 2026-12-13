@@ -16,9 +16,6 @@ class HtmlTest extends TestCase
 		Dir::copy(static::FIXTURES, static::tmp());
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]

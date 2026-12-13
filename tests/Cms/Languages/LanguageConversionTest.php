@@ -10,11 +10,7 @@ class LanguageConversionTest extends TestCase
 {
 	public function testConvertFromMultiLanguageToSingleLanguage(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
-		]);
+		$app = new App();
 
 		// create two languages
 		Data::write($app->root('languages') . '/en.php', [
@@ -77,11 +73,7 @@ class LanguageConversionTest extends TestCase
 
 	public function testConvertFromSingleLanguageToMultiLanguage(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
-		]);
+		$app = new App();
 
 		// create the page model
 		Data::write($app->root('content') . '/test/test.txt', [
@@ -121,11 +113,7 @@ class LanguageConversionTest extends TestCase
 
 	public function testDeleteLanguageInLastPosition(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
-		]);
+		$app = new App();
 
 		// create two languages
 		Data::write($app->root('languages') . '/de.php', [

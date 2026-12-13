@@ -9,9 +9,6 @@ class UsersCollectionTest extends CollectionTestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				['email' => 'a@getkirby.com'],
 				['email' => 'b@getkirby.com']

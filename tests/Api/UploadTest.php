@@ -22,11 +22,7 @@ class UploadTest extends TestCase
 	{
 		Dir::make(static::tmp());
 
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
-		]);
+		$this->app = new App();
 
 		$this->app->impersonate('kirby');
 	}

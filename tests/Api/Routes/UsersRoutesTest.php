@@ -39,9 +39,6 @@ class UsersRoutesTest extends TestCase
 					'name' => 'editor'
 				]
 			],
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				[
 					'name'     => 'Bastian',

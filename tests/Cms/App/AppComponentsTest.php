@@ -412,11 +412,7 @@ class AppComponentsTest extends TestCase
 
 	public function testUrlInvalidUuid(): void
 	{
-		$this->app->clone([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$this->app->clone([]);
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The model could not be found for "page://invalid" uuid');
@@ -551,9 +547,6 @@ class AppComponentsTest extends TestCase
 	public function testUrlWithUuidAndProtocolRelativePathOnMultilangSite(): void
 	{
 		$app = $this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			],

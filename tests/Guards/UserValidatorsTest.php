@@ -42,7 +42,6 @@ class UserValidatorsTest extends ModelTestCase
 	protected function appWithoutUsers(): App
 	{
 		return $this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'roles' => [
 				['name' => 'admin'],
 				['name' => 'editor']

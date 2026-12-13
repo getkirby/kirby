@@ -936,11 +936,7 @@ class VersionTest extends TestCase
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The home page does not exist');
 
-		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$app = new App();
 
 		$version = new Version(
 			model: $app->site(),

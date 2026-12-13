@@ -135,9 +135,6 @@ class FilesTest extends TestCase
 	public function testDelete(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'b.jpg'],
@@ -176,9 +173,6 @@ class FilesTest extends TestCase
 	public function testDeleteWithBlockingHook(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'hooks' => [
 				'file.delete:before' => function () {
 					throw new Exception('blocked');
@@ -219,9 +213,6 @@ class FilesTest extends TestCase
 	public function testDeleteWithForeignUuid(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -262,9 +253,6 @@ class FilesTest extends TestCase
 	public function testDeleteWithInvalidIds(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'b.jpg'],
@@ -308,9 +296,6 @@ class FilesTest extends TestCase
 	public function testDeleteWithUuids(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'a.jpg', 'content' => ['uuid' => 'test-a']],
@@ -373,9 +358,6 @@ class FilesTest extends TestCase
 	public function testSize(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']
@@ -434,7 +416,7 @@ class FilesTest extends TestCase
 		F::write(static::tmp() . '/content/a/a.jpg', 'a');
 		F::write(static::tmp() . '/content/a/b.jpg', 'b');
 
-		$app  = new App(['roots' => ['index' => static::tmp()]]);
+		$app  = new App();
 		$to   = static::tmp() . '/a.zip';
 		$file = $app->page('a')->files()->zip($to);
 
@@ -459,7 +441,7 @@ class FilesTest extends TestCase
 		F::write(static::tmp() . '/content/a/a.jpg', 'a');
 		F::write(static::tmp() . '/content/b/a.jpg', 'b');
 
-		$app = new App(['roots' => ['index' => static::tmp()]]);
+		$app = new App();
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "a.jpg" is invalid or used twice');
@@ -472,7 +454,7 @@ class FilesTest extends TestCase
 		F::write(static::tmp() . '/content/a/a.jpg', 'a');
 		F::write($to = static::tmp() . '/a.zip', 'old');
 
-		$app = new App(['roots' => ['index' => static::tmp()]]);
+		$app = new App();
 
 		$this->assertTrue($app->page('a')->files()->zip($to, overwrite: true)->exists());
 

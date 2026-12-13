@@ -16,9 +16,6 @@ class PageListFieldTest extends TestCase
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/album' => [
 					'title'  => 'Album',

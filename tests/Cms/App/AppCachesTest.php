@@ -11,9 +11,6 @@ class AppCachesTest extends TestCase
 	public function app(array $props = [])
 	{
 		return new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			...$props
 		]);
 	}

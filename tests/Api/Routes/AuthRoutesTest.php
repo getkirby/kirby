@@ -18,9 +18,6 @@ class AuthRoutesTest extends TestCase
 				'api.allowImpersonation' => true,
 				'api.csrf'               => 'test-csrf'
 			],
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				[
 					'email'    => 'test@getkirby.com',

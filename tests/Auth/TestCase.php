@@ -18,9 +18,6 @@ abstract class TestCase extends BaseTestCase
 		Email::$emails = [];
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'server' => [
 				'SERVER_NAME' => 'getkirby.com',
 			],

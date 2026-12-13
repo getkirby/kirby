@@ -382,9 +382,6 @@ class CorsTest extends TestCase
 		Dir::make(static::tmp(), true);
 
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'cors' => [
 					'allowOrigin' => ['https://app1.com', 'https://app2.com']

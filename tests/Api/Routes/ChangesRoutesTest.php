@@ -15,9 +15,6 @@ class ChangesRoutesTest extends TestCase
 			'options' => [
 				'api.allowImpersonation' => true
 			],
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'site' => [
 				'children' => [
 					[

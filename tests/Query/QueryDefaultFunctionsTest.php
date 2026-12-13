@@ -81,9 +81,6 @@ class QueryDefaultFunctionsTest extends TestCase
 	public function testPage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[

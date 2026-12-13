@@ -19,9 +19,6 @@ class FileListFieldTest extends TestCase
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'files/image' => [
 					'fields' => [

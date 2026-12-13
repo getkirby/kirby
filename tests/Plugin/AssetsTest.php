@@ -33,7 +33,6 @@ class AssetsTest extends TestCase
 
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::tmp(),
 				'plugins' => $root
 			]
 		]);

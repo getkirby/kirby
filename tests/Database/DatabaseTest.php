@@ -4,6 +4,7 @@ namespace Kirby\Database;
 
 use Kirby\Database\Sql\Sqlite;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Filesystem\Dir;
 use PDO;
 use PDOException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -478,7 +479,7 @@ class DatabaseTest extends TestCase
 
 	public function testValidateWhenLocked(): void
 	{
-		$this->setUpTmp();
+		Dir::make(static::tmp());
 
 		$file     = static::tmp() . '/locked.sqlite';
 		$database = new Database([

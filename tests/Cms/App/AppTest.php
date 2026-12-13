@@ -465,9 +465,6 @@ class AppTest extends TestCase
 	public function testFindFileByDeadUuidNoIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -483,9 +480,6 @@ class AppTest extends TestCase
 	public function testFindFileByUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -919,9 +913,6 @@ class AppTest extends TestCase
 	public function testPageWithUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -977,7 +968,6 @@ class AppTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::tmp(),
 				'templates' => static::tmp()
 			],
 			'site' => [

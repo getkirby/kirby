@@ -29,11 +29,7 @@ class UserTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void
@@ -60,9 +56,6 @@ class UserTest extends TestCase
 	public function testHomeWithCustomPath(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'blueprints' => [
 				'users/editor' => [
 					'name' => 'editor',
@@ -83,9 +76,6 @@ class UserTest extends TestCase
 	public function testHomeWithCustomPathQuery(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']

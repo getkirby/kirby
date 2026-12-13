@@ -315,7 +315,7 @@ class ChallengesTest extends TestCase
 
 	public function testConfigDefaults(): void
 	{
-		$app        = new App(['roots' => ['index' => static::tmp()]]);
+		$app        = new App();
 		$challenges = new Challenges($app->auth(), $app);
 
 		$this->assertSame([
@@ -328,7 +328,6 @@ class ChallengesTest extends TestCase
 	public function testConfigNormalization(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::tmp()],
 			'options' => [
 				'auth' => [
 					'challenges' => [
@@ -503,7 +502,7 @@ class ChallengesTest extends TestCase
 
 	public function testEnabledDefaults(): void
 	{
-		$app        = new App(['roots' => ['index' => static::tmp()]]);
+		$app        = new App();
 		$challenges = new Challenges($app->auth(), $app);
 
 		$this->assertSame(['webauthn', 'totp', 'email'], $challenges->enabled());
@@ -512,7 +511,6 @@ class ChallengesTest extends TestCase
 	public function testEnabledPerType(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::tmp()],
 			'options' => [
 				'auth' => [
 					'challenges' => [

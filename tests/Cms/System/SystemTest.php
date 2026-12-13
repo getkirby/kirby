@@ -33,9 +33,6 @@ class SystemTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				// the fixtures are served from the local filesystem,
 				// which the default protocol allowlist blocks
@@ -89,8 +86,7 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'content' => static::tmp() . '/content',
-				'index'   => static::tmp()
+				'content' => static::tmp() . '/content'
 			]
 		]));
 
@@ -107,11 +103,7 @@ class SystemTest extends TestCase
 
 	public function testFolderUrlForGitFolder(): void
 	{
-		$system = new System($this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]));
+		$system = new System($this->app->clone([]));
 
 		Dir::remove(static::tmp() . '/.git');
 
@@ -128,7 +120,6 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'index' => static::tmp(),
 				'media' => static::tmp() . '/media'
 			]
 		]));
@@ -143,8 +134,7 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'kirby' => static::tmp() . '/kirby',
-				'index' => static::tmp()
+				'kirby' => static::tmp() . '/kirby'
 			]
 		]));
 
@@ -163,8 +153,7 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'site'  => static::tmp() . '/site',
-				'index' => static::tmp()
+				'site'  => static::tmp() . '/site'
 			]
 		]));
 
@@ -196,11 +185,7 @@ class SystemTest extends TestCase
 
 	public function testFolderUrlForUnknownFolder(): void
 	{
-		$system = new System($this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]));
+		$system = new System($this->app->clone([]));
 
 		$this->assertNull($system->folderUrl('unknown'));
 		$this->assertNull($system->exposedFileUrl('unknown'));
@@ -265,7 +250,6 @@ class SystemTest extends TestCase
 
 		$app = $this->app->clone([
 			'roots' => [
-				'index' => static::tmp(),
 				$root   => $this->subTmp . '/' . $root,
 			]
 		]);
@@ -474,7 +458,6 @@ class SystemTest extends TestCase
 				'REMOTE_ADDR' => '127.0.0.1',
 			],
 			'roots' => [
-				'index'   => static::tmp(),
 				'license' => $root
 			]
 		]);

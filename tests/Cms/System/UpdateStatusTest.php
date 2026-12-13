@@ -33,9 +33,6 @@ class UpdateStatusTest extends TestCase
 	{
 		MockApp::$version = $version;
 		$app = new MockApp([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				// the fixtures are served from the local filesystem,
 				// which the default protocol allowlist blocks

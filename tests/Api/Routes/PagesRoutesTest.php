@@ -12,9 +12,6 @@ class PagesRoutesTest extends TestCase
 		$this->app = new App([
 			'options' => [
 				'api.allowImpersonation' => true
-			],
-			'roots' => [
-				'index' => static::tmp(),
 			]
 		]);
 	}

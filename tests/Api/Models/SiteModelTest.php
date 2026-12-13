@@ -45,7 +45,6 @@ class SiteModelTest extends ModelTestCase
 	public function testChildrenInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/children-restricted' => [
 					'options' => ['list' => false]
@@ -110,7 +109,6 @@ class SiteModelTest extends ModelTestCase
 	public function testDraftsInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/drafts-restricted' => [
 					'options' => ['list' => false]
@@ -163,7 +161,6 @@ class SiteModelTest extends ModelTestCase
 	public function testFilesInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'files/files-restricted' => [
 					'options' => ['list' => false]

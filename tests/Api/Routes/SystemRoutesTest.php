@@ -21,9 +21,6 @@ class SystemRoutesTest extends TestCase
 					'install' => true
 				]
 			],
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'users/editor' => [
 					'name' => 'editor',

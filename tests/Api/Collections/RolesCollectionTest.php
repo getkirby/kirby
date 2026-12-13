@@ -11,9 +11,6 @@ class RolesCollectionTest extends CollectionTestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'roles' => [
 				[
 					'name' => 'admin',

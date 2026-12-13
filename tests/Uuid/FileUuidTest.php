@@ -137,9 +137,6 @@ class FileUuidTest extends TestCase
 	public function testMultilang(string $language, string $title): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'languages' => true
 			],

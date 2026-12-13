@@ -18,7 +18,6 @@ class FieldTest extends TestCase
 
 		new App([
 			'roots' => [
-				'index'   => static::tmp(),
 				'content' => static::FIXTURES
 			]
 		]);

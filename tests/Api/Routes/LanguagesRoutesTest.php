@@ -11,9 +11,6 @@ class LanguagesRoutesTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'api.allowImpersonation' => true,
 				'languages' => true

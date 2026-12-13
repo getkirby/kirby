@@ -56,7 +56,6 @@ class UserModelTest extends ModelTestCase
 		$uuid = uuid();
 
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [
 					'options' => [
@@ -97,7 +96,6 @@ class UserModelTest extends ModelTestCase
 		$uuid = uuid();
 
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [
 					'options' => [

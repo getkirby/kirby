@@ -18,9 +18,6 @@ class HelperFunctionsTest extends TestCase
 		Dir::copy(static::FIXTURES, static::tmp());
 
 		$this->app = new Kirby([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]

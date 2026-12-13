@@ -29,9 +29,6 @@ class SearchControllerTest extends TestCase
 	public function testFactoryWithQueryValues(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'request' => [
 				'query' => [
 					'query' => 'simpson',

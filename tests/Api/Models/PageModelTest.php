@@ -28,7 +28,6 @@ class PageModelTest extends ModelTestCase
 	public function testChildrenInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/children-restricted' => [
 					'options' => ['list' => false]
@@ -100,7 +99,6 @@ class PageModelTest extends ModelTestCase
 	public function testDraftsInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/drafts-restricted' => [
 					'options' => ['list' => false]
@@ -159,7 +157,6 @@ class PageModelTest extends ModelTestCase
 	public function testFilesInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'files/files-restricted' => [
 					'options' => ['list' => false]
@@ -267,7 +264,6 @@ class PageModelTest extends ModelTestCase
 	public function testParent(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/parent-restricted' => [
 					'options' => ['list' => false]
@@ -315,7 +311,6 @@ class PageModelTest extends ModelTestCase
 	public function testParents(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/parents-restricted' => [
 					'options' => ['list' => false]
@@ -361,7 +356,6 @@ class PageModelTest extends ModelTestCase
 	public function testSiblings(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/siblings-restricted' => [
 					'options' => ['access' => false]
@@ -402,7 +396,6 @@ class PageModelTest extends ModelTestCase
 	public function testSiblingsForDraft(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::tmp()],
 			'blueprints' => [
 				'pages/draft-siblings-restricted' => [
 					'options' => ['access' => false]

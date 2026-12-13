@@ -11,9 +11,6 @@ class LanguagesCollectionTest extends CollectionTestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'languages' => [
 				[
 					'code' => 'en',

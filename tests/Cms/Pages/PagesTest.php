@@ -403,9 +403,6 @@ class PagesTest extends TestCase
 	public function testDeleteWithInvalidIds(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],

@@ -9,11 +9,7 @@ class LinkKirbyTagTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$this->app = new App();
 	}
 
 	public function testWithHash(): void

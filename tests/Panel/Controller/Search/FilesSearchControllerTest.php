@@ -14,9 +14,6 @@ class FilesSearchControllerTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -110,9 +107,6 @@ class FilesSearchControllerTest extends TestCase
 	public function testModelsNotListable(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[

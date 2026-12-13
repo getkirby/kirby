@@ -17,9 +17,6 @@ class LimitsTest extends TestCase
 		parent::setUp();
 		$self      = $this;
 		$this->app = $this->app->clone([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'users' => [
 				['email' => 'marge@simpsons.com'],
 				['email' => 'homer@simpsons.com'],

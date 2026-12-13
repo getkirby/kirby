@@ -257,9 +257,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentUpdate(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -282,9 +279,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentUpdateWithMultipleLanguages(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'languages' => true
 			],
@@ -319,9 +313,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithChanges(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -357,9 +348,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithMissingChanges(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -386,9 +374,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithoutExistsCheck(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -427,9 +412,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateContent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -468,9 +450,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateContentWithDefaults(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -512,9 +491,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateTranslations(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -580,9 +556,6 @@ class ModelWithContentTest extends TestCase
 	public function testIncrement(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[

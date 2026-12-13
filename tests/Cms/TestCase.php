@@ -15,11 +15,7 @@ abstract class TestCase extends BaseTestCase
 	{
 		parent::setUp();
 
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$this->app = new App();
 
 		I18n::$locale = null;
 	}

@@ -6,19 +6,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class RootsTest extends TestCase
 {
-	protected string|null $indexRoot;
-
-	protected function setUp(): void
-	{
-		$this->indexRoot = Core::$indexRoot;
-	}
-
-	protected function tearDown(): void
-	{
-		// ensure that the index root used for testing is reset
-		Core::$indexRoot = $this->indexRoot;
-	}
-
 	protected static function rootProvider(string $index): array
 	{
 		$kirby = realpath(__DIR__ . '/../../..');

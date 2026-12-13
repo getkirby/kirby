@@ -180,9 +180,6 @@ class PageUuidTest extends TestCase
 	public function testMultilang(string $language, string $title): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			],
@@ -293,9 +290,6 @@ class PageUuidTest extends TestCase
 	public function testUrlWithLanguageWithCustomUrl(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			],

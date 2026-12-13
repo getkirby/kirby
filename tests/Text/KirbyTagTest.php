@@ -167,9 +167,6 @@ class KirbyTagTest extends TestCase
 	public function testFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -193,9 +190,6 @@ class KirbyTagTest extends TestCase
 	public function testFileFromUuid(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -226,9 +220,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInFileParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -254,9 +245,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[

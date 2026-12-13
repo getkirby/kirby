@@ -87,9 +87,6 @@ class SiteVisitTest extends ModelTestCase
 	{
 		// create app with locale option
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => [
 				'locale' => 'de_DE.UTF-8'
 			],

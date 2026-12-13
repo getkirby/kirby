@@ -64,9 +64,6 @@ class FilePickerFieldTest extends TestCase
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'site' => [
 				'children' => [
 					[
@@ -128,9 +125,6 @@ class FilePickerFieldTest extends TestCase
 	public function testApiItems(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'options' => ['api.allowImpersonation' => true],
 			'site' => [
 				'children' => [
@@ -184,9 +178,6 @@ class FilePickerFieldTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'blueprints' => [
 				'files/secret-' . $uuid => [
 					'options' => ['list' => false]

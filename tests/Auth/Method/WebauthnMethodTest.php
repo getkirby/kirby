@@ -23,7 +23,6 @@ class WebauthnMethodTest extends TestCase
 		parent::setUp();
 
 		$this->app = new App([
-			'roots'   => ['index' => static::tmp()],
 			'urls'    => ['index' => 'https://example.com'],
 			'users'   => [
 				['id' => 'marge', 'email' => 'marge@simpsons.com'],

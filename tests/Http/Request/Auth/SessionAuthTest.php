@@ -16,11 +16,7 @@ class SessionAuthTest extends TestCase
 	{
 		Dir::make(static::tmp() . '/site/sessions');
 
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			]
-		]);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void

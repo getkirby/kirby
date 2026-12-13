@@ -16,9 +16,6 @@ abstract class TestCase extends BaseTestCase
 		Field::$types = [];
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com/subfolder'
 			]

@@ -50,7 +50,7 @@ class RouterTest extends TestCase
 
 		$_SERVER['HTTP_ACCESS_CONTROL_REQUEST_METHOD'] = 'GET';
 
-		$app = new App([]);
+		$app = new App();
 
 		$response = $app->call('/some/url', 'OPTIONS');
 
@@ -61,7 +61,7 @@ class RouterTest extends TestCase
 
 	public function testCorsRequestWithoutRequestMethod(): void
 	{
-		$app = new App([]);
+		$app = new App();
 
 		$response = $app->call('/some/url', 'OPTIONS');
 

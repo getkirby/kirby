@@ -9,11 +9,7 @@ abstract class TestCase extends BaseTestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::tmp(),
-			]
-		]);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void

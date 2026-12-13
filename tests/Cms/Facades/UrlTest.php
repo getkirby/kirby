@@ -66,9 +66,6 @@ class UrlTest extends TestCase
 	public function testToTemplateAsset(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::tmp()
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			],
