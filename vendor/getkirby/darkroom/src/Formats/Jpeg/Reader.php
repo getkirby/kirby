@@ -18,14 +18,74 @@ use Generator;
 final class Reader extends Base
 {
 	/**
+	 * Adobe's gain map namespace, which decoders
+	 * look for in the primary image's XMP as well
+	 */
+	public const string ADOBE = 'http://ns.adobe.com/hdr-gain-map/1.0/';
+
+	/**
+	 * Apple's gain map namespace, whose
+	 * headroom is in the primary image's EXIF data
+	 */
+	public const string APPLE = 'http://ns.apple.com/HDRGainMap/1.0/';
+
+	/**
+	 * What a gain map image declares itself by
+	 */
+	public const array GAINMAP = [
+		self::ADOBE,
+		self::ISO,
+		self::APPLE,
+	];
+
+	/**
 	 * The start of an APP2 segment of the color profile
 	 */
 	public const string ICC = "ICC_PROFILE\0";
 
 	/**
+	 * The start of an APP2 segment of ISO 21496-1 gain map metadata
+	 */
+	public const string ISO = "urn:iso:std:iso:ts:21496:-1\0";
+
+	/**
 	 * The start of image
 	 */
 	public const string SIGNATURE = "\xFF\xD8";
+
+	/**
+	 * The start of an APP1 segment of XMP
+	 */
+	public const string XMP = "http://ns.adobe.com/xap/1.0/\0";
+
+	/**
+	 * The first of `GAINMAP` that the image at `$offset`
+	 * declares itself a gain map by, if any
+	 *
+	 * @param resource $handle
+	 */
+	public static function declaration(
+		$handle,
+		int $offset,
+		int $size
+	): string|null {
+		Bytes::seek($handle, $offset);
+
+		// at most 1 MB, which covers the segments before the image data
+		$data = Bytes::bytes($handle, $size);
+
+		if (str_starts_with($data, self::SIGNATURE) === false) {
+			return null;
+		}
+
+		foreach (self::GAINMAP as $declaration) {
+			if (str_contains($data, $declaration) === true) {
+				return $declaration;
+			}
+		}
+
+		return null;
+	}
 
 	/**
 	 * The first `Exif` APP1 segment
@@ -39,6 +99,43 @@ final class Reader extends Base
 			) {
 				return Bytes::bytes($this->handle, $length - 6);
 			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * The gain map image after the primary one, if Adobe's or ISO's
+	 * metadata declares it; Apple's needs the primary image's EXIF data
+	 */
+	public function gainmap(): string
+	{
+		foreach ($this->segments() as $marker => $length) {
+			if ($marker !== 0xE2) {
+				continue;
+			}
+
+			$data  = Bytes::bytes($this->handle, $length);
+			$index = Mpf::from($data);
+
+			if ($index === null) {
+				continue;
+			}
+
+			// the offsets count from the index's TIFF header
+			$tiff = (int)ftell($this->handle) - strlen($data) + strlen(Mpf::SIGNATURE);
+
+			foreach (array_slice($index->images, 1) as [$size, $offset]) {
+				$declaration = self::declaration($this->handle, $tiff + $offset, $size);
+
+				if ($declaration === self::ADOBE || $declaration === self::ISO) {
+					Bytes::seek($this->handle, $tiff + $offset);
+
+					return (string)stream_get_contents($this->handle, $size);
+				}
+			}
+
+			return '';
 		}
 
 		return '';
@@ -125,6 +222,32 @@ final class Reader extends Base
 		$profile = implode('', $chunks);
 
 		return self::profile($profile);
+	}
+
+	/**
+	 * The XMP, ISO 21496-1 and color profile
+	 * segments, with which a gain map image describes itself
+	 */
+	public function metadata(): string
+	{
+		$segments = '';
+
+		foreach ($this->segments() as $marker => $length) {
+			$data = Bytes::bytes($this->handle, $length);
+			$xmp  = $marker === 0xE1 && str_starts_with($data, self::XMP) === true;
+			$iso  = $marker === 0xE2 && str_starts_with($data, self::ISO) === true;
+			$icc  = $marker === 0xE2 && str_starts_with($data, self::ICC) === true;
+
+			if (
+				$xmp === true ||
+				$iso === true ||
+				$icc === true
+			) {
+				$segments .= "\xFF" . chr($marker) . pack('n', $length + 2) . $data;
+			}
+		}
+
+		return $segments;
 	}
 
 	/**

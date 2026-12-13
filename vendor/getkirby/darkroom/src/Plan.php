@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Darkroom;
 
+use Darkroom\Formats\Writer;
 use InvalidArgumentException;
 
 /**
@@ -132,6 +133,58 @@ final readonly class Plan
 	}
 
 	/**
+	 * The plan for the source's gain map image, which covers the
+	 * same picture: the same part and size at the map's resolution,
+	 * blurred alike, but not sharpened
+	 */
+	public function gainmap(Source $map): static
+	{
+		$original = $this->source->size();
+		$scaled   = $map->size();
+
+		// rounds the edges, so the part stays inside the map
+		$left   = static::rescale($this->crop->x, $original->width, $scaled->width);
+		$top    = static::rescale($this->crop->y, $original->height, $scaled->height);
+		$right  = static::rescale($this->crop->x + $this->crop->width, $original->width, $scaled->width);
+		$bottom = static::rescale($this->crop->y + $this->crop->height, $original->height, $scaled->height);
+		$crop   = new Rect(
+			x:      min($left, $scaled->width - 1),
+			y:      min($top, $scaled->height - 1),
+			width:  max($right - $left, 1),
+			height: max($bottom - $top, 1)
+		);
+
+		$width  = static::rescale($this->size->width, $original->width, $scaled->width);
+		$height = static::rescale($this->size->height, $original->height, $scaled->height);
+		$size   = new Size(
+			min(max($width, 1), $crop->width),
+			min(max($height, 1), $crop->height)
+		);
+
+		$blur = $this->options->blur;
+
+		if ($blur !== null) {
+			$blur = max(static::rescale($blur, $original->width, $scaled->width), 1);
+		}
+
+		$options = new Options(
+			blur:      $blur,
+			grayscale: $this->options->grayscale
+		);
+
+		return new static(
+			source:    $map,
+			options:   $options,
+			crop:      $crop,
+			size:      $size,
+			format:    $this->format,
+			quality:   $this->quality,
+			interlace: $this->interlace,
+			strip:     true
+		);
+	}
+
+	/**
 	 * Whether the thumb keeps the source's pixels as they are,
 	 * so that `Darkroom::strip()` can make it without decoding
 	 */
@@ -151,6 +204,17 @@ final readonly class Plan
 			$options->grayscale === false &&
 			$options->quality === null &&
 			$options->interlace === null;
+	}
+
+	/**
+	 * Whether the thumb keeps the source's HDR signal (PQ or HLG),
+	 * as its format carries it; other formats get it tone-mapped
+	 */
+	public function isHdr(): bool
+	{
+		$writer = Writer::for($this->format);
+
+		return $this->source->isHdr() === true && $writer::HDR === true;
 	}
 
 	/**

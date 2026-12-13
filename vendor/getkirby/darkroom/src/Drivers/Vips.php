@@ -12,6 +12,7 @@ use Darkroom\Orientation;
 use Darkroom\Plan;
 use Darkroom\Settings;
 use Darkroom\Source;
+use Darkroom\Tools\Hdr;
 use Darkroom\Tools\Quality;
 use Darkroom\Tools\Sharpen;
 use Jcupitt\Vips\Config;
@@ -136,6 +137,7 @@ final class Vips extends Driver
 		$orientation = $this->orientation($plan);
 		$scale       = $plan->scale($orientation);
 		$region      = $plan->region($scale, $orientation);
+		$hdr         = Hdr::from($plan);
 		$frames      = [];
 
 		// the frames are stacked top to bottom, each `$scale->height` high
@@ -145,6 +147,7 @@ final class Vips extends Driver
 			$top += $scale->height
 		) {
 			$frame = $image->crop($region->x, $top + $region->y, $region->width, $region->height);
+			$frame = $hdr === null ? $frame : $this->tone($frame, $hdr);
 			$frame = static::orient($frame, $orientation);
 			$frame = static::filter($frame, $plan);
 
@@ -258,6 +261,15 @@ final class Vips extends Driver
 		// only for several frames, as loaders without frames take no `n`
 		if ($pages > 1) {
 			$file .= '[n=-1]';
+		}
+
+		// HDR keeps its 16 bits, which `thumbnail()` cuts to 8
+		if ($plan->source->isHdr() === true) {
+			$image = Image::newFromFile($file);
+
+			return $image->resize($scale->width / $image->width, [
+				'vscale' => $scale->height * $pages / $image->height
+			]);
 		}
 
 		return Image::thumbnail($file, $scale->width, $options);
@@ -448,7 +460,7 @@ final class Vips extends Driver
 		// savers without alpha flatten onto the white background; chroma is
 		// whole or at half resolution both ways (4:2:0), as libvips would write
 		// it whole from quality 90 on; JPEG's Huffman tables fit the image
-		$this->write($image, $target, $plan->format, [
+		$options = [
 			'Q'               => $quality,
 			'background'      => [$image->format === 'ushort' ? 65535 : 255],
 			'interlace'       => $plan->interlace,
@@ -456,7 +468,18 @@ final class Vips extends Driver
 			'optimize_coding' => true,
 			'page_height'     => $plan->size()->height,
 			'subsample_mode'  => $whole === true ? 'off' : 'on',
-		]);
+		];
+
+		// a kept HDR signal takes 16 bits in PNG and 10 in HEIF, with
+		// a profile that reserves the room for its code points
+		if ($plan->isHdr() === true) {
+			$options['bitdepth'] = $plan->format === Format::Png ? 16 : 10;
+			$profile             = static::srgb();
+
+			$image->setType(FFI::gtypes('VipsBlob'), 'icc-profile-data', $profile);
+		}
+
+		$this->write($image, $target, $plan->format, $options);
 	}
 
 	protected static function sharpen(Image $image, int $amount): Image
@@ -478,6 +501,26 @@ final class Vips extends Driver
 		$alpha = $image->extract_band($bands);
 
 		return $sharp->bandjoin($alpha);
+	}
+
+	/**
+	 * Hdr's tables as lookup images
+	 *
+	 * @return array{light: Image, gain: Image}
+	 */
+	protected function tables(Hdr $hdr): array
+	{
+		return $this->cache(
+			'tables ' . $hdr->transfer . ' ' . (string)$hdr->peak,
+			static function () use ($hdr): array {
+				$tables = $hdr->tables();
+
+				return [
+					'light' => Image::newFromArray([$tables['light']]),
+					'gain'  => Image::newFromArray([$tables['gain']]),
+				];
+			}
+		);
 	}
 
 	protected function threads(): int
@@ -502,6 +545,64 @@ final class Vips extends Driver
 	{
 		// loaders that give delays also count the frames
 		return $image->typeOf('delay') === 0 ? 0 : (int)$image->get('n-pages');
+	}
+
+	/**
+	 * PQ or HLG as 8-bit sRGB, without the profile that described the signal
+	 */
+	protected function tone(Image $image, Hdr $hdr): Image
+	{
+		$tables = $this->tables($hdr);
+		$alpha  = $image->hasAlpha() === true ? $image->extract_band($image->bands - 1) : null;
+		$color  = $image->extract_band(0, ['n' => $alpha === null ? $image->bands : $image->bands - 1]);
+		$max    = $image->format === 'ushort' ? 65535 : 255;
+
+		// gray as three channels for the matrix
+		if ($color->bands === 1) {
+			$color = $color->bandjoin([$color, $color]);
+		}
+
+		// each channel's signal as a step of the tables
+		$signal = $color->linear((Hdr::STEPS - 1) / $max, 0.5);
+		$signal = $signal->cast('ushort');
+		$light  = $signal->maplut($tables['light']);
+		$luma   = $hdr->luma();
+
+		if ($luma !== null) {
+			$matrix = Image::newFromArray([$luma]);
+			$power  = $light->recomb($matrix);
+			$power  = $power->pow(Hdr::OOTF);
+			$light  = $light->multiply($power);
+		}
+
+		$red    = $light->extract_band(0);
+		$others = [$light->extract_band(1), $light->extract_band(2)];
+		$bright = $red->bandrank($others, ['index' => 2]);
+		$step   = $bright->linear(Hdr::STEPS - 1, 0.5);
+		$step   = $step->cast('ushort');
+		$gain   = $step->maplut($tables['gain']);
+		$light  = $light->multiply($gain);
+		$rows   = $hdr->matrix();
+		$matrix = Image::newFromArray($rows);
+		$linear = $light->recomb($matrix);
+		$linear = $linear->copy(['interpretation' => 'scrgb']);
+		$srgb   = $linear->scRGB2sRGB();
+
+		if ($alpha !== null) {
+			$alpha = $alpha->cast('uchar', ['shift' => $max > 255]);
+			$srgb  = $srgb->bandjoin($alpha);
+		}
+
+		if ($srgb->typeOf('icc-profile-data') !== 0) {
+			$srgb->remove('icc-profile-data');
+		}
+
+		return $srgb;
+	}
+
+	protected function tones(): bool
+	{
+		return true;
 	}
 
 	/**
