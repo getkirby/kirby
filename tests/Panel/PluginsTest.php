@@ -31,23 +31,31 @@ class PluginsTest extends TestCase
 
 	public function createPlugins(): void
 	{
-		F::write(static::TMP . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
-		F::write($this->cssA = static::TMP . '/site/plugins/a/index.css', 'a');
-		F::write($this->jsA = static::TMP . '/site/plugins/a/index.js', 'a');
-		$this->devCssA = static::TMP . '/site/plugins/a/index.dev.css';
-		$this->devJsA  = static::TMP . '/site/plugins/a/index.dev.js';
+		// PHP includes each plugin file only once,
+		// so every test needs its own plugin folder
+		$root = static::TMP . '/plugins/' . $this->name();
 
-		F::write(static::TMP . '/site/plugins/b/index.php', '<?php Kirby::plugin("test/b", []);');
-		F::write($this->cssB = static::TMP . '/site/plugins/b/index.css', 'b');
-		F::write($this->jsB = static::TMP . '/site/plugins/b/index.js', 'b');
-		$this->devCssB = static::TMP . '/site/plugins/b/index.dev.css';
-		$this->devJsB  = static::TMP . '/site/plugins/b/index.dev.js';
+		$this->app = $this->app->clone([
+			'roots' => ['plugins' => $root]
+		]);
 
-		F::write(static::TMP . '/site/plugins/c/index.php', '<?php Kirby::plugin("test/c", []);');
-		F::write($this->cssC = static::TMP . '/site/plugins/c/index.css', 'c');
-		F::write($this->jsC = static::TMP . '/site/plugins/c/index.js', 'c');
-		$this->devCssC = static::TMP . '/site/plugins/c/index.dev.css';
-		$this->devJsC  = static::TMP . '/site/plugins/c/index.dev.js';
+		F::write($root . '/a/index.php', '<?php Kirby::plugin("test/a", []);');
+		F::write($this->cssA = $root . '/a/index.css', 'a');
+		F::write($this->jsA = $root . '/a/index.js', 'a');
+		$this->devCssA = $root . '/a/index.dev.css';
+		$this->devJsA  = $root . '/a/index.dev.js';
+
+		F::write($root . '/b/index.php', '<?php Kirby::plugin("test/b", []);');
+		F::write($this->cssB = $root . '/b/index.css', 'b');
+		F::write($this->jsB = $root . '/b/index.js', 'b');
+		$this->devCssB = $root . '/b/index.dev.css';
+		$this->devJsB  = $root . '/b/index.dev.js';
+
+		F::write($root . '/c/index.php', '<?php Kirby::plugin("test/c", []);');
+		F::write($this->cssC = $root . '/c/index.css', 'c');
+		F::write($this->jsC = $root . '/c/index.js', 'c');
+		$this->devCssC = $root . '/c/index.dev.css';
+		$this->devJsC  = $root . '/c/index.dev.js';
 	}
 
 	public function testCss(): void

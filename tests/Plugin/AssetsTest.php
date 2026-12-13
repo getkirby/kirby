@@ -17,21 +17,26 @@ class AssetsTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$a = static::TMP . '/site/plugins/a';
+		// PHP includes each plugin file only once,
+		// so every test needs its own plugin folder
+		$root = static::TMP . '/plugins/' . $this->name();
+
+		$a = $root . '/a';
 		F::write($a . '/index.php', '<?php Kirby::plugin("getkirby/a", []);');
 		F::write($a . '/assets/test.css', 'test');
 
-		$b = static::TMP . '/site/plugins/b';
+		$b = $root . '/b';
 		F::write($b . '/index.php', '<?php Kirby::plugin("getkirby/b", ["assets" => ["' . $b . '/foo/bar.css"]]);');
 		F::write($b . '/foo/bar.css', 'test');
 
-		$c = static::TMP . '/site/plugins/c';
+		$c = $root . '/c';
 		F::write($c . '/index.php', '<?php Kirby::plugin("getkirby/c", ["assets" => ["test.css" => "' . $c . '/foo/bar.css"]]);');
 		F::write($c . '/foo/bar.css', 'test');
 
 		$this->app = new App([
 			'roots' => [
-				'index' => static::TMP
+				'index'   => static::TMP,
+				'plugins' => $root
 			]
 		]);
 	}
@@ -181,7 +186,7 @@ class AssetsTest extends TestCase
 
 	public function testResolve(): void
 	{
-		touch(static::TMP . '/site/plugins/b/foo/bar.css', 1337000000);
+		touch($this->app->root('plugins') . '/b/foo/bar.css', 1337000000);
 
 		// right path and hash
 		$media    = static::TMP . '/media/plugins/getkirby/b/110971429-1337000000/foo/bar.css';
@@ -219,7 +224,7 @@ class AssetsTest extends TestCase
 		// $this->assertFalse(is_link($media));
 
 		// correct: different path and root
-		touch(static::TMP . '/site/plugins/c/foo/bar.css', 1337000000);
+		touch($this->app->root('plugins') . '/c/foo/bar.css', 1337000000);
 
 		$media    = static::TMP . '/media/plugins/getkirby/c/3526409702-1337000000/test.css';
 		$response = Assets::resolve(
@@ -235,7 +240,7 @@ class AssetsTest extends TestCase
 
 	public function testResolveAutomaticFromAssetsFolder(): void
 	{
-		touch(static::TMP . '/site/plugins/a/assets/test.css', 1337000000);
+		touch($this->app->root('plugins') . '/a/assets/test.css', 1337000000);
 
 		$media    = static::TMP . '/media/plugins/getkirby/a/3526409702-1337000000/test.css';
 		$response = Assets::resolve(
