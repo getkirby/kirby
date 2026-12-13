@@ -227,6 +227,8 @@ export default {
 	/* the panes don't get narrower than their content */
 	grid-template-columns: minmax(auto, var(--split-size)) var(--split-gap) 1fr;
 	grid-template-rows: minmax(0, 1fr);
+	/* like the panes, the split may get shorter than its content */
+	min-height: 0;
 }
 /* content can't wrap to get shorter, so the panes may */
 .k-split[data-axis="block"] {
