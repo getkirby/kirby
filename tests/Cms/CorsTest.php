@@ -14,10 +14,6 @@ class CorsTest extends TestCase
 	{
 		unset($_COOKIE['foo']);
 
-		if (Dir::exists(static::tmp()) === true) {
-			Dir::remove(static::tmp());
-		}
-
 		parent::tearDown();
 	}
 
