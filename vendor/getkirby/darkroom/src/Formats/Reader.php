@@ -71,6 +71,14 @@ abstract class Reader
 		};
 	}
 
+	/**
+	 * The gain map image, if the format stores it as an image file
+	 */
+	public function gainmap(): string
+	{
+		return '';
+	}
+
 	abstract public function header(): Header;
 
 	public function icc(): string
@@ -106,6 +114,15 @@ abstract class Reader
 		$reader = self::for($format);
 
 		return new $reader($handle, $format);
+	}
+
+	/**
+	 * The brightest light in cd/m²: the content's most,
+	 * else the mastering display's; `null` without either
+	 */
+	public function peak(): float|null
+	{
+		return null;
 	}
 
 	/**

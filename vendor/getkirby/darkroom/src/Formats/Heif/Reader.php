@@ -156,4 +156,30 @@ final class Reader extends Base
 
 		return '';
 	}
+
+	/**
+	 * From the primary item's `clli` property in cd/m²,
+	 * else its `mdcv` property in 1/10000 cd/m²
+	 */
+	public function peak(): float|null
+	{
+		$properties = Properties::of($this->handle, ['clli', 'mdcv']);
+		$peaks      = [];
+
+		foreach ($properties as [$type, $data]) {
+			// `clli` starts with the content's most light, `mdcv`
+			// with 16 bytes of the display's primaries and white
+			[$offset, $length, $unit] = $type === 'clli' ? [0, 2, 1] : [16, 4, 10000];
+
+			$bytes = substr($data, $offset, $length);
+			$value = strlen($bytes) === $length ? Bytes::int($bytes) : 0;
+
+			// 0 for unknown
+			if ($value > 0) {
+				$peaks[$type] ??= $value / $unit;
+			}
+		}
+
+		return $peaks['clli'] ?? $peaks['mdcv'] ?? null;
+	}
 }
