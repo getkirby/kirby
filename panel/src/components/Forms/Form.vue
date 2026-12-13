@@ -63,11 +63,6 @@ export default {
 		}
 	},
 	emits: ["focus", "input", "submit"],
-	data() {
-		return {
-			errors: {}
-		};
-	},
 	methods: {
 		/**
 		 * Focus a specific field in the form or the first one if no name is given

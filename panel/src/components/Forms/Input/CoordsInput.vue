@@ -75,9 +75,8 @@ export default {
 	watch: {
 		value: {
 			handler(newValue) {
-				const value = this.parse(newValue);
-				this.x = value?.x ?? 0;
-				this.y = value?.y ?? 0;
+				this.x = newValue?.x ?? 0;
+				this.y = newValue?.y ?? 0;
 			},
 			immediate: true
 		}
@@ -154,35 +153,6 @@ export default {
 
 			await this.$nextTick();
 			this.focus();
-		},
-		parse(value) {
-			if (typeof value === "object") {
-				return value;
-			}
-
-			const keywords = {
-				"top left": { x: 0, y: 0 },
-				"top center": { x: 50, y: 0 },
-				"top right": { x: 100, y: 0 },
-				"center left": { x: 0, y: 50 },
-				center: { x: 50, y: 50 },
-				"center center": { x: 50, y: 50 },
-				"center right": { x: 100, y: 50 },
-				"bottom left": { x: 0, y: 100 },
-				"bottom center": { x: 50, y: 100 },
-				"bottom right": { x: 100, y: 100 }
-			};
-
-			if (keywords[value]) {
-				return keywords[value];
-			}
-
-			const coords = value.split(",").map((coord) => coord.trim());
-
-			return {
-				x: coords[0],
-				y: coords[1] ?? 0
-			};
 		}
 	}
 };

@@ -58,8 +58,7 @@ export default {
 	emits: ["input"],
 	data() {
 		return {
-			number: this.format(this.value),
-			timeout: null
+			number: this.format(this.value)
 		};
 	},
 	watch: {

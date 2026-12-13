@@ -154,23 +154,6 @@ describe("k-coords-input", () => {
 		});
 	});
 
-	describe("parse()", () => {
-		it("returns coordinates as they are", () => {
-			const value = { x: 1, y: 2 };
-			expect(mount().vm.parse(value)).toBe(value);
-		});
-
-		it("reads keywords", () => {
-			const wrapper = mount();
-			expect(wrapper.vm.parse("top left")).toStrictEqual({ x: 0, y: 0 });
-			expect(wrapper.vm.parse("center")).toStrictEqual({ x: 50, y: 50 });
-			expect(wrapper.vm.parse("bottom right")).toStrictEqual({
-				x: 100,
-				y: 100
-			});
-		});
-	});
-
 	// events
 	describe("input event", () => {
 		it("moves by one step with an arrow key", async () => {

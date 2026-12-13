@@ -62,14 +62,6 @@ export default {
 		}
 	},
 	methods: {
-		onEnter(e) {
-			if (e.key === "Enter") {
-				this.$el.click();
-			}
-		},
-		onInput(checked) {
-			this.$emit("input", checked);
-		},
 		select() {
 			this.$el.focus();
 		}
