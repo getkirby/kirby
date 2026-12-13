@@ -149,4 +149,36 @@ final class Reader extends Base
 
 		return (string)@gzuncompress($data, Bytes::LIMIT);
 	}
+
+	/**
+	 * From the `cLLI` chunk, else the `mDCV` chunk, in 1/10000 cd/m²
+	 */
+	public function peak(): float|null
+	{
+		$peaks = [];
+
+		foreach ($this->chunks() as $type => $length) {
+			// `cLLI` starts with the content's most light, `mDCV`
+			// with 16 bytes of the display's primaries and white
+			$offset = match ($type) {
+				'cLLI'  => 0,
+				'mDCV'  => 16,
+				default => null
+			};
+
+			if ($offset === null) {
+				continue;
+			}
+
+			$data  = Bytes::bytes($this->handle, min($length, $offset + 4));
+			$value = strlen($data) === $offset + 4 ? Bytes::int(substr($data, $offset)) : 0;
+
+			// 0 for unknown
+			if ($value > 0) {
+				$peaks[$type] ??= $value / 10000;
+			}
+		}
+
+		return $peaks['cLLI'] ?? $peaks['mDCV'] ?? null;
+	}
 }

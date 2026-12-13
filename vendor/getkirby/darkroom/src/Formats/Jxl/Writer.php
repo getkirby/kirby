@@ -14,9 +14,9 @@ use Darkroom\Formats\Writer as Base;
 final class Writer extends Base
 {
 	/**
-	 * The boxes of the image
+	 * The boxes of the image and its gain map
 	 */
-	protected const array KEEP = ['JXL ', 'ftyp', 'jxlc', 'jxli', 'jxll', 'jxlp'];
+	protected const array KEEP = ['JXL ', 'ftyp', 'jhgm', 'jxlc', 'jxli', 'jxll', 'jxlp'];
 
 	/**
 	 * Keeps the boxes in `KEEP` and adds an `Exif` box after

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Darkroom\Formats\Heif;
 
+use Darkroom\Containers\Bytes;
 use Darkroom\Containers\Layout;
 use Darkroom\Formats\Writer as Base;
 
@@ -20,6 +21,7 @@ final class Writer extends Base
 		'mime' => ['<x:xmpmeta xmlns:x="adobe:ns:meta/"/>', ' '],
 		'uri ' => ['', "\0"],
 	];
+	public const bool HDR = true;
 
 	/**
 	 * The top-level boxes of the image
@@ -57,6 +59,29 @@ final class Writer extends Base
 		) {
 			fwrite($out, str_repeat($pad, min($left, 8192)));
 		}
+	}
+
+	/**
+	 * Type and bytes of each box in the data, `null` unless they fill it
+	 *
+	 * @return list<array{string, string}>|null
+	 */
+	protected static function boxes(string $data): array|null
+	{
+		$boxes = [];
+
+		for ($at = 0; $at < strlen($data); $at += $size) {
+			$head = substr($data, $at, 8);
+			$size = strlen($head) < 8 ? 0 : Bytes::int(substr($head, 0, 4));
+
+			if ($size < 8 || $size > strlen($data) - $at) {
+				return null;
+			}
+
+			$boxes[] = [substr($head, 4), substr($data, $at, $size)];
+		}
+
+		return $boxes;
 	}
 
 	/**
@@ -124,6 +149,92 @@ final class Writer extends Base
 		}
 
 		return true;
+	}
+
+	/**
+	 * Copies the image and swaps the primary item's profile, which reserves
+	 * the room, for the code points, with the peak as a `clli` property after
+	 * the others; a `free` box fills the rest, so that no offset moves
+	 *
+	 * @param resource $handle
+	 * @param resource $out
+	 * @param array{int, int, int, int} $cicp
+	 */
+	protected static function label(
+		$handle,
+		$out,
+		array $cicp,
+		float|null $peak
+	): void {
+		rewind($handle);
+		stream_copy_to_stream($handle, $out);
+
+		$meta    = Meta::index($handle);
+		$primary = $meta->box('pitm')->id();
+
+		[$start, $length] = $meta->boxes['iprp'] ?? [0, 0];
+
+		Bytes::seek($handle, $start);
+
+		$data  = Bytes::bytes($handle, $length);
+		$boxes = static::boxes($data) ?? [];
+		$types = array_column($boxes, 0);
+		$ipco  = array_search('ipco', $types, true);
+		$ipma  = array_search('ipma', $types, true);
+
+		if ($ipco === false || $ipma === false) {
+			return;
+		}
+
+		$properties   = static::boxes(substr($boxes[$ipco][1], 8));
+		$associations = Ipma::from(substr($boxes[$ipma][1], 8));
+
+		if ($properties === null || $associations === null) {
+			return;
+		}
+
+		$indexes = $associations->indexes($primary);
+		$colr    = null;
+
+		foreach ($indexes as $index) {
+			if (($properties[$index - 1][0] ?? null) === 'colr') {
+				$colr = $index - 1;
+				break;
+			}
+		}
+
+		if ($colr === null) {
+			return;
+		}
+
+		// libheif encodes with BT.601's matrix in full range unless told otherwise
+		$nclx = 'nclx' . pack('nnnC', $cicp[0], $cicp[1], 6, 0x80);
+
+		$properties[$colr] = ['colr', Layout::Box->chunk('colr', $nclx)];
+
+		// the content's most light in cd/m², 0 for its unknown average
+		if ($peak !== null && count($properties) < $associations->most()) {
+			$clli         = pack('nn', min((int)round($peak), 0xFFFF), 0);
+			$properties[] = ['clli', Layout::Box->chunk('clli', $clli)];
+			$associations = $associations->with($primary, count($properties));
+		}
+
+		$boxes[$ipma][1] = $associations->box();
+		$boxes[$ipco][1] = '';
+
+		$content = implode('', array_column($properties, 1));
+		$room    = $length - strlen(implode('', array_column($boxes, 1))) - 8 - strlen($content);
+
+		// a `free` box needs its header
+		if ($room !== 0 && $room < 8) {
+			return;
+		}
+
+		$fill            = $room === 0 ? '' : Layout::Box->chunk('free', str_repeat("\0", $room - 8));
+		$boxes[$ipco][1] = Layout::Box->chunk('ipco', $content . $fill);
+
+		fseek($out, $start);
+		fwrite($out, implode('', array_column($boxes, 1)));
 	}
 
 	/**

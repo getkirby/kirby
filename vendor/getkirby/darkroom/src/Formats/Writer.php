@@ -14,6 +14,13 @@ use Darkroom\Format;
 abstract class Writer
 {
 	/**
+	 * Whether the format carries the code points of an HDR signal
+	 *
+	 * @var bool
+	 */
+	public const bool HDR = false;
+
+	/**
 	 * Whether the format keeps the orientation in its EXIF data
 	 *
 	 * @var bool
@@ -61,6 +68,53 @@ abstract class Writer
 			Format::Png  => Png\Writer::class,
 			Format::Webp => Webp\Writer::class,
 		};
+	}
+
+	/**
+	 * Copies the image, labelled with the primaries and
+	 * transfer of the code points and the peak in cd/m²
+	 *
+	 * @param resource $handle
+	 * @param resource $out
+	 * @param array{int, int, int, int} $cicp
+	 */
+	protected static function label(
+		$handle,
+		$out,
+		array $cicp,
+		float|null $peak
+	): void {
+		stream_copy_to_stream($handle, $out);
+	}
+
+	/**
+	 * The encoded image, labelled with the
+	 * code points and peak of its HDR signal
+	 *
+	 * @param array{int, int, int, int} $cicp
+	 */
+	public static function signal(
+		string $data,
+		Format $format,
+		array $cicp,
+		float|null $peak
+	): string {
+		$writer = self::for($format);
+		$in     = fopen('php://memory', 'w+b');
+		$out    = fopen('php://memory', 'w+b');
+
+		if ($in === false || $out === false) {
+			return $data;
+		}
+
+		fwrite($in, $data);
+		rewind($in);
+
+		$writer::label($in, $out, $cicp, $peak);
+
+		rewind($out);
+
+		return (string)stream_get_contents($out);
 	}
 
 	/**
