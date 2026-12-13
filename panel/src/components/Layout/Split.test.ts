@@ -245,6 +245,13 @@ describe("k-split", () => {
 			expect(wrapper.emitted("input")).toStrictEqual([[20], [70]]);
 		});
 
+		it("keeps the browser from dragging content", () => {
+			const wrapper = mount();
+			const event = new Event("pointerdown", { cancelable: true });
+			wrapper.find(".k-split-handle").element.dispatchEvent(event);
+			expect(event.defaultPrevented).toBe(true);
+		});
+
 		it("stops when the pointer is released", async () => {
 			const wrapper = mount();
 			const handle = wrapper.find(".k-split-handle");
