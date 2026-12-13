@@ -6,52 +6,42 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Toolkit\Obj;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 #[CoversClass(Helpers::class)]
 class HelpersTest extends TestCase
 {
+	#[IgnoreDeprecations]
 	public function testDeprecated(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'The xyz method is deprecated.',
-			fn () => Helpers::deprecated('The xyz method is deprecated.')
-		);
+		$this->expectUserDeprecationMessage('The xyz method is deprecated.');
+
+		Helpers::deprecated('The xyz method is deprecated.');
 	}
 
+	#[IgnoreDeprecations]
 	public function testDeprecatedActivated(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'The xyz method is deprecated.',
-			function () {
-				Helpers::$deprecations = ['my-key' => true];
-				Helpers::deprecated('The xyz method is deprecated.', 'my-key');
-			}
-		);
+		$this->expectUserDeprecationMessage('The xyz method is deprecated.');
+
+		Helpers::$deprecations = ['my-key' => true];
+		Helpers::deprecated('The xyz method is deprecated.', 'my-key');
 	}
 
 	public function testDeprecatedKeyDeactivated(): void
 	{
-		$result = $this->assertError(
-			E_USER_DEPRECATED,
-			'The xyz method is deprecated.',
-			function () {
-				Helpers::$deprecations = ['my-key' => false];
-				return Helpers::deprecated('The xyz method is deprecated.', 'my-key');
-			},
-			false
-		);
+		Helpers::$deprecations = ['my-key' => false];
+		$result = Helpers::deprecated('The xyz method is deprecated.', 'my-key');
+
 		$this->assertFalse($result);
 	}
 
+	#[IgnoreDeprecations]
 	public function testDeprecatedKeyUndefined(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'The xyz method is deprecated.',
-			fn () => Helpers::deprecated('The xyz method is deprecated.', 'my-key')
-		);
+		$this->expectUserDeprecationMessage('The xyz method is deprecated.');
+
+		Helpers::deprecated('The xyz method is deprecated.', 'my-key');
 	}
 
 	public function testDumpOnCli(): void

@@ -158,9 +158,8 @@ abstract class TestCase extends BaseTestCase
 	public function assertError(
 		int $expectedErrorType,
 		string $expectedErrorMessage,
-		Closure $callback,
-		bool $expectedFailure = true
-	) {
+		Closure $callback
+	): void {
 		$this->activeErrorHandlers++;
 
 		$called = false;
@@ -173,12 +172,7 @@ abstract class TestCase extends BaseTestCase
 			}
 		);
 
-		$result = $callback();
-
-		if ($expectedFailure === false) {
-			$this->assertFalse($called);
-			return $result;
-		}
+		$callback();
 
 		$this->assertTrue($called);
 	}
