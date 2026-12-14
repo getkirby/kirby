@@ -4,5 +4,6 @@ namespace Kirby\Content;
 
 function time(): int
 {
-	return \Kirby\Tests\time(1337);
+	\Kirby\Tests\ensureTesting('time');
+	return 1337;
 }

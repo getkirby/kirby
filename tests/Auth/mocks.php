@@ -1,15 +1,18 @@
 <?php
 
 namespace Kirby\Auth {
-	use Kirby\Tests\MockTime;
-
 	function time(): int
 	{
-		return \Kirby\Tests\time(MockTime::$time);
+		return \Kirby\Tests\time();
 	}
 
+	/**
+	 * Mock for the PHP usleep() function to skip over
+	 * waiting times while testing
+	 */
 	function usleep(...$args): void
 	{
-		\Kirby\Tests\usleep(...$args);
+		\Kirby\Tests\ensureTesting('usleep');
+		// do nothing
 	}
 }

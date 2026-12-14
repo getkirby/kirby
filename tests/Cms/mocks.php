@@ -3,7 +3,6 @@
 namespace Kirby\Cms;
 
 use Exception;
-use Kirby\Tests\MockTime;
 
 /**
  * Mock for the PHP error_log() function to ensure reliable testing
@@ -40,5 +39,5 @@ function password_hash(
 
 function time(): int
 {
-	return \Kirby\Tests\time(MockTime::$time);
+	return \Kirby\Tests\time();
 }

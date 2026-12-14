@@ -22,10 +22,10 @@ function ensureTesting(string $function): void
  *
  * @return int A fake timestamp
  */
-function time(int $value): int
+function time(): int
 {
 	ensureTesting('time');
-	return $value;
+	return MockTime::$time;
 }
 
 class MockTime
@@ -36,14 +36,4 @@ class MockTime
 	{
 		static::$time = 1337000000;
 	}
-}
-
-/**
- * Mock for the PHP usleep() function to skip over
- * waiting times while testing
- */
-function usleep(): void
-{
-	ensureTesting('usleep');
-	// do nothing
 }

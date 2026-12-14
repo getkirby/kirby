@@ -4,7 +4,8 @@ namespace Kirby\Cache;
 
 function time(): int
 {
-	return \Kirby\Tests\time(1337);
+	\Kirby\Tests\ensureTesting('time');
+	return 1337;
 }
 
 class TestCache extends Cache

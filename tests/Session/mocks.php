@@ -3,7 +3,6 @@
 namespace Kirby\Session;
 
 use Exception;
-use Kirby\Tests\MockTime;
 use Kirby\Toolkit\Str;
 use Kirby\Toolkit\SymmetricCrypto;
 
@@ -325,5 +324,5 @@ class MockSession extends Session
 
 function time(): int
 {
-	return \Kirby\Tests\time(MockTime::$time);
+	return \Kirby\Tests\time();
 }
