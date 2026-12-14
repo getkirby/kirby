@@ -17,10 +17,8 @@ use ReflectionFunction;
  * PHPUnit extension to bootstrap the tests and
  * manage the temporary directory during testing
  *
- * @author Lukas Bestle <lukas@getkirby.com>
- * @link https://getkirby.com
  * @copyright Bastian Allgeier
- * @license https://opensource.org/licenses/MIT
+ * @license   https://opensource.org/licenses/MIT
  */
 final class PhpUnitExtension implements Extension
 {
@@ -67,10 +65,8 @@ final class PhpUnitExtension implements Extension
 /**
  * PHPUnit event subscriber to be executed after all tests have been run
  *
- * @author Lukas Bestle <lukas@getkirby.com>
- * @link https://getkirby.com
  * @copyright Bastian Allgeier
- * @license https://opensource.org/licenses/MIT
+ * @license   https://opensource.org/licenses/MIT
  */
 final class TempCleanupSubscriber implements ExecutionFinishedSubscriber
 {
