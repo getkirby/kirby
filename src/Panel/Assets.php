@@ -249,11 +249,11 @@ class Assets
 		];
 
 		// During dev mode, add vite client and adapt
-		// path to `index.js` - vendor does not need
+		// path to `index.ts` - vendor does not need
 		// to be loaded in dev mode
 		if ($this->isDev === true) {
-			// Load the non-minified index.js, remove vendor script
-			$js['index']['src'] = $this->url . '/src/index.js';
+			// Load the source of index.ts, remove vendor script
+			$js['index']['src'] = $this->url . '/src/index.ts';
 			$js['vendor'] = null;
 
 			// Non-module scripts loaded cross-origin
