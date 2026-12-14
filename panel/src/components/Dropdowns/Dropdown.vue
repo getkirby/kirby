@@ -155,9 +155,7 @@ export default {
 			}
 
 			// resolve options from a simple array
-			if (Array.isArray(this.options)) {
-				return ready(this.options);
-			}
+			return ready(this.options);
 		},
 		focus(n = 0) {
 			this.$refs.navigate.focus(n);

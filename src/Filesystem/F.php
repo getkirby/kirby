@@ -846,6 +846,12 @@ class F
 			return true;
 		}
 
+		// check before resolving the path,
+		// which would point to the link target
+		if (is_link($file) === true) {
+			return static::unlink($file);
+		}
+
 		$file = realpath($file);
 
 		if (is_string($file) === false) {

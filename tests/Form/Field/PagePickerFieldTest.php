@@ -267,6 +267,15 @@ class PagePickerFieldTest extends TestCase
 		$this->assertSame('Test', $field->empty());
 	}
 
+	public function testFillWithEmptyItems(): void
+	{
+		$field = $this->field('pagepicker', ['model' => $this->model()]);
+		$field->fill("- \n- page://my-b\n- ''");
+
+		$this->assertSame(['page://my-b'], $field->toFormValue());
+		$this->assertSame(['page://my-b'], $field->toStoredValue());
+	}
+
 	public function testFillWithPage(): void
 	{
 		$field = $this->field('pagepicker', ['model' => $this->model()]);

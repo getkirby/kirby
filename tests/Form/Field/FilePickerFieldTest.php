@@ -347,6 +347,15 @@ class FilePickerFieldTest extends TestCase
 		$this->assertSame('Test', $field->empty());
 	}
 
+	public function testFillWithEmptyItems(): void
+	{
+		$field = $this->field('filepicker', ['model' => $this->model()]);
+		$field->fill("- \n- file://test-a\n- ''");
+
+		$this->assertSame(['file://test-a'], $field->toFormValue());
+		$this->assertSame(['file://test-a'], $field->toStoredValue());
+	}
+
 	public function testFillWithFile(): void
 	{
 		$field = $this->field('filepicker', ['model' => $this->model()]);

@@ -30,12 +30,18 @@ class Date extends DateTime implements Stringable
 		string|int|DateTimeInterface $datetime = 'now',
 		DateTimeZone|null $timezone = null
 	) {
+		// keep the exact moment and the named timezone (incl. DST rules);
+		// an RFC 2822 string would only keep a fixed offset
 		if (is_int($datetime) === true) {
-			$datetime = date('r', $datetime);
+			parent::__construct('@' . $datetime);
+			$this->setTimezone(new DateTimeZone(date_default_timezone_get()));
+			return;
 		}
 
 		if ($datetime instanceof DateTimeInterface) {
-			$datetime = $datetime->format('r');
+			parent::__construct($datetime->format('Y-m-d H:i:s.u P'));
+			$this->setTimezone($datetime->getTimezone());
+			return;
 		}
 
 		parent::__construct($datetime, $timezone);

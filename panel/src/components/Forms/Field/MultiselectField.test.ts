@@ -25,6 +25,15 @@ describe("k-multiselect-field", () => {
 	});
 
 	// props
+	describe("icon prop", () => {
+		it("falls back to the checklist icon in the empty state", () => {
+			const wrapper = mount({ accept: "options", options: [] });
+			expect(wrapper.findComponent(Empty).props()).toMatchObject({
+				icon: "checklist"
+			});
+		});
+	});
+
 	describe("options prop", () => {
 		it("passes the options to the input", () => {
 			const wrapper = mount({ value: ["a"] });
