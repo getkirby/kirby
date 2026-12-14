@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@test/unit";
+import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Box from "@/components/Layout/Box.vue";
 import Empty from "./Empty.vue";
@@ -30,6 +30,15 @@ describe("k-empty", () => {
 			expect(wrapper.findComponent(Box).props()).toMatchObject({
 				icon: "image"
 			});
+		});
+
+		it("passes false to k-box", () => {
+			const warn = vi.spyOn(console, "warn");
+			const wrapper = mount({ icon: false });
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				icon: false
+			});
+			expect(warn).not.toHaveBeenCalled();
 		});
 	});
 

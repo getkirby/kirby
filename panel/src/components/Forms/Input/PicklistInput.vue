@@ -119,9 +119,14 @@ export const props = {
 			type: Boolean,
 			default: true
 		},
+		/**
+		 * The selected values, or the selected value for a single choice
+		 */
 		value: {
 			type: [Array, String],
-			default: () => []
+			default: (props) => (props.multiple === false ? undefined : []),
+			validator: (value, props) =>
+				props.multiple === true || Array.isArray(value) === false
 		}
 	}
 };
@@ -200,7 +205,9 @@ export default {
 			});
 		},
 		isFull() {
-			return this.max && this.value.length >= this.max;
+			return (
+				this.multiple === true && this.max && this.value.length >= this.max
+			);
 		},
 		placeholder() {
 			if (this.search.placeholder) {

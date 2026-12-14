@@ -28,7 +28,7 @@ export default {
 		/**
 		 * Icon to show inside the box
 		 */
-		icon: String
+		icon: [String, Boolean]
 	},
 	emits: ["click"],
 	methods: {
