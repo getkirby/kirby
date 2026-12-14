@@ -13,14 +13,14 @@ class AssetsTest extends TestCase
 {
 	public const string VITE_RUNNING_PATH = KIRBY_DIR . '/panel/.vite-running';
 
-	protected bool $hadViteRunning;
+	protected string|false $viteRunning;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		// initialize development mode to a known state
-		$this->hadViteRunning = is_file(static::VITE_RUNNING_PATH);
+		$this->viteRunning = F::read(static::VITE_RUNNING_PATH);
 		F::remove(static::VITE_RUNNING_PATH);
 
 		Dir::make(static::tmp());
@@ -31,8 +31,8 @@ class AssetsTest extends TestCase
 		parent::tearDown();
 
 		// reset development mode
-		if ($this->hadViteRunning === true) {
-			touch(static::VITE_RUNNING_PATH);
+		if ($this->viteRunning !== false) {
+			F::write(static::VITE_RUNNING_PATH, $this->viteRunning);
 		} else {
 			F::remove(static::VITE_RUNNING_PATH);
 		}
@@ -66,8 +66,8 @@ class AssetsTest extends TestCase
 			]
 		]);
 
-		// add vite file
-		touch(static::VITE_RUNNING_PATH);
+		// add vite file with the URL of the dev server
+		F::write(static::VITE_RUNNING_PATH, 'http://sandbox.test:3000');
 	}
 
 	public function setPluginDevMode(): void
@@ -538,6 +538,15 @@ class AssetsTest extends TestCase
 		// try again to create links, should be return false
 		$link = $assets->link();
 		$this->assertFalse($link);
+	}
+
+	public function testUrlInDevMode(): void
+	{
+		$this->setDevMode();
+		F::write(static::VITE_RUNNING_PATH, 'https://localhost:3001');
+
+		$assets = new Assets();
+		$this->assertSame('https://localhost:3001', $assets->url());
 	}
 
 	public function testVue(): void
