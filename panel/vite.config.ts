@@ -19,7 +19,7 @@ type ProxyConfig = ProxyOptions & { target: string };
 /**
  * Get custom server config, if present
  */
-let customServer = {};
+let customServer: ServerOptions = {};
 
 try {
 	const module = await import("./vite.config.custom.js");
@@ -53,7 +53,7 @@ function createAliases(command: string, url: string): AliasOptions {
 }
 
 /**
- * Returns the Herd/Valet certificate for the host, if present
+ * Returns the Herd/Valet certificate for the host
  */
 function createHttps(host: string): ServerOptions["https"] {
 	const dirs = [
@@ -78,19 +78,29 @@ function createHttps(host: string): ServerOptions["https"] {
 			};
 		}
 	}
+
+	throw new Error(
+		`No certificate found for ${host}: add it to vite.config.custom.js (see README.md)`
+	);
 }
 
 /**
  * Returns the server configuration
  */
-function createServer(proxy: ProxyConfig): ServerOptions {
+function createServer(proxy: ProxyConfig, command: string): ServerOptions {
 	const { hostname: host, origin, protocol } = new URL(proxy.target);
+
+	// only the dev server needs a certificate, Vitest doesn't
+	const dev = command === "serve" && process.env.VITEST === undefined;
 
 	return {
 		allowedHosts: [host],
 		cors: { origin },
 		host,
-		https: protocol === "https:" ? createHttps(host) : undefined,
+		https:
+			protocol === "https:" && dev === true
+				? (customServer.https ?? createHttps(host))
+				: undefined,
 		proxy: {
 			"/api": proxy,
 			"/env": proxy,
@@ -99,7 +109,7 @@ function createServer(proxy: ProxyConfig): ServerOptions {
 		open: proxy.target.replace(/\/$/, "") + "/panel",
 		port: 3000,
 		strictPort: true,
-		...(customServer ?? {})
+		...customServer
 	};
 }
 
@@ -232,7 +242,7 @@ export default defineConfig(({ command, mode }) => {
 		secure: false
 	};
 
-	const server = createServer(proxy);
+	const server = createServer(proxy, command);
 	const url = createUrl(proxy, server);
 	const alias = createAliases(command, url);
 	const plugins = createPlugins(url);
