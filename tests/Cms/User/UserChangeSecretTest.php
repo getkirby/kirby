@@ -34,12 +34,6 @@ class UserChangeSecretTest extends ModelTestCase
 		$this->app->users()->add($this->editor);
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		$this->app->session()->destroy();
-	}
-
 	public function testChangeSecret(): void
 	{
 		$file = static::tmp() . '/site/accounts/admin/.htpasswd';

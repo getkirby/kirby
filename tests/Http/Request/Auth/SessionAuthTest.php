@@ -19,11 +19,6 @@ class SessionAuthTest extends TestCase
 		$this->app = new App();
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	public function testInstance(): void
 	{
 		$session = $this->app->session();

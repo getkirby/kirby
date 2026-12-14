@@ -32,11 +32,6 @@ class UserTest extends TestCase
 		$this->app = new App();
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	protected function panel(array $props = [])
 	{
 		$user = new ModelUser(['id' => 'test', ...$props]);

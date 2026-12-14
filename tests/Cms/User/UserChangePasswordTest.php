@@ -85,7 +85,5 @@ class UserChangePasswordTest extends ModelTestCase
 
 		$user->changePassword('topsecret2018');
 		$this->assertSame(15, $calls);
-
-		$this->app->session()->destroy();
 	}
 }

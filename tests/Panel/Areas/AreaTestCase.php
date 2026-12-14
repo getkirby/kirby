@@ -26,12 +26,6 @@ abstract class AreaTestCase extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		// clear session file first
-		$this->app->session()->destroy();
-	}
-
 	protected function app(array $params): App
 	{
 		return $this->app = $this->app->clone($params);

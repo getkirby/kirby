@@ -36,11 +36,6 @@ class WebauthnMethodTest extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	protected function method(): WebauthnMethod
 	{
 		return new WebauthnMethod(auth: $this->app->auth(), type: 'webauthn');

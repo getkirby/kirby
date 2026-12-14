@@ -29,9 +29,4 @@ abstract class TestCase extends BaseTestCase
 
 		$this->auth = $this->app->auth();
 	}
-
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
 }
