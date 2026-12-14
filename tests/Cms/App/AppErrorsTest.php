@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Kirby\Exception\Exception;
 use Kirby\Filesystem\F;
+use Kirby\Tests\ErrorLog;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 use WeakReference;

@@ -12,6 +12,7 @@ use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
+use Kirby\Tests\IniStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Upload::class)]
