@@ -17,10 +17,8 @@ use ReflectionFunction;
  * PHPUnit extension to bootstrap the tests and
  * manage the temporary directory during testing
  *
- * @author Lukas Bestle <lukas@getkirby.com>
- * @link https://getkirby.com
  * @copyright Bastian Allgeier
- * @license https://opensource.org/licenses/MIT
+ * @license   https://opensource.org/licenses/MIT
  */
 final class PhpUnitExtension implements Extension
 {
@@ -33,21 +31,33 @@ final class PhpUnitExtension implements Extension
 		Dir::make(KIRBY_TMP_DIR);
 
 		// delete the temp directory again after the tests
-		$facade->registerSubscriber(new TempCleanupSubscriber());
+		$facade->registerSubscriber(new class () implements ExecutionFinishedSubscriber {
+			public function notify(ExecutionFinished $event): void
+			{
+				Dir::remove(KIRBY_TMP_DIR);
+
+				// ParaTest's main process never finishes an execution,
+				// so the last worker removes the shared parent directory
+				if (getenv('UNIQUE_TEST_TOKEN') !== false) {
+					@rmdir(dirname(KIRBY_TMP_DIR));
+				}
+			}
+		});
 	}
 
 	public static function init(): void
 	{
+		define('KIRBY_DIR', dirname(__DIR__));
+
 		// determine a unique path to a temporary directory per checkout outside
 		// of the repo, so that file watchers and search indexes ignore it
-		$tmpDir = realpath(sys_get_temp_dir()) . '/kirby-tests-' . hash('xxh3', dirname(__DIR__));
+		$tmpDir = realpath(sys_get_temp_dir()) . '/kirby-tests-' . hash('xxh3', KIRBY_DIR);
 
 		// when running via ParaTest, use a separate directory for each process
 		if (getenv('UNIQUE_TEST_TOKEN') !== false) {
 			$tmpDir .= '/' . getenv('UNIQUE_TEST_TOKEN');
 		}
 
-		define('KIRBY_DIR', dirname(__DIR__));
 		define('KIRBY_TMP_DIR', $tmpDir);
 		define('KIRBY_TESTING', true);
 
@@ -60,22 +70,6 @@ final class PhpUnitExtension implements Extension
 
 		// check if the `dump()` helper was overridden, e.g. by Herd
 		$dump = new ReflectionFunction('dump');
-		define('KIRBY_DUMP_OVERRIDDEN', str_starts_with($dump->getFileName(), dirname(__DIR__)) === false);
-	}
-}
-
-/**
- * PHPUnit event subscriber to be executed after all tests have been run
- *
- * @author Lukas Bestle <lukas@getkirby.com>
- * @link https://getkirby.com
- * @copyright Bastian Allgeier
- * @license https://opensource.org/licenses/MIT
- */
-final class TempCleanupSubscriber implements ExecutionFinishedSubscriber
-{
-	public function notify(ExecutionFinished $event): void
-	{
-		Dir::remove(KIRBY_TMP_DIR);
+		define('KIRBY_DUMP_OVERRIDDEN', str_starts_with($dump->getFileName(), KIRBY_DIR) === false);
 	}
 }
