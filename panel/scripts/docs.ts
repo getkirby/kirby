@@ -18,14 +18,14 @@ type Doc = Omit<ComponentDoc, "exportName" | "sourceFiles"> & {
  */
 export function normalizeDoc(
 	{ exportName: _, sourceFiles: __, ...data }: ComponentDoc,
-	path: string
+	file: string
 ): Doc {
 	const doc: Doc = {
 		...data,
 		component:
 			"k-" +
 			data.displayName.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(),
-		sourceFile: path
+		sourceFile: file
 	};
 
 	// docgen adds the template slots of `.vue` files that
@@ -71,38 +71,34 @@ export default async function generate(file?: string): Promise<Doc[]> {
 		dist = path.resolve(root, "./dist/ui");
 	}
 
-	if (fs.existsSync(dist) === false) {
-		fs.mkdirSync(dist);
-	}
+	fs.mkdirSync(dist, { recursive: true });
 
-	// If file argument is not given, get all Vue SFC files
-	const files = file ? [file] : fs.globSync("src/components/**/*.vue");
+	// If file argument is not given, get all Vue SFC files (except Lab files)
+	const files = file
+		? [file]
+		: fs
+				.globSync("src/components/**/*.vue", {
+					cwd: root,
+					exclude: ["src/components/Lab/**"]
+				})
+				.map((file) => path.resolve(root, file));
 	const docs = [];
 
 	// Parse each Vue SFC file and write earch result to a separate JSON file
 	for (const file of files) {
-		// skip Lab files
-		if (/src\/components\/Lab\//.test(file) === true) {
-			continue;
-		}
-
 		// parse with Vue docgen API
-		try {
-			const data = await docgen.parse(file, { alias });
+		const data = await docgen.parse(file, { alias });
 
-			if (!data.tags.internal) {
-				const doc = normalizeDoc(data, path.relative(root, file));
+		if (data.tags.internal === undefined) {
+			const doc = normalizeDoc(data, path.relative(root, file));
 
-				// write file
-				fs.writeFileSync(
-					path.resolve(dist, doc.displayName + ".json"),
-					JSON.stringify(doc)
-				);
+			// write file
+			fs.writeFileSync(
+				path.resolve(dist, doc.displayName + ".json"),
+				JSON.stringify(doc)
+			);
 
-				docs.push(doc);
-			}
-		} catch (error) {
-			console.error(error);
+			docs.push(doc);
 		}
 	}
 

@@ -67,7 +67,7 @@ function labDev(): Plugin {
 	return {
 		name: "kirby-lab-dev",
 		apply: serve,
-		configureServer({ watcher, ws }) {
+		configureServer({ config, watcher, ws }) {
 			async function reload(path: string): Promise<void> {
 				// the watcher reports Windows paths with backslashes
 				const file = normalizePath(path);
@@ -75,10 +75,15 @@ function labDev(): Plugin {
 				// Vue components: regenerate docs in tmp directory
 				// and send reload to client
 				if (/panel\/src\/components\/(?!Lab\/).+\.vue$/.test(file) === true) {
-					const [doc] = await generateDocs(file);
+					try {
+						const [doc] = await generateDocs(file);
 
-					if (doc !== undefined) {
-						ws.send("kirby:docs:" + doc.component);
+						if (doc !== undefined) {
+							ws.send("kirby:docs:" + doc.component);
+						}
+					} catch (error) {
+						// keep the dev server running while a component is broken
+						config.logger.error(String(error));
 					}
 				}
 
