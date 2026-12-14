@@ -2,6 +2,7 @@
 
 namespace Kirby\Cache;
 
+use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
@@ -201,6 +202,27 @@ class FileCacheTest extends TestCase
 		$this->assertFileDoesNotExist($root . '/b');
 		$this->assertFileDoesNotExist($root . '/c');
 		$this->assertDirectoryDoesNotExist($root . '/d');
+	}
+
+	public function testFlushWithLinkedRoot(): void
+	{
+		Dir::make($target = static::tmp() . '/target');
+		symlink($target, $root = static::tmp() . '/cache');
+
+		$cache = new FileCache([
+			'root' => $root
+		]);
+
+		$cache->set('a', 'A basic value');
+		$cache->set('b/a', 'A basic value');
+		$this->assertFileExists($target . '/a');
+		$this->assertFileExists($target . '/b/a');
+
+		$this->assertTrue($cache->flush());
+
+		// the link stays in place, only its contents are removed
+		$this->assertTrue(is_link($root));
+		$this->assertSame([], Dir::read($target, []));
 	}
 
 	public function testFlushWithPrefix(): void

@@ -124,14 +124,9 @@ class FileCache extends Cache
 	 */
 	public function flush(): bool
 	{
-		if (
-			Dir::remove($this->root) === true &&
-			Dir::make($this->root) === true
-		) {
-			return true;
-		}
-
-		return false; // @codeCoverageIgnore
+		// empty the root instead of removing it,
+		// so that a linked root stays in place
+		return Dir::empty($this->root);
 	}
 
 	/**
