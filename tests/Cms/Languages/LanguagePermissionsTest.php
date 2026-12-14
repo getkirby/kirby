@@ -22,9 +22,6 @@ class LanguagePermissionsTest extends TestCase
 					'code' => 'de'
 				]
 			],
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				['name' => 'admin']
 			]
@@ -51,9 +48,6 @@ class LanguagePermissionsTest extends TestCase
 	public function testWithAdmin($action): void
 	{
 		$kirby = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				['name' => 'admin'],
 				['name' => 'editor']
@@ -76,9 +70,6 @@ class LanguagePermissionsTest extends TestCase
 				[
 					'code' => 'en'
 				]
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			],
 			'roles' => [
 				['name' => 'admin'],
@@ -117,9 +108,6 @@ class LanguagePermissionsTest extends TestCase
 	public function testWithNobody($action): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				['name' => 'admin'],
 				['name' => 'editor']

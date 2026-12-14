@@ -13,9 +13,6 @@ class UrlTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]

@@ -18,9 +18,6 @@ class FilesTest extends TestCase
 	public function testAddById(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -403,9 +400,6 @@ class FilesTest extends TestCase
 	public function testSortedByFilename(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'b.jpg'],
@@ -423,9 +417,6 @@ class FilesTest extends TestCase
 	public function testSortedBySort(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'a.jpg', 'content' => ['sort' => 2]],

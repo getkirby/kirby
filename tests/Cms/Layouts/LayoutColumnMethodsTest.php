@@ -9,9 +9,6 @@ class LayoutColumnMethodsTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'layoutColumnMethods' => [
 				'test' => fn () => 'layout column method'
 			]

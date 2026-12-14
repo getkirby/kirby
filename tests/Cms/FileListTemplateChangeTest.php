@@ -14,9 +14,6 @@ class FileListTemplateChangeTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				// User's files blueprints from the forum post
 				'files/images' => [

@@ -6,11 +6,7 @@ class VisitorTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$this->app = new App();
 	}
 
 	public function testInstance(): void

@@ -9,11 +9,7 @@ class VTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$this->app = new App();
 	}
 
 	public static function messageInput(): array

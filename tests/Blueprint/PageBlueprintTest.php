@@ -324,7 +324,6 @@ class PageBlueprintTest extends TestCase
 	public function testStatusForHomeAndErrorPage(): void
 	{
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'site'  => [
 				'children' => [
 					['slug' => 'home'],
@@ -343,7 +342,6 @@ class PageBlueprintTest extends TestCase
 	public function testStatusForHomeAndErrorPageFromSharedCache(): void
 	{
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'site'  => [
 				'children' => [
 					['slug' => 'test'],
@@ -361,11 +359,7 @@ class PageBlueprintTest extends TestCase
 
 	public function testStatusTranslations(): void
 	{
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 
 		$input = [
 			'draft' => [
@@ -648,9 +642,7 @@ class PageBlueprintTest extends TestCase
 
 	public function testToArray(): void
 	{
-		new App([
-			'roots' => ['index' => '/dev/null']
-		]);
+		new App();
 
 		$blueprint = new PageBlueprint([
 			'model'  => new Page(['slug' => 'test']),
@@ -670,7 +662,6 @@ class PageBlueprintTest extends TestCase
 	public function testToArrayForHomePage(): void
 	{
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'site'  => [
 				'children' => [
 					['slug' => 'home'],

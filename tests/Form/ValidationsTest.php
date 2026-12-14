@@ -46,11 +46,7 @@ class ValidationsTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 	}
 
 	public function testBooleanInvalid(): void

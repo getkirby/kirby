@@ -98,9 +98,6 @@ class AppTest extends TestCase
 	public function testCollection(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']
@@ -121,9 +118,6 @@ class AppTest extends TestCase
 	{
 		$test = $this;
 		$app  = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'collections' => [
 				// order of parameters does not matter as their values
 				// are assigned by name
@@ -258,9 +252,6 @@ class AppTest extends TestCase
 	public function testControllerCallback(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'controllers' => [
 				'test' => fn () => ['homer' => 'simpson']
 
@@ -433,11 +424,7 @@ class AppTest extends TestCase
 
 	public function testEmail(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$email = $app->email(
 			[
@@ -457,9 +444,6 @@ class AppTest extends TestCase
 	public function testEnvironment(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'server' => $info = [
 				'foo' => 'bar'
 			]
@@ -529,9 +513,6 @@ class AppTest extends TestCase
 	public function testFindPageFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -561,9 +542,6 @@ class AppTest extends TestCase
 	public function testFindSiteFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'test-a.jpg'],
@@ -605,9 +583,6 @@ class AppTest extends TestCase
 	public function testFindUserFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'email' => 'test@getkirby.com',
@@ -633,9 +608,6 @@ class AppTest extends TestCase
 	public function testImage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'sitefile.jpg']
@@ -689,9 +661,6 @@ class AppTest extends TestCase
 	public function testModels(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'sitefile.jpg']
@@ -740,11 +709,7 @@ class AppTest extends TestCase
 
 	public function testNonce(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertIsString($nonce = $app->nonce());
 	}
@@ -752,9 +717,6 @@ class AppTest extends TestCase
 	public function testOption(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'foo' => 'bar'
 			]
@@ -778,9 +740,6 @@ class AppTest extends TestCase
 		]);
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'namespace.plugin' => [
 					'key' => 'A1'
@@ -809,9 +768,6 @@ class AppTest extends TestCase
 	public function testOptions(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => $options = [
 				'a' => 'A',
 				'b' => 'B',
@@ -953,9 +909,6 @@ class AppTest extends TestCase
 	public function testOptionWithDotNotation(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'mother' => [
 					'child' => 'test'
@@ -1090,9 +1043,6 @@ class AppTest extends TestCase
 	public function testRoute(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1146,9 +1096,6 @@ class AppTest extends TestCase
 	{
 		// string option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => 'fr'
 			]
@@ -1160,9 +1107,6 @@ class AppTest extends TestCase
 
 		// array option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => [
 					'language' => 'de'
@@ -1184,9 +1128,6 @@ class AppTest extends TestCase
 		Str::$language = [];
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => [
 					'maxlength' => 100
@@ -1213,9 +1154,6 @@ class AppTest extends TestCase
 	public function testUrl($url, $expected): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'url' => $url
 			]

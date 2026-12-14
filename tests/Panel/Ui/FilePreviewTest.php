@@ -34,9 +34,6 @@ class FilePreviewTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 		]);
 
 		// authenticate for preview URL
@@ -84,9 +81,6 @@ class FilePreviewTest extends TestCase
 	public function testFactoryWithCustomHandler(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'filePreviews' => [
 				DummyFilePreview::class
 			]
@@ -106,9 +100,6 @@ class FilePreviewTest extends TestCase
 	public function testFactoryWithCustomHandlerInvalid(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'filePreviews' => [
 				InvalidFilePreview::class,
 				DummyFilePreview::class

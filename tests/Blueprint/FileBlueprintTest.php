@@ -303,9 +303,6 @@ class FileBlueprintTest extends TestCase
 	public function testExtendAccept(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'files/base' => [
 					'name'  => 'base',

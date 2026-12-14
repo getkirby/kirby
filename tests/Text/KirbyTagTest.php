@@ -284,11 +284,7 @@ class KirbyTagTest extends TestCase
 
 	public function testKirby(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			]
-		]);
+		$app = new App();
 
 		$tag = new KirbyTag('image', 'b.jpg');
 		$this->assertSame($app, $tag->kirby());
@@ -297,9 +293,6 @@ class KirbyTagTest extends TestCase
 	public function testParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[

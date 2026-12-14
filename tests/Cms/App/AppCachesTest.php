@@ -30,11 +30,7 @@ class AppCachesTest extends TestCase
 
 	public function testDefaultCacheTypeClasses(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$types = $app->extensions('cacheTypes');
 

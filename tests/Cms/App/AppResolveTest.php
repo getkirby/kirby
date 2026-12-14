@@ -14,9 +14,6 @@ class AppResolveTest extends TestCase
 	public function testResolve(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']
@@ -68,9 +65,6 @@ class AppResolveTest extends TestCase
 	public function testResolveInaccessibleFileReturnsNull(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -91,9 +85,6 @@ class AppResolveTest extends TestCase
 	public function testResolveMissingHomePageThrows(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => []
 			]
@@ -109,9 +100,6 @@ class AppResolveTest extends TestCase
 	public function testResolveMissingPageReturnsNull(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']

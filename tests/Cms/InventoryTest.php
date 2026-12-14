@@ -165,9 +165,6 @@ class InventoryTest extends TestCase
 	public function testForChildMultilangModels(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -338,11 +335,7 @@ class InventoryTest extends TestCase
 	public function testForMultilangWithoutChildren(): void
 	{
 		// the default language is only needed to match children
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 
 		Page::$models = [
 			'article' => 'A'

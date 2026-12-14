@@ -73,9 +73,6 @@ class RouterTest extends TestCase
 	public function testCustomMediaFolder(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com',
 				'media' => $media = 'https://getkirby.com/thumbs'

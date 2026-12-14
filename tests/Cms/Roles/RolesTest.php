@@ -52,7 +52,6 @@ class RolesTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'users' => [
 				[
 					'email' => 'admin@getkirby.com',
@@ -130,7 +129,6 @@ class RolesTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'users' => [
 				[
 					'email' => 'admin@getkirby.com',

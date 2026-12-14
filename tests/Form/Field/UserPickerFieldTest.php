@@ -16,9 +16,6 @@ class UserPickerFieldTest extends TestCase
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'id'    => 'leonardo',
@@ -82,9 +79,6 @@ class UserPickerFieldTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => ['api.allowImpersonation' => true],
 			'roles' => [
 				[

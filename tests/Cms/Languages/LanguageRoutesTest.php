@@ -12,9 +12,6 @@ class LanguageRoutesTest extends TestCase
 		App::destroy();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'en',

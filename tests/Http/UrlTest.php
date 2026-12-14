@@ -174,9 +174,6 @@ class UrlTest extends TestCase
 	{
 		new App([
 			'cli' => false,
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'server' => [
 				'SERVER_NAME' => $host,
 				'SCRIPT_NAME' => $scriptName

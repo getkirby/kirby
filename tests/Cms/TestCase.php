@@ -53,7 +53,6 @@ abstract class TestCase extends BaseTestCase
 
 		$app = new App([
 			'hooks' => $hooks,
-			'roots' => ['index' => '/dev/null'],
 			'user'  => 'test@getkirby.com',
 			'users' => [
 				[

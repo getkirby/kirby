@@ -9,9 +9,6 @@ class BlockMethodsTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'blockMethods' => [
 				'test' => fn () => 'block method'
 			]

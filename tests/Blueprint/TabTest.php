@@ -18,11 +18,7 @@ class TabTest extends TestCase
 	{
 		parent::setUp();
 
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$this->app = new App();
 
 		$this->model = new Page(['slug' => 'a']);
 	}

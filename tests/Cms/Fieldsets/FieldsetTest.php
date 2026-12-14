@@ -150,7 +150,6 @@ class FieldsetTest extends TestCase
 	public function testFieldsWithQueryOptions(): void
 	{
 		$app = new App([
-			'roots' => ['index' => '/dev/null'],
 			'site'  => ['children' => [['slug' => 'a']]]
 		]);
 

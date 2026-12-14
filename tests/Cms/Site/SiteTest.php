@@ -45,9 +45,6 @@ class SiteTest extends ModelTestCase
 	public function testIsAccessible()
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor',
@@ -82,9 +79,6 @@ class SiteTest extends ModelTestCase
 				'site' => [
 					'options' => ['access' => false]
 				]
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			],
 			'roles' => [
 				[

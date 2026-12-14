@@ -123,9 +123,6 @@ class CollectionTest extends TestCase
 		$kirby = $this->kirby([
 			'collectionMethods' => [
 				'test' => fn () => 'collection test'
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			]
 		]);
 
@@ -220,7 +217,6 @@ class CollectionTest extends TestCase
 	public function testGetAttributeFromObjectBlockedInDebugMode(): void
 	{
 		new App([
-			'roots'   => ['index' => '/dev/null'],
 			'options' => ['debug' => true]
 		]);
 

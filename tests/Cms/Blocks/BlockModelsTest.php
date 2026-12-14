@@ -49,9 +49,6 @@ class BlockModelsTest extends TestCase
 	public function testBlockModelFromConfig(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'blockModels' => [
 				'text' => TextBlock::class
 			]
@@ -67,9 +64,6 @@ class BlockModelsTest extends TestCase
 	public function testDefaultBlockModel(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'blockModels' => [
 				'default' => DefaultBlock::class
 			]
