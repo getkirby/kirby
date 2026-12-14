@@ -672,6 +672,30 @@ class NormalizerTest extends TestCase
 		], $fields['title']);
 	}
 
+	public function testNormalizeFieldsPropsWithMissingMixinInDebugMode(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		$fields = Normalizer::normalizeFieldsProps([
+			'main_text' => [
+				'extends' => 'fields/text.yml',
+				'label'   => 'Main text'
+			]
+		]);
+
+		$this->assertSame([
+			'label' => 'Error',
+			'name'  => 'main_text',
+			'text'  => 'The blueprint "fields/text.yml" could not be loaded',
+			'theme' => 'negative',
+			'type'  => 'info',
+		], $fields['main_text']);
+	}
+
 	public function testNormalizeFieldsPropsWithNonArray(): void
 	{
 		$this->assertSame([], Normalizer::normalizeFieldsProps(false));
