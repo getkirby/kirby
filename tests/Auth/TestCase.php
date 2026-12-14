@@ -36,6 +36,5 @@ abstract class TestCase extends BaseTestCase
 		$this->app->session()->destroy();
 		Email::$debug = false;
 		Email::$emails = [];
-		$_GET = [];
 	}
 }

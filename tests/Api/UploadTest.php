@@ -30,7 +30,6 @@ class UploadTest extends TestCase
 	protected function tearDown(): void
 	{
 		IniStore::$data = [];
-		unset($_SERVER['HTTP_CF_CONNECTING_IP']);
 	}
 
 	protected function api(array $props = []): Api

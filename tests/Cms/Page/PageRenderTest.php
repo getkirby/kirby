@@ -135,17 +135,6 @@ class PageRenderTest extends ModelTestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		unset(
-			$_COOKIE['foo'],
-			$_COOKIE['kirby_session'],
-			$_SERVER['HTTP_AUTHORIZATION']
-		);
-	}
-
 	public function testIsCacheableDisabledCache(): void
 	{
 		// deactivate on top level

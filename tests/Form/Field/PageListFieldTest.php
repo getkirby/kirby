@@ -50,12 +50,6 @@ class PageListFieldTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		unset($_GET['page'], $_GET['searchterm']);
-		parent::tearDown();
-	}
-
 	protected function pagelist(array $attr = []): PageListField
 	{
 		return new PageListField(...[

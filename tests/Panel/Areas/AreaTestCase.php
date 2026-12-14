@@ -30,9 +30,6 @@ abstract class AreaTestCase extends TestCase
 	{
 		// clear session file first
 		$this->app->session()->destroy();
-
-		// clean up server fakes
-		unset($_SERVER['SERVER_SOFTWARE'], $_SERVER['HTTP_X_PANEL_TRANSLATION']);
 	}
 
 	protected function app(array $params): App
