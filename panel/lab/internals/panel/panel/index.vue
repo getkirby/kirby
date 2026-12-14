@@ -95,6 +95,16 @@
 				</k-button-group>
 			</k-text>
 		</k-lab-example>
+		<k-lab-example label="isNarrow" :code="false">
+			<k-text>
+				<p>
+					<code>window.panel.isNarrow</code> true while the window is narrower
+					than 60rem (menu as overlay, stacked views). Resize the window to see
+					it change.
+				</p>
+				<k-code>{{ $panel.isNarrow }}</k-code>
+			</k-text>
+		</k-lab-example>
 		<k-lab-example label="languages" :code="false">
 			<k-text>
 				<p>

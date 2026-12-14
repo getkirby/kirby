@@ -149,6 +149,14 @@ export default class Panel {
 	app: App;
 
 	isLoading: boolean;
+
+	/**
+	 * Whether the window is narrower than 60rem,
+	 * where the menu turns into an overlay and views stack
+	 * @since 6.1.0
+	 */
+	isNarrow: boolean;
+
 	isOffline: boolean;
 
 	// globals
@@ -208,8 +216,11 @@ export default class Panel {
 		// Vue app instance
 		this.app = app;
 
+		const media = window.matchMedia("(width < 60rem)");
+
 		// props
 		this.isLoading = false;
+		this.isNarrow = media.matches;
 		this.isOffline = false;
 
 		this.activation = Activation();
@@ -227,6 +238,12 @@ export default class Panel {
 		this.system = System();
 		this.translation = Translation();
 		this.user = User();
+
+		// writes to the raw instance would not update any component
+		media.addEventListener("change", (event) => {
+			reactive(this).isNarrow = event.matches;
+			this.menu.resize();
+		});
 
 		// features
 		this.dropdown = Dropdown(this);
