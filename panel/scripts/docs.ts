@@ -87,22 +87,18 @@ export default async function generate(file?: string): Promise<Doc[]> {
 		}
 
 		// parse with Vue docgen API
-		try {
-			const data = await docgen.parse(file, { alias });
+		const data = await docgen.parse(file, { alias });
 
-			if (!data.tags.internal) {
-				const doc = normalizeDoc(data, path.relative(root, file));
+		if (data.tags.internal === undefined) {
+			const doc = normalizeDoc(data, path.relative(root, file));
 
-				// write file
-				fs.writeFileSync(
-					path.resolve(dist, doc.displayName + ".json"),
-					JSON.stringify(doc)
-				);
+			// write file
+			fs.writeFileSync(
+				path.resolve(dist, doc.displayName + ".json"),
+				JSON.stringify(doc)
+			);
 
-				docs.push(doc);
-			}
-		} catch (error) {
-			console.error(error);
+			docs.push(doc);
 		}
 	}
 
