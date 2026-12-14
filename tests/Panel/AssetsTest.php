@@ -441,7 +441,7 @@ class AssetsTest extends TestCase
 
 		$this->assertSame([
 			'plugin-registry' => $base . '/js/plugins.js',
-			'index'           => $base . '/src/index.js',
+			'index'           => $base . '/src/index.ts',
 			'vite'            => $base . '/@vite/client'
 		], array_map(fn ($js) => $js['src'], $js));
 	}
@@ -507,7 +507,7 @@ class AssetsTest extends TestCase
 		// js
 		$this->assertSame([
 			'plugin-registry' => $base . '/js/plugins.js',
-			'index'           => $base . '/src/index.js',
+			'index'           => $base . '/src/index.ts',
 			'vite'            => $base . '/@vite/client'
 		], array_map(fn ($js) => $js['src'], $js));
 	}
