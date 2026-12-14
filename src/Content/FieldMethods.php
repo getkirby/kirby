@@ -649,7 +649,7 @@ trait FieldMethods
 		foreach ($this->toData($separator) as $id) {
 			if (
 				is_string($id) === true &&
-				$file = $parent->kirby()->file($id, $parent)
+				($file = $this->kirby()->file($id, $parent)) !== null
 			) {
 				$files->add($file);
 			}

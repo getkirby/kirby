@@ -914,6 +914,28 @@ class FieldMethodsTest extends FieldTest
 		$this->assertSame(['b.jpg', 'a.jpg'], $page->gallery()->toFiles()->pluck('filename'));
 	}
 
+	public function testToFilesWithoutParent(): void
+	{
+		new App([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug' => 'a',
+						'files' => [
+							['filename' => 'a.jpg']
+						]
+					]
+				]
+			]
+		]);
+
+		$field = $this->field(Yaml::encode(['a/a.jpg', 'b.jpg']));
+		$this->assertSame(['a.jpg'], $field->toFiles()->pluck('filename'));
+	}
+
 	public function testToFilesWithoutResults(): void
 	{
 		$page = new Page([
