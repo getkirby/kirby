@@ -31,7 +31,12 @@ final class PhpUnitExtension implements Extension
 		Dir::make(KIRBY_TMP_DIR);
 
 		// delete the temp directory again after the tests
-		$facade->registerSubscriber(new TempCleanupSubscriber());
+		$facade->registerSubscriber(new class () implements ExecutionFinishedSubscriber {
+			public function notify(ExecutionFinished $event): void
+			{
+				Dir::remove(KIRBY_TMP_DIR);
+			}
+		});
 	}
 
 	public static function init(): void
@@ -59,19 +64,5 @@ final class PhpUnitExtension implements Extension
 		// check if the `dump()` helper was overridden, e.g. by Herd
 		$dump = new ReflectionFunction('dump');
 		define('KIRBY_DUMP_OVERRIDDEN', str_starts_with($dump->getFileName(), dirname(__DIR__)) === false);
-	}
-}
-
-/**
- * PHPUnit event subscriber to be executed after all tests have been run
- *
- * @copyright Bastian Allgeier
- * @license   https://opensource.org/licenses/MIT
- */
-final class TempCleanupSubscriber implements ExecutionFinishedSubscriber
-{
-	public function notify(ExecutionFinished $event): void
-	{
-		Dir::remove(KIRBY_TMP_DIR);
 	}
 }
