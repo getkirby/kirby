@@ -36,6 +36,15 @@ class ViewDocumentResponseTest extends TestCase
 		);
 	}
 
+	public function testBodyPreloadsImportMap(): void
+	{
+		$response = new ViewDocumentResponse();
+		$body     = $response->body();
+		$base     = '/media/panel/' . $this->app->versionHash();
+
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/vue.esm-browser.prod.js">', $body);
+	}
+
 	public function testBodyPreloadsModuleScripts(): void
 	{
 		$response = new ViewDocumentResponse();
