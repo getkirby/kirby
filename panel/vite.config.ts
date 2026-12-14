@@ -222,12 +222,9 @@ function createUrl(proxy: ProxyConfig, server: ServerOptions): string {
  * Returns the Vite configuration
  */
 export default defineConfig(({ command, mode }) => {
-	// Load env file based on `mode` in the current working directory.
+	// Load env file based on `mode` from the Panel directory.
 	// Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
-	process.env = {
-		...process.env,
-		...loadEnv(mode, process.cwd(), "")
-	};
+	Object.assign(process.env, loadEnv(mode, import.meta.dirname, ""));
 
 	const proxy: ProxyConfig = {
 		target: process.env.SERVER ?? "https://sandbox.test",
