@@ -34,9 +34,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-input :value="toggle" @input="toggle = $event" name="toggle" type="toggle" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

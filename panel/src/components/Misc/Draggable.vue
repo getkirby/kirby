@@ -21,13 +21,6 @@
  * The Draggable component implements the widespread
  * [Sortable.js](https://github.com/RubaXa/Sortable) library.
  *
- * @example
- * <k-draggable>
- *   <li>Drag me.</li>
- *   <li>Or me.</li>
- *   <li>Drop it!</li>
- * </k-draggable>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

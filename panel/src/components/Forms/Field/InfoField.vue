@@ -20,9 +20,6 @@
 import { help, label, name, type } from "@/mixins/props.js";
 
 /**
- * @example
- * <k-info-field label="Info" text="This is a nice info text" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

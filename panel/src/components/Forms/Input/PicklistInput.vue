@@ -133,13 +133,6 @@ export const props = {
  * A filterable list of checkbox/radio options
  * with an optional create button
  *
- * @example
- * <k-picklist-input
- * 		:create="create"
- * 		:options="options"
- * 		:value="value"
- *	/>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

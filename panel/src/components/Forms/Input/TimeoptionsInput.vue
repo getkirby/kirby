@@ -65,9 +65,6 @@ export const props = {
 /**
  * The timeoptions input component displays available times to choose from
  *
- * @example
- * <k-timeoptions-input value="12:12" @input="onInput" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

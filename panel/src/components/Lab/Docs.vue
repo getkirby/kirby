@@ -13,7 +13,6 @@
 		</section>
 
 		<k-lab-docs-description :description="description" />
-		<k-lab-docs-examples :examples="examples" />
 		<k-lab-docs-props :props="props" />
 		<k-lab-docs-slots :slots="slots" />
 		<k-lab-docs-events :events="events" />
@@ -24,7 +23,6 @@
 <script>
 import Warning from "./Docs/Warning.vue";
 import Desc, { props as DescProps } from "./Docs/Description.vue";
-import Examples, { props as ExamplesProps } from "./Docs/Examples.vue";
 import Props, { props as PropsProps } from "./Docs/Props.vue";
 import Slots, { props as SlotsProps } from "./Docs/Slots.vue";
 import Events, { props as EventsProps } from "./Docs/Events.vue";
@@ -42,20 +40,12 @@ export default {
 	components: {
 		"k-lab-docs-warning": Warning,
 		"k-lab-docs-description": Desc,
-		"k-lab-docs-examples": Examples,
 		"k-lab-docs-props": Props,
 		"k-lab-docs-slots": Slots,
 		"k-lab-docs-events": Events,
 		"k-lab-docs-methods": Methods
 	},
-	mixins: [
-		DescProps,
-		ExamplesProps,
-		PropsProps,
-		SlotsProps,
-		EventsProps,
-		MethodsProps
-	],
+	mixins: [DescProps, PropsProps, SlotsProps, EventsProps, MethodsProps],
 	props: {
 		component: String,
 		deprecated: String,
