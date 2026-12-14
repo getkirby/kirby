@@ -38,7 +38,7 @@ return [
 Afterwards install the Panel dependencies…
 
 ```
-npm i
+npm ci
 ```
 
 And start `vite`:
@@ -59,7 +59,7 @@ npm run dev
 
 ### Build
 
-To upate the dist files
+To update the dist files
 
 ```
 npm run build
