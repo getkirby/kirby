@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Icon from "@/components/Misc/Icon.vue";
+import Iframe from "@/components/Misc/Iframe.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -42,22 +43,19 @@ function click(wrapper: ReturnType<typeof mount>, link: HTMLAnchorElement) {
 }
 
 /**
- * Fires the load event of an iframe with a fake page at the given URL
+ * Fires the load event of k-iframe with a fake page at the given URL
  */
-async function load(
-	wrapper: ReturnType<typeof mount>,
-	index: number,
-	url: string,
-	html = ""
-) {
-	const iframe = wrapper.findAll("iframe")[index];
+async function load(wrapper: ReturnType<typeof mount>, url: string, html = "") {
 	const page = document.implementation.createHTMLDocument();
 	page.body.innerHTML = html;
 
 	Object.defineProperty(page, "URL", { value: url });
-	Object.defineProperty(iframe.element, "contentDocument", { value: page });
 
-	await iframe.trigger("load");
+	wrapper.findComponent(Iframe).vm.$emit("load", {
+		contentDocument: page,
+		src: wrapper.props("src")
+	});
+	await wrapper.vm.$nextTick();
 
 	return page;
 }
@@ -70,7 +68,57 @@ describe("k-preview-browser", () => {
 		it.acceptsStyle(mount);
 	});
 
+	// props
+	describe("viewport prop", () => {
+		it("renders the page at the viewport width", () => {
+			const wrapper = mount({ viewport: 1440 });
+			expect(wrapper.findComponent(Iframe).props("viewport")).toBe(1440);
+		});
+
+		it("shows the scale of a wider viewport", async () => {
+			const wrapper = mount({ label: "Changes", viewport: 1440 });
+			const scale = () => wrapper.find(".k-preview-browser-scale");
+
+			expect(scale().exists()).toBe(false);
+
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			expect(scale().text()).toBe("50%");
+		});
+	});
+
 	// methods
+	describe("activeIframe()", () => {
+		it("returns the shown iframe", async () => {
+			const wrapper = mount();
+			const iframe = wrapper.findComponent(Iframe);
+			await iframe.setData({ active: 1 });
+
+			expect(wrapper.vm.activeIframe()).toBe(iframe.vm.iframe(1));
+		});
+	});
+
+	describe("addReloadParam()", () => {
+		it("adds a reload param to the URL", () => {
+			const { vm } = mount();
+			const url = new URL(vm.addReloadParam("https://getkirby.com/test?a=b"));
+
+			expect(url.searchParams.get("a")).toBe("b");
+			expect(url.searchParams.has("_reload")).toBe(true);
+		});
+	});
+
+	describe("getIframe()", () => {
+		it("returns the iframe by index", () => {
+			const wrapper = mount();
+			const iframe = wrapper.findComponent(Iframe);
+
+			expect(wrapper.vm.getIframe(0)).toBe(iframe.vm.iframe(0));
+			expect(wrapper.vm.getIframe(1)).toBe(iframe.vm.iframe(1));
+		});
+	});
+
 	describe("isPanelLink()", () => {
 		it("accepts the Panel and paths inside it", () => {
 			site("https://getkirby.com/demo");
@@ -154,6 +202,28 @@ describe("k-preview-browser", () => {
 		});
 	});
 
+	describe("loadSrc()", () => {
+		it("loads the URL in k-iframe", () => {
+			const wrapper = mount();
+			const loadSrc = vi.spyOn(wrapper.findComponent(Iframe).vm, "loadSrc");
+			wrapper.vm.loadSrc("https://getkirby.com/notes");
+
+			expect(loadSrc).toHaveBeenCalledWith("https://getkirby.com/notes", {
+				force: false
+			});
+		});
+
+		it("forces a reload", () => {
+			const wrapper = mount();
+			const loadSrc = vi.spyOn(wrapper.findComponent(Iframe).vm, "loadSrc");
+			wrapper.vm.loadSrc("https://getkirby.com/test", { force: true });
+
+			expect(loadSrc).toHaveBeenCalledWith("https://getkirby.com/test", {
+				force: true
+			});
+		});
+	});
+
 	describe("onClick()", () => {
 		it("navigates for links inside the subfolder", () => {
 			site("https://getkirby.com/demo");
@@ -227,24 +297,18 @@ describe("k-preview-browser", () => {
 	});
 
 	describe("onLoad()", () => {
-		it("swaps to the pending iframe once it is loaded", async () => {
+		it("stops loading once the page is shown", async () => {
 			site("https://getkirby.com");
 			const wrapper = mount({ label: "Changes" });
-			await wrapper.setProps({ src: "https://getkirby.com/notes" });
+			wrapper.findComponent(Iframe).vm.$emit("loadstart");
+			await wrapper.vm.$nextTick();
 
-			const iframes = wrapper.findAll("iframe");
-			expect(iframes[0].classes()).toContain("is-active");
-			expect(iframes[1].attributes("inert")).toBeDefined();
 			expect(wrapper.findComponent(Icon).props()).toMatchObject({
 				type: "loader"
 			});
 
-			await load(wrapper, 1, "https://getkirby.com/notes");
+			await load(wrapper, "https://getkirby.com/test");
 
-			expect(iframes[0].classes()).not.toContain("is-active");
-			expect(iframes[0].attributes("inert")).toBeDefined();
-			expect(iframes[1].classes()).toContain("is-active");
-			expect(iframes[1].attributes("inert")).toBeUndefined();
 			expect(wrapper.findComponent(Icon).props()).toMatchObject({
 				type: "git-branch"
 			});
@@ -256,7 +320,7 @@ describe("k-preview-browser", () => {
 				src: "https://getkirby.com/notes?_token=a&_version=changes"
 			});
 
-			await load(wrapper, 0, "https://getkirby.com/blog?_token=a");
+			await load(wrapper, "https://getkirby.com/blog?_token=a");
 
 			expect(wrapper.emitted("navigate")).toStrictEqual([
 				[{ browser: new URL("https://getkirby.com/blog?_token=a") }]
@@ -271,7 +335,6 @@ describe("k-preview-browser", () => {
 
 			await load(
 				wrapper,
-				0,
 				"https://getkirby.com/blog?_token=a&_version=changes"
 			);
 
@@ -283,7 +346,6 @@ describe("k-preview-browser", () => {
 			const wrapper = mount();
 			const page = await load(
 				wrapper,
-				0,
 				"https://getkirby.com/test",
 				'<a href="https://getkirby.com/notes">Notes</a>'
 			);
@@ -298,7 +360,7 @@ describe("k-preview-browser", () => {
 		it("handles clicks on links added after the load", async () => {
 			site("https://getkirby.com");
 			const wrapper = mount();
-			const page = await load(wrapper, 0, "https://getkirby.com/test");
+			const page = await load(wrapper, "https://getkirby.com/test");
 			const link = page.createElement("a");
 			link.href = "https://getkirby.com/notes";
 			page.body.append(link);
@@ -315,7 +377,6 @@ describe("k-preview-browser", () => {
 			const wrapper = mount();
 			const page = await load(
 				wrapper,
-				0,
 				"https://getkirby.com/test",
 				'<nav><a href="https://getkirby.com/notes">Notes</a></nav>'
 			);
@@ -330,15 +391,62 @@ describe("k-preview-browser", () => {
 			]);
 		});
 
+		it("stops loading for a cross-origin page", async () => {
+			site("https://getkirby.com");
+			const wrapper = mount({ label: "Changes" });
+			const iframe = wrapper.findComponent(Iframe);
+
+			iframe.vm.$emit("loadstart");
+			iframe.vm.$emit("load", {
+				contentDocument: null,
+				src: "https://example.com/notes"
+			});
+			await wrapper.vm.$nextTick();
+
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "git-branch"
+			});
+			expect(wrapper.emitted("navigate")).toBeUndefined();
+		});
+
 		it("emits the scroll event of the page", async () => {
 			site("https://getkirby.com");
 			const wrapper = mount();
-			const page = await load(wrapper, 0, "https://getkirby.com/test");
+			const page = await load(wrapper, "https://getkirby.com/test");
 			const event = new Event("scroll");
 
 			page.dispatchEvent(event);
 
 			expect(wrapper.emitted("scroll")).toStrictEqual([[event]]);
+		});
+	});
+
+	describe("onScale()", () => {
+		it("passes on the scale of the site", () => {
+			const wrapper = mount({ viewport: 1440 });
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			expect(wrapper.emitted("scale")).toStrictEqual([[0.5]]);
+		});
+	});
+
+	describe("restore()", () => {
+		it("keeps the page of the view unless pinned", () => {
+			const wrapper = mount();
+			const restore = vi.spyOn(wrapper.findComponent(Iframe).vm, "restore");
+			wrapper.vm.restore({ src: "https://getkirby.com/notes", scroll: 80 });
+
+			expect(restore).not.toHaveBeenCalled();
+		});
+
+		it("shows the stored page when pinned", () => {
+			const wrapper = mount({ isPinned: true });
+			const restore = vi.spyOn(wrapper.findComponent(Iframe).vm, "restore");
+			wrapper.vm.restore({ src: "https://getkirby.com/notes", scroll: 80 });
+
+			expect(restore).toHaveBeenCalledWith({
+				src: "https://getkirby.com/notes",
+				scroll: 80
+			});
 		});
 	});
 });

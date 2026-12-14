@@ -10,8 +10,10 @@ import {
 import { mount as vueMount } from "@vue/test-utils";
 import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
+import Split from "@/components/Layout/Split.vue";
 import Panel from "@/components/View/Panel.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
+import PreviewSizes from "./PreviewSizes.vue";
 import PreviewView from "./PreviewView.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -70,6 +72,166 @@ describe("k-preview-view", () => {
 	describe("element", () => {
 		it.rendersAs(mount, Panel, "k-preview-view");
 		it.inheritsNoAttrs(mount);
+	});
+
+	// props
+	describe("sizes prop", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("offers the fluid size first", () => {
+			const wrapper = mount();
+			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
+
+			expect(Object.keys(sizes)).toStrictEqual([
+				"fluid",
+				"small",
+				"medium",
+				"large"
+			]);
+		});
+
+		it("leaves out the sizes below 60rem", () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			expect(wrapper.findComponent(PreviewSizes).exists()).toBe(false);
+		});
+
+		it("starts with the fluid size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("fluid");
+		});
+
+		it("starts with the last size without a fluid one", () => {
+			const wrapper = mount({
+				sizes: {
+					small: { icon: "mobile", width: "390px" },
+					large: { icon: "display", width: "1440px" }
+				}
+			});
+
+			expect(wrapper.vm.size).toBe("large");
+		});
+
+		it("restores a stored size", () => {
+			localStorage.setItem("kirby$preview$size", "small");
+
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("small");
+		});
+	});
+
+	// computed
+	describe("split computed", () => {
+		// a size without a fixed width leaves the share to the user
+		const sizes = { full: { icon: "expand-horizontal", width: "100%" } };
+
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$shares");
+			localStorage.removeItem("kirby$preview$size");
+			localStorage.removeItem("kirby$preview$stacked");
+		});
+
+		it("fits the browser to a fixed size", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props()).toMatchObject({
+				axis: "inline",
+				label: "preview",
+				max: "var(--preview-width)",
+				min: "20rem",
+				value: 100
+			});
+		});
+
+		it("fits a fixed size without a share of its own", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"small":60}');
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(100);
+		});
+
+		it("gives the browser 68% without a fixed size", () => {
+			const split = mount({ mode: "form", sizes }).findComponent(Split);
+			expect(split.props("value")).toBe(68);
+		});
+
+		it("restores the share of the selected size", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":40,"small":60}');
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(40);
+		});
+
+		it("restores the share above the form below 60rem", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":60}');
+			localStorage.setItem("kirby$preview$stacked", "40");
+			window.panel.isNarrow = true;
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(40);
+		});
+
+		it("stacks browser and form in half below 60rem", () => {
+			window.panel.isNarrow = true;
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props()).toMatchObject({
+				axis: "block",
+				max: undefined,
+				min: "10rem",
+				value: 50
+			});
+		});
+	});
+
+	describe("viewport computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("passes the selected size to the browsers", async () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = () =>
+				wrapper
+					.findAllComponents(PreviewBrowser)
+					.map((browser) => browser.props("viewport"));
+
+			await wrapper.vm.onSize("small");
+
+			expect(browsers()).toStrictEqual([390, 390]);
+		});
+
+		it("passes no size for the fluid size", () => {
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+
+		it("passes no size below 60rem", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			const browser = wrapper.findComponent(PreviewBrowser);
+
+			expect(browser.props("viewport")).toBeNull();
+
+			window.panel.isNarrow = false;
+			await wrapper.vm.$nextTick();
+
+			expect(browser.props("viewport")).toBe(1440);
+		});
+
+		it("passes no size without a pixel width", () => {
+			const wrapper = mount({
+				sizes: { wide: { icon: "display", width: "60rem" } }
+			});
+
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
 	});
 
 	// lifecycle
@@ -175,6 +337,19 @@ describe("k-preview-view", () => {
 		});
 	});
 
+	describe("onRemote()", () => {
+		it("hides the browser next to the form", async () => {
+			const wrapper = mount({ mode: "form" });
+			remote(wrapper);
+			await wrapper.vm.$nextTick();
+
+			// the empty pane leaves the whole split to the form
+			const [pane] = wrapper.findComponent(Split).findAll(".k-split-pane");
+			expect(pane.element.children).toHaveLength(0);
+			expect(wrapper.findComponent(PreviewBrowser).exists()).toBe(false);
+		});
+	});
+
 	describe("onScrollSyncing()", () => {
 		afterEach(() => {
 			localStorage.removeItem("kirby$preview$scroll");
@@ -204,6 +379,62 @@ describe("k-preview-view", () => {
 		});
 	});
 
+	describe("onSplit()", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$shares");
+			localStorage.removeItem("kirby$preview$size");
+			localStorage.removeItem("kirby$preview$stacked");
+		});
+
+		it("remembers the share of the selected size", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("input", 55);
+			expect(localStorage.getItem("kirby$preview$shares")).toBeNull();
+
+			split.vm.$emit("change", 55);
+			await wrapper.vm.$nextTick();
+
+			expect(split.props("value")).toBe(55);
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 55 })
+			);
+		});
+
+		it("keeps the share of each size", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("change", 40);
+			await wrapper.vm.onSize("small");
+			expect(split.props("value")).toBe(100);
+
+			split.vm.$emit("change", 60);
+			await wrapper.vm.onSize("large");
+			expect(split.props("value")).toBe(40);
+
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 40, small: 60 })
+			);
+		});
+
+		it("remembers the share above the form below 60rem", async () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("change", 40);
+			await wrapper.vm.$nextTick();
+
+			expect(split.props("value")).toBe(40);
+			expect(localStorage.getItem("kirby$preview$stacked")).toBe("40");
+			expect(localStorage.getItem("kirby$preview$shares")).toBeNull();
+		});
+	});
+
 	describe("onTreeNavigate()", () => {
 		it("closes the tree dropdown", () => {
 			const wrapper = mount();
@@ -218,7 +449,8 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"pages/photography+trees/preview/changes"
+				"pages/photography+trees/preview/changes",
+				{ query: { browser: null } }
 			);
 		});
 
@@ -227,7 +459,8 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "/" });
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"site/preview/changes"
+				"site/preview/changes",
+				{ query: { browser: null } }
 			);
 		});
 
@@ -243,8 +476,78 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "photography" }, true);
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"pages/photography/preview/changes"
+				"pages/photography/preview/changes",
+				{ query: { browser: null } }
 			);
+		});
+	});
+
+	describe("onViewNavigate()", () => {
+		it("opens the view", () => {
+			const wrapper = mount({ mode: "form" });
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: null } }
+			);
+		});
+
+		it("keeps a pinned browser on its page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography" } }
+			);
+		});
+
+		it("keeps the query of a pinned page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?page=2&_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography?page=2" } }
+			);
+		});
+
+		it("ignores a pin left over from the form", () => {
+			const wrapper = mount({
+				mode: "compare",
+				src: { changes: "https://example.com/photography?_preview=true" }
+			});
+			wrapper.vm.togglePin();
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/compare");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/compare",
+				{ query: { browser: null } }
+			);
+		});
+	});
+
+	describe("pixels()", () => {
+		it("returns the width of a fixed size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.pixels("390px")).toBe(390);
+			expect(wrapper.vm.pixels("100%")).toBeNull();
+			expect(wrapper.vm.pixels("60rem")).toBeNull();
 		});
 	});
 });

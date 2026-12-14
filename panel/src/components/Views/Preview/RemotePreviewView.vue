@@ -3,7 +3,12 @@
 		<header class="k-preview-view-header">
 			<k-headline class="k-preview-headline">
 				<k-icon :type="$panel.isLoading ? 'loader' : 'git-branch'" />
-				{{ $t("version.changes") }}
+				<span class="k-remote-preview-view-label">
+					{{ $t("version.changes") }}
+				</span>
+				<span v-if="scale < 1" class="k-preview-browser-scale">
+					{{ $helper.number.format(scale, { style: "percent" }) }}
+				</span>
 			</k-headline>
 
 			<k-preview-sizes :current="size" :sizes="sizes" @change="onSize" />
@@ -30,13 +35,15 @@
 			</k-button-group>
 		</header>
 
-		<main :style="gridStyles" class="k-preview-view-grid">
+		<main :style="styles" class="k-preview-view-grid">
 			<k-preview-browser
 				ref="browser"
 				:is-pinned="isPinned"
 				:src="src.changes"
+				:viewport="viewport"
 				@navigate="onBrowserNavigate"
 				@pin="togglePin"
+				@scale="scale = $event"
 			/>
 		</main>
 
@@ -53,20 +60,16 @@ import { Preview } from "./PreviewView.vue";
  */
 export default {
 	mixins: [Preview],
+	data() {
+		return {
+			scale: 1
+		};
+	},
 	mounted() {
-		// open op channel to preview window with form fields
-		this.channel = new BroadcastChannel("preview$" + this.id);
-
-		this.channel.addEventListener("message", (event) => {
-			if (event.data.on === "host:changes") {
-				return this.onChanges();
-			}
-			if (event.data.on === "host:view") {
-				return this.onViewNavigate(event.data.url);
-			}
-			if (event.data.on === "remote:exit") {
-				return this.exit();
-			}
+		this.connect({
+			"host:changes": this.onChanges,
+			"host:view": ({ url }) => this.onViewNavigate(url),
+			"remote:exit": this.exit
 		});
 
 		// when window is closed, let preview view know
@@ -86,8 +89,8 @@ export default {
 			Preview.methods.onBrowserNavigate.call(this, { browser, view });
 			this.announce("remote:browser", { browser, view });
 		},
-		async onViewNavigate(url) {
-			Preview.methods.onViewNavigate.call(this, url + "/remote");
+		onViewNavigate(url) {
+			return Preview.methods.onViewNavigate.call(this, url + "/remote");
 		},
 		togglePin() {
 			Preview.methods.togglePin.call(this);
@@ -98,9 +101,24 @@ export default {
 </script>
 
 <style>
-.k-remote-preview-view-title {
-	display: flex;
-	gap: var(--spacing-2);
-	padding-inline: var(--button-padding);
+/* one browser at the selected size, also on narrow screens */
+.k-remote-preview-view .k-preview-view-grid {
+	grid-template-columns: min(var(--preview-width), 100%);
+	justify-content: space-around;
+}
+
+@media screen and (width < 60rem) {
+	/* the version label gives way to the sizes */
+	.k-remote-preview-view .k-preview-view-header {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+	.k-remote-preview-view .k-preview-headline {
+		max-width: 100%;
+	}
+	.k-remote-preview-view-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 }
 </style>

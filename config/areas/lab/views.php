@@ -24,6 +24,10 @@ return [
 		'pattern' => 'lab/errors/(:any?)',
 		'action'  => fn (string|null $type = null) => Responses::errorResponseByType($type)
 	],
+	'lab.page' => [
+		'pattern' => 'lab/page',
+		'action'  => fn () => Responses::page()
+	],
 	'lab.vue' => [
 		'pattern' => [
 			'lab/(:any)/(:any)/index.vue',

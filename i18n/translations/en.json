@@ -739,6 +739,7 @@
 	"renew": "Renew",
 	"replace": "Replace",
 	"replace.with": "Replace with",
+	"resize": "Resize",
 	"retry": "Try again",
 	"revert": "Revert",
 	"revert.confirm": "Do you really want to <strong>delete all unsaved changes</strong>?",
