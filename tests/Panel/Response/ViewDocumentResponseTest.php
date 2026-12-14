@@ -60,6 +60,7 @@ class ViewDocumentResponseTest extends TestCase
 		$body     = $response->body();
 		$base     = '/media/panel/' . $this->app->versionHash();
 
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/rolldown-runtime.min.js">', $body);
 		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/vendor.min.js">', $body);
 		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/index.min.js">', $body);
 
