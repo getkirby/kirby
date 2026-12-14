@@ -7,14 +7,11 @@ import {
 	defineConfig,
 	loadEnv,
 	type Plugin,
-	type ProxyOptions,
 	type ServerOptions
 } from "vite";
 import vue from "@vitejs/plugin-vue";
 import copy from "./scripts/vite-copy.ts";
 import kirby from "./scripts/vite-kirby.ts";
-
-type ProxyConfig = ProxyOptions & { target: string };
 
 /**
  * Get custom server config, if present
@@ -87,8 +84,8 @@ function createHttps(host: string): ServerOptions["https"] {
 /**
  * Returns the server configuration
  */
-function createServer(proxy: ProxyConfig, command: string): ServerOptions {
-	const { hostname: host, origin, protocol } = new URL(proxy.target);
+function createServer(target: string, command: string): ServerOptions {
+	const { hostname: host, origin, protocol } = new URL(target);
 
 	// only the dev server needs a certificate, Vitest doesn't
 	const dev = command === "serve" && process.env.VITEST === undefined;
@@ -101,12 +98,7 @@ function createServer(proxy: ProxyConfig, command: string): ServerOptions {
 			protocol === "https:" && dev === true
 				? (customServer.https ?? createHttps(host))
 				: undefined,
-		proxy: {
-			"/api": proxy,
-			"/env": proxy,
-			"/media": proxy
-		},
-		open: proxy.target.replace(/\/$/, "") + "/panel",
+		open: target.replace(/\/$/, "") + "/panel",
 		port: 3000,
 		strictPort: true,
 		...customServer
@@ -218,10 +210,10 @@ function createTest() {
 
 /**
  * Returns the URL of the dev server, which serves
- * the Panel on the host of the proxied site
+ * the Panel on the host of the site
  */
-function createUrl(proxy: ProxyConfig, server: ServerOptions): string {
-	const url = new URL(proxy.target);
+function createUrl(target: string, server: ServerOptions): string {
+	const url = new URL(target);
 	url.protocol = server.https === undefined ? "http:" : "https:";
 	url.port = String(server.port);
 
@@ -236,14 +228,9 @@ export default defineConfig(({ command, mode }) => {
 	// Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
 	Object.assign(process.env, loadEnv(mode, import.meta.dirname, ""));
 
-	const proxy: ProxyConfig = {
-		target: process.env.SERVER ?? "https://sandbox.test",
-		changeOrigin: true,
-		secure: false
-	};
-
-	const server = createServer(proxy, command);
-	const url = createUrl(proxy, server);
+	const target = process.env.SERVER ?? "https://sandbox.test";
+	const server = createServer(target, command);
+	const url = createUrl(target, server);
 	const alias = createAliases(command, url);
 	const plugins = createPlugins(url);
 	const test = createTest();
