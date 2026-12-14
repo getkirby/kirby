@@ -22,6 +22,7 @@ type ProxyConfig = ProxyOptions & { target: string };
 let customServer = {};
 
 try {
+	// @ts-expect-error: the file is optional and not versioned
 	const module = await import("./vite.config.custom.js");
 	customServer = module.default ?? {};
 } catch (error) {
