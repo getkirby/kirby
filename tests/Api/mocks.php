@@ -2,8 +2,6 @@
 
 namespace Kirby\Api;
 
-use Exception;
-
 class IniStore
 {
 	public static array $data = [];
@@ -14,10 +12,7 @@ class IniStore
  */
 function ini_get(string $option): string|false
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_get() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_get');
 	return IniStore::$data[$option] ?? \ini_get($option) ?? false;
 }
 
@@ -26,10 +21,7 @@ function ini_get(string $option): string|false
  */
 function ini_set(string $option, string $value): void
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_set() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_set');
 	IniStore::$data[$option] = $value;
 }
 
@@ -38,9 +30,6 @@ function ini_set(string $option, string $value): void
  */
 function ini_restore(string $option): void
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_restore() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_restore');
 	unset(IniStore::$data[$option]);
 }

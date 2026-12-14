@@ -2,8 +2,6 @@
 
 namespace Kirby\Http;
 
-use Exception;
-
 class HeadersSent
 {
 	public static bool $value = false;
@@ -19,9 +17,7 @@ class IniStore
  */
 function headers_sent(string|null &$file = null, int|null &$line = null): bool
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock headers_sent() was loaded outside of the test environment. This should never happen.');
-	}
+	\Kirby\Tests\ensureTesting('headers_sent');
 
 	if (HeadersSent::$value === true) {
 		$file = 'file.php';
@@ -37,10 +33,7 @@ function headers_sent(string|null &$file = null, int|null &$line = null): bool
  */
 function ini_get(string $option): string|false
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_get() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_get');
 	return IniStore::$data[$option] ?? \ini_get($option) ?? false;
 }
 
@@ -49,10 +42,7 @@ function ini_get(string $option): string|false
  */
 function ini_set(string $option, string $value): void
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_set() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_set');
 	IniStore::$data[$option] = $value;
 }
 
@@ -61,9 +51,6 @@ function ini_set(string $option, string $value): void
  */
 function ini_restore(string $option): void
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('Mock ini_restore() function was loaded outside of the test environment. This should never happen.');
-	}
-
+	\Kirby\Tests\ensureTesting('ini_restore');
 	unset(IniStore::$data[$option]);
 }

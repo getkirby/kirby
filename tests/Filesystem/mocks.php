@@ -2,13 +2,9 @@
 
 namespace Kirby\Filesystem;
 
-use Exception;
-
 function blockMethod($method, $args)
 {
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception('A mock file function was loaded outside of the test environment. This should never happen.');
-	}
+	\Kirby\Tests\ensureTesting($method);
 
 	if (in_array($method, FileTest::$block)) {
 		return false;
