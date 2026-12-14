@@ -56,6 +56,6 @@
 		"vue-tsc": "^3.4.1"
 	},
 	"allowScripts": {
-		"fsevents@2.3.3": true
+		"fsevents": false
 	}
 }
