@@ -252,11 +252,7 @@ export default class Extensions {
 				...options,
 				[extension.name]: new Proxy(extension.options, {
 					set(obj, prop, value) {
-						if (typeof prop !== "string") {
-							return true;
-						}
-
-						const changed = obj[prop] !== value;
+						const changed = Reflect.get(obj, prop) !== value;
 
 						Object.assign(obj, { [prop]: value });
 

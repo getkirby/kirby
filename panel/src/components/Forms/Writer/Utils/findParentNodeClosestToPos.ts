@@ -21,7 +21,7 @@ export default function findParentNodeClosestToPos(
 
 		if (predicate(node) === true) {
 			return {
-				pos: i > 0 ? $pos.before(i) : 0,
+				pos: $pos.before(i),
 				start: $pos.start(i),
 				depth: i,
 				node
