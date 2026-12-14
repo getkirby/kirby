@@ -4,7 +4,7 @@ namespace Kirby\Sane;
 
 use Exception;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\FileTest;
+use Kirby\Filesystem\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Handler::class)]
@@ -52,7 +52,7 @@ class HandlerTest extends TestCase
 	{
 		$file = $this->fixture('external-source-1.svg', true);
 
-		FileTest::$block = ['file_put_contents'];
+		Functions::$mocks['file_put_contents'] = fn () => false;
 
 		try {
 			$this->expectException(Exception::class);
@@ -60,7 +60,7 @@ class HandlerTest extends TestCase
 
 			CustomHandler::sanitizeFile($file);
 		} finally {
-			FileTest::$block = [];
+			Functions::$mocks = [];
 		}
 	}
 

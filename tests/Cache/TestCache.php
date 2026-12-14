@@ -2,11 +2,6 @@
 
 namespace Kirby\Cache;
 
-function time(): int
-{
-	return \Kirby\Tests\time(1337);
-}
-
 class TestCache extends Cache
 {
 	public array $store = [];

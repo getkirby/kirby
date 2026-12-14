@@ -5,6 +5,7 @@ namespace Kirby\Cms;
 use Error;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\TestCase;
+use Kirby\Tests\ErrorLog;
 
 class BlockTest extends TestCase
 {

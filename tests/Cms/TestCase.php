@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Closure;
 use Kirby\TestCase as BaseTestCase;
+use Kirby\Tests\ErrorLog;
 use Kirby\Toolkit\I18n;
 
 abstract class TestCase extends BaseTestCase

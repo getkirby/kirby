@@ -1,49 +1,242 @@
 <?php
 
-namespace Kirby\Tests;
+namespace Kirby\Tests {
+	use Exception;
 
-use Exception;
-
-/**
- * Guard to ensure that the mocks are only used
- * within the test environment
- */
-function ensureTesting(string $function): void
-{
-	if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
-		throw new Exception(
-			'Mock ' . $function . '() function was loaded outside of the test environment. This should never happen.'
-		);
-	}
-}
-
-/**
- * Mock for the PHP time() function to ensure reliable testing
- *
- * @return int A fake timestamp
- */
-function time(int $value): int
-{
-	ensureTesting('time');
-	return $value;
-}
-
-class MockTime
-{
-	public static int $time = 1337000000;
-
-	public static function reset(): void
+	/**
+	 * Guard to ensure that the mocks are only used
+	 * within the test environment
+	 */
+	function ensureTesting(string $function): void
 	{
-		static::$time = 1337000000;
+		if (defined('KIRBY_TESTING') !== true || KIRBY_TESTING !== true) {
+			throw new Exception(
+				'Mock ' . $function . '() function was loaded outside of the test environment. This should never happen.'
+			);
+		}
+	}
+
+	/**
+	 * Mock for the PHP error_log() function to ensure reliable testing
+	 */
+	function error_log(string $message): bool
+	{
+		ensureTesting('error_log');
+		ErrorLog::$log .= $message;
+
+		return true;
+	}
+
+	class ErrorLog
+	{
+		public static string $log = '';
+	}
+
+	/**
+	 * Mock for the PHP ini_get() function to ensure reliable testing
+	 */
+	function ini_get(string $option): string|false
+	{
+		ensureTesting('ini_get');
+		return IniStore::$data[$option] ?? \ini_get($option) ?? false;
+	}
+
+	class IniStore
+	{
+		public static array $data = [];
+	}
+
+	/**
+	 * Mock for the PHP time() function to ensure reliable testing
+	 *
+	 * @return int A fake timestamp
+	 */
+	function time(): int
+	{
+		ensureTesting('time');
+		return MockTime::$time;
+	}
+
+	class MockTime
+	{
+		public static int $time = 1337000000;
+
+		public static function reset(): void
+		{
+			static::$time = 1337000000;
+		}
 	}
 }
 
-/**
- * Mock for the PHP usleep() function to skip over
- * waiting times while testing
- */
-function usleep(): void
-{
-	ensureTesting('usleep');
-	// do nothing
+namespace Kirby\Api {
+	function ini_get(string $option): string|false
+	{
+		return \Kirby\Tests\ini_get($option);
+	}
+}
+
+namespace Kirby\Auth {
+	function time(): int
+	{
+		return \Kirby\Tests\time();
+	}
+
+	/**
+	 * Mock for the PHP usleep() function to skip over
+	 * waiting times while testing
+	 */
+	function usleep(...$args): void
+	{
+		\Kirby\Tests\ensureTesting('usleep');
+		// do nothing
+	}
+}
+
+namespace Kirby\Cache {
+	function time(): int
+	{
+		\Kirby\Tests\ensureTesting('time');
+		return 1337;
+	}
+}
+
+namespace Kirby\Cms {
+	function error_log(string $message): bool
+	{
+		return \Kirby\Tests\error_log($message);
+	}
+
+	/**
+	 * Mock for the PHP password_hash() function to reduce the cost
+	 * while testing
+	 */
+	function password_hash(
+		string $password,
+		string|int|null $algo,
+		array $options = []
+	): string|false {
+		\Kirby\Tests\ensureTesting('password_hash');
+		$options['cost'] ??= 4;
+		return \password_hash($password, $algo, $options);
+	}
+
+	function time(): int
+	{
+		return \Kirby\Tests\time();
+	}
+}
+
+namespace Kirby\Content {
+	function time(): int
+	{
+		\Kirby\Tests\ensureTesting('time');
+		return 1337;
+	}
+}
+
+namespace Kirby\Filesystem {
+	class Functions
+	{
+		public static array $mocks = [];
+	}
+
+	function mock($method, $args)
+	{
+		\Kirby\Tests\ensureTesting($method);
+
+		if (isset(Functions::$mocks[$method]) === true) {
+			return (Functions::$mocks[$method])(...$args);
+		}
+
+		return call_user_func_array('\\' . $method, $args);
+	}
+
+	function file_get_contents($file, ...$args)
+	{
+		return mock('file_get_contents', [$file, ...$args]);
+	}
+
+	function file_put_contents($file, $content, ...$args)
+	{
+		return mock('file_put_contents', [$file, $content, ...$args]);
+	}
+
+	function fileowner($file)
+	{
+		return mock('fileowner', [$file]);
+	}
+
+	function rename($old, $new)
+	{
+		return mock('rename', [$old, $new]);
+	}
+
+	function tempnam($directory, $prefix)
+	{
+		return mock('tempnam', [$directory, $prefix]);
+	}
+
+	function copy($old, $new)
+	{
+		return mock('copy', [$old, $new]);
+	}
+
+	function unlink($file)
+	{
+		return mock('unlink', [$file]);
+	}
+
+	function scandir($dir)
+	{
+		return mock('scandir', [$dir]);
+	}
+}
+
+namespace Kirby\Http {
+	class HeadersSent
+	{
+		public static bool $value = false;
+	}
+
+	/**
+	 * Mock for the PHP headers_sent() function (otherwise not available on CLI)
+	 */
+	function headers_sent(string|null &$file = null, int|null &$line = null): bool
+	{
+		\Kirby\Tests\ensureTesting('headers_sent');
+
+		if (HeadersSent::$value === true) {
+			$file = 'file.php';
+			$line = 123;
+			return true;
+		}
+
+		return false;
+	}
+
+	function ini_get(string $option): string|false
+	{
+		return \Kirby\Tests\ini_get($option);
+	}
+}
+
+namespace Kirby\Session {
+	function time(): int
+	{
+		return \Kirby\Tests\time();
+	}
+}
+
+namespace Kirby\Text {
+	function error_log(string $message): bool
+	{
+		return \Kirby\Tests\error_log($message);
+	}
+}
+
+namespace Kirby\Toolkit {
+	function time(): int
+	{
+		return \Kirby\Tests\time();
+	}
 }

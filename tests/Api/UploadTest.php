@@ -12,6 +12,7 @@ use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
+use Kirby\Tests\IniStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Upload::class)]
@@ -34,8 +35,7 @@ class UploadTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		ini_restore('upload_max_filesize');
-		ini_restore('post_max_size');
+		IniStore::$data = [];
 		unset($_SERVER['HTTP_CF_CONNECTING_IP']);
 		Dir::remove(static::TMP);
 		App::destroy();
@@ -112,8 +112,8 @@ class UploadTest extends TestCase
 
 	public function testChunkSize(): void
 	{
-		ini_set('upload_max_filesize', '10M');
-		ini_set('post_max_size', '20M');
+		IniStore::$data['upload_max_filesize'] = '10M';
+		IniStore::$data['post_max_size']       = '20M';
 
 		$this->assertSame(
 			(int)floor(10 * 1024 * 1024 * 0.95),
@@ -121,8 +121,8 @@ class UploadTest extends TestCase
 		);
 
 		// with CloudFlare
-		ini_set('upload_max_filesize', '200M');
-		ini_set('post_max_size', '200M');
+		IniStore::$data['upload_max_filesize'] = '200M';
+		IniStore::$data['post_max_size']       = '200M';
 		$_SERVER['HTTP_CF_CONNECTING_IP'] = '1.1.1.1';
 
 		$this->assertSame(
@@ -133,8 +133,8 @@ class UploadTest extends TestCase
 
 	public function testChunkSizeWithUnlimitedPostMaxSize(): void
 	{
-		ini_set('upload_max_filesize', '10M');
-		ini_set('post_max_size', '0');
+		IniStore::$data['upload_max_filesize'] = '10M';
+		IniStore::$data['post_max_size']       = '0';
 
 		$this->assertSame(
 			(int)floor(10 * 1024 * 1024 * 0.95),
@@ -1015,8 +1015,8 @@ class UploadTest extends TestCase
 
 	public function testValidateFilesEmpty(): void
 	{
-		ini_set('upload_max_filesize', '10M');
-		ini_set('post_max_size', '20M');
+		IniStore::$data['upload_max_filesize'] = '10M';
+		IniStore::$data['post_max_size']       = '20M';
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('No files were uploaded');
@@ -1028,8 +1028,8 @@ class UploadTest extends TestCase
 
 	public function testValidateFilesEmptyWithUnlimitedPostMaxSize(): void
 	{
-		ini_set('upload_max_filesize', '10M');
-		ini_set('post_max_size', '0');
+		IniStore::$data['upload_max_filesize'] = '10M';
+		IniStore::$data['post_max_size']       = '0';
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('No files were uploaded');
