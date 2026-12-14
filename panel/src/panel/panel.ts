@@ -208,11 +208,7 @@ export default class Panel {
 	// deprecated: assigned by the legacy plugin, not the core
 	$t!: ReturnType<typeof Translation>["translate"];
 
-	constructor(
-		app: App,
-		state: Prettify<PanelOptions> = {},
-		plugins: Prettify<PanelPlugins> = {}
-	) {
+	constructor(app: App, state: PanelOptions = {}, plugins: PanelPlugins = {}) {
 		// Vue app instance
 		this.app = app;
 
@@ -274,7 +270,7 @@ export default class Panel {
 		this.api = new Api(this);
 	}
 
-	static create(app: App, plugins: Prettify<PanelPlugins> = {}): Panel {
+	static create(app: App, plugins: PanelPlugins = {}): Panel {
 		const state = HtmlString.resolve(window.panelState);
 		const panel = reactive(new Panel(app, state, plugins));
 
@@ -444,7 +440,7 @@ export default class Panel {
 	 * const state = await panel.open("/some/url");
 	 */
 	async open(
-		url: string | URL | Prettify<PanelOptions>,
+		url: string | URL | PanelOptions,
 		options: { on?: Record<string, Listener> } = {}
 	): Promise<PanelState | undefined> {
 		try {
@@ -571,7 +567,7 @@ export default class Panel {
 	/**
 	 * Creates a new state
 	 */
-	set(state: Prettify<PanelOptions> = {}): void {
+	set(state: PanelOptions = {}): void {
 		// Register all globals
 		for (const global of globals) {
 			const value = state[global] ?? this[global];

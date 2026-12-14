@@ -55,7 +55,7 @@ export default function State<T extends Record<string, unknown>>(
 		 * Merges the given partial state with the defaults
 		 * and applies it as new state
 		 */
-		set(state: Partial<Prettify<T>>): Prettify<T> {
+		set(state: Partial<T>): T {
 			if (isObject(state) === false) {
 				throw new Error(`Invalid ${this.key()} state`);
 			}
@@ -75,7 +75,7 @@ export default function State<T extends Record<string, unknown>>(
 		 * Returns the current reactive state,
 		 * limited to keys defined in defaults
 		 */
-		state(): Prettify<T> {
+		state(): T {
 			const state = {} as T;
 			const self = this as unknown as T;
 			const defaults = this.defaults();

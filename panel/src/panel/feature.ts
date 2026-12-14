@@ -70,7 +70,7 @@ export default function Feature<T extends FeatureState>(
 		 */
 		async get(
 			url: string | URL,
-			options?: Partial<Prettify<T>>
+			options?: Partial<T>
 		): Promise<Record<string, unknown> | false> {
 			this.isLoading = true;
 
@@ -105,8 +105,8 @@ export default function Feature<T extends FeatureState>(
 		 */
 		async load(
 			url: string | URL,
-			options: Partial<Prettify<T>> & { silent?: boolean } = {}
-		): Promise<Prettify<T>> {
+			options: Partial<T> & { silent?: boolean } = {}
+		): Promise<T> {
 			// each feature can have its own loading state
 			// the panel.open method also triggers the global loading
 			// state for the entire panel. This adds fine-grained control
@@ -152,9 +152,9 @@ export default function Feature<T extends FeatureState>(
 		 * See load for more examples
 		 */
 		async open(
-			feature: string | URL | Partial<Prettify<T>>,
-			options: Partial<Prettify<T>> | Listener = {}
-		): Promise<Prettify<T>> {
+			feature: string | URL | Partial<T>,
+			options: Partial<T> | Listener = {}
+		): Promise<T> {
 			const listeners: Record<string, unknown> | undefined =
 				typeof options === "function" ? { submit: options } : options.on;
 			const state: Partial<T> =
@@ -187,7 +187,7 @@ export default function Feature<T extends FeatureState>(
 		 */
 		async post(
 			value: Record<string, unknown>,
-			options: Partial<Prettify<T>> = {}
+			options: Partial<T> = {}
 		): Promise<Record<string, unknown> | false> {
 			if (!this.path) {
 				throw new Error(`The ${this.key()} cannot be posted`);
@@ -244,7 +244,7 @@ export default function Feature<T extends FeatureState>(
 		 * @example
 		 * panel.view.reload();
 		 */
-		async reload(options?: Partial<Prettify<T>>): Promise<Prettify<T> | false> {
+		async reload(options?: Partial<T>): Promise<T | false> {
 			if (!this.path) {
 				return false;
 			}
@@ -255,7 +255,7 @@ export default function Feature<T extends FeatureState>(
 		/**
 		 * Sets a new active state for the feature
 		 */
-		set(state: Partial<Prettify<T>>): Prettify<T> {
+		set(state: Partial<T>): T {
 			parent.set.call(this, state);
 
 			// reset the event listeners

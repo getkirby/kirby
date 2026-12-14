@@ -74,9 +74,9 @@ export default function Dialog(panel: Panel) {
 		 * });
 		 */
 		async open(
-			dialog: string | URL | Partial<Prettify<DialogOptions>>,
-			options: Partial<Prettify<DialogOptions>> | Listener = {}
-		): Promise<Prettify<DialogState>> {
+			dialog: string | URL | Partial<DialogOptions>,
+			options: Partial<DialogOptions> | Listener = {}
+		): Promise<DialogState> {
 			// extract replace before dialog is transformed
 			const replace = isObject(dialog) ? dialog.replace : undefined;
 

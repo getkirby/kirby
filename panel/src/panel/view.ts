@@ -52,10 +52,10 @@ export default function View(panel: Panel) {
 		 */
 		async load(
 			url: string | URL,
-			options: Partial<Prettify<ViewState>> & {
+			options: Partial<ViewState> & {
 				silent?: boolean;
 			} = {}
-		): Promise<Prettify<ViewState>> {
+		): Promise<ViewState> {
 			// cancel any previous request
 			this.abortController?.abort();
 
@@ -67,7 +67,7 @@ export default function View(panel: Panel) {
 		 * will also change the document title
 		 * and the browser URL
 		 */
-		set(state: Partial<Prettify<ViewState>>): Prettify<ViewState> {
+		set(state: Partial<ViewState>): ViewState {
 			// reuse the parent state setter, but with
 			// the view bound as this
 			const result = parent.set.call(this, state);

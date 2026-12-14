@@ -22,9 +22,9 @@ export default function Dropdown(panel: Panel) {
 		},
 
 		open(
-			dropdown: string | URL | Partial<Prettify<DropdownState>>,
-			options: Partial<Prettify<DropdownState>> | Listener = {}
-		): Promise<Prettify<DropdownState>> {
+			dropdown: string | URL | Partial<DropdownState>,
+			options: Partial<DropdownState> | Listener = {}
+		): Promise<DropdownState> {
 			// prefix URLs
 			if (typeof dropdown === "string") {
 				dropdown = `/dropdowns/${dropdown}`;
@@ -39,7 +39,7 @@ export default function Dropdown(panel: Panel) {
 		/* v8 ignore next -- deprecated, excluded from coverage */
 		openAsync(
 			dropdown: string,
-			options: Partial<Prettify<DropdownState>> | Listener = {}
+			options: Partial<DropdownState> | Listener = {}
 		): (ready: (items: unknown[]) => void) => Promise<void> {
 			// panel.deprecated(
 			// 	"`panel.dropdown`: opening via $dropdown won't return an async closure in future versions."
@@ -69,7 +69,7 @@ export default function Dropdown(panel: Panel) {
 			return this.props.options;
 		},
 
-		set(state: Partial<Prettify<DropdownState>>): Prettify<DropdownState> {
+		set(state: Partial<DropdownState>): DropdownState {
 			// deprecated dropdown responses only return the options
 			// @ts-expect-error normalize malformed response
 			if (state.options) {
