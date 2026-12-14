@@ -8,53 +8,170 @@ import os from "os";
 import path from "path";
 import { pathToFileURL } from "url";
 import { isMainThread, parentPort, Worker, workerData } from "worker_threads";
-import docgen, { type ComponentDoc, type SlotDescriptor } from "vue-docgen-api";
+import docgen, { type ComponentDoc, type PropDescriptor } from "vue-docgen-api";
 
-type Doc = Omit<ComponentDoc, "exportName" | "sourceFiles"> & {
+type Param = {
+	name?: string;
+	type?: string;
+	description?: string;
+};
+
+type Part = {
+	name: string;
+	description?: string;
+	deprecated?: string;
+	since?: string;
+};
+
+type Tags = Record<string, { description?: string | boolean }[]>;
+
+type Doc = {
 	component: string;
-	sourceFile: string;
+	source: string;
+	description?: string;
+	deprecated?: string;
+	since?: string;
+	unstable: boolean;
+	props: (Part & {
+		default?: string;
+		required: boolean;
+		type?: string;
+		values: string[];
+	})[];
+	slots: (Part & { bindings: Param[] })[];
+	events: (Part & { properties: Param[] })[];
+	methods: (Part & { params: Param[]; returns?: string })[];
 };
 
 const root = path.resolve(import.meta.dirname, "..");
 
 /**
- * Normalize doc json and strip unnecessary data
+ * Converts the docgen output into the data the Lab docs show
  */
-export function normalizeDoc(
-	{ exportName: _, sourceFiles: __, ...data }: ComponentDoc,
-	file: string
-): Doc {
-	const doc: Doc = {
-		...data,
+function normalizeDoc(data: ComponentDoc, source: string): Doc {
+	const tags = data.tags as Tags;
+
+	return {
 		component:
 			"k-" +
 			data.displayName.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(),
-		sourceFile: file
+		source,
+		description: data.description,
+		deprecated: tag(tags, "deprecated"),
+		since: tag(tags, "since"),
+		unstable: tags.unstable !== undefined,
+		props: props(data),
+		slots: slots(data),
+		events: events(data),
+		methods: methods(data)
 	};
+}
 
-	// docgen adds the template slots of `.vue` files that
-	// mixins are imported from, but mixins can't render slots
-	doc.slots = doc.slots?.filter(
-		(slot: SlotDescriptor) => slot.mixin === undefined
+function events(data: ComponentDoc): Doc["events"] {
+	return sort(
+		(data.events ?? []).map((event) => ({
+			...toPart(event),
+			properties: toParams(event.properties)
+		}))
 	);
+}
 
-	for (const access in doc.tags.access ?? []) {
-		delete doc.tags.access[access].title;
+function methods(data: ComponentDoc): Doc["methods"] {
+	return sort(
+		(data.methods ?? []).map((method) => ({
+			...toPart(method),
+			params: toParams(method.params),
+			returns: method.returns?.type?.name
+		}))
+	);
+}
+
+function props(data: ComponentDoc): Doc["props"] {
+	return sort(
+		(data.props ?? [])
+			// skip internal props and props unset with `null`
+			.filter((prop) => prop.tags?.internal === undefined)
+			.filter((prop) => prop.type?.name !== "null")
+			.map((prop) => ({
+				...toPart(prop),
+				default: toDefault(prop),
+				required: prop.required ?? false,
+				type: prop.type?.name,
+				values: prop.values ?? []
+			}))
+	);
+}
+
+function slots(data: ComponentDoc): Doc["slots"] {
+	return sort(
+		(data.slots ?? [])
+			// docgen adds the template slots of `.vue` files that
+			// mixins are imported from, but mixins can't render slots
+			.filter((slot) => slot.mixin === undefined)
+			.map((slot) => ({
+				...toPart(slot),
+				bindings: toParams(slot.bindings)
+			}))
+	);
+}
+
+function sort<T extends Part>(parts: T[]): T[] {
+	return parts.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+function tag(tags: Tags | undefined, name: string): string | undefined {
+	const value = tags?.[name]?.[0]?.description;
+	return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * Returns the default value without the
+ * factory function that wraps it
+ */
+function toDefault(prop: PropDescriptor): string | undefined {
+	const value = prop.defaultValue?.value;
+
+	if (value === undefined) {
+		// boolean props without a default are `false`
+		return prop.type?.name.startsWith("boolean") ? "false" : undefined;
 	}
 
-	for (const type of ["props", "slots", "events", "methods"]) {
-		for (const key in doc[type] ?? {}) {
-			delete doc[type][key].mixin;
-			delete doc[type][key].defaultValue?.func;
-			delete doc[type][key].tags?.func;
+	return (
+		value.match(/function\(\) {.*return (.*);.*}/s)?.[1] ??
+		value.match(/\(\) => \((.*)\)/s)?.[1] ??
+		value.match(/\(\) => (.*)/s)?.[1] ??
+		value
+	);
+}
 
-			for (const access in doc[type][key].tags?.access ?? []) {
-				delete doc[type][key].tags?.access[access].title;
-			}
-		}
-	}
+function toParams(
+	params: {
+		name?: string;
+		type?: { name?: string; names?: string[] };
+		description?: string | boolean;
+	}[] = []
+): Param[] {
+	return params.map((param) => ({
+		name: param.name,
+		// event properties list `names`, method params
+		// and slot bindings a single `name`
+		type: param.type?.names?.[0] ?? param.type?.name,
+		description:
+			typeof param.description === "string" ? param.description : undefined
+	}));
+}
 
-	return doc;
+function toPart(part: {
+	name?: string;
+	description?: string;
+	tags?: unknown;
+}): Part {
+	return {
+		name: part.name ?? "",
+		description: part.description,
+		deprecated: tag(part.tags as Tags, "deprecated"),
+		since: tag(part.tags as Tags, "since")
+	};
 }
 
 /**
@@ -147,7 +264,7 @@ async function write(file: string, dir: string): Promise<Doc | null> {
 	const doc = normalizeDoc(data, path.relative(root, file));
 
 	fs.writeFileSync(
-		path.resolve(dir, doc.displayName + ".json"),
+		path.resolve(dir, data.displayName + ".json"),
 		JSON.stringify(doc)
 	);
 

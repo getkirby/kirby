@@ -4,10 +4,6 @@ namespace Kirby\Panel\Lab;
 
 use Kirby\Cms\App;
 use Kirby\Data\Data;
-use Kirby\Panel\Lab\Doc\Event;
-use Kirby\Panel\Lab\Doc\Method;
-use Kirby\Panel\Lab\Doc\Prop;
-use Kirby\Panel\Lab\Doc\Slot;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\HtmlString;
 use Kirby\Toolkit\Str;
@@ -71,39 +67,17 @@ class Doc
 			return null;
 		}
 
-		// filter internal components
-		if (isset($data['tags']['internal']) === true) {
-			return null;
-		}
-
-		/**
-		 * Helper function for gathering parts
-		 *
-		 * @param class-string<Event|Method|Prop|Slot> $class
-		 */
-		$gather = function (string $part, string $class) use ($data) {
-			$parts = A::map(
-				$data[$part] ?? [],
-				fn ($x) => $class::factory($x)?->toArray()
-			);
-
-			$parts = array_filter($parts);
-			usort($parts, fn ($a, $b) => $a['name'] <=> $b['name']);
-
-			return $parts;
-		};
-
 		return new static(
 			name:        $name,
-			source:      $data['sourceFile'],
+			source:      $data['source'],
 			description: $data['description'] ?? null,
-			deprecated:  $data['tags']['deprecated'][0]['description'] ?? null,
-			events:      $gather('events', Event::class),
-			isUnstable:  isset($data['tags']['unstable']) === true,
-			methods:     $gather('methods', Method::class),
-			props:       $gather('props', Prop::class),
-			since:       $data['tags']['since'][0]['description'] ?? null,
-			slots:       $gather('slots', Slot::class)
+			deprecated:  $data['deprecated'] ?? null,
+			events:      static::texts($data['events'] ?? []),
+			isUnstable:  $data['unstable'] ?? false,
+			methods:     static::texts($data['methods'] ?? []),
+			props:       static::texts($data['props'] ?? []),
+			since:       $data['since'] ?? null,
+			slots:       static::texts($data['slots'] ?? [])
 		);
 	}
 
@@ -156,6 +130,27 @@ class Doc
 	public function source(): string
 	{
 		return 'https://github.com/getkirby/kirby/tree/main/panel/' . $this->source;
+	}
+
+	/**
+	 * Resolves KirbyText in the descriptions
+	 * of the given parts and their params
+	 * @since 6.1.0
+	 */
+	protected static function texts(array $parts, bool $inline = false): array
+	{
+		return A::map($parts, function (array $part) use ($inline) {
+			$part['description'] = static::kt($part['description'] ?? '', $inline);
+			$part['deprecated']  = static::kt($part['deprecated'] ?? '', $inline);
+
+			foreach (['bindings', 'params', 'properties'] as $key) {
+				if (isset($part[$key]) === true) {
+					$part[$key] = static::texts($part[$key], true);
+				}
+			}
+
+			return $part;
+		});
 	}
 
 	/**
