@@ -15,8 +15,6 @@ class BlockTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App();
-
 		$this->page = new Page(['slug' => 'test']);
 	}
 

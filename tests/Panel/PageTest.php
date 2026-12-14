@@ -2,7 +2,6 @@
 
 namespace Kirby\Panel;
 
-use Kirby\Cms\App;
 use Kirby\Cms\Page as ModelPage;
 use Kirby\Cms\User as ModelUser;
 use Kirby\Content\Lock;
@@ -27,11 +26,6 @@ class PageForceLocked extends ModelPage
 class PageTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
 
 	protected function panel(array $props = [])
 	{

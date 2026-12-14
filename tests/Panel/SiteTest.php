@@ -2,7 +2,6 @@
 
 namespace Kirby\Panel;
 
-use Kirby\Cms\App;
 use Kirby\Cms\Site as ModelSite;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
@@ -14,11 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class SiteTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
 
 	protected function panel(array $props = [])
 	{

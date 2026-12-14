@@ -2,7 +2,6 @@
 
 namespace Kirby\Panel;
 
-use Kirby\Cms\App;
 use Kirby\Exception\PermissionException;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -10,11 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Access::class)]
 class AccessTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testHasAreaAccess(): void
 	{
 		$app = $this->app->clone([

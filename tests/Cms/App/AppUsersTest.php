@@ -12,11 +12,6 @@ class AppUsersTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
 
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function basicAuthApp()
 	{
 		return $this->app->clone([

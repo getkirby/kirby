@@ -27,11 +27,6 @@ class UserTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
 
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	protected function panel(array $props = [])
 	{
 		$user = new ModelUser(['id' => 'test', ...$props]);

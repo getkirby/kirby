@@ -2,7 +2,6 @@
 
 namespace Kirby\Api;
 
-use Kirby\Cms\App;
 use Kirby\Cms\TestCase;
 
 class CollectionTestCase extends TestCase
@@ -11,8 +10,6 @@ class CollectionTestCase extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App();
-
 		$this->api = $this->app->api();
 	}
 }

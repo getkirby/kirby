@@ -15,8 +15,6 @@ class BlueprintFieldReferencesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App();
-
 		$this->model = new Page(['slug' => 'test']);
 	}
 

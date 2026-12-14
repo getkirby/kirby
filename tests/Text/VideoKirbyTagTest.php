@@ -9,11 +9,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/tags.php')]
 class VideoKirbyTagTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testAutoplayAttrsOverride(): void
 	{
 		$kirby = new App([

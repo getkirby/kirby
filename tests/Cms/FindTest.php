@@ -9,11 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Find::class)]
 class FindTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testFileForPage(): void
 	{
 		$app = $this->app->clone([

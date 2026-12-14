@@ -7,11 +7,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class VTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public static function messageInput(): array
 	{
 		return [
