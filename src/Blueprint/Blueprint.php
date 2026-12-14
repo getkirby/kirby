@@ -143,6 +143,8 @@ class Blueprint
 	 * Extends the props with props from a given
 	 * mixin, when an extends key is set or the
 	 * props is just a string
+	 *
+	 * @throws Exception If a mixin cannot be found or loaded in debug mode
 	 */
 	public static function extend(array|string $props): array
 	{
@@ -159,7 +161,11 @@ class Blueprint
 					$mixin = static::extend($mixin);
 					$props = A::merge($mixin, $props, A::MERGE_REPLACE);
 				} catch (Exception $e) {
-					static::throwUnlessMissing($e);
+					// unlike a blueprint, a mixin has no fallback,
+					// so a missing one is an error in debug mode too
+					if (App::instance()->option('debug') === true) {
+						throw $e;
+					}
 
 					// keep the props unextended if the snippet wasn't found
 				}

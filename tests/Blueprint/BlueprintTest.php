@@ -278,6 +278,20 @@ class BlueprintTest extends TestCase
 		$this->assertSame('Default', $blueprint->title());
 	}
 
+	public function testExtendWithInvalidSnippetInDebugMode(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'debug' => true
+			]
+		]);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage('The blueprint "notFound" could not be loaded');
+
+		Blueprint::extend(['extends' => 'notFound', 'label' => 'Test']);
+	}
+
 	public function testExtendWithInvalidYaml(): void
 	{
 		F::write($file = static::TMP . '/broken.yml', 'title: @broken');
