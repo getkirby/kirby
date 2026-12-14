@@ -125,6 +125,56 @@ class DirTest extends TestCase
 		$this->assertFileDoesNotExist($target . '/subfolder/.gitignore');
 	}
 
+	public function testEmpty(): void
+	{
+		Dir::make(static::tmp() . '/sub');
+		F::write(static::tmp() . '/.gitignore', '*');
+		F::write(static::tmp() . '/file.txt', 'test');
+		F::write(static::tmp() . '/sub/nested.txt', 'test');
+
+		$this->assertTrue(Dir::empty(static::tmp()));
+		$this->assertDirectoryExists(static::tmp());
+		$this->assertSame([], Dir::read(static::tmp(), []));
+	}
+
+	public function testEmptyNonExistent(): void
+	{
+		$this->assertTrue(Dir::empty(static::tmp() . '/does-not-exist'));
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/does-not-exist');
+	}
+
+	public function testEmptySymlink(): void
+	{
+		$source = static::tmp() . '/source';
+		$link   = static::tmp() . '/link';
+
+		Dir::make($source);
+		F::write($source . '/file.txt', 'test');
+		symlink($source, $link);
+
+		// the link stays in place, only its target is emptied
+		$this->assertTrue(Dir::empty($link));
+		$this->assertTrue(is_link($link));
+		$this->assertSame([], Dir::read($source, []));
+	}
+
+	public function testEmptyWithSymlinkChildren(): void
+	{
+		$source = static::tmp() . '/source';
+		$dir    = static::tmp() . '/dir';
+
+		Dir::make($source);
+		Dir::make($dir);
+		F::write($source . '/file.txt', 'test');
+		symlink($source, $dir . '/dir-link');
+		symlink($source . '/file.txt', $dir . '/file-link');
+
+		// only the links are removed, not their targets
+		$this->assertTrue(Dir::empty($dir));
+		$this->assertSame([], Dir::read($dir, []));
+		$this->assertFileExists($source . '/file.txt');
+	}
+
 	public function testExists(): void
 	{
 		$this->assertFalse(Dir::exists(static::tmp()));
