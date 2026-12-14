@@ -5,7 +5,12 @@
 
 import fs from "fs";
 import generateDocs from "./docs.ts";
-import { type ConfigEnv, type Plugin, type UserConfig } from "vite";
+import {
+	type ConfigEnv,
+	normalizePath,
+	type Plugin,
+	type UserConfig
+} from "vite";
 
 /**
  * Applies a plugin to the dev server, but not to Vitest
@@ -63,20 +68,30 @@ function labDev(): Plugin {
 		name: "kirby-lab-dev",
 		apply: serve,
 		configureServer({ watcher, ws }) {
-			watcher.on("change", async (file) => {
+			async function reload(path: string): Promise<void> {
+				// the watcher reports Windows paths with backslashes
+				const file = normalizePath(path);
+
 				// Vue components: regenerate docs in tmp directory
 				// and send reload to client
-				if (/panel\/src\/.*\.vue/.test(file) === true) {
-					const docs = await generateDocs(file);
-					ws.send("kirby:docs:" + docs[0]?.component);
+				if (/panel\/src\/components\/(?!Lab\/).+\.vue$/.test(file) === true) {
+					const [doc] = await generateDocs(file);
+
+					if (doc !== undefined) {
+						ws.send("kirby:docs:" + doc.component);
+					}
 				}
 
 				// Lab examples: send reload to client
-				const examples = file.match(/panel\/lab\/(.*)\/index(.vue|.php)/);
+				const examples = file.match(/panel\/lab\/(.*)\/index\.(vue|php)$/);
+
 				if (examples !== null) {
 					ws.send("kirby:example:" + examples[1]);
 				}
-			});
+			}
+
+			watcher.on("add", reload);
+			watcher.on("change", reload);
 		}
 	};
 }
