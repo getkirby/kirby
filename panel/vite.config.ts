@@ -36,17 +36,17 @@ try {
 /**
  * Returns all aliases used in the project
  */
-function createAliases(proxy: ProxyConfig): AliasOptions {
+function createAliases(command: string, url: string): AliasOptions {
 	const aliases: Record<string, string> = {
 		"@": path.resolve(import.meta.dirname, "src")
 	};
 
 	if (process.env.VITEST) {
 		aliases["@test"] = path.resolve(import.meta.dirname, "tests");
-	} else {
-		// use absolute proxied url to avoid Vue being loaded twice
-		aliases.vue =
-			proxy.target + ":3000/node_modules/vue/dist/vue.esm-browser.js";
+	} else if (command === "serve") {
+		// use the absolute URL of the Panel's import map
+		// to avoid Vue being loaded twice
+		aliases.vue = url + "/node_modules/vue/dist/vue.esm-browser.js";
 	}
 
 	return aliases;
@@ -84,11 +84,11 @@ function createHttps(host: string): ServerOptions["https"] {
  * Returns the server configuration
  */
 function createServer(proxy: ProxyConfig): ServerOptions {
-	const { hostname: host, protocol } = new URL(proxy.target);
+	const { hostname: host, origin, protocol } = new URL(proxy.target);
 
 	return {
 		allowedHosts: [host],
-		cors: { origin: proxy.target },
+		cors: { origin },
 		host,
 		https: protocol === "https:" ? createHttps(host) : undefined,
 		proxy: {
@@ -96,7 +96,7 @@ function createServer(proxy: ProxyConfig): ServerOptions {
 			"/env": proxy,
 			"/media": proxy
 		},
-		open: proxy.target + "/panel",
+		open: proxy.target.replace(/\/$/, "") + "/panel",
 		port: 3000,
 		strictPort: true,
 		...(customServer ?? {})
@@ -207,9 +207,21 @@ function createTest() {
 }
 
 /**
+ * Returns the URL of the dev server, which serves
+ * the Panel on the host of the proxied site
+ */
+function createUrl(proxy: ProxyConfig, server: ServerOptions): string {
+	const url = new URL(proxy.target);
+	url.protocol = server.https === undefined ? "http:" : "https:";
+	url.port = String(server.port);
+
+	return url.origin;
+}
+
+/**
  * Returns the Vite configuration
  */
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
 	// Load env file based on `mode` in the current working directory.
 	// Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
 	process.env = {
@@ -223,9 +235,9 @@ export default defineConfig(({ mode }) => {
 		secure: false
 	};
 
-	const alias = createAliases(proxy);
-	const plugins = createPlugins();
 	const server = createServer(proxy);
+	const alias = createAliases(command, createUrl(proxy, server));
+	const plugins = createPlugins();
 	const test = createTest();
 
 	return {
