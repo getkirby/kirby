@@ -22,11 +22,6 @@ class StrTest extends TestCase
 		Str::$language = [];
 	}
 
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testAccepted(): void
 	{
 		$this->assertSame([

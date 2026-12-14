@@ -46,7 +46,6 @@ class WebauthnMethodTest extends TestCase
 	{
 		$this->app->session()->destroy();
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	protected function method(): WebauthnMethod

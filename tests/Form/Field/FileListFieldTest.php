@@ -69,7 +69,6 @@ class FileListFieldTest extends TestCase
 	{
 		unset($_GET['page'], $_GET['searchterm']);
 		parent::tearDown();
-		App::destroy();
 	}
 
 	protected function filelist(array $attr = []): FileListField

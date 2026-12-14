@@ -13,31 +13,27 @@ use Kirby\Filesystem\Dir;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Locale;
 use Kirby\Toolkit\Str;
+use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
 	protected int $activeErrorHandlers = 0;
 	protected App $app;
-	protected string|array|Closure|null $i18nFallback;
-	protected Closure|null $i18nLoad;
-	protected string|Closure|null $i18nLocale;
-	protected array $i18nTranslations;
-	protected array|string $localeBackup;
 
-	protected function setUp(): void
+	#[Before]
+	final protected function setUpApp(): void
 	{
 		App::destroy();
+	}
 
+	#[Before]
+	final protected function setUpI18n(): void
+	{
 		$translationRoot = dirname(__DIR__) . '/i18n/translations';
 
-		$this->localeBackup = Locale::get();
 		Locale::set('C');
-
-		$this->i18nLocale = I18n::$locale;
-		$this->i18nFallback = I18n::$fallback;
-		$this->i18nLoad = I18n::$load;
-		$this->i18nTranslations = I18n::$translations;
 
 		I18n::$locale = 'en';
 		I18n::$fallback = 'en';
@@ -50,28 +46,15 @@ abstract class TestCase extends BaseTestCase
 		Str::$language = [];
 	}
 
-	protected function tearDown(): void
+	#[After]
+	final protected function tearDownApp(): void
 	{
-		if (isset($this->localeBackup) === true) {
-			Locale::set($this->localeBackup);
-		}
+		App::destroy();
+	}
 
-		if (isset($this->i18nLocale) === true) {
-			I18n::$locale = $this->i18nLocale;
-		}
-
-		if (isset($this->i18nFallback) === true) {
-			I18n::$fallback = $this->i18nFallback;
-		}
-
-		if (isset($this->i18nLoad) === true) {
-			I18n::$load = $this->i18nLoad;
-		}
-
-		if (isset($this->i18nTranslations) === true) {
-			I18n::$translations = $this->i18nTranslations;
-		}
-
+	#[After]
+	final protected function tearDownErrorHandlers(): void
+	{
 		while ($this->activeErrorHandlers > 0) {
 			restore_error_handler();
 			$this->activeErrorHandlers--;

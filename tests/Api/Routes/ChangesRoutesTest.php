@@ -37,7 +37,6 @@ class ChangesRoutesTest extends TestCase
 	protected function tearDown(): void
 	{
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	public function testUnlock(): void

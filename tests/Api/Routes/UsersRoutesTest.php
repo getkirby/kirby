@@ -66,7 +66,6 @@ class UsersRoutesTest extends TestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		App::destroy();
 		Field::$types = [];
 		Dir::remove(static::TMP);
 	}

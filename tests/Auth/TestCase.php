@@ -45,6 +45,5 @@ abstract class TestCase extends BaseTestCase
 		Email::$emails = [];
 		$_GET = [];
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 }

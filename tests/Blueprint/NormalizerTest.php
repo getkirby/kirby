@@ -2,7 +2,6 @@
 
 namespace Kirby\Blueprint;
 
-use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,8 +26,6 @@ class NormalizerTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
-
 		$this->tearDownTmp();
 
 		parent::tearDown();

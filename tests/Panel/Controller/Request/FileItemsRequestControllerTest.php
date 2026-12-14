@@ -36,11 +36,6 @@ class FileItemsRequestControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testLoad(): void
 	{
 		$this->app = $this->app->clone([

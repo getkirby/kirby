@@ -2,7 +2,6 @@
 
 namespace Kirby\Content;
 
-use Kirby\Cms\App;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Data\Data;
 use Kirby\FileSystem\Dir;
@@ -23,7 +22,6 @@ abstract class TestCase extends BaseTestCase
 	{
 		DiscardingStorage::$discard = false;
 
-		App::destroy();
 		$this->tearDownTmp();
 	}
 

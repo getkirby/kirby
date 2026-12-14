@@ -32,7 +32,6 @@ class SessionsTest extends TestCase
 	protected function tearDown(): void
 	{
 		unset($this->sessions, $this->store);
-		App::destroy();
 	}
 
 	protected function setAuthorization(string $value): void

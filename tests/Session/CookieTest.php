@@ -2,7 +2,6 @@
 
 namespace Kirby\Session;
 
-use Kirby\Cms\App;
 use Kirby\Http\Cookie as HttpCookie;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,8 +22,6 @@ class CookieTest extends TestCase
 	{
 		HttpCookie::$key = $this->key;
 		$_COOKIE         = $this->cookies;
-
-		App::destroy();
 	}
 
 	public function testConstruct(): void

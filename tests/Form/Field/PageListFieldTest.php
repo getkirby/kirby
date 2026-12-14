@@ -59,7 +59,6 @@ class PageListFieldTest extends TestCase
 	{
 		unset($_GET['page'], $_GET['searchterm']);
 		parent::tearDown();
-		App::destroy();
 	}
 
 	protected function pagelist(array $attr = []): PageListField

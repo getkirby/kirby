@@ -9,8 +9,6 @@ class LanguageRoutesTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		App::destroy();
-
 		$this->app = new App([
 			'languages' => [
 				[

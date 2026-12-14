@@ -15,11 +15,6 @@ class EnvironmentTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/EnvironmentTest';
 
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testAllowFromInsecureForwardedHost(): void
 	{
 		$env = new Environment([

@@ -37,8 +37,6 @@ abstract class TestCase extends BaseTestCase
 			$_SERVER['HTTP_X_LANGUAGE'],
 			$_SERVER['HTTP_X_PANEL_TRANSLATION']
 		);
-
-		App::destroy();
 	}
 
 	public function setRequest(array $data = []): App

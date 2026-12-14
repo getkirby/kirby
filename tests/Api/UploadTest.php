@@ -38,7 +38,6 @@ class UploadTest extends TestCase
 		IniStore::$data = [];
 		unset($_SERVER['HTTP_CF_CONNECTING_IP']);
 		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	protected function api(array $props = []): Api

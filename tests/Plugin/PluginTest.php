@@ -37,8 +37,6 @@ class PluginTest extends TestCase
 
 	protected function setUp(): void
 	{
-		App::destroy();
-
 		Dir::make(static::TMP);
 
 		$this->app = new App([
@@ -55,7 +53,6 @@ class PluginTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		App::destroy();
 		Dir::remove(static::TMP);
 	}
 

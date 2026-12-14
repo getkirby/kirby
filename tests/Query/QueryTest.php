@@ -13,11 +13,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Query::class)]
 class QueryTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function test__Construct(): void
 	{
 		$query = new Query('');
