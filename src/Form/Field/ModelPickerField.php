@@ -162,6 +162,11 @@ abstract class ModelPickerField extends InputField
 		// resolve models to an ID that `::toModel()` can find,
 		// models of another type (e.g. a page for files) are dropped
 		foreach ($value as $key => $item) {
+			if ($this->isEmptyValue($item) === true) {
+				unset($value[$key]);
+				continue;
+			}
+
 			if ($item instanceof ModelWithContent) {
 				$id = $item->uuid()?->toString() ?? $item->id();
 
