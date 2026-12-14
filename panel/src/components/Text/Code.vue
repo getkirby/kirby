@@ -15,9 +15,6 @@ import { defineAsyncComponent } from "vue";
 /**
  * A code block with syntax highlighting
  *
- * @example
- * <k-code language="html"><p>Hello World</p></k-code>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

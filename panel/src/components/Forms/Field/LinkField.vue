@@ -105,9 +105,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-link-field :value="link" @input="link = $event" name="link" label="Link" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

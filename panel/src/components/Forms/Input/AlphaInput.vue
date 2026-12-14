@@ -34,9 +34,6 @@ export const props = {
 /**
  * Input to select a color's alpha value.
  *
- * @example
- * <k-alpha-input :value="value" @input="value = $event" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

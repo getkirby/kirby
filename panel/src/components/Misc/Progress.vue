@@ -9,9 +9,6 @@
 /**
  * A simple progress bar that we mostly use it in the upload dialog
  *
- * @example
- * <k-progress :value="10" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

@@ -13,9 +13,6 @@
 import { name, type } from "@/mixins/props.js";
 
 /**
- * @example
- * <k-line-field />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */
