@@ -106,7 +106,7 @@ function createServer(proxy: ProxyConfig): ServerOptions {
 /**
  * Returns an array of plugins used
  */
-function createPlugins(): Plugin[] {
+function createPlugins(url: string): Plugin[] {
 	return [
 		vue({
 			template: {
@@ -116,7 +116,7 @@ function createPlugins(): Plugin[] {
 				}
 			}
 		}),
-		...kirby(),
+		...kirby(url),
 		// Kirby loads Vue from the dist directory via import map
 		copy(
 			[
@@ -236,8 +236,9 @@ export default defineConfig(({ command, mode }) => {
 	};
 
 	const server = createServer(proxy);
-	const alias = createAliases(command, createUrl(proxy, server));
-	const plugins = createPlugins();
+	const url = createUrl(proxy, server);
+	const alias = createAliases(command, url);
+	const plugins = createPlugins(url);
 	const test = createTest();
 
 	return {

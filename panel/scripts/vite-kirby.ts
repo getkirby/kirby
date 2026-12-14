@@ -16,8 +16,9 @@ function serve(config: UserConfig, env: ConfigEnv): boolean {
 
 /**
  * Creates flag file to tell Kirby that we are in dev mode
+ * and from which URL to load the Panel
  */
-function devMode(): Plugin {
+function devMode(url: string): Plugin {
 	const flag = import.meta.dirname + "/../.vite-running";
 	const tmp = import.meta.dirname + "/../tmp";
 
@@ -35,7 +36,7 @@ function devMode(): Plugin {
 		apply: serve,
 		configureServer({ httpServer }) {
 			httpServer?.once("listening", () => {
-				fs.writeFileSync(flag, "");
+				fs.writeFileSync(flag, url);
 				process.on("exit", clean);
 				process.on("SIGHUP", exit);
 				process.on("SIGINT", exit);
@@ -109,6 +110,6 @@ function removeDocsBlock(): Plugin {
 	};
 }
 
-export default function kirby(): Plugin[] {
-	return [devMode(), removeDocsBlock(), labDev(), labBuild()];
+export default function kirby(url: string): Plugin[] {
+	return [devMode(url), removeDocsBlock(), labDev(), labBuild()];
 }

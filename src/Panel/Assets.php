@@ -322,13 +322,8 @@ class Assets
 			return $dev;
 		}
 
-		// port 3000 of the current Kirby request
-		return rtrim($this->kirby->request()->url([
-			'port'   => 3000,
-			'path'   => null,
-			'params' => null,
-			'query'  => null
-		])->toString(), '/');
+		// URL that the Vite dev server writes into its flag file
+		return (string)F::read($this->kirby->root('panel') . '/.vite-running');
 	}
 
 	/**
