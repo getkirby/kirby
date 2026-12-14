@@ -35,6 +35,12 @@ final class PhpUnitExtension implements Extension
 			public function notify(ExecutionFinished $event): void
 			{
 				Dir::remove(KIRBY_TMP_DIR);
+
+				// ParaTest's main process never finishes an execution,
+				// so the last worker removes the shared parent directory
+				if (getenv('UNIQUE_TEST_TOKEN') !== false) {
+					@rmdir(dirname(KIRBY_TMP_DIR));
+				}
 			}
 		});
 	}
