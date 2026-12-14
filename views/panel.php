@@ -58,6 +58,8 @@ use Kirby\Toolkit\Html;
 	<?php endforeach ?>
 	<?php endforeach ?>
 
+	<link rel="prefetch" href="<?= $assets['sprite'] ?>">
+
 	<base href="<?= $panelUrl ?>">
 </head>
 <body>

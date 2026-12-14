@@ -104,7 +104,8 @@ class Assets
 			'css'         => $this->css(),
 			'icons'       => $this->favicons(),
 			'import-maps' => $this->importMaps(),
-			'js'          => $this->js()
+			'js'          => $this->js(),
+			'sprite'      => $this->icons()
 		];
 	}
 

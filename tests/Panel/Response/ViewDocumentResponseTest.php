@@ -36,6 +36,15 @@ class ViewDocumentResponseTest extends TestCase
 		);
 	}
 
+	public function testBodyPrefetchesIcons(): void
+	{
+		$response = new ViewDocumentResponse();
+		$body     = $response->body();
+		$url      = '/panel/assets/' . $this->app->versionHash() . '/icons.svg';
+
+		$this->assertStringContainsString('<link rel="prefetch" href="' . $url . '">', $body);
+	}
+
 	public function testBodyPreloadsImportMap(): void
 	{
 		$response = new ViewDocumentResponse();
