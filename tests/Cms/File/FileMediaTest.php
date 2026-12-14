@@ -74,6 +74,29 @@ class FileMediaTest extends ModelTestCase
 		$this->assertSame('08756f3115', $file->mediaToken());
 	}
 
+	public function testMediaTokenIsCached(): void
+	{
+		$calls = 0;
+
+		$app = $this->app->clone([
+			'options' => [
+				'content.salt' => function () use (&$calls) {
+					$calls++;
+					return 'salt';
+				}
+			]
+		]);
+
+		$file = new File([
+			'filename' => 'test.jpg',
+			'parent'   => $app->site()
+		]);
+
+		$this->assertSame($file->mediaToken(), $file->mediaToken());
+		$this->assertSame($file->mediaUrl(), $file->mediaUrl());
+		$this->assertSame(1, $calls);
+	}
+
 	public function testMediaUrl(): void
 	{
 		F::write($root = static::TMP . '/content/test.jpg', 'test');
