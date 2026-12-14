@@ -47,7 +47,7 @@ use Kirby\Toolkit\Html;
 	<?php endforeach ?>
 
 	<?php foreach ($assets['js'] as $js): ?>
-	<?php if (($js['defer'] ?? null) !== true): ?>
+	<?php if (($js['type'] ?? null) === 'module' && ($js['defer'] ?? null) !== true): ?>
 	<link rel="modulepreload" href="<?= $js['src'] ?>">
 	<?php endif ?>
 	<?php foreach ($js['plugins'] ?? [] as $plugin): ?>

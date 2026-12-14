@@ -245,6 +245,7 @@ class Assets
 				'nonce'   => $this->nonce,
 				'src'     => $this->url . '/js/index.min.js',
 				'plugins' => $this->plugins->js(),
+				'type'    => 'module',
 			],
 		];
 

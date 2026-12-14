@@ -429,6 +429,7 @@ class AssetsTest extends TestCase
 		$this->assertSame($base . '/js/plugins.js', $js['plugin-registry']['src']);
 		$this->assertSame($base . '/js/index.min.js', $js['index']['src']);
 		$this->assertSame([], $js['index']['plugins']);
+		$this->assertSame('module', $js['index']['type']);
 	}
 
 	public function testJsInDevMode(): void
