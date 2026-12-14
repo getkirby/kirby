@@ -1264,13 +1264,13 @@ class FTest extends TestCase
 
 	public function testWriteFailsWhenContentCannotBeWritten(): void
 	{
-		FileTest::$block = ['file_put_contents'];
+		FileTest::$mocks['file_put_contents'] = fn () => false;
 
 		try {
 			$this->assertFalse(F::write($this->test, 'my content'));
 			$this->assertFileDoesNotExist($this->test);
 		} finally {
-			FileTest::$block = [];
+			FileTest::$mocks = [];
 		}
 	}
 
@@ -1297,7 +1297,7 @@ class FTest extends TestCase
 
 	public function testWriteFallsBackWhenRenameFails(): void
 	{
-		FileTest::$block = ['rename'];
+		FileTest::$mocks['rename'] = fn () => false;
 
 		try {
 			$this->assertTrue(F::write($this->test, 'my content'));
@@ -1306,7 +1306,7 @@ class FTest extends TestCase
 			// the temporary file must not stay behind
 			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
 		} finally {
-			FileTest::$block = [];
+			FileTest::$mocks = [];
 		}
 	}
 
@@ -1314,13 +1314,13 @@ class FTest extends TestCase
 	{
 		F::write($this->test, 'old content');
 
-		FileTest::$block = ['tempnam'];
+		FileTest::$mocks['tempnam'] = fn () => false;
 
 		try {
 			$this->assertTrue(F::write($this->test, 'new content'));
 			$this->assertSame('new content', F::read($this->test));
 		} finally {
-			FileTest::$block = [];
+			FileTest::$mocks = [];
 		}
 	}
 

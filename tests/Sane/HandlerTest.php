@@ -52,7 +52,7 @@ class HandlerTest extends TestCase
 	{
 		$file = $this->fixture('external-source-1.svg', true);
 
-		FileTest::$block = ['file_put_contents'];
+		FileTest::$mocks['file_put_contents'] = fn () => false;
 
 		try {
 			$this->expectException(Exception::class);
@@ -60,7 +60,7 @@ class HandlerTest extends TestCase
 
 			CustomHandler::sanitizeFile($file);
 		} finally {
-			FileTest::$block = [];
+			FileTest::$mocks = [];
 		}
 	}
 

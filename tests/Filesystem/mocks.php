@@ -2,13 +2,10 @@
 
 namespace Kirby\Filesystem;
 
-function blockMethod($method, $args)
+function mock($method, $args)
 {
 	\Kirby\Tests\ensureTesting($method);
 
-	if (in_array($method, FileTest::$block)) {
-		return false;
-	}
 	if (isset(FileTest::$mocks[$method]) === true) {
 		return (FileTest::$mocks[$method])(...$args);
 	}
@@ -18,40 +15,40 @@ function blockMethod($method, $args)
 
 function file_get_contents($file, ...$args)
 {
-	return blockMethod('file_get_contents', [$file, ...$args]);
+	return mock('file_get_contents', [$file, ...$args]);
 }
 
 function file_put_contents($file, $content, ...$args)
 {
-	return blockMethod('file_put_contents', [$file, $content, ...$args]);
+	return mock('file_put_contents', [$file, $content, ...$args]);
 }
 
 function fileowner($file)
 {
-	return blockMethod('fileowner', [$file]);
+	return mock('fileowner', [$file]);
 }
 
 function rename($old, $new)
 {
-	return blockMethod('rename', [$old, $new]);
+	return mock('rename', [$old, $new]);
 }
 
 function tempnam($directory, $prefix)
 {
-	return blockMethod('tempnam', [$directory, $prefix]);
+	return mock('tempnam', [$directory, $prefix]);
 }
 
 function copy($old, $new)
 {
-	return blockMethod('copy', [$old, $new]);
+	return mock('copy', [$old, $new]);
 }
 
 function unlink($file)
 {
-	return blockMethod('unlink', [$file]);
+	return mock('unlink', [$file]);
 }
 
 function scandir($dir)
 {
-	return blockMethod('scandir', [$dir]);
+	return mock('scandir', [$dir]);
 }

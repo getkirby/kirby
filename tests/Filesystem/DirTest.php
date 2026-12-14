@@ -572,13 +572,13 @@ class DirTest extends TestCase
 
 		// Blocking rename forces the in-place fallback; the first removeRecursive
 		// call should clear all content and delete the directory.
-		FileTest::$block[] = 'rename';
+		FileTest::$mocks['rename'] = fn () => false;
 
 		try {
 			$this->assertTrue(Dir::remove(static::TMP));
 			$this->assertDirectoryDoesNotExist(static::TMP);
 		} finally {
-			FileTest::$block = [];
+			FileTest::$mocks = [];
 		}
 	}
 
@@ -591,14 +591,14 @@ class DirTest extends TestCase
 		// Blocking rename forces the fallback; DirFlakyRemoveRecursive is a
 		// no-op for the first two calls so the retry loop must eventually
 		// succeed and return true from inside the loop.
-		FileTest::$block[]                  = 'rename';
+		FileTest::$mocks['rename']          = fn () => false;
 		DirFlakyRemoveRecursive::$failCount = 2;
 
 		try {
 			$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
 			$this->assertDirectoryDoesNotExist($dir);
 		} finally {
-			FileTest::$block                    = [];
+			FileTest::$mocks                    = [];
 			DirFlakyRemoveRecursive::$failCount = 0;
 		}
 	}

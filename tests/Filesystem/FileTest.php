@@ -26,14 +26,12 @@ class FileTest extends TestCase
 	public const string TMP      = KIRBY_TMP_DIR . '/Filesystem.File';
 
 	// used for the mocks
-	public static array $block = [];
 	public static array $mocks = [];
 
 	protected function setUp(): void
 	{
 		Dir::copy(static::FIXTURES, static::TMP);
 
-		static::$block = [];
 		static::$mocks = [];
 	}
 
@@ -43,7 +41,6 @@ class FileTest extends TestCase
 			chmod(static::TMP . '/unreadable.txt', 0o755);
 		}
 
-		static::$block = [];
 		static::$mocks = [];
 		App::destroy();
 		Dir::remove(static::TMP);
@@ -103,7 +100,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be copied');
 
-		static::$block[] = 'copy';
+		static::$mocks['copy'] = fn () => false;
 		$file = new File(static::TMP . '/awesome.txt');
 		$file->copy(static::TMP . '/copied.txt');
 	}
@@ -156,7 +153,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be deleted');
 
-		static::$block[] = 'unlink';
+		static::$mocks['unlink'] = fn () => false;
 		$file = $this->_file();
 		$file->delete();
 	}
@@ -408,7 +405,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be moved');
 
-		static::$block[] = 'rename';
+		static::$mocks['rename'] = fn () => false;
 		$file = new File(static::TMP . '/awesome.txt');
 		$file->move(static::TMP . '/moved.txt');
 	}
@@ -507,7 +504,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('The file: "' . static::TMP . '/test.js" could not be renamed to: "awesome"');
 
-		static::$block[] = 'rename';
+		static::$mocks['rename'] = fn () => false;
 		$file = $this->_file();
 		$renamed = $file->rename('awesome');
 	}
@@ -698,7 +695,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be written');
 
-		static::$block[] = 'file_put_contents';
+		static::$mocks['file_put_contents'] = fn () => false;
 		$file = new File(static::TMP . '/test.txt');
 		$file->write('test');
 	}
