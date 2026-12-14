@@ -279,6 +279,22 @@ describe("k-preview-view", () => {
 			);
 		});
 
+		it("keeps a pinned browser on its relative page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes: "/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: window.location.origin + "/photography" } }
+			);
+		});
+
 		it("keeps the query of a pinned page", () => {
 			const wrapper = mount({
 				mode: "form",

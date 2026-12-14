@@ -119,7 +119,7 @@ import ModelView from "@/components/Views/ModelView.vue";
  * params, which the view adds again itself
  */
 function page(src) {
-	const url = new URL(src);
+	const url = new URL(src, window.location.origin);
 	url.searchParams.delete("_preview");
 	url.searchParams.delete("_token");
 	url.searchParams.delete("_version");
