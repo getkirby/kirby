@@ -4,18 +4,15 @@ import DateInput from "./DateInput.vue";
 export const IsoTimeProps = {
 	props: {
 		/**
-		 * The last allowed time as ISO time string
-		 * @example `22:30:00`
+		 * The last allowed time as ISO time string, e.g. `22:30:00`
 		 */
 		max: String,
 		/**
-		 * The first allowed time as ISO time string
-		 * @example `01:30:00`
+		 * The first allowed time as ISO time string, e.g. `01:30:00`
 		 */
 		min: String,
 		/**
-		 * Value must be provided as ISO time string
-		 * @example `22:33:00`
+		 * Value must be provided as ISO time string, e.g. `22:33:00`
 		 */
 		value: String
 	}
@@ -25,9 +22,8 @@ export const props = {
 	mixins: [IsoTimeProps],
 	props: {
 		/**
-		 * Format to parse and display the time
+		 * Format to parse and display the time, e.g. `hh:mm a`
 		 * @values HH, H, hh, h, mm, m, ss, s, a
-		 * @example `hh:mm a`
 		 */
 		display: {
 			type: String,
@@ -36,8 +32,7 @@ export const props = {
 		/**
 		 * Rounding to the nearest step.
 		 * Requires an object with a `unit`
-		 * and a `size` key
-		 * @example { unit: 'second', size: 15 }
+		 * and a `size` key, e.g. `{ unit: 'second', size: 15 }`
 		 */
 		step: {
 			type: Object,

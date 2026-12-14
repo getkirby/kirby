@@ -25,10 +25,8 @@ class Prop
 		public string|HtmlString|null $description = null,
 		public string|null $default = null,
 		public string|HtmlString|null $deprecated = null,
-		public string|null $example = null,
 		public bool $required = false,
 		public string|null $since = null,
-		public string|null $value = null,
 		public array $values = []
 	) {
 		$this->description = Doc::kt($this->description ?? '');
@@ -53,10 +51,8 @@ class Prop
 			default:     self::normalizeDefault($data['defaultValue']['value'] ?? null, $type),
 			description: $data['description'] ?? null,
 			deprecated:  $data['tags']['deprecated'][0]['description'] ?? null,
-			example:     $data['tags']['example'][0]['description'] ?? null,
 			required:    $data['required'] ?? false,
 			since:       $data['tags']['since'][0]['description'] ?? null,
-			value:       $data['tags']['value'][0]['description'] ?? null,
 			values:      $data['values'] ?? []
 		);
 	}
@@ -101,11 +97,9 @@ class Prop
 			'default'     => $this->default,
 			'description' => $this->description,
 			'deprecated'  => $this->deprecated,
-			'example'     => $this->example,
 			'required'    => $this->required,
 			'since'       => $this->since,
 			'type'        => $this->type,
-			'value'       => $this->value,
 			'values'      => $this->values,
 		];
 	}
