@@ -535,7 +535,7 @@ class FTest extends TestCase
 		chmod($this->test, 0o000);
 
 		$calls = 0;
-		FileTest::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
 			$calls++;
 			return \file_get_contents($file);
 		};
@@ -554,7 +554,7 @@ class FTest extends TestCase
 		} finally {
 			restore_error_handler();
 			chmod($this->test, 0o644);
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -575,7 +575,7 @@ class FTest extends TestCase
 		// e.g. a file that was just replaced via `rename()` on a Docker
 		// Desktop bind mount: the first attempts fail, the file stays listed
 		$calls = 0;
-		FileTest::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
 			if (++$calls < 3) {
 				trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
 				return false;
@@ -588,7 +588,7 @@ class FTest extends TestCase
 			$this->assertSame('content', F::read($this->test));
 			$this->assertSame(3, $calls);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -597,7 +597,7 @@ class FTest extends TestCase
 		F::write($this->test, 'content');
 
 		$calls = 0;
-		FileTest::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
 			$calls++;
 			trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
 			return false;
@@ -607,7 +607,7 @@ class FTest extends TestCase
 			$this->assertFalse(F::read($this->test));
 			$this->assertSame(15, $calls);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -617,7 +617,7 @@ class FTest extends TestCase
 
 		// a parallel request removed the file after it was found
 		$calls = 0;
-		FileTest::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
 			$calls++;
 			\unlink($file);
 			trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
@@ -628,7 +628,7 @@ class FTest extends TestCase
 			$this->assertFalse(F::read($this->test));
 			$this->assertSame(1, $calls);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1229,7 +1229,7 @@ class FTest extends TestCase
 
 		// a parallel request moves the directory (e.g. a sorting change)
 		// after the temporary file was written and before the rename
-		FileTest::$mocks['rename'] = function ($from, $to) use ($dir) {
+		Functions::$mocks['rename'] = function ($from, $to) use ($dir) {
 			\rename($dir, $dir . '-moved');
 			return \rename($from, $to);
 		};
@@ -1239,7 +1239,7 @@ class FTest extends TestCase
 			$this->assertDirectoryDoesNotExist($dir);
 			$this->assertSame('old content', F::read($dir . '-moved/test.txt'));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1248,7 +1248,7 @@ class FTest extends TestCase
 		F::write($this->test, 'old content');
 
 		// e.g. a full disk: PHP returns `false` after a short write
-		FileTest::$mocks['file_put_contents'] = function ($file, $content) {
+		Functions::$mocks['file_put_contents'] = function ($file, $content) {
 			\file_put_contents($file, substr($content, 0, 3));
 			return false;
 		};
@@ -1258,19 +1258,19 @@ class FTest extends TestCase
 			$this->assertSame('old content', F::read($this->test));
 			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
 	public function testWriteFailsWhenContentCannotBeWritten(): void
 	{
-		FileTest::$mocks['file_put_contents'] = fn () => false;
+		Functions::$mocks['file_put_contents'] = fn () => false;
 
 		try {
 			$this->assertFalse(F::write($this->test, 'my content'));
 			$this->assertFileDoesNotExist($this->test);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1281,7 +1281,7 @@ class FTest extends TestCase
 		$inode = fileinode($this->test);
 
 		// another user owns the file, e.g. after a deployment
-		FileTest::$mocks['fileowner'] = fn ($file) => str_contains($file, '.kirby-') ? 1 : 2;
+		Functions::$mocks['fileowner'] = fn ($file) => str_contains($file, '.kirby-') ? 1 : 2;
 
 		try {
 			$this->assertTrue(F::write($this->test, 'new content'));
@@ -1291,13 +1291,13 @@ class FTest extends TestCase
 			// the temporary file must not stay behind
 			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
 	public function testWriteFallsBackWhenRenameFails(): void
 	{
-		FileTest::$mocks['rename'] = fn () => false;
+		Functions::$mocks['rename'] = fn () => false;
 
 		try {
 			$this->assertTrue(F::write($this->test, 'my content'));
@@ -1306,7 +1306,7 @@ class FTest extends TestCase
 			// the temporary file must not stay behind
 			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::TMP), ['.', '..'])));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1314,13 +1314,13 @@ class FTest extends TestCase
 	{
 		F::write($this->test, 'old content');
 
-		FileTest::$mocks['tempnam'] = fn () => false;
+		Functions::$mocks['tempnam'] = fn () => false;
 
 		try {
 			$this->assertTrue(F::write($this->test, 'new content'));
 			$this->assertSame('new content', F::read($this->test));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1335,7 +1335,7 @@ class FTest extends TestCase
 
 		// `tempnam()` creates the file in the system temp directory
 		// when it cannot create it in the given directory
-		FileTest::$mocks['tempnam'] = fn ($directory, $prefix) => \tempnam($other, $prefix);
+		Functions::$mocks['tempnam'] = fn ($directory, $prefix) => \tempnam($other, $prefix);
 
 		try {
 			$this->assertTrue(F::write($this->test, 'new content'));
@@ -1345,7 +1345,7 @@ class FTest extends TestCase
 			// the temporary file must not stay behind
 			$this->assertSame([], array_values(array_diff(scandir($other), ['.', '..'])));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 			Dir::remove($other);
 		}
 	}
@@ -1428,7 +1428,7 @@ class FTest extends TestCase
 
 		// the content must not be readable by others before the final mode is set
 		$mode = null;
-		FileTest::$mocks['file_put_contents'] = function ($file, $content, ...$args) use (&$mode) {
+		Functions::$mocks['file_put_contents'] = function ($file, $content, ...$args) use (&$mode) {
 			if (str_contains(basename($file), '.kirby-') === true) {
 				$mode = fileperms($file) & 0o777;
 			}
@@ -1441,7 +1441,7 @@ class FTest extends TestCase
 			$this->assertSame(0o600, $mode);
 			$this->assertSame(0o644, fileperms($this->test) & 0o777);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -1469,16 +1469,16 @@ class FTest extends TestCase
 			foreach ($mocks as $mock) {
 				F::write($this->test, 'old content');
 
-				FileTest::$mocks['fileowner'] = $mock;
+				Functions::$mocks['fileowner'] = $mock;
 
 				// must not trigger a warning for the missing file
 				$this->assertTrue(F::write($this->test, 'new content'));
 				$this->assertSame('new content', F::read($this->test));
 
-				FileTest::$mocks = [];
+				Functions::$mocks = [];
 			}
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 

@@ -2,12 +2,17 @@
 
 namespace Kirby\Filesystem;
 
+class Functions
+{
+	public static array $mocks = [];
+}
+
 function mock($method, $args)
 {
 	\Kirby\Tests\ensureTesting($method);
 
-	if (isset(FileTest::$mocks[$method]) === true) {
-		return (FileTest::$mocks[$method])(...$args);
+	if (isset(Functions::$mocks[$method]) === true) {
+		return (Functions::$mocks[$method])(...$args);
 	}
 
 	return call_user_func_array('\\' . $method, $args);

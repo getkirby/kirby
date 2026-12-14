@@ -346,12 +346,12 @@ class DirTest extends TestCase
 
 		// another process removes an entry
 		// right after it was listed
-		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
 		try {
 			$this->assertSame($time, Dir::modified(static::TMP));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -460,7 +460,7 @@ class DirTest extends TestCase
 
 		// another process removes the directory
 		// right after it was found
-		FileTest::$mocks['scandir'] = function (string $dir): array|false {
+		Functions::$mocks['scandir'] = function (string $dir): array|false {
 			rmdir($dir);
 			return \scandir($dir);
 		};
@@ -468,7 +468,7 @@ class DirTest extends TestCase
 		try {
 			$this->assertSame([], Dir::read($dir));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -572,13 +572,13 @@ class DirTest extends TestCase
 
 		// Blocking rename forces the in-place fallback; the first removeRecursive
 		// call should clear all content and delete the directory.
-		FileTest::$mocks['rename'] = fn () => false;
+		Functions::$mocks['rename'] = fn () => false;
 
 		try {
 			$this->assertTrue(Dir::remove(static::TMP));
 			$this->assertDirectoryDoesNotExist(static::TMP);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -591,14 +591,14 @@ class DirTest extends TestCase
 		// Blocking rename forces the fallback; DirFlakyRemoveRecursive is a
 		// no-op for the first two calls so the retry loop must eventually
 		// succeed and return true from inside the loop.
-		FileTest::$mocks['rename']          = fn () => false;
+		Functions::$mocks['rename']         = fn () => false;
 		DirFlakyRemoveRecursive::$failCount = 2;
 
 		try {
 			$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
 			$this->assertDirectoryDoesNotExist($dir);
 		} finally {
-			FileTest::$mocks                    = [];
+			Functions::$mocks                   = [];
 			DirFlakyRemoveRecursive::$failCount = 0;
 		}
 	}
@@ -669,7 +669,7 @@ class DirTest extends TestCase
 
 		// another process removes the directory right before
 		// the rename, which then fails like with a blocked one
-		FileTest::$mocks['rename'] = function (string $old): bool {
+		Functions::$mocks['rename'] = function (string $old): bool {
 			if (is_dir($old) === true) {
 				rmdir($old);
 			}
@@ -681,7 +681,7 @@ class DirTest extends TestCase
 			$this->assertTrue(Dir::remove($dir));
 			$this->assertDirectoryDoesNotExist($dir);
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 
@@ -801,12 +801,12 @@ class DirTest extends TestCase
 
 		// another process removes an entry
 		// right after it was listed
-		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
 		try {
 			$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
 		} finally {
-			FileTest::$mocks = [];
+			Functions::$mocks = [];
 		}
 	}
 }
