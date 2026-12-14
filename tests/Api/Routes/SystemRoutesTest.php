@@ -10,12 +10,8 @@ use Kirby\TestCase;
 
 class SystemRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SystemRoutes';
-
 	protected function setUp(): void
 	{
-		static::setUpTmp();
-
 		$this->app = new App([
 			'options' => [
 				'api' => [
@@ -24,9 +20,6 @@ class SystemRoutesTest extends TestCase
 				'panel' => [
 					'install' => true
 				]
-			],
-			'roots' => [
-				'index' => static::TMP
 			],
 			'blueprints' => [
 				'users/editor' => [
@@ -44,8 +37,6 @@ class SystemRoutesTest extends TestCase
 	public function tearDown(): void
 	{
 		chmod($this->app->root('content'), 0o755);
-
-		static::tearDownTmp();
 	}
 
 	protected function assertUserWithAuthView(array $user): void

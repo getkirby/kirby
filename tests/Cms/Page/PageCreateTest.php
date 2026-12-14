@@ -29,8 +29,6 @@ class NewUncreatablePage extends Page
 #[CoversClass(Page::class)]
 class PageCreateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageCreate';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -63,7 +61,7 @@ class PageCreateTest extends ModelTestCase
 		Page::create(['slug' => 'test']);
 
 		// the draft directory must not be recreated after being moved by publish()
-		$this->assertDirectoryDoesNotExist(static::TMP . '/content/_drafts/test');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/content/_drafts/test');
 
 		// exactly one page should exist — no duplicate
 		$this->assertCount(1, $app->site()->childrenAndDrafts());
@@ -453,7 +451,7 @@ class PageCreateTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		// existing content file that must not be touched
-		$existing = static::TMP . '/existing';
+		$existing = static::tmp() . '/existing';
 		Dir::make($existing);
 		F::write(
 			file: $existing . '/default.txt',
@@ -468,7 +466,7 @@ class PageCreateTest extends ModelTestCase
 			'children' => [
 				[
 					'slug' => 'child',
-					'root' => static::TMP . '/outside-child'
+					'root' => static::tmp() . '/outside-child'
 				],
 				[
 					'slug' => 'existing',
@@ -478,14 +476,14 @@ class PageCreateTest extends ModelTestCase
 			'drafts' => [
 				[
 					'slug' => 'draft',
-					'root' => static::TMP . '/outside-draft'
+					'root' => static::tmp() . '/outside-draft'
 				]
 			]
 		]);
 
 		$this->assertCount(0, $page->childrenAndDrafts());
-		$this->assertDirectoryDoesNotExist(static::TMP . '/outside-child');
-		$this->assertDirectoryDoesNotExist(static::TMP . '/outside-draft');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/outside-child');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/outside-draft');
 		$this->assertSame('Title: Existing', F::read($existing . '/default.txt'));
 	}
 
@@ -552,7 +550,7 @@ class PageCreateTest extends ModelTestCase
 
 		$this->assertSame('new-page', $page->dirname());
 		$this->assertSame(
-			static::TMP . '/content/_drafts/new-page',
+			static::tmp() . '/content/_drafts/new-page',
 			$page->root()
 		);
 	}

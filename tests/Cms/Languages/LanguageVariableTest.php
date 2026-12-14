@@ -4,21 +4,15 @@ namespace Kirby\Cms;
 
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(LanguageVariable::class)]
 class LanguageVariableTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageVariable';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -26,13 +20,6 @@ class LanguageVariableTest extends TestCase
 				]
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testCreate(): void

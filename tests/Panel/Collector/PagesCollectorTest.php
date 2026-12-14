@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PagesCollector::class)]
 class PagesCollectorTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Collector.PagesCollector';
-
 	public function setUpPages()
 	{
 		$this->app = $this->app->clone([

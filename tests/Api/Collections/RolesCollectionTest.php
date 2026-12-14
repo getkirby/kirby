@@ -3,20 +3,14 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class RolesCollectionTest extends CollectionTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.RolesCollection';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'roles' => [
 				[
 					'name' => 'admin',
@@ -28,7 +22,6 @@ class RolesCollectionTest extends CollectionTestCase
 		]);
 
 		$this->api = $this->app->api();
-		Dir::make(static::TMP);
 	}
 
 	public function testCollection(): void

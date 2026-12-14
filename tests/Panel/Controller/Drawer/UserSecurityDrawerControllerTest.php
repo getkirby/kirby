@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserSecurityDrawerController::class)]
 class UserSecurityDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.UserSecurityDrawerController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

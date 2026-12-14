@@ -20,7 +20,7 @@ class YamlSymfonyTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		new App([]);
+		new App();
 	}
 
 	public function testDecodeInvalid1(): void

@@ -3,29 +3,17 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 
 class PagesRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PagesRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'options' => [
 				'api.allowImpersonation' => true
-			],
-			'roots' => [
-				'index' => static::TMP,
 			]
 		]);
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testChildren(): void

@@ -8,12 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserModifiedTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserModified';
-
 	public function testModified(): void
 	{
 		// create a user file
-		F::write($file = static::TMP . '/site/accounts/test/index.php', '<?php return [];');
+		F::write($file = static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
 
 		$modified = filemtime($file);
 		$user     = $this->app->user('test');
@@ -34,14 +32,14 @@ class UserModifiedTest extends ModelTestCase
 		$this->setUpMultiLanguage();
 
 		// create a user file
-		F::write($file = static::TMP . '/site/accounts/test/index.php', '<?php return [];');
+		F::write($file = static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
 
 		// create the english page
-		F::write($file = static::TMP . '/site/accounts/test/user.en.txt', 'test');
+		F::write($file = static::tmp() . '/site/accounts/test/user.en.txt', 'test');
 		touch($file, $modifiedEnContent = \time() + 2);
 
 		// create the german page
-		F::write($file = static::TMP . '/site/accounts/test/user.de.txt', 'test');
+		F::write($file = static::tmp() . '/site/accounts/test/user.de.txt', 'test');
 		touch($file, $modifiedDeContent = \time() + 5);
 
 		$user = $this->app->user('test');

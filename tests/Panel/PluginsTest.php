@@ -2,15 +2,12 @@
 
 namespace Kirby\Panel;
 
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Plugins::class)]
 class PluginsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Plugins';
-
 	protected string $cssA;
 	protected string $cssB;
 	protected string $cssC;
@@ -24,16 +21,11 @@ class PluginsTest extends TestCase
 	protected string $jsB;
 	protected string $jsC;
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function createPlugins(): void
 	{
 		// PHP includes each plugin file only once,
 		// so every test needs its own plugin folder
-		$root = static::TMP . '/plugins/' . $this->name();
+		$root = static::tmp() . '/plugins/' . $this->name();
 
 		$this->app = $this->app->clone([
 			'roots' => ['plugins' => $root]

@@ -20,8 +20,6 @@ class ExtendedModelPermissions extends ModelPermissions
 #[CoversClass(ModelPermissions::class)]
 class ModelPermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.ModelPermissions';
-
 	protected function pageWithOptions(array $options = []): Page
 	{
 		return new Page([

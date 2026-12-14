@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Csrf::class)]
 class CsrfTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Csrf';
-
 	protected Csrf $csrf;
 
 	protected function setUp(): void

@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class SystemTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/SystemTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.System';
 
 	protected static string $updateStatusHost;
 
@@ -34,9 +33,6 @@ class SystemTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				// the fixtures are served from the local filesystem,
 				// which the default protocol allowlist blocks
@@ -90,17 +86,16 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'content' => static::TMP . '/content',
-				'index'   => static::TMP
+				'content' => static::tmp() . '/content'
 			]
 		]));
 
-		Dir::remove(static::TMP . '/content');
+		Dir::remove(static::tmp() . '/content');
 
 		$this->assertNull($system->folderUrl('content'));
 		$this->assertNull($system->exposedFileUrl('content'));
 
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		$this->assertSame('/content', $system->folderUrl('content'));
 		$this->assertSame('/content/site.txt', $system->exposedFileUrl('content'));
@@ -108,18 +103,14 @@ class SystemTest extends TestCase
 
 	public function testFolderUrlForGitFolder(): void
 	{
-		$system = new System($this->app->clone([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]));
+		$system = new System($this->app->clone([]));
 
-		Dir::remove(static::TMP . '/.git');
+		Dir::remove(static::tmp() . '/.git');
 
 		$this->assertNull($system->folderUrl('git'));
 		$this->assertNull($system->exposedFileUrl('git'));
 
-		Dir::make(static::TMP . '/.git');
+		Dir::make(static::tmp() . '/.git');
 
 		$this->assertSame('/.git', $system->folderUrl('git'));
 		$this->assertSame('/.git/config', $system->exposedFileUrl('git'));
@@ -129,12 +120,11 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'index' => static::TMP,
-				'media' => static::TMP . '/media'
+				'media' => static::tmp() . '/media'
 			]
 		]));
 
-		Dir::make(static::TMP . '/media');
+		Dir::make(static::tmp() . '/media');
 
 		$this->assertSame('/media', $system->folderUrl('media'));
 		$this->assertNull($system->exposedFileUrl('media'));
@@ -144,17 +134,16 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'kirby' => static::TMP . '/kirby',
-				'index' => static::TMP
+				'kirby' => static::tmp() . '/kirby'
 			]
 		]));
 
-		Dir::remove(static::TMP . '/kirby');
+		Dir::remove(static::tmp() . '/kirby');
 
 		$this->assertNull($system->folderUrl('kirby'));
 		$this->assertNull($system->exposedFileUrl('kirby'));
 
-		Dir::make(static::TMP . '/kirby');
+		Dir::make(static::tmp() . '/kirby');
 
 		$this->assertSame('/kirby', $system->folderUrl('kirby'));
 		$this->assertSame('/kirby/LICENSE.md', $system->exposedFileUrl('kirby'));
@@ -164,32 +153,31 @@ class SystemTest extends TestCase
 	{
 		$system = new System($this->app->clone([
 			'roots' => [
-				'site'  => static::TMP . '/site',
-				'index' => static::TMP
+				'site'  => static::tmp() . '/site'
 			]
 		]));
 
-		Dir::remove(static::TMP . '/site');
+		Dir::remove(static::tmp() . '/site');
 
 		$this->assertNull($system->folderUrl('site'));
 
 		// with blueprints
-		Dir::remove(static::TMP . '/site');
-		F::write(static::TMP . '/site/blueprints/site.yml', 'test');
+		Dir::remove(static::tmp() . '/site');
+		F::write(static::tmp() . '/site/blueprints/site.yml', 'test');
 
 		$this->assertSame('/site', $system->folderUrl('site'));
 		$this->assertSame('/site/blueprints/site.yml', $system->exposedFileUrl('site'));
 
 		// with templates
-		Dir::remove(static::TMP . '/site');
-		F::write(static::TMP . '/site/templates/default.php', 'test');
+		Dir::remove(static::tmp() . '/site');
+		F::write(static::tmp() . '/site/templates/default.php', 'test');
 
 		$this->assertSame('/site', $system->folderUrl('site'));
 		$this->assertSame('/site/templates/default.php', $system->exposedFileUrl('site'));
 
 		// with snippets
-		Dir::remove(static::TMP . '/site');
-		F::write(static::TMP . '/site/snippets/header.php', 'test');
+		Dir::remove(static::tmp() . '/site');
+		F::write(static::tmp() . '/site/snippets/header.php', 'test');
 
 		$this->assertSame('/site', $system->folderUrl('site'));
 		$this->assertSame('/site/snippets/header.php', $system->exposedFileUrl('site'));
@@ -197,11 +185,7 @@ class SystemTest extends TestCase
 
 	public function testFolderUrlForUnknownFolder(): void
 	{
-		$system = new System($this->app->clone([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]));
+		$system = new System($this->app->clone([]));
 
 		$this->assertNull($system->folderUrl('unknown'));
 		$this->assertNull($system->exposedFileUrl('unknown'));
@@ -262,11 +246,10 @@ class SystemTest extends TestCase
 	#[DataProvider('providerForRoots')]
 	public function testInitPermission($root): void
 	{
-		$this->subTmp = static::TMP . '/' . ucfirst($root) . 'Test';
+		$this->subTmp = static::tmp() . '/' . ucfirst($root) . 'Test';
 
 		$app = $this->app->clone([
 			'roots' => [
-				'index' => static::TMP,
 				$root   => $this->subTmp . '/' . $root,
 			]
 		]);
@@ -441,7 +424,7 @@ class SystemTest extends TestCase
 	public function testIsOkContentMissingPermissions(): void
 	{
 		// reset permissions in `tearDown()`
-		$this->subTmp = static::TMP . '/content';
+		$this->subTmp = static::tmp() . '/content';
 
 		$system = new System($this->app);
 
@@ -458,7 +441,7 @@ class SystemTest extends TestCase
 
 	public function testLicenseTriggersReissue(): void
 	{
-		$root = static::TMP . '/license/.license';
+		$root = static::tmp() . '/license/.license';
 
 		Dir::make(dirname($root));
 		F::write($root, json_encode([
@@ -475,7 +458,6 @@ class SystemTest extends TestCase
 				'REMOTE_ADDR' => '127.0.0.1',
 			],
 			'roots' => [
-				'index'   => static::TMP,
 				'license' => $root
 			]
 		]);
@@ -679,7 +661,7 @@ class SystemTest extends TestCase
 	public function testStatusContentMissingPermissions(): void
 	{
 		// reset permissions in `tearDown()`
-		$this->subTmp = static::TMP . '/content';
+		$this->subTmp = static::tmp() . '/content';
 
 		$system = new System($this->app);
 

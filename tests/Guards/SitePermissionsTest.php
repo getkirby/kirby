@@ -10,8 +10,6 @@ use ReflectionMethod;
 #[CoversClass(SitePermissions::class)]
 class SitePermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.SitePermissions';
-
 	protected function permissions(array|bool $permissions = []): SitePermissions
 	{
 		$this->app = $this->app->clone([

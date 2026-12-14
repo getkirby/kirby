@@ -19,7 +19,6 @@ use Whoops\Handler\PrettyPageHandler;
 class AppTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.App';
 
 	protected $_SERVER;
 
@@ -30,7 +29,6 @@ class AppTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		Dir::remove(static::TMP);
 		$_SERVER = $this->_SERVER;
 	}
 
@@ -39,7 +37,7 @@ class AppTest extends TestCase
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
 				'pages/a' => ['title' => 'A'],
@@ -48,9 +46,9 @@ class AppTest extends TestCase
 			]
 		]);
 
-		Data::write(static::TMP . '/pages/b.yml', ['title' => 'B']);
-		Data::write(static::TMP . '/pages/c.yml', ['title' => 'C']);
-		Data::write(static::TMP . '/files/b.yml', ['title' => 'File B']);
+		Data::write(static::tmp() . '/pages/b.yml', ['title' => 'B']);
+		Data::write(static::tmp() . '/pages/c.yml', ['title' => 'C']);
+		Data::write(static::tmp() . '/files/b.yml', ['title' => 'File B']);
 
 		$expected = [
 			'a',
@@ -209,8 +207,8 @@ class AppTest extends TestCase
 		$this->assertSame(hash_hmac('sha1', 'test', ' salt'), $app->contentToken(null, 'test'));
 
 		// with symlinked content root: the salt should use the real path
-		$target = static::TMP . '/real-content';
-		$link   = static::TMP . '/linked-content';
+		$target = static::tmp() . '/real-content';
+		$link   = static::tmp() . '/linked-content';
 		Dir::make($target, true);
 
 		if (@symlink($target, $link) !== true) {
@@ -353,7 +351,7 @@ class AppTest extends TestCase
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'sessions' => static::TMP,
+				'sessions' => static::tmp(),
 			]
 		]);
 
@@ -467,9 +465,6 @@ class AppTest extends TestCase
 	public function testFindFileByDeadUuidNoIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -485,9 +480,6 @@ class AppTest extends TestCase
 	public function testFindFileByUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -921,9 +913,6 @@ class AppTest extends TestCase
 	public function testPageWithUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -979,8 +968,7 @@ class AppTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP,
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -991,7 +979,7 @@ class AppTest extends TestCase
 			]
 		]);
 
-		F::write(static::TMP . '/default.php', 'Hello');
+		F::write(static::tmp() . '/default.php', 'Hello');
 
 		$this->assertSame('Hello', $app->render()->body());
 
@@ -1066,7 +1054,7 @@ class AppTest extends TestCase
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'sessions' => static::TMP,
+				'sessions' => static::tmp(),
 			]
 		]);
 

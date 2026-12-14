@@ -15,16 +15,14 @@ use ReflectionProperty;
 #[CoversClass(FileStore::class)]
 class FileStoreTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Session.FileStore';
-
 	protected Store $store;
 	protected ReflectionProperty $storeHandles;
 	protected ReflectionProperty $storeIsLocked;
 
 	protected function setUp(): void
 	{
-		$this->store = new FileStore(static::TMP);
-		$this->assertDirectoryExists(static::TMP);
+		$this->store = new FileStore(static::tmp());
+		$this->assertDirectoryExists(static::tmp());
 
 		// make internal data accessible
 		$reflector = new ReflectionClass(FileStore::class);
@@ -32,12 +30,12 @@ class FileStoreTest extends TestCase
 		$this->storeIsLocked = $reflector->getProperty('isLocked');
 
 		// demo files
-		F::write(static::TMP . '/.gitignore', "*\n!.gitignore");
-		F::write(static::TMP . '/1234567890.abcdefghijabcdefghij.sess', '1234567890');
-		F::write(static::TMP . '/1357913579.abcdefghijabcdefghij.sess', '1357913579');
-		F::write(static::TMP . '/7777777777.abcdefghijabcdefghij.sess', '7777777777');
-		F::write(static::TMP . '/8888888888.abcdefghijabcdefghij.sess', '');
-		F::write(static::TMP . '/9999999999.abcdefghijabcdefghij.sess', '9999999999');
+		F::write(static::tmp() . '/.gitignore', "*\n!.gitignore");
+		F::write(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess', '1234567890');
+		F::write(static::tmp() . '/1357913579.abcdefghijabcdefghij.sess', '1357913579');
+		F::write(static::tmp() . '/7777777777.abcdefghijabcdefghij.sess', '7777777777');
+		F::write(static::tmp() . '/8888888888.abcdefghijabcdefghij.sess', '');
+		F::write(static::tmp() . '/9999999999.abcdefghijabcdefghij.sess', '9999999999');
 	}
 
 	protected function tearDown(): void
@@ -46,15 +44,15 @@ class FileStoreTest extends TestCase
 		unset($this->store);
 
 		// make sure the directory and in files are writable before trying to delete
-		chmod(static::TMP, 0o777);
+		chmod(static::tmp(), 0o777);
 
-		$files = array_diff(scandir(static::TMP) ?? [], ['.', '..']);
+		$files = array_diff(scandir(static::tmp()) ?? [], ['.', '..']);
 		foreach ($files as $file) {
-			chmod(static::TMP . '/' . $file, 0o777);
+			chmod(static::tmp() . '/' . $file, 0o777);
 		}
 
-		Dir::remove(static::TMP);
-		$this->assertDirectoryDoesNotExist(static::TMP);
+		Dir::remove(static::tmp());
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	/**
@@ -90,7 +88,7 @@ class FileStoreTest extends TestCase
 		$this->assertTrue(isset($isLocked[$name]));
 
 		// try locking the file again, which should fail
-		$path = static::TMP . '/' . $name . '.sess';
+		$path = static::tmp() . '/' . $name . '.sess';
 		if (is_file($path)) {
 			$handle = fopen($path, 'r+');
 			$this->assertFalse(flock($handle, LOCK_EX | LOCK_NB));
@@ -110,7 +108,7 @@ class FileStoreTest extends TestCase
 		$this->assertFalse(isset($isLocked[$name]));
 
 		// try locking the file, which should work if the file is not currently locked
-		$path = static::TMP . '/' . $name . '.sess';
+		$path = static::tmp() . '/' . $name . '.sess';
 		if (is_file($path)) {
 			$handle = fopen($path, 'r+');
 			$this->assertTrue(flock($handle, LOCK_EX | LOCK_NB));
@@ -130,7 +128,7 @@ class FileStoreTest extends TestCase
 		$this->assertHandleExists('1234567890.abcdefghijabcdefghij');
 
 		// simulate that another thread deleted the file
-		unlink(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
+		unlink(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
 
 		// now it should throw even if there is already a handle
 		$this->store->set(1234567890, 'abcdefghijabcdefghij', 'something else');
@@ -138,21 +136,21 @@ class FileStoreTest extends TestCase
 
 	public function testCollectGarbage(): void
 	{
-		$this->assertFileExists(static::TMP . '/.gitignore');
-		$this->assertFileExists(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/1357913579.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/7777777777.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/8888888888.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/9999999999.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/.gitignore');
+		$this->assertFileExists(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/1357913579.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/7777777777.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/8888888888.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/9999999999.abcdefghijabcdefghij.sess');
 
 		$this->store->collectGarbage();
 
-		$this->assertFileExists(static::TMP . '/.gitignore');
-		$this->assertFileDoesNotExist(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/1357913579.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/7777777777.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/8888888888.abcdefghijabcdefghij.sess');
-		$this->assertFileExists(static::TMP . '/9999999999.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/.gitignore');
+		$this->assertFileDoesNotExist(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/1357913579.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/7777777777.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/8888888888.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/9999999999.abcdefghijabcdefghij.sess');
 	}
 
 	public function testConstructorNotWritable(): void
@@ -160,10 +158,10 @@ class FileStoreTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode('error.session.filestore.dirNotWritable');
 
-		Dir::make(static::TMP, true);
-		chmod(static::TMP, 0o555);
+		Dir::make(static::tmp(), true);
+		chmod(static::tmp(), 0o555);
 
-		new FileStore(static::TMP);
+		new FileStore(static::tmp());
 	}
 
 	public function testCreateId(): void
@@ -172,20 +170,20 @@ class FileStoreTest extends TestCase
 
 		$this->assertStringMatchesFormat('%x', $id);
 		$this->assertSame(20, strlen($id));
-		$this->assertFileExists(static::TMP . '/1234567890.' . $id . '.sess');
+		$this->assertFileExists(static::tmp() . '/1234567890.' . $id . '.sess');
 		$this->assertHandleExists('1234567890.' . $id);
 		$this->assertLocked('1234567890.' . $id);
 	}
 
 	public function testDestroy(): void
 	{
-		$this->assertFileExists(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
+		$this->assertFileExists(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
 		$this->assertNotLocked('1234567890.abcdefghijabcdefghij');
 		$this->assertHandleNotExists('1234567890.abcdefghijabcdefghij');
 
 		$this->store->destroy(1234567890, 'abcdefghijabcdefghij');
 
-		$this->assertFileDoesNotExist(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
+		$this->assertFileDoesNotExist(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
 		$this->assertNotLocked('1234567890.abcdefghijabcdefghij');
 		$this->assertHandleNotExists('1234567890.abcdefghijabcdefghij');
 	}
@@ -197,7 +195,7 @@ class FileStoreTest extends TestCase
 		$this->assertHandleExists('1234567890.abcdefghijabcdefghij');
 
 		// simulate that another thread deleted the file
-		unlink(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
+		unlink(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess');
 
 		// shouldn't throw an Exception
 		$this->store->destroy(1234567890, 'abcdefghijabcdefghij');
@@ -241,7 +239,7 @@ class FileStoreTest extends TestCase
 		$this->expectExceptionCode('error.session.filestore.notOpened');
 
 		// session files need to have read and write permissions even for reading
-		chmod(static::TMP . '/1234567890.abcdefghijabcdefghij.sess', 0o444);
+		chmod(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess', 0o444);
 		$this->store->get(1234567890, 'abcdefghijabcdefghij');
 	}
 
@@ -274,7 +272,7 @@ class FileStoreTest extends TestCase
 
 		$this->assertLocked('1234567890.abcdefghijabcdefghij');
 		$this->assertHandleExists('1234567890.abcdefghijabcdefghij');
-		$this->assertSame('some other data', F::read(static::TMP . '/1234567890.abcdefghijabcdefghij.sess'));
+		$this->assertSame('some other data', F::read(static::tmp() . '/1234567890.abcdefghijabcdefghij.sess'));
 		$this->assertSame('some other data', $this->store->get(1234567890, 'abcdefghijabcdefghij'));
 	}
 
@@ -316,7 +314,7 @@ class FileStoreTest extends TestCase
 		// locked file that doesn't exist anymore
 		$this->store->lock(1357913579, 'abcdefghijabcdefghij');
 		$this->assertLocked('1357913579.abcdefghijabcdefghij');
-		unlink(static::TMP . '/1357913579.abcdefghijabcdefghij.sess');
+		unlink(static::tmp() . '/1357913579.abcdefghijabcdefghij.sess');
 		$this->store->unlock(1357913579, 'abcdefghijabcdefghij');
 		$this->assertNotLocked('1357913579.abcdefghijabcdefghij');
 	}

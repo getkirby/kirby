@@ -82,8 +82,6 @@ class DummyUserCredentialDrawerController extends UserCredentialDrawerController
 #[CoversClass(UserCredentialDrawerController::class)]
 class UserCredentialDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.UserCredentialDrawerController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

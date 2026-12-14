@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(KirbyTag::class)]
 class KirbyTagTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Text.KirbyTag';
-
 	protected function setUp(): void
 	{
 		KirbyTag::$types = [
@@ -169,9 +167,6 @@ class KirbyTagTest extends TestCase
 	public function testFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -195,9 +190,6 @@ class KirbyTagTest extends TestCase
 	public function testFileFromUuid(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -228,9 +220,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInFileParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -256,9 +245,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[

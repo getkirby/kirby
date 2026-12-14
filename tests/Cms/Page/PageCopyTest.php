@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageCopy::class)]
 class PageCopyTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageCopy';
-
 	public function testConvertUuids(): void
 	{
 		$app = $this->app->clone([
@@ -261,7 +259,7 @@ class PageCopyTest extends ModelTestCase
 	{
 		$this->app->impersonate('kirby');
 
-		F::write($source = static::TMP . '/source.md', '');
+		F::write($source = static::tmp() . '/source.md', '');
 
 		$page = Page::create([
 			'slug'    => 'test',

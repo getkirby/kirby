@@ -163,8 +163,7 @@ class RoleTest extends TestCase
 
 	public function testIsAccessibleWithoutUser(): void
 	{
-		new App([
-		]);
+		new App();
 
 		$role = new Role(['name' => 'editor']);
 		$this->assertFalse($role->isAccessible());

@@ -8,22 +8,9 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Collector.ModelsCollector';
-
 	protected function setUp(): void
 	{
-		parent::setUpTmp();
-
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDownTmp();
+		$this->app = new App();
 	}
 
 	public function assertCollect(string $collectorClass, array $expectedKeys): void

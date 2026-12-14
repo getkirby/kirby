@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileChangeTemplateDialogControllerTest extends FileDialogControllerTestCase
 {
 	public const string CONTROLLER = FileChangeTemplateDialogController::class;
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.FileChangeTemplateDialogController';
 
 	protected function assertLoad(File $file): void
 	{

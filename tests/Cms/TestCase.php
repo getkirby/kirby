@@ -15,11 +15,7 @@ abstract class TestCase extends BaseTestCase
 	{
 		parent::setUp();
 
-		$this->app = new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null'
-			]
-		]);
+		$this->app = new App();
 
 		I18n::$locale = null;
 	}
@@ -27,8 +23,6 @@ abstract class TestCase extends BaseTestCase
 	protected function tearDown(): void
 	{
 		parent::tearDown();
-
-		$this->tearDownTmp();
 
 		// mock class
 		ErrorLog::$log = '';

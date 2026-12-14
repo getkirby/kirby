@@ -18,17 +18,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Upload::class)]
 class UploadTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.Upload';
-
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
-		]);
+		$this->app = new App();
 
 		$this->app->impersonate('kirby');
 	}
@@ -37,7 +31,6 @@ class UploadTest extends TestCase
 	{
 		IniStore::$data = [];
 		unset($_SERVER['HTTP_CF_CONNECTING_IP']);
-		Dir::remove(static::TMP);
 	}
 
 	protected function api(array $props = []): Api
@@ -53,7 +46,7 @@ class UploadTest extends TestCase
 	): string|null {
 		$total = strlen($first . $second);
 
-		$source = static::TMP . '/' . $id . '-chunk';
+		$source = static::tmp() . '/' . $id . '-chunk';
 		F::write($source, $first);
 		$this->upload([
 			'requestData' => [
@@ -65,7 +58,7 @@ class UploadTest extends TestCase
 			]
 		])->processChunk($source, $filename);
 
-		$source = static::TMP . '/' . $id . '-chunk';
+		$source = static::tmp() . '/' . $id . '-chunk';
 		F::write($source, $second);
 		return $this->upload([
 			'requestData' => [
@@ -143,7 +136,7 @@ class UploadTest extends TestCase
 
 	public function testCleanTmpDir(): void
 	{
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		F::write($a = $dir . '/abcd-a.md', '');
 		F::write($b = $dir . '/efgh-b.md', '');
 		touch($b, time() - 86400 - 1);
@@ -169,7 +162,7 @@ class UploadTest extends TestCase
 
 	public function testCleanTmpDirLiteralAsterisk(): void
 	{
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		F::write($a = $dir . '/abcd-a*.md', '');
 		F::write($b = $dir . '/abcd-a (1).md', '');
 		touch($a, time() - 86400 - 1);
@@ -217,7 +210,7 @@ class UploadTest extends TestCase
 
 	public function testProcessChunkFilenameNoDirectoryTraversal(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -229,7 +222,7 @@ class UploadTest extends TestCase
 			]
 		]);
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		$this->assertNull($upload->processChunk($source, '../../test.md'));
 		$this->assertFileDoesNotExist($dir . '/test.md');
 		$this->assertFileExists($dir . '/abcd-test.md');
@@ -237,7 +230,7 @@ class UploadTest extends TestCase
 
 	public function testProcessChunkFirstChunkFullLength(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 		$size   = F::size($source);
 		$upload = $this->upload([
@@ -257,13 +250,13 @@ class UploadTest extends TestCase
 			$upload->processChunk($source, basename($source))
 		);
 		$this->assertFileExists($source);
-		$this->assertFileDoesNotExist(static::TMP . '/site/cache/.uploads/test.md');
-		$this->assertFileDoesNotExist(static::TMP . '/site/cache/.uploads/abcd-test.md');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/cache/.uploads/test.md');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/cache/.uploads/abcd-test.md');
 	}
 
 	public function testProcessChunkFirstChunkPartialLength(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -275,7 +268,7 @@ class UploadTest extends TestCase
 			]
 		]);
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		$this->assertNull($upload->processChunk($source, basename($source)));
 		$this->assertFileDoesNotExist($dir . '/test.md');
 		$this->assertFileExists($dir . '/abcd-test.md');
@@ -285,7 +278,7 @@ class UploadTest extends TestCase
 
 	public function testProcessChunkIdRemoveUnallowedCharacters(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -297,7 +290,7 @@ class UploadTest extends TestCase
 			]
 		]);
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		$this->assertNull($upload->processChunk($source, basename($source)));
 		$this->assertFileDoesNotExist($dir . '/test.md');
 		$this->assertFileExists($dir . '/abcd-test.md');
@@ -305,7 +298,7 @@ class UploadTest extends TestCase
 
 	public function testProcessChunkSuccesfulAll(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abc');
 		$upload = $this->upload([
 			'requestData' => [
@@ -319,7 +312,7 @@ class UploadTest extends TestCase
 
 		$this->assertNull($upload->processChunk($source, basename($source)));
 
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'def');
 		$upload = $this->upload([
 			'requestData' => [
@@ -331,7 +324,7 @@ class UploadTest extends TestCase
 			]
 		]);
 
-		$dir  = static::TMP . '/site/cache/.uploads';
+		$dir  = static::tmp() . '/site/cache/.uploads';
 		$file = $upload->processChunk($source, 'test.md');
 
 		// the completed file keeps a unique component in its tmp path, so it
@@ -351,7 +344,7 @@ class UploadTest extends TestCase
 				'files' => [
 					[
 						'name'     => 'test.txt',
-						'tmp_name' => static::TMP . '/abc',
+						'tmp_name' => static::tmp() . '/abc',
 						'size'     => 123,
 						'error'    => UPLOAD_ERR_PARTIAL
 					]
@@ -377,7 +370,7 @@ class UploadTest extends TestCase
 				'files' => [
 					[
 						'name'     => 'test.txt',
-						'tmp_name' => $tmp = static::TMP . '/abc',
+						'tmp_name' => $tmp = static::tmp() . '/abc',
 						'size'     => 123,
 						'error'    => 0
 					]
@@ -409,13 +402,13 @@ class UploadTest extends TestCase
 				'files' => [
 					[
 						'name'     => 'foo.txt',
-						'tmp_name' => static::TMP . '/foo',
+						'tmp_name' => static::tmp() . '/foo',
 						'size'     => 123,
 						'error'    => 0
 					],
 					[
 						'name'     => 'bar.txt',
-						'tmp_name' => static::TMP . '/bar',
+						'tmp_name' => static::tmp() . '/bar',
 						'size'     => 123,
 						'error'    => 0
 					],
@@ -443,7 +436,7 @@ class UploadTest extends TestCase
 
 	public function testProcessRemovesSourceOnError(): void
 	{
-		F::write($tmp = static::TMP . '/abc', 'test');
+		F::write($tmp = static::tmp() . '/abc', 'test');
 
 		$upload = $this->mover([
 			'requestMethod' => 'POST',
@@ -467,12 +460,12 @@ class UploadTest extends TestCase
 			'status'  => 'error',
 			'message' => 'Rejected'
 		], $data);
-		$this->assertSame([], Dir::files(static::TMP));
+		$this->assertSame([], Dir::files(static::tmp()));
 	}
 
 	public function testProcessRemovesUnusedSource(): void
 	{
-		F::write($tmp = static::TMP . '/abc', 'test');
+		F::write($tmp = static::tmp() . '/abc', 'test');
 
 		$upload = $this->mover([
 			'requestMethod' => 'POST',
@@ -490,7 +483,7 @@ class UploadTest extends TestCase
 
 		// the callback copies the source instead of moving it
 		$data = $upload->process(function ($source, $filename) {
-			F::copy($source, static::TMP . '/copy/' . $filename);
+			F::copy($source, static::tmp() . '/copy/' . $filename);
 			return ['filename' => $filename];
 		});
 
@@ -498,8 +491,8 @@ class UploadTest extends TestCase
 			'status' => 'ok',
 			'data'   => ['filename' => 'test.txt']
 		], $data);
-		$this->assertSame([], Dir::files(static::TMP));
-		$this->assertSame('test', F::read(static::TMP . '/copy/test.txt'));
+		$this->assertSame([], Dir::files(static::tmp()));
+		$this->assertSame('test', F::read(static::tmp() . '/copy/test.txt'));
 	}
 
 	public function testProcessSingle(): void
@@ -510,7 +503,7 @@ class UploadTest extends TestCase
 				'files' => [
 					[
 						'name'     => 'test.txt',
-						'tmp_name' => static::TMP . '/abc',
+						'tmp_name' => static::tmp() . '/abc',
 						'size'     => 123,
 						'error'    => 0
 					]
@@ -538,7 +531,7 @@ class UploadTest extends TestCase
 
 	public function testProcessWithChunk(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 
 		$upload = $this->upload([
@@ -560,7 +553,7 @@ class UploadTest extends TestCase
 			]
 		], false, true);
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 		$this->assertSame([
 			'status' => 'ok',
 			'data'   => null
@@ -572,7 +565,7 @@ class UploadTest extends TestCase
 
 	public function testProcessWithChunkPreflightDenied(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 
 		$upload = $this->upload(
@@ -601,7 +594,7 @@ class UploadTest extends TestCase
 			}
 		);
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 
 		// the preflight denial must abort before any chunk
 		// bytes are written to the cache dir
@@ -619,7 +612,7 @@ class UploadTest extends TestCase
 	public function testProcessWithChunkRejected(): void
 	{
 		$upload = function (int $offset, string $content) {
-			F::write($tmp = static::TMP . '/chunk', $content);
+			F::write($tmp = static::tmp() . '/chunk', $content);
 
 			return $this->mover([
 				'requestMethod' => 'POST',
@@ -643,14 +636,14 @@ class UploadTest extends TestCase
 			});
 		};
 
-		$dir = static::TMP . '/site/cache/.uploads';
+		$dir = static::tmp() . '/site/cache/.uploads';
 
 		$this->assertSame(['status' => 'ok', 'data' => null], $upload(0, 'abc'));
-		$this->assertSame([], Dir::files(static::TMP));
+		$this->assertSame([], Dir::files(static::tmp()));
 
 		// the callback rejects the completed file
 		$this->assertSame(['status' => 'error', 'message' => 'Rejected'], $upload(3, 'def'));
-		$this->assertSame([], Dir::files(static::TMP));
+		$this->assertSame([], Dir::files(static::tmp()));
 		$this->assertSame([], Dir::files($dir));
 	}
 
@@ -689,7 +682,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkDuplicate(): void
 	{
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -709,7 +702,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkInvalidExtension(): void
 	{
-		$source = static::TMP . '/a.php';
+		$source = static::tmp() . '/a.php';
 		$upload = $this->upload([
 			'requestData' => [
 				'headers' => [
@@ -727,7 +720,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkSubsequentInvalidOffset(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -758,7 +751,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkSubsequentNoFirst(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		F::write($source, 'abcdef');
 		$upload = $this->upload([
 			'requestData' => [
@@ -791,7 +784,7 @@ class UploadTest extends TestCase
 		]);
 
 		// the upload is established with the restrictive `small` template
-		F::write($source = static::TMP . '/test.md', 'abc');
+		F::write($source = static::tmp() . '/test.md', 'abc');
 
 		$upload = $this->upload([
 			'requestData' => [
@@ -808,7 +801,7 @@ class UploadTest extends TestCase
 
 		// a later chunk must not escape the `small` maxsize by switching
 		// to the more permissive `large` template mid-upload
-		F::write($source = static::TMP . '/test.md', 'defghijkl');
+		F::write($source = static::tmp() . '/test.md', 'defghijkl');
 
 		$upload = $this->upload([
 			'requestData' => [
@@ -829,7 +822,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkTemplatePriority(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		$this->app->clone([
 			'blueprints' => [
 				'files/large' => [
@@ -862,8 +855,8 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkTooLargeCurrentChunk(): void
 	{
-		$dir    = static::TMP . '/site/cache/.uploads';
-		$source = static::TMP . '/a.md';
+		$dir    = static::tmp() . '/site/cache/.uploads';
+		$source = static::tmp() . '/a.md';
 		F::write($dir . '/abcd-a.md', 'abcdef');
 		F::write($source, 'ghijkl');
 
@@ -895,7 +888,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkTooLargeTotal(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		$app    = $this->app->clone([
 			'blueprints' => [
 				'files/test' => [
@@ -925,7 +918,7 @@ class UploadTest extends TestCase
 	public function testValidateChunkTotalMustNotChangeBetweenChunks(): void
 	{
 		// first chunk announces a total length of 6
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'abc');
 		$upload = $this->upload([
 			'requestData' => [
@@ -939,7 +932,7 @@ class UploadTest extends TestCase
 		$this->assertNull($upload->processChunk($source, basename($source)));
 
 		// a later chunk must not change the announced total length
-		$source = static::TMP . '/test.md';
+		$source = static::tmp() . '/test.md';
 		F::write($source, 'def');
 		$upload = $this->upload([
 			'requestData' => [
@@ -958,7 +951,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkWithCustomTemplate(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		F::write($source, 'abcdef');
 
 		$this->app->clone([
@@ -988,7 +981,7 @@ class UploadTest extends TestCase
 
 	public function testValidateChunkWithTemplate(): void
 	{
-		$source = static::TMP . '/a.md';
+		$source = static::tmp() . '/a.md';
 		$this->app->clone([
 			'blueprints' => [
 				'files/test' => [

@@ -15,21 +15,11 @@ abstract class TestCase extends BaseTestCase
 		// start with a fresh set of fields
 		Field::$types = [];
 
-		$this->setUpTmp();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null'
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com/subfolder'
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function app()

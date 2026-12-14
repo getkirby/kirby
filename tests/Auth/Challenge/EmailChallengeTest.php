@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class EmailChallengeTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/../fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.EmailChallenge';
 
 	protected static string $password;
 

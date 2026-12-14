@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeRoleTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeRole';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

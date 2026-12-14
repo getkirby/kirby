@@ -53,8 +53,6 @@ class MockObjectWith__CallException
 #[CoversClass(Collection::class)]
 class CollectionTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Collection';
-
 	public function tearDown(): void
 	{
 		parent::tearDown();

@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserPickerDialogController::class)]
 class UserPickerDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.UserPickerDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

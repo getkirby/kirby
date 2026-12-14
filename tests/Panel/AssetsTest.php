@@ -11,7 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Assets::class)]
 class AssetsTest extends TestCase
 {
-	public const string TMP               = KIRBY_TMP_DIR . '/Panel.Assets';
 	public const string VITE_RUNNING_PATH = KIRBY_DIR . '/panel/.vite-running';
 
 	protected bool $hadViteRunning;
@@ -24,7 +23,7 @@ class AssetsTest extends TestCase
 		$this->hadViteRunning = is_file(static::VITE_RUNNING_PATH);
 		F::remove(static::VITE_RUNNING_PATH);
 
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	protected function tearDown(): void
@@ -104,8 +103,8 @@ class AssetsTest extends TestCase
 
 	public function testCssWithCustomFile(): void
 	{
-		touch(static::TMP . '/panel.css');
-		touch(static::TMP . '/foo.css');
+		touch(static::tmp() . '/panel.css');
+		touch(static::tmp() . '/foo.css');
 
 		// single
 		$this->app->clone([
@@ -167,7 +166,7 @@ class AssetsTest extends TestCase
 	public function testCssWithPlugins(): void
 	{
 		// a plugin with only a stylesheet
-		F::write(static::TMP . '/site/plugins/a/index.css', 'a');
+		F::write(static::tmp() . '/site/plugins/a/index.css', 'a');
 
 		// app must be created again to load the new plugin
 		$this->app->clone();
@@ -193,8 +192,8 @@ class AssetsTest extends TestCase
 		]);
 
 		// create dummy assets
-		F::write(static::TMP . '/assets/panel.css', 'test');
-		F::write(static::TMP . '/assets/panel.js', 'test');
+		F::write(static::tmp() . '/assets/panel.css', 'test');
+		F::write(static::tmp() . '/assets/panel.js', 'test');
 
 		$assets   = new Assets();
 		$external = $assets->external();
@@ -449,8 +448,8 @@ class AssetsTest extends TestCase
 
 	public function testJsWithCustomFile(): void
 	{
-		touch(static::TMP . '/panel.js');
-		touch(static::TMP . '/foo.js');
+		touch(static::tmp() . '/panel.js');
+		touch(static::tmp() . '/foo.js');
 
 		// single
 		$this->app->clone([
@@ -515,8 +514,8 @@ class AssetsTest extends TestCase
 
 	public function testJsWithPlugins(): void
 	{
-		F::write(static::TMP . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
-		F::write(static::TMP . '/site/plugins/a/index.js', 'a');
+		F::write(static::tmp() . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
+		F::write(static::tmp() . '/site/plugins/a/index.js', 'a');
 
 		// app must be created again to load the new plugin
 		$this->app->clone();

@@ -4,7 +4,6 @@ namespace Kirby\Cms\System;
 
 use Kirby\Cms\License;
 use Kirby\Data\Json;
-use Kirby\Filesystem\Dir;
 use Kirby\Plugin\Plugin;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -15,7 +14,6 @@ use ReflectionProperty;
 class UpdateStatusTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/UpdateStatusTest';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.System.UpdateStatus';
 
 	protected static array $data = [];
 	protected static string $host;
@@ -31,18 +29,10 @@ class UpdateStatusTest extends TestCase
 		UpdateStatus::$host = static::$host;
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	protected function app(string $version, string|null $activation = null): MockApp
 	{
 		MockApp::$version = $version;
 		$app = new MockApp([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				// the fixtures are served from the local filesystem,
 				// which the default protocol allowlist blocks

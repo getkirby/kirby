@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ResetPasswordViewController::class)]
 class ResetPasswordViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.ResetPasswordViewController';
-
 	public function testLoad(): void
 	{
 		$controller = new ResetPasswordViewController();

@@ -8,8 +8,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageNumTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageNum';
-
 	public function testNum(): void
 	{
 		$page = new Page([

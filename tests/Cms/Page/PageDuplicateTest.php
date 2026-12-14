@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageDuplicateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageDuplicate';
-
 	public function testDuplicate(): void
 	{
 		$this->app->impersonate('kirby');
@@ -70,7 +68,7 @@ class PageDuplicateTest extends ModelTestCase
 			]
 		]);
 
-		F::write(static::TMP . '/content/_drafts/test/_drafts/foo/foo.jpg', '');
+		F::write(static::tmp() . '/content/_drafts/test/_drafts/foo/foo.jpg', '');
 
 		$page = $this->app->page('test');
 		$copy = $page->duplicate('test-copy', [
@@ -167,7 +165,7 @@ class PageDuplicateTest extends ModelTestCase
 			]
 		]);
 
-		F::write(static::TMP . '/content/_drafts/test/foo.jpg', '');
+		F::write(static::tmp() . '/content/_drafts/test/foo.jpg', '');
 
 		$copy = $page->duplicate('test-copy', ['files' => true]);
 
@@ -190,7 +188,7 @@ class PageDuplicateTest extends ModelTestCase
 			]
 		]);
 
-		F::write(static::TMP . '/content/_drafts/test/foo.jpg', '');
+		F::write(static::tmp() . '/content/_drafts/test/foo.jpg', '');
 
 		$page = $this->app->call('de/test');
 		$page->duplicate('test-copy', ['files' => true]);

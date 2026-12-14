@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Site::class)]
 class SitePurgeTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SitePurge';
-
 	public function testPurge(): void
 	{
 		$site = new Site();

@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageDeleteDialogController::class)]
 class PageDeleteDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageDeleteDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

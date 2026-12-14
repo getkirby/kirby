@@ -12,7 +12,6 @@ use WeakReference;
 class AppTranslationsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AppTranslations';
 
 	protected string|null $localeSuffix = null;
 
@@ -117,12 +116,12 @@ class AppTranslationsTest extends TestCase
 	public function testLanguageTranslationWithSlugs(): void
 	{
 		// create a dummy template
-		F::write(static::TMP . '/test.php', '<?= t("button") ?>');
+		F::write(static::tmp() . '/test.php', '<?= t("button") ?>');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'languages' => [
 				[
@@ -401,12 +400,12 @@ class AppTranslationsTest extends TestCase
 	public function testTranslationInTemplate(): void
 	{
 		// create a dummy template
-		F::write(static::TMP . '/test.php', '<?= t("button") ?>');
+		F::write(static::tmp() . '/test.php', '<?= t("button") ?>');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'languages' => [
 				[

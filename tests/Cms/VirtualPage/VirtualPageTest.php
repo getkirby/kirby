@@ -12,8 +12,6 @@ class VirtualPage extends Page
 #[CoversClass(Page::class)]
 class VirtualPageTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.VirtualPage';
-
 	public function testContent(): void
 	{
 		$page = new VirtualPage([
@@ -35,7 +33,7 @@ class VirtualPageTest extends ModelTestCase
 			]
 		]);
 
-		Data::write(self::TMP . '/content/test/default.txt', [
+		Data::write(static::tmp() . '/content/test/default.txt', [
 			'title' => 'Title (on disk)'
 		]);
 

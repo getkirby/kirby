@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SystemLicenseDialogController::class)]
 class SystemLicenseDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.SystemLicenseDialogController';
-
 	public function testLicense(): void
 	{
 		$controller = new SystemLicenseDialogController();

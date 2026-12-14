@@ -21,8 +21,6 @@ class VirtualPageWithChildren extends Page
 #[CoversClass(Page::class)]
 class VirtualPageWithChildrenTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.VirtualPageWithChildren';
-
 	public function testChildren(): void
 	{
 		$page = new VirtualPageWithChildren([

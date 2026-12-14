@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(FilePickerDialogController::class)]
 class FilePickerDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.FilePickerDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

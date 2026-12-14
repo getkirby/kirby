@@ -9,20 +9,11 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR;
-
 	protected ModelWithContent $model;
-
-	protected function setUp(): void
-	{
-		$this->setUpTmp();
-	}
 
 	protected function tearDown(): void
 	{
 		DiscardingStorage::$discard = false;
-
-		$this->tearDownTmp();
 	}
 
 	public function assertContentFileDoesNotExist(string|null $language = null, VersionId|null $versionId = null): void

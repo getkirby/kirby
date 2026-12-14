@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserViewController::class)]
 class UserViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.UserViewController';
-
 	protected User $user;
 
 	protected function setUp(): void

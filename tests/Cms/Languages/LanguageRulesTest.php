@@ -13,16 +13,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageRules::class)]
 class LanguageRulesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageRules';
-
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'roles' => [
 				'editor' => [
 					'name' => 'editor',
@@ -38,11 +31,6 @@ class LanguageRulesTest extends TestCase
 				['email' => 'test@getkirby.com', 'role' => 'editor']
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function testCreate(): void

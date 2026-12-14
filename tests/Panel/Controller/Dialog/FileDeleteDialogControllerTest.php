@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileDeleteDialogControllerTest extends FileDialogControllerTestCase
 {
 	public const string CONTROLLER = FileDeleteDialogController::class;
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.FileDeleteDialogController';
 
 	protected function assertLoad(File $file): void
 	{

@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Permalink::class)]
 class PermalinkTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.Permalink';
-
 	public function testFor(): void
 	{
 		$permalink = Permalink::for('page://my-page');

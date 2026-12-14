@@ -7,14 +7,11 @@ use Kirby\Cms\FileVersion;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Cms\User;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/FileVersion.php')]
 class FileVersionModelTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.FileVersionModel';
-
 	protected File $file;
 	protected Site|Page|User $parent;
 
@@ -23,7 +20,7 @@ class FileVersionModelTest extends ModelTestCase
 		parent::setUp();
 
 		$this->parent = new Page([
-			'root' => static::TMP,
+			'root' => static::tmp(),
 			'slug' => 'test'
 		]);
 
@@ -36,16 +33,11 @@ class FileVersionModelTest extends ModelTestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testExists(): void
 	{
 		$version = new FileVersion([
 			'original' => $this->file,
-			'root'     => static::TMP . '/test-version.jpg',
+			'root'     => static::tmp() . '/test-version.jpg',
 		]);
 
 		$this->assertAttr($version, 'exists', false);
@@ -55,7 +47,7 @@ class FileVersionModelTest extends ModelTestCase
 	{
 		$version = new FileVersion([
 			'original' => $this->file,
-			'root'     => static::TMP . '/test-version.jpg',
+			'root'     => static::tmp() . '/test-version.jpg',
 		]);
 
 		$this->assertAttr($version, 'type', 'image');
@@ -65,7 +57,7 @@ class FileVersionModelTest extends ModelTestCase
 	{
 		$version = new FileVersion([
 			'original' => $this->file,
-			'root'     => static::TMP . '/test-version.jpg',
+			'root'     => static::tmp() . '/test-version.jpg',
 		]);
 
 		$this->assertAttr($version, 'url', null);

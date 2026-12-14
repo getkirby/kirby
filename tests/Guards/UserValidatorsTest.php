@@ -7,6 +7,7 @@ use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -14,7 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class UserValidatorsTest extends ModelTestCase
 {
 	public const FIXTURES = __DIR__ . '/../Api/Routes/fixtures';
-	public const TMP = KIRBY_TMP_DIR . '/Guards.UserValidators';
 
 	protected function setUp(): void
 	{
@@ -42,7 +42,6 @@ class UserValidatorsTest extends ModelTestCase
 	protected function appWithoutUsers(): App
 	{
 		return $this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'roles' => [
 				['name' => 'admin'],
 				['name' => 'editor']
@@ -117,8 +116,8 @@ class UserValidatorsTest extends ModelTestCase
 
 	public function testAvatarMimeWithInvalidMime(): void
 	{
-		$source = static::TMP . '/fake-image.jpg';
-		file_put_contents($source, 'this is not an image');
+		$source = static::tmp() . '/fake-image.jpg';
+		F::write($source, 'this is not an image');
 
 		$validators = $this->validators();
 

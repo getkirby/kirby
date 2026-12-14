@@ -3,30 +3,19 @@
 namespace Kirby\Panel;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel';
-
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void
 	{
 		// clear session file first
 		$this->app->session()->destroy();
-
-		Dir::remove(static::TMP);
 
 		// clear fake json requests
 		$_GET = [];

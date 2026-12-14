@@ -4,7 +4,6 @@ namespace Kirby\Plugin;
 
 use Kirby\Cms\App;
 use Kirby\Exception\LogicException;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -13,13 +12,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class AssetsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/plugin-assets';
-	public const string TMP      = KIRBY_TMP_DIR . '/Plugin.Assets';
 
 	protected function setUp(): void
 	{
 		// PHP includes each plugin file only once,
 		// so every test needs its own plugin folder
-		$root = static::TMP . '/plugins/' . $this->name();
+		$root = static::tmp() . '/plugins/' . $this->name();
 
 		$a = $root . '/a';
 		F::write($a . '/index.php', '<?php Kirby::plugin("getkirby/a", []);');
@@ -35,15 +33,9 @@ class AssetsTest extends TestCase
 
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::TMP,
 				'plugins' => $root
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
 	}
 
 	public function testAppCallInvalid(): void
@@ -56,11 +48,11 @@ class AssetsTest extends TestCase
 	{
 		// create orphans
 		F::write(
-			$a = static::TMP . '/media/plugins/getkirby/a/orphan.css',
+			$a = static::tmp() . '/media/plugins/getkirby/a/orphan.css',
 			'test'
 		);
 		F::write(
-			$b = static::TMP . '/media/plugins/getkirby/a/assets/orphan.css',
+			$b = static::tmp() . '/media/plugins/getkirby/a/assets/orphan.css',
 			'test'
 		);
 
@@ -80,11 +72,11 @@ class AssetsTest extends TestCase
 			name: 'getkirby/test-plugin',
 			extends: [
 				'assets' => [
-					'test.css' => static::TMP . '/test.css',
-					'test.js'  => static::TMP . '/test.js'
+					'test.css' => static::tmp() . '/test.css',
+					'test.js'  => static::tmp() . '/test.js'
 				]
 			],
-			root: static::TMP
+			root: static::tmp()
 		);
 
 		$assets = Assets::factory($plugin);
@@ -189,7 +181,7 @@ class AssetsTest extends TestCase
 		touch($this->app->root('plugins') . '/b/foo/bar.css', 1337000000);
 
 		// right path and hash
-		$media    = static::TMP . '/media/plugins/getkirby/b/110971429-1337000000/foo/bar.css';
+		$media    = static::tmp() . '/media/plugins/getkirby/b/110971429-1337000000/foo/bar.css';
 		$response = Assets::resolve(
 			'getkirby/b',
 			'110971429-1337000000',
@@ -201,7 +193,7 @@ class AssetsTest extends TestCase
 		$this->assertSame('text/css', $response->type());
 
 		// wrong path
-		$media    = static::TMP . '/media/plugins/getkirby/b/110971429-1337000000/assets/foo.css';
+		$media    = static::tmp() . '/media/plugins/getkirby/b/110971429-1337000000/assets/foo.css';
 		$response = Assets::resolve(
 			'getkirby/b',
 			'110971429-1337000000',
@@ -213,7 +205,7 @@ class AssetsTest extends TestCase
 
 		// wrong hash
 		// TODO: remove when media hash is enforced as mandatory
-		// $media    = static::TMP . '/media/plugins/getkirby/b/110971429-1337000000/foo/bar.css';
+		// $media    = static::tmp() . '/media/plugins/getkirby/b/110971429-1337000000/foo/bar.css';
 		// $response = PluginAssets::resolve(
 		// 	'getkirby/b',
 		// 	'110971429-12345678',
@@ -226,7 +218,7 @@ class AssetsTest extends TestCase
 		// correct: different path and root
 		touch($this->app->root('plugins') . '/c/foo/bar.css', 1337000000);
 
-		$media    = static::TMP . '/media/plugins/getkirby/c/3526409702-1337000000/test.css';
+		$media    = static::tmp() . '/media/plugins/getkirby/c/3526409702-1337000000/test.css';
 		$response = Assets::resolve(
 			'getkirby/c',
 			'3526409702-1337000000',
@@ -242,7 +234,7 @@ class AssetsTest extends TestCase
 	{
 		touch($this->app->root('plugins') . '/a/assets/test.css', 1337000000);
 
-		$media    = static::TMP . '/media/plugins/getkirby/a/3526409702-1337000000/test.css';
+		$media    = static::tmp() . '/media/plugins/getkirby/a/3526409702-1337000000/test.css';
 		$response = Assets::resolve(
 			'getkirby/a',
 			'3526409702-1337000000',
@@ -253,7 +245,7 @@ class AssetsTest extends TestCase
 		$this->assertSame(200, $response->code());
 		$this->assertSame('text/css', $response->type());
 
-		$media    = static::TMP . '/media/plugins/getkirby/a/3526409702-1337000000/assets/test.css';
+		$media    = static::tmp() . '/media/plugins/getkirby/a/3526409702-1337000000/assets/test.css';
 		$response = Assets::resolve(
 			'getkirby/a',
 			'3526409702-1337000000',

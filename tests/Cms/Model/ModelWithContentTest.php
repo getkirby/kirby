@@ -120,8 +120,6 @@ class BlueprintsModelWithContent extends ExtendedModelWithContent
 #[CoversClass(ModelWithContent::class)]
 class ModelWithContentTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.ModelWithContent';
-
 	public static function modelsProvider(): array
 	{
 		$app = new App([
@@ -259,9 +257,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentUpdate(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -284,9 +279,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentUpdateWithMultipleLanguages(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'languages' => true
 			],
@@ -321,9 +313,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithChanges(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -359,9 +348,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithMissingChanges(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -388,9 +374,6 @@ class ModelWithContentTest extends TestCase
 	public function testContentWithoutExistsCheck(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -429,9 +412,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateContent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -470,9 +450,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateContentWithDefaults(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -514,9 +491,6 @@ class ModelWithContentTest extends TestCase
 	public function testCreateTranslations(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/test' => [
 					'fields' => [
@@ -582,9 +556,6 @@ class ModelWithContentTest extends TestCase
 	public function testIncrement(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[

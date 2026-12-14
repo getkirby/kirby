@@ -12,7 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class PHPTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/php';
-	public const string TMP      = KIRBY_TMP_DIR . '/Data.PHP';
 
 	public function testDecode(): void
 	{
@@ -46,7 +45,7 @@ class PHPTest extends TestCase
 
 	public function testReadFileMissing(): void
 	{
-		$file = static::TMP . '/does-not-exist.php';
+		$file = static::tmp() . '/does-not-exist.php';
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The file "' . $file . '" does not exist');
@@ -57,7 +56,7 @@ class PHPTest extends TestCase
 	public function testWrite(): void
 	{
 		$input = include static::FIXTURES . '/input.php';
-		$file  = static::TMP . '/tmp.php';
+		$file  = static::tmp() . '/tmp.php';
 
 		$this->assertTrue(PHP::write($file, $input));
 

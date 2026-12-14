@@ -15,8 +15,6 @@ class PageTestModel extends Page
 #[CoversClass(Page::class)]
 class PageModelTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageModel';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

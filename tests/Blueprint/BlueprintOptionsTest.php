@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Blueprint::class)]
 class BlueprintOptionsTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.BlueprintOptions';
-
 	protected ModelWithContent $model;
 
 	protected function setUp(): void

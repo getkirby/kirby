@@ -10,14 +10,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelItemsRequestController::class)]
 class UserItemsRequestControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Request.UserItemsRequestController';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'users' => [
 				[
 					'id'    => 'homer',

@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(UserPermissions::class)]
 class UserPermissionsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserPermissions';
-
 	public function testChangeSingleRole(): void
 	{
 		$this->app = $this->app->clone([

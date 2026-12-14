@@ -15,22 +15,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Language::class)]
 class LanguageTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Language';
-
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
+		$this->app = new App();
 	}
 
 	public static function baseUrlProvider(): array
@@ -177,9 +164,6 @@ class LanguageTest extends TestCase
 		$phpunit = $this;
 
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'hooks' => [
 				'language.delete:before' => function (Language $language) use ($phpunit, &$calls) {
 					$phpunit->assertInstanceOf(Language::class, $language);
@@ -319,11 +303,7 @@ class LanguageTest extends TestCase
 
 	public function testEnsureInSingleLanguageMode(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
+		new App();
 
 		$language = Language::ensure();
 
@@ -332,11 +312,7 @@ class LanguageTest extends TestCase
 
 	public function testExists(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
+		new App();
 
 		$language = new Language([
 			'code' => 'de'
@@ -708,17 +684,13 @@ class LanguageTest extends TestCase
 
 	public function testRoot(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
+		$app = new App();
 
 		$language = new Language([
 			'code' => 'de'
 		]);
 
-		$this->assertSame(static::TMP . '/site/languages/de.php', $language->root());
+		$this->assertSame(static::tmp() . '/site/languages/de.php', $language->root());
 	}
 
 	public function testRouter(): void
@@ -747,12 +719,11 @@ class LanguageTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index'     => static::TMP,
-				'languages' => static::TMP
+				'languages' => static::tmp()
 			]
 		]);
 
-		$file = static::TMP . '/de.php';
+		$file = static::tmp() . '/de.php';
 
 		// default
 		$language = new Language([
@@ -844,7 +815,7 @@ class LanguageTest extends TestCase
 
 	public function testUpdate(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		$this->app->impersonate('kirby');
 
@@ -859,11 +830,7 @@ class LanguageTest extends TestCase
 
 	public function testUpdateDefault(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
+		$app = new App();
 
 		$app->impersonate('kirby');
 
@@ -910,12 +877,9 @@ class LanguageTest extends TestCase
 		$calls = 0;
 		$phpunit = $this;
 
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'hooks' => [
 				'language.update:before' => function (Language $language, array $input) use ($phpunit, &$calls) {
 					$phpunit->assertInstanceOf(Language::class, $language);

@@ -9,6 +9,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use Kirby\Exception\PermissionException;
+use Kirby\Filesystem\F;
 use Kirby\Guards\UserGuards;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,7 +18,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class UserRulesTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserRules';
 
 	protected function setUp(): void
 	{
@@ -776,8 +776,8 @@ class UserRulesTest extends ModelTestCase
 
 	public function testValidAvatarWithInvalidMime(): void
 	{
-		$source = static::TMP . '/fake-image.jpg';
-		file_put_contents($source, 'this is not an image');
+		$source = static::tmp() . '/fake-image.jpg';
+		F::write($source, 'this is not an image');
 
 		$user = $this->app->impersonate('user@domain.com');
 

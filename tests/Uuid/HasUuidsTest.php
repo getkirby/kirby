@@ -4,8 +4,6 @@ namespace Kirby\Uuid;
 
 class HasUuidsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.HasUuids';
-
 	public function testfindByUuid(): void
 	{
 		$app = $this->app->clone([

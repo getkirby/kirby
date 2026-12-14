@@ -59,16 +59,11 @@ class FilePickerFieldTestPage extends Page
 #[CoversClass(ModelPickerField::class)]
 class FilePickerFieldTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Form.Fields.FilePickerField';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -130,9 +125,6 @@ class FilePickerFieldTest extends TestCase
 	public function testApiItems(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => ['api.allowImpersonation' => true],
 			'site' => [
 				'children' => [
@@ -186,9 +178,6 @@ class FilePickerFieldTest extends TestCase
 		$uuid = uuid();
 
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'files/secret-' . $uuid => [
 					'options' => ['list' => false]

@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/routes.php')]
 class PermalinksTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.Permalinks';
-
 	public function testRouting(): void
 	{
 		// not cached, should fail (redirect to error)

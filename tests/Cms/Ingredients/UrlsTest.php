@@ -8,8 +8,7 @@ class UrlsTest extends TestCase
 {
 	public function testCurrent(): void
 	{
-		$app = new App([
-		]);
+		$app = new App();
 
 		$this->assertSame('/', $app->url('current'));
 	}

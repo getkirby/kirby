@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserChangeRoleDialogController::class)]
 class UserChangeRoleDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.UserChangeRoleDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

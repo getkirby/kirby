@@ -4,27 +4,15 @@ namespace Kirby\Panel;
 
 use Kirby\Cms\App;
 use Kirby\Exception\PermissionException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Access::class)]
 class AccessTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Access';
-
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
+		$this->app = new App();
 	}
 
 	public function testHasAreaAccess(): void

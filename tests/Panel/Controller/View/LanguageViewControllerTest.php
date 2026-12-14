@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageViewController::class)]
 class LanguageViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.LanguageViewController';
-
 	protected Language $language;
 
 	protected function setUp(): void

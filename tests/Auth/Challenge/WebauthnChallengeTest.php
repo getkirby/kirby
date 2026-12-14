@@ -17,8 +17,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(WebauthnChallenge::class)]
 class WebauthnChallengeTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.WebauthnChallenge';
-
 	protected User $user;
 
 	protected function setUp(): void
@@ -99,7 +97,7 @@ class WebauthnChallengeTest extends TestCase
 		$this->assertFalse((new WebauthnChallenge($this->user, 'webauthn', 'login', 600))->isAvailable());
 
 		// no webauthn secret at all
-		F::write(static::TMP . '/site/accounts/marge/.htpasswd', '');
+		F::write(static::tmp() . '/site/accounts/marge/.htpasswd', '');
 		$this->assertFalse((new WebauthnChallenge($this->user, 'webauthn', 'login', 600))->isAvailable());
 	}
 
@@ -156,7 +154,7 @@ class WebauthnChallengeTest extends TestCase
 	public function testVerifySucceeds(): void
 	{
 		[$payload, $secret] = $this->assertion(signCount: 9);
-		touch(static::TMP . '/site/accounts/marge/.htpasswd', 1337000000);
+		touch(static::tmp() . '/site/accounts/marge/.htpasswd', 1337000000);
 
 		$challenge = new WebauthnChallenge($this->user, 'webauthn', 'login', 600);
 		$result    = $challenge->verify($payload, new Pending(secret: $secret));
@@ -177,7 +175,7 @@ class WebauthnChallengeTest extends TestCase
 	protected function writeCredentials(mixed $webauthn): void
 	{
 		F::write(
-			static::TMP . '/site/accounts/marge/.htpasswd',
+			static::tmp() . '/site/accounts/marge/.htpasswd',
 			"\n" . json_encode(['webauthn' => $webauthn])
 		);
 	}

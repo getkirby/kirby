@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Field::class)]
 class FieldTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Field';
-
 	public function testEmail(): void
 	{
 		// default

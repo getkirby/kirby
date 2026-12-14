@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageFindTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageFind';
-
 	public function testFindInMultiLanguageMode(): void
 	{
 		$this->setupMultiLanguage();

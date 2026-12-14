@@ -9,8 +9,6 @@ use TypeError;
 #[CoversClass(User::class)]
 class UserNameAndEmailTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserNameAndEmail';
-
 	public function testEmail(): void
 	{
 		$user = new User([

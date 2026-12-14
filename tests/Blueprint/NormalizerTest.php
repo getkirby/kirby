@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Normalizer::class)]
 class NormalizerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Blueprint.Normalizer';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -20,15 +18,6 @@ class NormalizerTest extends TestCase
 				['slug' => 'a']
 			]
 		]);
-
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-
-		parent::tearDown();
 	}
 
 	protected function normalizer(array $props = []): Normalizer

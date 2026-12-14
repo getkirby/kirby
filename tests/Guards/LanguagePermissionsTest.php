@@ -11,8 +11,6 @@ use ReflectionMethod;
 #[CoversClass(LanguagePermissions::class)]
 class LanguagePermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.LanguagePermissions';
-
 	protected function permissions(array|bool $permissions = []): LanguagePermissions
 	{
 		$this->app = $this->app->clone([

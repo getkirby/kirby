@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageDeleteTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageDelete';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -186,7 +184,7 @@ class PageDeleteTest extends ModelTestCase
 
 		$this->app->impersonate('kirby');
 
-		F::write($source = static::TMP . '/source.md', '');
+		F::write($source = static::tmp() . '/source.md', '');
 
 		$page = Page::create([
 			'slug'    => 'test',
@@ -248,7 +246,7 @@ class PageDeleteTest extends ModelTestCase
 
 		$this->app->impersonate('kirby');
 
-		F::write($source = static::TMP . '/source.md', '');
+		F::write($source = static::tmp() . '/source.md', '');
 
 		$page = Page::create([
 			'slug'    => 'test',

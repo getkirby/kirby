@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.File';
-
 	public function testApiUrl(): void
 	{
 		$this->app = $this->app->clone([

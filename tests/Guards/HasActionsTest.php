@@ -64,8 +64,6 @@ class HasActionsValidators extends PageValidators
 #[CoversTrait(HasActions::class)]
 class HasActionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.HasActions';
-
 	protected function object(string $class): object
 	{
 		return new $class(

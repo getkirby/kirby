@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UsersViewController::class)]
 class UsersViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.UsersViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

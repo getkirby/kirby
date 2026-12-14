@@ -11,17 +11,8 @@ class CollectionTestCase extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null',
-			],
-		]);
+		$this->app = new App();
 
 		$this->api = $this->app->api();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 }

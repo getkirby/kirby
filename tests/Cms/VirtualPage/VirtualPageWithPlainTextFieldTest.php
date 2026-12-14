@@ -25,8 +25,6 @@ class VirtualPageWithPlainTextField extends Page
 #[CoversClass(Page::class)]
 class VirtualPageWithPlainTextFieldTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.VirtualPageWithPlainTextField';
-
 	public function testContent(): void
 	{
 		$page = new VirtualPageWithPlainTextField([
@@ -38,7 +36,7 @@ class VirtualPageWithPlainTextFieldTest extends ModelTestCase
 			]
 		]);
 
-		Data::write(self::TMP . '/content/test/test.txt', [
+		Data::write(static::tmp() . '/content/test/test.txt', [
 			'title'          => 'Title (on disk)',
 			'plainTextField' => 'Plain Text Field (on disk)'
 		]);

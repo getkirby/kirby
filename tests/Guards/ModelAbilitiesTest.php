@@ -23,8 +23,6 @@ class ExtendedModelAbilities extends ModelAbilities
 #[CoversClass(ModelAbilities::class)]
 class ModelAbilitiesTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.ModelAbilities';
-
 	protected function abilities(): ExtendedModelAbilities
 	{
 		return new ExtendedModelAbilities(

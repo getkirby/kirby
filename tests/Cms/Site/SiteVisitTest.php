@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Site::class)]
 class SiteVisitTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteVisit';
-
 	public static function visitMultilangProvider(): array
 	{
 		return [
@@ -89,9 +87,6 @@ class SiteVisitTest extends ModelTestCase
 	{
 		// create app with locale option
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'locale' => 'de_DE.UTF-8'
 			],

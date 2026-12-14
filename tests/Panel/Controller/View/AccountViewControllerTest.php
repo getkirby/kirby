@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(AccountViewController::class)]
 class AccountViewControllerTest extends UserViewControllerTest
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.AccountViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

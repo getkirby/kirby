@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class ChildrenCollectionTest extends CollectionTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.ChildrenCollection';
-
 	public function testCollection(): void
 	{
 		$site = new Site([

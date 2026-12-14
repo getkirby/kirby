@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileRulesTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.FileRules';
 
 	/**
 	 * Creates a file that really exists in the page root,

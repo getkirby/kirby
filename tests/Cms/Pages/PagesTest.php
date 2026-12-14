@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Pages::class)]
 class PagesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Pages';
-
 	public function pages()
 	{
 		return new Pages([
@@ -405,9 +403,6 @@ class PagesTest extends TestCase
 	public function testDeleteWithInvalidIds(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],

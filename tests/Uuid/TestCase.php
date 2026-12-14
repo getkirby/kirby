@@ -10,21 +10,16 @@ abstract class TestCase extends BaseTestCase
 	protected function setUp(): void
 	{
 		$this->app = $this->app();
-		$this->setUpTmp();
 	}
 
 	protected function tearDown(): void
 	{
-		$this->tearDownTmp();
 		Uuids::cache()->flush();
 	}
 
 	protected function app(): App
 	{
 		return new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null',
-			],
 			'options' => [
 				'url' => 'https://getkirby.com'
 			],

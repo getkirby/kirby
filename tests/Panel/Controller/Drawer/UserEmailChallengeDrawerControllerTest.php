@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserCredentialDrawerController::class)]
 class UserEmailChallengeDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.UserEmailChallengeDrawerController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

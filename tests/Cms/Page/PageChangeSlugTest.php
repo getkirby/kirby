@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Page::class)]
 class PageChangeSlugTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageChangeSlug';
-
 	public function testChangeSlugHooks(): void
 	{
 		$calls = 0;
@@ -76,7 +74,7 @@ class PageChangeSlugTest extends ModelTestCase
 			]);
 
 			$in   = 'drafts';
-			$root = static::TMP . '/content/_drafts/test';
+			$root = static::tmp() . '/content/_drafts/test';
 		} else {
 			$page = Page::create([
 				'slug' => 'test',
@@ -84,7 +82,7 @@ class PageChangeSlugTest extends ModelTestCase
 			]);
 
 			$in   = 'children';
-			$root = static::TMP . '/content/1_test';
+			$root = static::tmp() . '/content/1_test';
 		}
 
 		$page = $page->update(['slug' => 'test-de'], 'de');
@@ -125,8 +123,8 @@ class PageChangeSlugTest extends ModelTestCase
 			]);
 
 			$in      = 'drafts';
-			$oldRoot = static::TMP . '/content/_drafts/test';
-			$newRoot = static::TMP . '/content/_drafts/' . $expected;
+			$oldRoot = static::tmp() . '/content/_drafts/test';
+			$newRoot = static::tmp() . '/content/_drafts/' . $expected;
 		} else {
 			$page = Page::create([
 				'slug' => 'test',
@@ -134,8 +132,8 @@ class PageChangeSlugTest extends ModelTestCase
 			]);
 
 			$in      = 'children';
-			$oldRoot = static::TMP . '/content/1_test';
-			$newRoot = static::TMP . '/content/1_' . $expected;
+			$oldRoot = static::tmp() . '/content/1_test';
+			$newRoot = static::tmp() . '/content/1_' . $expected;
 		}
 
 		$this->assertTrue($page->exists());

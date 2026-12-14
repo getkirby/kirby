@@ -12,23 +12,16 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SessionAuth::class)]
 class SessionAuthTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Http.Request.Auth.SessionAuth';
-
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP . '/site/sessions');
+		Dir::make(static::tmp() . '/site/sessions');
 
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	public function testInstance(): void

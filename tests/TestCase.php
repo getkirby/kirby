@@ -4,6 +4,7 @@ namespace Kirby;
 
 use Closure;
 use Kirby\Cms\App;
+use Kirby\Cms\Core;
 use Kirby\Cms\File;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
@@ -31,19 +32,23 @@ abstract class TestCase extends BaseTestCase
 	#[Before]
 	final protected function setUpI18n(): void
 	{
-		$translationRoot = dirname(__DIR__) . '/i18n/translations';
-
 		Locale::set('C');
 
-		I18n::$locale = 'en';
-		I18n::$fallback = 'en';
-		I18n::$load = function (string $locale) use ($translationRoot): array {
-			$file = $translationRoot . '/' . basename($locale) . '.json';
-			return Data::read($file, fail: false);
-		};
+		Str::$language      = [];
 		I18n::$translations = [];
+		I18n::$locale       = 'en';
+		I18n::$fallback     = 'en';
+		I18n::$load         = fn (string $locale): array => Data::read(
+			dirname(__DIR__) . '/i18n/translations/' . basename($locale) . '.json',
+			fail: false
+		);
+	}
 
-		Str::$language = [];
+	#[Before]
+	final protected function setUpTmp(): void
+	{
+		// apps without an explicit index root use the test's tmp folder
+		Core::$indexRoot = static::tmp();
 	}
 
 	#[After]
@@ -59,6 +64,15 @@ abstract class TestCase extends BaseTestCase
 			restore_error_handler();
 			$this->activeErrorHandlers--;
 		}
+	}
+
+	#[After]
+	final protected function tearDownTmp(): void
+	{
+		Dir::remove(static::tmp());
+
+		// bootstrap default from `PhpUnitExtension`
+		Core::$indexRoot = '/dev/null';
 	}
 
 	public function assertError(
@@ -159,15 +173,6 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
-	 * Checks if the test class extending this test case class
-	 * has defined a temporary directory
-	 */
-	protected function hasTmp(): bool
-	{
-		return defined(static::class . '::TMP');
-	}
-
-	/**
 	 * Set up a new multi language app instance with
 	 * English and German pre-installed
 	 */
@@ -184,9 +189,6 @@ abstract class TestCase extends BaseTestCase
 					'code' => 'de'
 				]
 			],
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => $site ?? []
 		]);
 	}
@@ -198,24 +200,16 @@ abstract class TestCase extends BaseTestCase
 		array|null $site = null
 	): void {
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => $site ?? []
 		]);
 	}
 
-	protected function setUpTmp(): void
+	/**
+	 * Temporary directory of the test class,
+	 * removed after each test
+	 */
+	protected static function tmp(): string
 	{
-		if ($this->hasTmp() === true) {
-			Dir::make(static::TMP);
-		}
-	}
-
-	protected function tearDownTmp(): void
-	{
-		if ($this->hasTmp() === true) {
-			Dir::remove(static::TMP);
-		}
+		return KIRBY_TMP_DIR . '/' . str_replace('\\', '.', static::class);
 	}
 }

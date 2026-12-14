@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageVariableDeleteDialogController::class)]
 class LanguageVariableDeleteDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.LanguageVariableDeleteDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

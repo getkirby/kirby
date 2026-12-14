@@ -9,7 +9,6 @@ use Kirby\Auth\Service\WebauthnTest;
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\UserNotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Panel\Ui\Button;
 use Kirby\Panel\Ui\Component;
@@ -19,14 +18,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(WebauthnMethod::class)]
 class WebauthnMethodTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Method.Webauthn';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = new App([
-			'roots'   => ['index' => static::TMP],
 			'urls'    => ['index' => 'https://example.com'],
 			'users'   => [
 				['id' => 'marge', 'email' => 'marge@simpsons.com'],
@@ -38,14 +34,11 @@ class WebauthnMethodTest extends TestCase
 			// masking behaviour is covered separately with debug off
 			'options' => ['auth' => ['debug' => true]]
 		]);
-
-		Dir::make(static::TMP);
 	}
 
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	protected function method(): WebauthnMethod
@@ -72,7 +65,7 @@ class WebauthnMethodTest extends TestCase
 
 		// store the credential in the user's secrets on disk
 		F::write(
-			static::TMP . '/site/accounts/' . $userId . '/.htpasswd',
+			static::tmp() . '/site/accounts/' . $userId . '/.htpasswd',
 			"\n" . json_encode([
 				'webauthn' => [[
 					'id'        => $assert['id'],
@@ -173,7 +166,7 @@ class WebauthnMethodTest extends TestCase
 		// a non-zero signature counter is written back to the credential,
 		// although nobody is logged in yet
 		$payload = $this->register('marge', signCount: 7);
-		touch(static::TMP . '/site/accounts/marge/.htpasswd', 1337000000);
+		touch(static::tmp() . '/site/accounts/marge/.htpasswd', 1337000000);
 
 		$user = $this->method()->authenticate(null, $payload);
 

@@ -10,8 +10,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Page';
-
 	public function testApiUrl(): void
 	{
 		$this->app = $this->app->clone([
@@ -100,13 +98,13 @@ class PageTest extends ModelTestCase
 
 	public function testInventory(): void
 	{
-		F::write(static::TMP . '/test/1_child/note.txt', '');
-		F::write(static::TMP . '/test/cover.jpg', '');
-		F::write(static::TMP . '/test/article.txt', '');
+		F::write(static::tmp() . '/test/1_child/note.txt', '');
+		F::write(static::tmp() . '/test/cover.jpg', '');
+		F::write(static::tmp() . '/test/article.txt', '');
 
 		$page = new Page([
 			'slug' => 'test',
-			'root' => static::TMP . '/test'
+			'root' => static::tmp() . '/test'
 		]);
 
 		$inventory = $page->inventory();
@@ -188,7 +186,7 @@ class PageTest extends ModelTestCase
 			'files'     => [],
 			'id'        => 'test',
 			'mediaUrl'  => '/media/pages/test',
-			'mediaRoot' => static::TMP . '/media/pages/test',
+			'mediaRoot' => static::tmp() . '/media/pages/test',
 			'num'       => null,
 			'parent'    => null,
 			'slug'      => 'test',

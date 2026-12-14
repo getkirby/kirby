@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Router::class)]
 class RouterTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Panel';
-
 	public bool $submitted = false;
 
 	protected function call(
@@ -148,7 +146,7 @@ class RouterTest extends TestCase
 	public function testIconsInDevMode(): void
 	{
 		// fake a panel dir with a running Vite dev server
-		$panel = static::TMP . '/panel';
+		$panel = static::tmp() . '/panel';
 		F::write($panel . '/public/img/icons.svg', '<svg></svg>');
 		F::write($panel . '/.vite-running', '');
 

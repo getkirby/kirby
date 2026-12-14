@@ -9,20 +9,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Docs::class)]
 class DocsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Lab.Docs';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = $this->app->clone([
 			'roots' => [
-				'panel' => static::TMP . '/panel'
+				'panel' => static::tmp() . '/panel'
 			]
 		]);
 
-		Data::write(static::TMP . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
-		Data::write(static::TMP . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
 	}
 
 	public function setDevMode(): void
@@ -35,7 +33,7 @@ class DocsTest extends TestCase
 			]
 		]);
 
-		touch(static::TMP . '/panel/.vite-running');
+		touch(static::tmp() . '/panel/.vite-running');
 	}
 
 	public function testAll(): void
@@ -52,7 +50,7 @@ class DocsTest extends TestCase
 		$this->assertFalse(Docs::isDev());
 
 		// a running dev server alone is not enough
-		touch(static::TMP . '/panel/.vite-running');
+		touch(static::tmp() . '/panel/.vite-running');
 		$this->assertFalse(Docs::isDev());
 
 		$this->setDevMode();

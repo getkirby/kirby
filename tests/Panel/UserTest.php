@@ -5,7 +5,6 @@ namespace Kirby\Panel;
 use Kirby\Cms\App;
 use Kirby\Cms\User as ModelUser;
 use Kirby\Content\Lock;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use Kirby\Toolkit\Str;
@@ -27,23 +26,15 @@ class UserForceLocked extends ModelUser
 class UserTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.User';
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
-
-		Dir::make(static::TMP);
+		$this->app = new App();
 	}
 
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
 	}
 
 	protected function panel(array $props = [])
@@ -65,9 +56,6 @@ class UserTest extends TestCase
 	public function testHomeWithCustomPath(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'blueprints' => [
 				'users/editor' => [
 					'name' => 'editor',
@@ -88,9 +76,6 @@ class UserTest extends TestCase
 	public function testHomeWithCustomPathQuery(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']

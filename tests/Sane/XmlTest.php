@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Xml::class)]
 class XmlTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Sane.Xml';
-
 	protected static string $type = 'xml';
 
 	protected function tearDown(): void

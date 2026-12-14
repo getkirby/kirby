@@ -6,7 +6,6 @@ use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use Kirby\Filesystem\Dir;
 use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
@@ -16,7 +15,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 class UsersRoutesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.UsersRoutes';
 
 	protected static string $passwordA;
 	protected static string $passwordB;
@@ -41,9 +39,6 @@ class UsersRoutesTest extends TestCase
 					'name' => 'editor'
 				]
 			],
-			'roots' => [
-				'index' => static::TMP
-			],
 			'users' => [
 				[
 					'name'     => 'Bastian',
@@ -67,7 +62,6 @@ class UsersRoutesTest extends TestCase
 	{
 		$this->app->session()->destroy();
 		Field::$types = [];
-		Dir::remove(static::TMP);
 	}
 
 	protected function setUpAppWithoutUserAccess(): App

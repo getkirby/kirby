@@ -8,8 +8,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageParentTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageParent';
-
 	public function testParent(): void
 	{
 		$mother = new Page([

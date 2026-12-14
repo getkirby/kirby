@@ -14,23 +14,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ImageFilePreview::class)]
 class ImageFilePreviewTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Panel.Ui.FilePreviews.ImageFilePreview';
-
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
-
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-		parent::tearDown();
+		$this->app = new App();
 	}
 
 	public function testAccepts(): void

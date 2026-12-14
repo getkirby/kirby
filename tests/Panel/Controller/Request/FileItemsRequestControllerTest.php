@@ -11,14 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelItemsRequestController::class)]
 class FileItemsRequestControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Request.FileItemsRequestController';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'files' => [
 					[

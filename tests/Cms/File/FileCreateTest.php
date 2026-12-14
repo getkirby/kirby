@@ -14,12 +14,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileCreateTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileCreate';
 
 	public function testCreate(): void
 	{
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');
@@ -42,8 +41,8 @@ class FileCreateTest extends ModelTestCase
 	public function testCreateDuplicate(): void
 	{
 		$parent = new Page(['slug' => 'test']);
-		$sourceA = static::TMP . '/sourceA.md';
-		$sourceB = static::TMP . '/sourceB.md';
+		$sourceA = static::tmp() . '/sourceA.md';
+		$sourceB = static::tmp() . '/sourceB.md';
 
 		// create the dummy source
 		F::write($sourceA, '# Test A');
@@ -75,7 +74,7 @@ class FileCreateTest extends ModelTestCase
 	public function testCreateDuplicateWithIdenticalSource(): void
 	{
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');
@@ -122,7 +121,7 @@ class FileCreateTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		// create the dummy source
-		F::write($source = static::TMP . '/source.md', '# Test');
+		F::write($source = static::tmp() . '/source.md', '# Test');
 
 		$result = File::create([
 			'filename' => 'test.md',
@@ -258,7 +257,7 @@ class FileCreateTest extends ModelTestCase
 	public function testCreateMove(): void
 	{
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');
@@ -299,7 +298,7 @@ class FileCreateTest extends ModelTestCase
 
 		$parent = new Page(['slug' => 'test']);
 
-		F::write($source = static::TMP . '/source.md', '# Test');
+		F::write($source = static::tmp() . '/source.md', '# Test');
 
 		$this->expectException(PermissionException::class);
 
@@ -338,7 +337,7 @@ class FileCreateTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		F::write($source, '# Test');
 
@@ -375,7 +374,7 @@ class FileCreateTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		F::write($source, '# Test');
 
@@ -394,7 +393,7 @@ class FileCreateTest extends ModelTestCase
 	public function testCreateWithoutFilename(): void
 	{
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');
@@ -440,12 +439,12 @@ class FileCreateTest extends ModelTestCase
 
 		// a page blueprint that would allow the creation
 		// if it was loaded as the file blueprint
-		F::write(static::TMP . '/site/blueprints/pages/public.yml', "options:\n  create: true\n");
-		F::write(static::TMP . '/site/blueprints/files/image.yml', "title: Image\n");
+		F::write(static::tmp() . '/site/blueprints/pages/public.yml', "options:\n  create: true\n");
+		F::write(static::tmp() . '/site/blueprints/files/image.yml', "title: Image\n");
 
 		$parent = new Page(['slug' => 'test']);
 
-		F::write($source = static::TMP . '/source.md', '# Test');
+		F::write($source = static::tmp() . '/source.md', '# Test');
 
 		$this->expectException(PermissionException::class);
 
@@ -478,7 +477,7 @@ class FileCreateTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		$parent = new Page(['slug' => 'test']);
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		F::write($source, '# Test');
 

@@ -41,8 +41,6 @@ class ModelGuardsTestGuards extends PageGuards
 #[CoversClass(ModelGuards::class)]
 class ModelGuardsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.ModelGuards';
-
 	/**
 	 * Asserts that the value is in no argument of the stack trace,
 	 * e.g. a password that would end up in logged errors

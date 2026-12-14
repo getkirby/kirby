@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Page::class)]
 class PagePreviewUrlTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PagePreviewUrl';
-
 	public function testPreviewUrl(): void
 	{
 		$page = new Page([

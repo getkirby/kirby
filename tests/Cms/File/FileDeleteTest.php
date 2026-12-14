@@ -8,12 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileDeleteTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileDelete';
-
 	protected function createDummyFile(): File
 	{
 		// create the dummy source
-		F::write($source = static::TMP . '/source.md', '# Test');
+		F::write($source = static::tmp() . '/source.md', '# Test');
 
 		return File::create([
 			'filename' => 'test.md',

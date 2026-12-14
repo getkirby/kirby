@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(TotpChallenge::class)]
 class TotpChallengeTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.TotpChallenge';
-
 	protected string $secret;
 	protected User $user;
 
@@ -36,7 +34,7 @@ class TotpChallengeTest extends TestCase
 		]);
 
 		F::write(
-			static::TMP . '/site/accounts/marge/.htpasswd',
+			static::tmp() . '/site/accounts/marge/.htpasswd',
 			"\n" . json_encode(['totp' => $this->secret])
 		);
 
@@ -68,7 +66,7 @@ class TotpChallengeTest extends TestCase
 	{
 		$this->assertTrue((new TotpChallenge($this->user, 'totp', 'login', 600))->isAvailable());
 
-		F::write(static::TMP . '/site/accounts/marge/.htpasswd', '');
+		F::write(static::tmp() . '/site/accounts/marge/.htpasswd', '');
 		$this->assertFalse((new TotpChallenge($this->user, 'totp', 'login', 600))->isAvailable());
 	}
 
@@ -94,7 +92,7 @@ class TotpChallengeTest extends TestCase
 	{
 		// the account owner can always set up TOTP, even before it exists
 		$this->app->impersonate('marge');
-		F::write(static::TMP . '/site/accounts/marge/.htpasswd', '');
+		F::write(static::tmp() . '/site/accounts/marge/.htpasswd', '');
 
 		$settings = (new TotpChallenge($this->app->user('marge'), 'totp', '2fa', 600))->settings();
 		$this->assertCount(1, $settings);

@@ -14,8 +14,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Form::class)]
 class FormTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Form.Form';
-
 	protected ModelWithContent $model;
 
 	protected function setUp(): void
@@ -29,12 +27,6 @@ class FormTest extends TestCase
 		]);
 
 		$this->model = $this->app->page('test');
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
 	}
 
 	public function testDefaults(): void
