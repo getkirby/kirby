@@ -245,4 +245,36 @@ class ModelViewControllerTest extends TestCase
 		$this->assertSame('bar', $versions['latest']['foo']);
 		$this->assertSame('bar', $versions['changes']['foo']);
 	}
+
+	public function testVersionsWithoutBlockIds(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/test' => [
+					'columns' => [
+						1 => [
+							'fields' => [
+								'blocks' => ['type' => 'blocks']
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$model = $this->app->page('test');
+		$model->version('latest')->save([
+			'blocks' => Json::encode([
+				['type' => 'heading', 'content' => ['text' => 'Heading']]
+			])
+		]);
+
+		// blocks without an id get a random one whenever the field is
+		// filled, which must not look like a change to the Panel
+		$controller = new TestModelViewController($model);
+		$versions   = $controller->versions();
+		$this->assertSame($versions['latest'], $versions['changes']);
+	}
 }
