@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Input from "./Input.vue";
 import TextareaInput from "./Input/TextareaInput.vue";
+import TextInput from "./Input/TextInput.vue";
 
 function mount(props = {}, attrs: Record<string, unknown> = {}, slots = {}) {
 	return vueMount(Input, {
@@ -20,6 +21,21 @@ describe("k-input", () => {
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
+
+		it("keeps the class, style and data attributes off the input", () => {
+			const wrapper = mount(
+				{},
+				{
+					class: "my-class",
+					"data-foo": "bar",
+					style: "--foo: bar"
+				}
+			);
+			const input = wrapper.findComponent(TextInput);
+			expect(input.classes()).not.toContain("my-class");
+			expect(input.attributes("style")).toBeUndefined();
+			expect(input.find("[data-foo]").exists()).toBe(false);
+		});
 	});
 
 	// events
