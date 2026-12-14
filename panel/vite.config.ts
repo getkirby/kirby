@@ -19,6 +19,7 @@ import kirby from "./scripts/vite-kirby.ts";
 let customServer: ServerOptions = {};
 
 try {
+	// @ts-expect-error: the file is optional and not versioned
 	const module = await import("./vite.config.custom.js");
 	customServer = module.default ?? {};
 } catch (error) {
