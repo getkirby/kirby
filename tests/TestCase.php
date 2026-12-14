@@ -33,10 +33,14 @@ abstract class TestCase extends BaseTestCase
 	#[Before]
 	final protected function setUpApp(): void
 	{
+		// after the hooks with higher priority have
+		// set the defaults that the app picks up
 		App::destroy();
+
+		$this->app = new App();
 	}
 
-	#[Before]
+	#[Before(priority: 1)]
 	final protected function setUpI18n(): void
 	{
 		Locale::set('C');
@@ -51,7 +55,7 @@ abstract class TestCase extends BaseTestCase
 		);
 	}
 
-	#[Before(priority: 1)]
+	#[Before(priority: 2)]
 	final protected function setUpStaticProps(): void
 	{
 		// shared by all test classes,
@@ -94,7 +98,7 @@ abstract class TestCase extends BaseTestCase
 		}
 	}
 
-	#[Before]
+	#[Before(priority: 1)]
 	final protected function setUpTmp(): void
 	{
 		// apps without an explicit index root use the test's tmp folder
@@ -106,7 +110,7 @@ abstract class TestCase extends BaseTestCase
 	{
 		// sessions in write mode would commit into
 		// the removed tmp folder on shutdown
-		foreach ([$this->app ?? null, App::instance(lazy: true)] as $app) {
+		foreach ([$this->app, App::instance(lazy: true)] as $app) {
 			if ($app === null) {
 				continue;
 			}

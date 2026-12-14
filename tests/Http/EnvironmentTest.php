@@ -396,6 +396,8 @@ class EnvironmentTest extends TestCase
 
 	public function testGetGlobally(): void
 	{
+		App::destroy();
+
 		$_SERVER = [
 			'HTTP_HOST'        => 'something/GETKIRBY.COM',
 			'HTTP_K_SOMETHING' => 'custom value ($_SERVER)',
