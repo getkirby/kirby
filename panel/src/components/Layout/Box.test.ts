@@ -86,6 +86,13 @@ describe("k-box", () => {
 			const wrapper = mount();
 			expect(wrapper.findComponent(Icon).exists()).toBe(false);
 		});
+
+		it("does not render a k-icon when false", () => {
+			const warn = vi.spyOn(console, "warn");
+			const wrapper = mount({ icon: false });
+			expect(wrapper.findComponent(Icon).exists()).toBe(false);
+			expect(warn).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("text prop", () => {
