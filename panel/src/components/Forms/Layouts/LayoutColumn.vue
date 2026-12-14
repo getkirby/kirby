@@ -29,8 +29,7 @@ export const props = {
 	mixins: [disabled],
 	props: {
 		/**
-		 * API endpoints
-		 * @value { field, model }
+		 * API endpoints: `{ field, model }`
 		 */
 		endpoints: Object,
 		fieldsetGroups: Object,

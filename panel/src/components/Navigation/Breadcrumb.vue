@@ -45,8 +45,7 @@
 export default {
 	props: {
 		/**
-		 * Segments of the breadcrumb trail
-		 * @value { link, label, icon }
+		 * Segments of the breadcrumb trail: `{ link, label, icon }`
 		 */
 		crumbs: {
 			type: Array,

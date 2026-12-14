@@ -39,24 +39,21 @@
 export default {
 	props: {
 		/**
-		 * Available challenges for the challenge switcher.
-		 * @value [{ type, label, icon, active }]
+		 * Available challenges for the challenge switcher: `[{ type, label, icon, active }]`
 		 */
 		challenges: {
 			type: Array,
 			default: () => []
 		},
 		/**
-		 * Form component definition from the backend.
-		 * @value { component: String, props: Object }
+		 * Form component definition from the backend: `{ component: String, props: Object }`
 		 */
 		form: {
 			type: Object,
 			default: () => ({})
 		},
 		/**
-		 * Available login methods for the method switcher.
-		 * @value [{ type, label, icon, active }]
+		 * Available login methods for the method switcher: `[{ type, label, icon, active }]`
 		 */
 		methods: {
 			type: Array,

@@ -110,7 +110,7 @@ export default {
 		/**
 		 * Time options (e.g. `display`, `icon`, `step`, `times`).
 		 * Please check docs for `k-time-input` props.
-		 * @example { display: 'HH:mm', step: { unit: "minute", size: 30 } }
+		 * Example: `{ display: 'HH:mm', step: { unit: "minute", size: 30 } }`
 		 */
 		time: {
 			type: [Boolean, Object],
