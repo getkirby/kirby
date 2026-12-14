@@ -544,6 +544,23 @@ class AssetsTest extends TestCase
 		$this->assertFalse($link);
 	}
 
+	public function testLinkWithLinkedMediaRoot(): void
+	{
+		$root   = $this->app->root('media') . '/panel';
+		$target = static::tmp() . '/target';
+
+		Dir::make($target . '/old-version');
+		Dir::make(dirname($root));
+		symlink($target, $root);
+
+		$this->assertTrue((new Assets())->link());
+
+		// the link stays in place, only previous versions are removed
+		$this->assertTrue(is_link($root));
+		$this->assertDirectoryDoesNotExist($target . '/old-version');
+		$this->assertDirectoryExists($target . '/' . $this->app->versionHash());
+	}
+
 	public function testUrlInDevMode(): void
 	{
 		$this->setDevMode();
