@@ -273,9 +273,6 @@ export default defineConfig(({ command, mode }) => {
 			}
 		},
 		input: "./src/index.ts",
-		optimizeDeps: {
-			exclude: ["vue"]
-		},
 		resolve: {
 			alias
 		},
