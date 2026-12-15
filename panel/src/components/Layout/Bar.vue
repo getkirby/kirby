@@ -57,11 +57,3 @@ export default {
 	justify-content: end;
 }
 </style>
-
-<docs lang="md">
-Use the CSS property `--bar-height` to change the height of the bar:
-
-```css
---bar-height: 2rem;
-```
-</docs>
