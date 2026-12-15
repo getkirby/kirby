@@ -1,1 +1,1 @@
-{"description":"","tags":{"copyright":[{"description":"Bastian Allgeier","title":"copyright"}],"license":[{"description":"https://getkirby.com/license","title":"license"}]},"displayName":"LoginAlert","events":[{"name":"click"}],"slots":[{"name":"default"}],"component":"k-login-alert","sourceFile":"src/components/Views/Login/LoginAlert.vue"}
+{"component":"k-login-alert","source":"src/components/Views/Login/LoginAlert.vue","description":"","unstable":false,"props":[],"slots":[{"name":"default","bindings":[]}],"events":[{"name":"click","properties":[]}],"methods":[]}

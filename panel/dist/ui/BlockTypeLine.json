@@ -1,1 +1,1 @@
-{"description":"","displayName":"BlockTypeLine","tags":{"copyright":[{"description":"Bastian Allgeier","title":"copyright"}],"license":[{"description":"https://getkirby.com/license","title":"license"}]},"component":"k-block-type-line","sourceFile":"src/components/Forms/Blocks/Types/Line.vue"}
+{"component":"k-block-type-line","source":"src/components/Forms/Blocks/Types/Line.vue","description":"","unstable":false,"props":[],"slots":[],"events":[],"methods":[]}
