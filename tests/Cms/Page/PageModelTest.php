@@ -15,18 +15,6 @@ class PageTestModel extends Page
 #[CoversClass(Page::class)]
 class PageModelTest extends ModelTestCase
 {
-	protected function setUp(): void
-	{
-		parent::setUp();
-		Page::$models = [];
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Page::$models = [];
-	}
-
 	public function testModel(): void
 	{
 		Page::extendModels([

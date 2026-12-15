@@ -15,13 +15,6 @@ class UrlTest extends TestCase
 	protected $_SERVER = null;
 	protected string $_yts  = 'https://www.youtube.com/watch?v=9q_aXttJduk';
 
-	protected function setUp(): void
-	{
-		Uri::$current = null;
-		Url::$current = null;
-		Url::$home    = '/';
-	}
-
 	public function testBase(): void
 	{
 		$this->assertNull(Url::base());

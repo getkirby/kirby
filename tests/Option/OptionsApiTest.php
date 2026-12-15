@@ -60,8 +60,7 @@ class OptionsApiTest extends TestCase
 
 	public function testLoadBlocksInjectedHost(): void
 	{
-		$defaults = Remote::$defaults;
-		Remote::$defaults = [...$defaults, 'test' => true];
+		Remote::$defaults['test'] = true;
 
 		$page = new Page([
 			'slug'    => 'test',
@@ -71,12 +70,8 @@ class OptionsApiTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('is not allowed in safe mode');
 
-		try {
-			$options = new OptionsApi(url: 'http://{{ page.host }}/api.json');
-			$options->load($page);
-		} finally {
-			Remote::$defaults = $defaults;
-		}
+		$options = new OptionsApi(url: 'http://{{ page.host }}/api.json');
+		$options->load($page);
 	}
 
 	public function testLoadNoJson(): void
@@ -92,17 +87,12 @@ class OptionsApiTest extends TestCase
 	{
 		// a local or intranet host in the blueprint must not be
 		// rejected, only a host injected by a query template is
-		$defaults = Remote::$defaults;
-		Remote::$defaults = [...$defaults, 'test' => true];
+		Remote::$defaults['test'] = true;
 
 		$page    = new Page(['slug' => 'test']);
 		$options = new OptionsApi(url: 'http://127.0.0.1:8080/api.json');
 
-		try {
-			$this->assertNull($options->load($page));
-		} finally {
-			Remote::$defaults = $defaults;
-		}
+		$this->assertNull($options->load($page));
 	}
 
 	public function testPolyfill(): void

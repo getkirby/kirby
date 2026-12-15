@@ -33,12 +33,6 @@ class KirbyTagTest extends TestCase
 		];
 	}
 
-	protected function tearDown(): void
-	{
-		KirbyTag::$aliases = [];
-		KirbyTag::$types = [];
-	}
-
 	public function test__call(): void
 	{
 		$attr = [

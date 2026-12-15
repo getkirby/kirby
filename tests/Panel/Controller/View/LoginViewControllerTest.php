@@ -154,27 +154,12 @@ class LoginViewControllerTest extends TestCase
 	{
 		parent::setUp();
 
-		TestChallenge::$available   = true;
 		Challenges::$challenges['test']           = TestChallenge::class;
 		Challenges::$challenges['test2']          = TestChallenge2::class;
 		Challenges::$challenges['test-null-form'] = TestNullFormChallenge::class;
 		Challenges::$challenges['test-secret']    = TestSecretChallenge::class;
 		Methods::$methods['oauth-github']         = TestProviderMethod::class;
 		Methods::$methods['oauth-gitlab']         = TestProviderMethod::class;
-	}
-
-	public function tearDown(): void
-	{
-		parent::tearDown();
-
-		unset(
-			Challenges::$challenges['test'],
-			Challenges::$challenges['test2'],
-			Challenges::$challenges['test-null-form'],
-			Challenges::$challenges['test-secret'],
-			Methods::$methods['oauth-github'],
-			Methods::$methods['oauth-gitlab']
-		);
 	}
 
 	public function testChallenges(): void

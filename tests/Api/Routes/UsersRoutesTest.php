@@ -6,7 +6,6 @@ use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
-use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
@@ -61,7 +60,6 @@ class UsersRoutesTest extends TestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Field::$types = [];
 	}
 
 	protected function setUpAppWithoutUserAccess(): App

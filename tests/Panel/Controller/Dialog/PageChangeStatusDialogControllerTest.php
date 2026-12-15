@@ -49,12 +49,6 @@ class PageChangeStatusDialogControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		unset(Page::$models['errorpage']);
-		parent::tearDown();
-	}
-
 	public function testFactory(): void
 	{
 		$controller = PageChangeStatusDialogController::factory('a');

@@ -15,7 +15,6 @@ abstract class TestCase extends BaseTestCase
 	protected function setUp(): void
 	{
 		Email::$debug = true;
-		Email::$emails = [];
 
 		$this->app = new App([
 			'server' => [
@@ -34,7 +33,5 @@ abstract class TestCase extends BaseTestCase
 	protected function tearDown(): void
 	{
 		$this->app->session()->destroy();
-		Email::$debug = false;
-		Email::$emails = [];
 	}
 }

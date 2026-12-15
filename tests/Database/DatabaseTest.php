@@ -57,11 +57,6 @@ class DatabaseTest extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		Database::$connections = [];
-	}
-
 	public function testAffected(): void
 	{
 		$this->database->table('users')->delete();
@@ -156,8 +151,6 @@ class DatabaseTest extends TestCase
 				'The memory connection requires a "database" parameter',
 				$e->getMessage()
 			);
-		} finally {
-			unset(Database::$types['memory']);
 		}
 	}
 

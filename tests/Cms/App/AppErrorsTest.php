@@ -20,8 +20,6 @@ class AppErrorsTest extends TestCase
 	{
 		parent::setUp();
 
-		ErrorLog::$log = '';
-
 		// Whoops is normally enabled by default, but disabled in CI
 		// to reduce memory leaks; in this test class we need it!
 		$this->originalApp = $this->app;
@@ -43,9 +41,6 @@ class AppErrorsTest extends TestCase
 
 		parent::tearDown();
 		$this->originalApp = null;
-
-		// reset to the value set by tests/bootstrap.php
-		App::$enableWhoops = false;
 	}
 
 	/**

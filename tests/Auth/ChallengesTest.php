@@ -166,16 +166,6 @@ class ChallengesTest extends TestCase
 	{
 		parent::setUp();
 
-		DummyChallenge::$available  = true;
-		DummyChallenge::$enabled    = true;
-		DummyChallenge::$singleUse  = false;
-		DummyChallenge::$created    = [];
-		DummyChallenge::$verified   = [];
-		DummyChallenge::$pending    = null;
-		DummyChallenge::$throw      = null;
-		DummyChallenge2::$available = true;
-		ProviderChallenge::$checked = [];
-
 		Challenges::$challenges['broken']     = BrokenChallenge::class;
 		Challenges::$challenges['dummy']      = DummyChallenge::class;
 		Challenges::$challenges['dummy2']     = DummyChallenge2::class;
@@ -199,21 +189,6 @@ class ChallengesTest extends TestCase
 
 		$this->auth       = $this->app->auth();
 		$this->challenges = new Challenges($this->auth, $this->app);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		unset(
-			Challenges::$challenges['broken'],
-			Challenges::$challenges['dummy'],
-			Challenges::$challenges['dummy2'],
-			Challenges::$challenges['dummy3'],
-			Challenges::$challenges['sms'],
-			Challenges::$challenges['sms-twilio'],
-			Challenges::$challenges['sms-vonage']
-		);
-
 	}
 
 	protected function session(): Session

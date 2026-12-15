@@ -194,15 +194,11 @@ class TxtTest extends TestCase
 	{
 		Str::$language = ['ä' => 'ae'];
 
-		try {
-			$data = Txt::encode([
-				'tätigkeit' => 'Test'
-			]);
+		$data = Txt::encode([
+			'tätigkeit' => 'Test'
+		]);
 
-			$this->assertSame('Tatigkeit: Test', $data);
-		} finally {
-			Str::$language = [];
-		}
+		$this->assertSame('Tatigkeit: Test', $data);
 	}
 
 	public function testEncodeInt(): void

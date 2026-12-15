@@ -11,11 +11,6 @@ class XmlTest extends TestCase
 {
 	protected static string $type = 'xml';
 
-	protected function tearDown(): void
-	{
-		Xml::$allowedDomains = true;
-	}
-
 	public static function allowedProvider(): array
 	{
 		return static::fixtureList('allowed', 'xml');

@@ -16,4 +16,14 @@ require_once __DIR__ . '/PhpUnitExtension.php';
 // to avoid issues when running via ParaTest
 require_once __DIR__ . '/mocks.php';
 
+// load all of Kirby's classes, so that `Kirby\TestCase` can restore
+// their static properties, including what their files register
+$src = new RecursiveIteratorIterator(
+	new RecursiveDirectoryIterator(dirname(__DIR__) . '/src', FilesystemIterator::SKIP_DOTS)
+);
+
+foreach ($src as $file) {
+	require_once $file->getPathname();
+}
+
 PhpUnitExtension::init();

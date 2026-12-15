@@ -8,11 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Silo::class)]
 class SiloTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		Silo::$data = [];
-	}
-
 	public function testGetArray(): void
 	{
 		Silo::set('a', 'A');

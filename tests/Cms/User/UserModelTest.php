@@ -11,18 +11,6 @@ class UserTestModel extends User
 #[CoversClass(User::class)]
 class UserModelTest extends ModelTestCase
 {
-	protected function setUp(): void
-	{
-		parent::setUp();
-		User::$models = [];
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		User::$models = [];
-	}
-
 	public function testModel(): void
 	{
 		User::extendModels([

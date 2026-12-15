@@ -52,14 +52,10 @@ class HandlerTest extends TestCase
 
 		Functions::$mocks['file_put_contents'] = fn () => false;
 
-		try {
-			$this->expectException(Exception::class);
-			$this->expectExceptionMessage('The sanitized file "' . $file . '" could not be written');
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The sanitized file "' . $file . '" could not be written');
 
-			CustomHandler::sanitizeFile($file);
-		} finally {
-			Functions::$mocks = [];
-		}
+		CustomHandler::sanitizeFile($file);
 	}
 
 	public function testValidateFile(): void

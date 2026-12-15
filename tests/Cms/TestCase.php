@@ -4,7 +4,6 @@ namespace Kirby\Cms;
 
 use Closure;
 use Kirby\TestCase as BaseTestCase;
-use Kirby\Tests\ErrorLog;
 use Kirby\Toolkit\I18n;
 
 abstract class TestCase extends BaseTestCase
@@ -18,14 +17,6 @@ abstract class TestCase extends BaseTestCase
 		$this->app = new App();
 
 		I18n::$locale = null;
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		// mock class
-		ErrorLog::$log = '';
 	}
 
 	public function assertHooks(

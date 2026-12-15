@@ -17,7 +17,6 @@ use WeakReference;
 class RemoteTest extends TestCase
 {
 	protected string|false $cwd;
-	protected array $defaults;
 
 	protected function setUp(): void
 	{
@@ -25,11 +24,10 @@ class RemoteTest extends TestCase
 
 		$this->cwd = getcwd();
 
-		$this->defaults = Remote::$defaults;
 		IniStore::$data['curl.cainfo'] = false;
 
 		Remote::$defaults = [
-			...$this->defaults,
+			...Remote::$defaults,
 			'test' => true,
 			'key'  => 'value'
 		];
@@ -40,9 +38,6 @@ class RemoteTest extends TestCase
 	protected function tearDown(): void
 	{
 		chdir($this->cwd);
-
-		Remote::$defaults = $this->defaults;
-		unset(IniStore::$data['curl.cainfo']);
 
 		parent::tearDown();
 	}

@@ -27,8 +27,6 @@ class FileTest extends TestCase
 	protected function setUp(): void
 	{
 		Dir::copy(static::FIXTURES, static::tmp());
-
-		Functions::$mocks = [];
 	}
 
 	protected function tearDown(): void
@@ -36,8 +34,6 @@ class FileTest extends TestCase
 		if (file_exists(static::tmp() . '/unreadable.txt') === true) {
 			chmod(static::tmp() . '/unreadable.txt', 0o755);
 		}
-
-		Functions::$mocks = [];
 	}
 
 	protected function _file($file = 'test.js')

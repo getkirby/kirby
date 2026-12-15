@@ -11,11 +11,6 @@ abstract class TestCase extends BaseTestCase
 {
 	protected ModelWithContent $model;
 
-	protected function tearDown(): void
-	{
-		DiscardingStorage::$discard = false;
-	}
-
 	public function assertContentFileDoesNotExist(string|null $language = null, VersionId|null $versionId = null): void
 	{
 		$this->assertFileDoesNotExist($this->contentFile($language, $versionId));

@@ -12,7 +12,6 @@ class UserChangeEmailTest extends ModelTestCase
 	{
 		parent::tearDown();
 		$this->app->session()->destroy();
-		MockTime::reset();
 	}
 
 	public function testChangeEmail(): void

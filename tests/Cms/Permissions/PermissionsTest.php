@@ -10,13 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Permissions::class)]
 class PermissionsTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Permissions::$extendedActions = [];
-		Permissions::$extendedAreas = [];
-	}
-
 	public function testActionIsolation(): void
 	{
 		// disabling a single action leaves the rest of the category intact

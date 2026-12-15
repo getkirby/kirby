@@ -4,7 +4,6 @@ namespace Kirby\Filesystem;
 
 use Exception;
 use Kirby\Exception\LogicException;
-use Kirby\Http\HeadersSent;
 use Kirby\TestCase;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Str;
@@ -35,9 +34,6 @@ class FTest extends TestCase
 			restore_error_handler();
 			$this->hasErrorHandler = false;
 		}
-
-		HeadersSent::$value = false;
-		F::$loadCache = [];
 	}
 
 	public function testAppend(): void
@@ -551,7 +547,6 @@ class FTest extends TestCase
 		} finally {
 			restore_error_handler();
 			chmod($this->test, 0o644);
-			Functions::$mocks = [];
 		}
 	}
 
@@ -581,12 +576,8 @@ class FTest extends TestCase
 			return \file_get_contents($file);
 		};
 
-		try {
-			$this->assertSame('content', F::read($this->test));
-			$this->assertSame(3, $calls);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertSame('content', F::read($this->test));
+		$this->assertSame(3, $calls);
 	}
 
 	public function testReadReturnsFalseWhenRetriesAreExhausted(): void
@@ -600,12 +591,8 @@ class FTest extends TestCase
 			return false;
 		};
 
-		try {
-			$this->assertFalse(F::read($this->test));
-			$this->assertSame(15, $calls);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(F::read($this->test));
+		$this->assertSame(15, $calls);
 	}
 
 	public function testReadStopsRetryingWhenFileIsGone(): void
@@ -621,12 +608,8 @@ class FTest extends TestCase
 			return false;
 		};
 
-		try {
-			$this->assertFalse(F::read($this->test));
-			$this->assertSame(1, $calls);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(F::read($this->test));
+		$this->assertSame(1, $calls);
 	}
 
 	public function testRealpath(): void
@@ -1231,13 +1214,9 @@ class FTest extends TestCase
 			return \rename($from, $to);
 		};
 
-		try {
-			$this->assertFalse(F::write($file, 'new content'));
-			$this->assertDirectoryDoesNotExist($dir);
-			$this->assertSame('old content', F::read($dir . '-moved/test.txt'));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(F::write($file, 'new content'));
+		$this->assertDirectoryDoesNotExist($dir);
+		$this->assertSame('old content', F::read($dir . '-moved/test.txt'));
 	}
 
 	public function testWriteFailsOnShortWrite(): void
@@ -1250,25 +1229,17 @@ class FTest extends TestCase
 			return false;
 		};
 
-		try {
-			$this->assertFalse(F::write($this->test, 'new content'));
-			$this->assertSame('old content', F::read($this->test));
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(F::write($this->test, 'new content'));
+		$this->assertSame('old content', F::read($this->test));
+		$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 	}
 
 	public function testWriteFailsWhenContentCannotBeWritten(): void
 	{
 		Functions::$mocks['file_put_contents'] = fn () => false;
 
-		try {
-			$this->assertFalse(F::write($this->test, 'my content'));
-			$this->assertFileDoesNotExist($this->test);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertFalse(F::write($this->test, 'my content'));
+		$this->assertFileDoesNotExist($this->test);
 	}
 
 	public function testWriteFallsBackWhenOwnerDiffers(): void
@@ -1280,31 +1251,23 @@ class FTest extends TestCase
 		// another user owns the file, e.g. after a deployment
 		Functions::$mocks['fileowner'] = fn ($file) => str_contains($file, '.kirby-') ? 1 : 2;
 
-		try {
-			$this->assertTrue(F::write($this->test, 'new content'));
-			$this->assertSame('new content', F::read($this->test));
-			$this->assertSame($inode, fileinode($this->test));
+		$this->assertTrue(F::write($this->test, 'new content'));
+		$this->assertSame('new content', F::read($this->test));
+		$this->assertSame($inode, fileinode($this->test));
 
-			// the temporary file must not stay behind
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
-		} finally {
-			Functions::$mocks = [];
-		}
+		// the temporary file must not stay behind
+		$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 	}
 
 	public function testWriteFallsBackWhenRenameFails(): void
 	{
 		Functions::$mocks['rename'] = fn () => false;
 
-		try {
-			$this->assertTrue(F::write($this->test, 'my content'));
-			$this->assertSame('my content', F::read($this->test));
+		$this->assertTrue(F::write($this->test, 'my content'));
+		$this->assertSame('my content', F::read($this->test));
 
-			// the temporary file must not stay behind
-			$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
-		} finally {
-			Functions::$mocks = [];
-		}
+		// the temporary file must not stay behind
+		$this->assertSame(['moved.txt'], array_values(array_diff(scandir(static::tmp()), ['.', '..'])));
 	}
 
 	public function testWriteFallsBackWhenTemporaryFileFails(): void
@@ -1313,12 +1276,8 @@ class FTest extends TestCase
 
 		Functions::$mocks['tempnam'] = fn () => false;
 
-		try {
-			$this->assertTrue(F::write($this->test, 'new content'));
-			$this->assertSame('new content', F::read($this->test));
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertTrue(F::write($this->test, 'new content'));
+		$this->assertSame('new content', F::read($this->test));
 	}
 
 	public function testWriteFallsBackWhenTemporaryFileIsElsewhere(): void
@@ -1342,7 +1301,6 @@ class FTest extends TestCase
 			// the temporary file must not stay behind
 			$this->assertSame([], array_values(array_diff(scandir($other), ['.', '..'])));
 		} finally {
-			Functions::$mocks = [];
 			Dir::remove($other);
 		}
 	}
@@ -1433,13 +1391,9 @@ class FTest extends TestCase
 			return \file_put_contents($file, $content, ...$args);
 		};
 
-		try {
-			$this->assertTrue(F::write($this->test, 'new content'));
-			$this->assertSame(0o600, $mode);
-			$this->assertSame(0o644, fileperms($this->test) & 0o777);
-		} finally {
-			Functions::$mocks = [];
-		}
+		$this->assertTrue(F::write($this->test, 'new content'));
+		$this->assertSame(0o600, $mode);
+		$this->assertSame(0o644, fileperms($this->test) & 0o777);
 	}
 
 	public function testWriteWhenFileVanishes(): void
@@ -1462,19 +1416,15 @@ class FTest extends TestCase
 			}
 		];
 
-		try {
-			foreach ($mocks as $mock) {
-				F::write($this->test, 'old content');
+		foreach ($mocks as $mock) {
+			F::write($this->test, 'old content');
 
-				Functions::$mocks['fileowner'] = $mock;
+			Functions::$mocks['fileowner'] = $mock;
 
-				// must not trigger a warning for the missing file
-				$this->assertTrue(F::write($this->test, 'new content'));
-				$this->assertSame('new content', F::read($this->test));
+			// must not trigger a warning for the missing file
+			$this->assertTrue(F::write($this->test, 'new content'));
+			$this->assertSame('new content', F::read($this->test));
 
-				Functions::$mocks = [];
-			}
-		} finally {
 			Functions::$mocks = [];
 		}
 	}

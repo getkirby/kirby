@@ -53,12 +53,6 @@ class MockObjectWith__CallException
 #[CoversClass(Collection::class)]
 class CollectionTest extends TestCase
 {
-	public function tearDown(): void
-	{
-		parent::tearDown();
-		unset(User::$methods['allowedCustomMethod'], User::$methods['blockedCustomMethod']);
-	}
-
 	public function testAddCollectionWithNumericIds(): void
 	{
 		$a = new Collection([
