@@ -2,18 +2,12 @@
 
 namespace Kirby\Text;
 
-use Kirby\Cms\App;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/tags.php')]
 class FileKirbyTagTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testFile(): void
 	{
 		$kirby = $this->app->clone([

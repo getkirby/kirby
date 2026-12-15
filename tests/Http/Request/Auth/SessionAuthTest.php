@@ -2,7 +2,6 @@
 
 namespace Kirby\Http\Request\Auth;
 
-use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 use Kirby\Http\Request\Auth;
 use Kirby\TestCase;
@@ -15,8 +14,6 @@ class SessionAuthTest extends TestCase
 	protected function setUp(): void
 	{
 		Dir::make(static::tmp() . '/site/sessions');
-
-		$this->app = new App();
 	}
 
 	public function testInstance(): void

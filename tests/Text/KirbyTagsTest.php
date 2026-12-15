@@ -3,7 +3,6 @@
 namespace Kirby\Text;
 
 use Exception;
-use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
@@ -16,11 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class KirbyTagsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
 
 	public static function globalOptionsProvider(): array
 	{

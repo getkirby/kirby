@@ -2,7 +2,6 @@
 
 namespace Kirby\Panel\Ui\FilePreview;
 
-use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\Page;
 use Kirby\Filesystem\F;
@@ -14,11 +13,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ImageFilePreview::class)]
 class ImageFilePreviewTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testAccepts(): void
 	{
 		$page = new Page(['slug' => 'test']);

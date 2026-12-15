@@ -29,11 +29,6 @@ class CustomEmailProvider extends Email
 
 class AppComponentsTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testCssPlugin(): void
 	{
 		$this->app->clone([

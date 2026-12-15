@@ -2,17 +2,11 @@
 
 namespace Kirby\Panel\Collector;
 
-use Kirby\Cms\App;
 use Kirby\Cms\Pagination;
 use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function assertCollect(string $collectorClass, array $expectedKeys): void
 	{
 		$collector = new $collectorClass();

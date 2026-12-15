@@ -263,6 +263,8 @@ class FileTest extends TestCase
 
 	public function testKirby(): void
 	{
+		App::destroy();
+
 		$file = $this->_file();
 
 		$this->assertNull($file->kirby());

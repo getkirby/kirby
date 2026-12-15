@@ -7,11 +7,6 @@ use Kirby\TestCase;
 
 class ImageKirbyTagTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testWithCaption(): void
 	{
 		$kirby    = $this->app->clone();

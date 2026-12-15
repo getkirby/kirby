@@ -2,16 +2,10 @@
 
 namespace Kirby\Text;
 
-use Kirby\Cms\App;
 use Kirby\TestCase;
 
 class LinkKirbyTagTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testWithHash(): void
 	{
 		$app = $this->app->clone([

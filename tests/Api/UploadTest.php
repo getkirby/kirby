@@ -4,7 +4,6 @@ namespace Kirby\Api;
 
 use Closure;
 use Exception;
-use Kirby\Cms\App;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
@@ -21,8 +20,6 @@ class UploadTest extends TestCase
 	protected function setUp(): void
 	{
 		Dir::make(static::tmp());
-
-		$this->app = new App();
 
 		$this->app->impersonate('kirby');
 	}

@@ -2,18 +2,12 @@
 
 namespace Kirby\Text;
 
-use Kirby\Cms\App;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/tags.php')]
 class DateKirbyTagTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public function testDate(): void
 	{
 		$this->assertSame(date('d.m.Y'), $this->app->kirbytags('(date: d.m.Y)'));

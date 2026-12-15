@@ -33,8 +33,6 @@ class FilePreviewTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		$this->app = new App();
-
 		// authenticate for preview URL
 		$this->app->impersonate('kirby');
 	}

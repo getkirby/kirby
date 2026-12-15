@@ -15,11 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Language::class)]
 class LanguageTest extends TestCase
 {
-	protected function setUp(): void
-	{
-		$this->app = new App();
-	}
-
 	public static function baseUrlProvider(): array
 	{
 		return [
