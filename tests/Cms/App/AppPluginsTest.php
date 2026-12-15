@@ -834,6 +834,24 @@ class AppPluginsTest extends TestCase
 		$this->assertSame($dir . '/test5', $plugin->root());
 	}
 
+	public function testPluginLoaderAnonymousWithClone(): void
+	{
+		Dir::copy(static::FIXTURES . '/AppPluginsTest', static::TMP);
+
+		$kirby = new App([
+			'roots' => [
+				'index'   => static::TMP,
+				'plugins' => static::TMP . '/site/plugins-loader-anonymous'
+			]
+		]);
+
+		$kirby->plugins();
+
+		// the clone loads the plugins again
+		$clone = $kirby->clone();
+		$this->assertSame(['plugins/test5'], array_keys($clone->plugins()));
+	}
+
 	public function testPluginOptions(): void
 	{
 		App::plugin('test/plugin', [

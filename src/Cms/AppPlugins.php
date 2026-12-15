@@ -949,12 +949,15 @@ trait AppPlugins
 				// if no PHP file is present but an index.js or index.css,
 				// register as anonymous plugin (without actual extensions)
 				// to be picked up by the Panel\Document class when
-				// rendering the Panel view
-				static::plugin(
-					name: 'plugins/' . $dirname,
-					extends: [],
-					root: $dir
-				);
+				// rendering the Panel view; only once, like the
+				// PHP files, as a clone of the app loads them again
+				if (isset(static::$plugins['plugins/' . $dirname]) === false) {
+					static::plugin(
+						name: 'plugins/' . $dirname,
+						extends: [],
+						root: $dir
+					);
+				}
 			} else {
 				continue;
 			}
