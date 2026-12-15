@@ -54,7 +54,9 @@ function normalizeDoc(data: ComponentDoc, source: string): Doc {
 	return {
 		component:
 			"k-" +
-			data.displayName.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(),
+			toName(data, source)
+				.replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+				.toLowerCase(),
 		source,
 		description: data.description,
 		deprecated: tag(tags, "deprecated"),
@@ -142,6 +144,18 @@ function toDefault(prop: PropDescriptor): string | undefined {
 		value.match(/\(\) => (.*)/s)?.[1] ??
 		value
 	);
+}
+
+/**
+ * Returns the component name without the `k-` prefix;
+ * docgen takes the `name` option (`k-tree`) as display name
+ */
+function toName(data: ComponentDoc, file: string): string {
+	if (data.displayName.startsWith("k-") === true) {
+		return path.basename(file, ".vue");
+	}
+
+	return data.displayName;
 }
 
 function toParams(
@@ -264,7 +278,7 @@ async function write(file: string, dir: string): Promise<Doc | null> {
 	const doc = normalizeDoc(data, path.relative(root, file));
 
 	fs.writeFileSync(
-		path.resolve(dir, data.displayName + ".json"),
+		path.resolve(dir, toName(data, file) + ".json"),
 		JSON.stringify(doc)
 	);
 
