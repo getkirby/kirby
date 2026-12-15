@@ -28,11 +28,6 @@ class AuthRoutesTest extends TestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	public function testCodeWithoutCSRF(): void
 	{
 		$this->expectException(InvalidArgumentException::class);

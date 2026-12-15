@@ -57,11 +57,6 @@ class UsersRoutesTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	protected function setUpAppWithoutUserAccess(): App
 	{
 		$app = $this->app->clone([

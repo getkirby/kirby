@@ -104,6 +104,24 @@ abstract class TestCase extends BaseTestCase
 	#[After]
 	final protected function tearDownApp(): void
 	{
+		// sessions in write mode would commit into
+		// the removed tmp folder on shutdown
+		foreach ([$this->app ?? null, App::instance(lazy: true)] as $app) {
+			if ($app === null) {
+				continue;
+			}
+
+			$sessions = (new ReflectionProperty(App::class, 'sessions'))->getValue($app);
+
+			if ($sessions === null) {
+				continue;
+			}
+
+			foreach ((new ReflectionProperty($sessions, 'cache'))->getValue($sessions) as $session) {
+				$session->destroy();
+			}
+		}
+
 		App::destroy();
 	}
 

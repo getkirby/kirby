@@ -50,11 +50,6 @@ class AccountRoutesTest extends TestCase
 		$this->app->impersonate('test@getkirby.com');
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-	}
-
 	public function testAvatar(): void
 	{
 		// create an avatar for the user

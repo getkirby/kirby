@@ -271,8 +271,6 @@ class AppPluginsTest extends TestCase
 			$kirby->user('homer@simpsons.com'),
 			$auth->verifyChallenge('test')
 		);
-
-		$kirby->session()->destroy();
 	}
 
 	public function testAuthMethod(): void

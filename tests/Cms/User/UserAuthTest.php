@@ -24,12 +24,6 @@ class UserAuthTest extends ModelTestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-		parent::tearDown();
-	}
-
 	public function testIsLoggedIn(): void
 	{
 		$this->app = $this->app->clone([

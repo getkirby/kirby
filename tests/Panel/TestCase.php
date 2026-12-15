@@ -12,12 +12,6 @@ abstract class TestCase extends BaseTestCase
 		$this->app = new App();
 	}
 
-	protected function tearDown(): void
-	{
-		// clear session file first
-		$this->app->session()->destroy();
-	}
-
 	public function setRequest(array $data = []): App
 	{
 		return $this->app = $this->app->clone([
