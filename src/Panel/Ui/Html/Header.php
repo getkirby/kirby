@@ -48,7 +48,7 @@ class Header extends Markup
 			new Element('h1', ['class' => 'k-header-title'], [
 				new Element('span', ['class' => 'k-header-title-text'], [$this->title])
 			]),
-			$buttons !== [] ? new Element('div', ['class' => 'k-header-buttons'], [
+			$this->buttons !== null ? new Element('div', ['class' => 'k-header-buttons'], [
 				new Component(component: 'k-view-buttons', buttons: $buttons)
 			]) : null
 		]);

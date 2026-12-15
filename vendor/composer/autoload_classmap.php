@@ -497,6 +497,7 @@ return array(
     'Kirby\\Panel\\Controller\\View\\SearchViewController' => $baseDir . '/src/Panel/Controller/View/SearchViewController.php',
     'Kirby\\Panel\\Controller\\View\\SiteFileViewController' => $baseDir . '/src/Panel/Controller/View/SiteFileViewController.php',
     'Kirby\\Panel\\Controller\\View\\SiteViewController' => $baseDir . '/src/Panel/Controller/View/SiteViewController.php',
+    'Kirby\\Panel\\Controller\\View\\SystemTreeViewController' => $baseDir . '/src/Panel/Controller/View/SystemTreeViewController.php',
     'Kirby\\Panel\\Controller\\View\\SystemViewController' => $baseDir . '/src/Panel/Controller/View/SystemViewController.php',
     'Kirby\\Panel\\Controller\\View\\UserFileViewController' => $baseDir . '/src/Panel/Controller/View/UserFileViewController.php',
     'Kirby\\Panel\\Controller\\View\\UserViewController' => $baseDir . '/src/Panel/Controller/View/UserViewController.php',

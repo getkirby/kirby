@@ -624,6 +624,7 @@ class ComposerStaticInit0bf5c8a9cfa251a218fc581ac888fe35
         'Kirby\\Panel\\Controller\\View\\SearchViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/SearchViewController.php',
         'Kirby\\Panel\\Controller\\View\\SiteFileViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/SiteFileViewController.php',
         'Kirby\\Panel\\Controller\\View\\SiteViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/SiteViewController.php',
+        'Kirby\\Panel\\Controller\\View\\SystemTreeViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/SystemTreeViewController.php',
         'Kirby\\Panel\\Controller\\View\\SystemViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/SystemViewController.php',
         'Kirby\\Panel\\Controller\\View\\UserFileViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/UserFileViewController.php',
         'Kirby\\Panel\\Controller\\View\\UserViewController' => __DIR__ . '/../..' . '/src/Panel/Controller/View/UserViewController.php',

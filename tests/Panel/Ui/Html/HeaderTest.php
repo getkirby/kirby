@@ -54,5 +54,9 @@ class HeaderTest extends TestCase
 	{
 		$render = new Header(title: 'System')->render();
 		$this->assertCount(1, $render['children']);
+
+		// like the buttons slot of `k-header`, even if it stays empty
+		$render = new Header(title: 'System', buttons: new ViewButtons([]))->render();
+		$this->assertSame('k-header-buttons', $render['children'][1]['attrs']['class']);
 	}
 }
