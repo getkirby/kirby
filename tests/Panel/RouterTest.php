@@ -6,6 +6,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\F;
 use Kirby\Http\Response;
+use Kirby\Panel\Ui\View;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Router::class)]
@@ -15,13 +16,24 @@ class RouterTest extends TestCase
 
 	public bool $submitted = false;
 
+	protected function tearDown(): void
+	{
+		unset($_SERVER['HTTP_X_PANEL_VIEW']);
+		parent::tearDown();
+	}
+
 	protected function call(
 		string $path,
 		array $query = [],
 		string $method = 'GET',
-		bool $login = true
+		bool $login = true,
+		string|null $view = null
 	): Response {
 		$_SERVER['SERVER_SOFTWARE'] = 'php';
+
+		if ($view !== null) {
+			$_SERVER['HTTP_X_PANEL_VIEW'] = $view;
+		}
 
 		$test = $this;
 
@@ -29,6 +41,10 @@ class RouterTest extends TestCase
 			'areas' => [
 				'test' => fn () => [
 					'dialogs' => [
+						'redirect' => [
+							'load'   => fn () => ['component' => 'k-test-dialog'],
+							'submit' => fn () => ['redirect' => 'test/view']
+						],
 						'test' => [
 							'load'   => fn () => ['component' => 'k-test-dialog'],
 							'submit' => fn () => $test->submitted = true
@@ -44,6 +60,13 @@ class RouterTest extends TestCase
 						'test' => [
 							'pattern' => 'test/view',
 							'action'  => fn () => ['component' => 'k-test-view']
+						],
+						'tree' => [
+							'pattern' => 'test/tree',
+							'action'  => fn () => new View(component: 'k-panel-inside')->default(
+								'Static',
+								$test->submitted === true ? 'After' : 'Before'
+							)
 						]
 					]
 				]
@@ -56,7 +79,7 @@ class RouterTest extends TestCase
 				'query'  => $query
 			],
 			'users' => [
-				['email' => 'test@getkirby.com', 'role' => 'admin']
+				['id' => 'test', 'email' => 'test@getkirby.com', 'role' => 'admin']
 			]
 		]);
 
@@ -79,6 +102,35 @@ class RouterTest extends TestCase
 	{
 		$response = $this->call('dialogs/test', ['csrf' => 'test-csrf'], 'POST');
 		$this->assertSame(200, $response->code());
+		$this->assertTrue($this->submitted);
+	}
+
+	public function testCallWithCsrfForDialogSubmitFromTree(): void
+	{
+		$response = $this->call('dialogs/test', ['csrf' => 'test-csrf'], 'POST', view: 'test/tree');
+		$this->assertSame(200, $response->code());
+
+		// only the node that changed
+		$this->assertSame(
+			['root.default.1' => 'After'],
+			json_decode($response->body(), true)['dialog']['patch']
+		);
+	}
+
+	public function testCallWithCsrfForDialogSubmitFromTreeWithRedirect(): void
+	{
+		$response = $this->call('dialogs/redirect', ['csrf' => 'test-csrf'], 'POST', view: 'test/tree');
+		$dialog   = json_decode($response->body(), true)['dialog'];
+
+		$this->assertSame('test/view', $dialog['redirect']);
+		$this->assertArrayNotHasKey('patch', $dialog);
+	}
+
+	public function testCallWithCsrfForDialogSubmitFromView(): void
+	{
+		// only views composed as UI tree get a patch
+		$response = $this->call('dialogs/test', ['csrf' => 'test-csrf'], 'POST', view: 'test/view');
+		$this->assertArrayNotHasKey('patch', json_decode($response->body(), true)['dialog']);
 		$this->assertTrue($this->submitted);
 	}
 

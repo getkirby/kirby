@@ -348,6 +348,42 @@ describe("panel.modal", () => {
 			expect(modal.isOpen).toStrictEqual(false);
 		});
 
+		it("should ask for the changes of a composed view", async () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+			const post = vi.spyOn(panel, "post").mockResolvedValue({ test: {} });
+
+			vi.spyOn(panel, "act").mockResolvedValue(undefined);
+
+			panel.view.path = "system";
+			panel.view.query = { tab: "a" };
+			panel.view.slots = { default: ["System"] };
+
+			await modal.open({ component: "k-test", path: "dialogs/test" });
+			await modal.submit({});
+
+			expect(post).toHaveBeenCalledWith(
+				"dialogs/test",
+				{},
+				{ headers: { "x-panel-view": "system?tab=a" } }
+			);
+		});
+
+		it("should not ask for changes of other views", async () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+			const post = vi.spyOn(panel, "post").mockResolvedValue({ test: {} });
+
+			vi.spyOn(panel, "act").mockResolvedValue(undefined);
+
+			panel.view.path = "site";
+
+			await modal.open({ component: "k-test", path: "dialogs/test" });
+			await modal.submit({});
+
+			expect(post).toHaveBeenCalledWith("dialogs/test", {}, { headers: {} });
+		});
+
 		it("should do nothing when already loading", async () => {
 			const panel = Panel.create(app);
 			const modal = Modal(panel, "test", defaults());
@@ -458,6 +494,38 @@ describe("panel.modal", () => {
 				reload: true
 			});
 			expect(emitted).toStrictEqual([{ message: "Well done" }]);
+		});
+
+		it("should patch a composed view instead of reloading it", async () => {
+			const panel = Panel.create(app);
+			const modal = Modal(panel, "test", defaults());
+			const act = vi.spyOn(panel, "act").mockResolvedValue(undefined);
+			const patch = vi.spyOn(panel.view, "patch").mockImplementation(() => {});
+
+			modal.success({ patch: { "root.default.0": "After" } });
+
+			expect(patch).toHaveBeenCalledWith({ "root.default.0": "After" });
+			expect(act).toHaveBeenCalledWith({
+				patch: { "root.default.0": "After" },
+				redirect: undefined,
+				reload: false
+			});
+		});
+
+		it("should close all modals when patching a composed view", async () => {
+			const panel = Panel.create(app);
+			vi.spyOn(panel, "act").mockResolvedValue(undefined);
+			vi.spyOn(panel.view, "patch").mockImplementation(() => {});
+
+			await panel.drawer.open({ component: "k-test-drawer" });
+			await panel.dialog.open({ component: "k-first-dialog" });
+			await panel.dialog.open({ component: "k-second-dialog" });
+
+			panel.dialog.success({ patch: { "root.default.0": "After" } });
+
+			expect(panel.dialog.isOpen).toStrictEqual(false);
+			expect(panel.dialog.history.isEmpty()).toStrictEqual(true);
+			expect(panel.drawer.isOpen).toStrictEqual(false);
 		});
 
 		it("should skip panel success event when emit is false", async () => {

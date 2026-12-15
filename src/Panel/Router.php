@@ -7,6 +7,7 @@ use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Http\Response;
+use Kirby\Http\Route;
 use Kirby\Http\Router as BaseRouter;
 use Kirby\Panel\Response\DialogResponse;
 use Kirby\Panel\Response\DrawerResponse;
@@ -16,6 +17,7 @@ use Kirby\Panel\Response\RequestResponse;
 use Kirby\Panel\Response\SearchResponse;
 use Kirby\Panel\Response\ViewDocumentResponse;
 use Kirby\Panel\Response\ViewResponse;
+use Kirby\Panel\Ui\Tree;
 use Kirby\Toolkit\Tpl;
 use Throwable;
 
@@ -86,7 +88,10 @@ class Router
 						throw new InvalidArgumentException(key: 'csrf.invalid');
 					}
 
-					$result = $route->action()->call($route, ...$route->arguments());
+					$result = match ($method === 'POST' && in_array($type, ['dialog', 'drawer'], true)) {
+						true    => $this->submit($route),
+						default => $route->action()->call($route, ...$route->arguments())
+					};
 				} catch (Throwable $e) {
 					$result = $e;
 				}
@@ -295,6 +300,38 @@ class Router
 		$this->kirby->setCurrentTranslation($translation);
 
 		return $translation;
+	}
+
+	/**
+	 * Runs the submit route of a dialog or drawer. If it was sent
+	 * from a view composed as UI tree, the result gets the nodes
+	 * of the view that the submit changed.
+	 * @since 7.0.0
+	 */
+	protected function submit(Route $route): mixed
+	{
+		$view   = $this->kirby->request()->header('X-Panel-View');
+		$before = $view !== null ? Tree::build($view) : null;
+		$result = $route->action()->call($route, ...$route->arguments());
+
+		if ($before === null || ($result !== true && is_array($result) === false)) {
+			return $result;
+		}
+
+		$result = $result === true ? [] : $result;
+
+		// the client is going somewhere else
+		if (isset($result['redirect']) === true || isset($result['route']) === true) {
+			return $result;
+		}
+
+		$after = Tree::build($view);
+
+		if ($after === null) {
+			return $result;
+		}
+
+		return [...$result, 'patch' => Tree::compare($before, $after)];
 	}
 
 	public function view(mixed $data): ViewResponse|ViewDocumentResponse|Response

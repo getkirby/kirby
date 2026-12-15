@@ -9,6 +9,7 @@ import focus from "@/helpers/focus";
 import { uuid } from "@/helpers/string";
 import { type Listener } from "./listeners";
 import Panel, { type PanelResponseActions } from "./panel";
+import { type TreeNode } from "./tree";
 
 export type ModalState = FeatureState & {
 	id: string | null;
@@ -17,8 +18,27 @@ export type ModalState = FeatureState & {
 
 type ModalSubmitResponse = PanelResponseActions & {
 	emit?: false;
+	patch?: Record<string, TreeNode>;
 	route?: PanelResponseActions["redirect"];
 };
+
+/**
+ * Asks the backend for the nodes that a submit changed
+ * in a view composed on the server, see `panel.view.patch()`
+ */
+function view(panel: Panel): Record<string, string> {
+	if (Object.keys(panel.view.slots).length === 0) {
+		return {};
+	}
+
+	const query = new URLSearchParams(
+		panel.view.query as Record<string, string>
+	).toString();
+
+	return {
+		"x-panel-view": (panel.view.path ?? "") + (query ? "?" + query : "")
+	};
+}
 
 /**
  * Returns the form of the topmost modal, the last one in
@@ -269,7 +289,10 @@ export default function Modal<T extends ModalState>(
 			}
 
 			// send a request to the backend
-			const response = await this.post(value, options);
+			const response = await this.post(value, {
+				...options,
+				headers: view(panel)
+			} as Partial<Prettify<T>>);
 
 			// the request failed and should have raised an error
 			if (isObject(response) === false) {
@@ -298,14 +321,21 @@ export default function Modal<T extends ModalState>(
 				success = { message: success };
 			}
 
-			// close the modal
-			this.close();
+			// a composed view gets the nodes that changed instead of
+			// reloading as a whole, so close all modals like a reload
+			if (success.patch !== undefined) {
+				panel.dialog.close(true);
+				panel.drawer.close(true);
+				panel.view.patch(success.patch);
+			} else {
+				this.close();
+			}
 
 			// dialogs and drawers reload the view unless redirected
 			panel.act({
 				...success,
 				redirect: success.route ?? success.redirect,
-				reload: success.reload ?? true
+				reload: success.reload ?? success.patch === undefined
 			});
 
 			// emit a success event
