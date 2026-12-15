@@ -423,12 +423,16 @@ class AssetsTest extends TestCase
 		$js     = $assets->js();
 
 		// js
+		$this->assertSame($base . '/js/rolldown-runtime.min.js', $js['runtime']['src']);
+		$this->assertSame('module', $js['runtime']['type']);
+
 		$this->assertSame($base . '/js/vendor.min.js', $js['vendor']['src']);
 		$this->assertSame('module', $js['vendor']['type']);
 
 		$this->assertSame($base . '/js/plugins.js', $js['plugin-registry']['src']);
 		$this->assertSame($base . '/js/index.min.js', $js['index']['src']);
 		$this->assertSame([], $js['index']['plugins']);
+		$this->assertSame('module', $js['index']['type']);
 	}
 
 	public function testJsInDevMode(): void

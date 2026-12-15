@@ -104,7 +104,8 @@ class Assets
 			'css'         => $this->css(),
 			'icons'       => $this->favicons(),
 			'import-maps' => $this->importMaps(),
-			'js'          => $this->js()
+			'js'          => $this->js(),
+			'sprite'      => $this->icons()
 		];
 	}
 
@@ -226,6 +227,12 @@ class Assets
 	public function js(): array
 	{
 		$js = [
+			// helpers shared by the chunks, imported by `vendor` and `index`
+			'runtime' => [
+				'nonce' => $this->nonce,
+				'src'   => $this->url . '/js/rolldown-runtime.min.js',
+				'type'  => 'module'
+			],
 			'vendor' => [
 				'nonce' => $this->nonce,
 				'src'   => $this->url . '/js/vendor.min.js',
@@ -245,6 +252,7 @@ class Assets
 				'nonce'   => $this->nonce,
 				'src'     => $this->url . '/js/index.min.js',
 				'plugins' => $this->plugins->js(),
+				'type'    => 'module',
 			],
 		];
 
@@ -252,8 +260,9 @@ class Assets
 		// path to `index.ts` - vendor does not need
 		// to be loaded in dev mode
 		if ($this->isDev === true) {
-			// Load the source of index.ts, remove vendor script
+			// Load the source of index.ts, remove vendor and runtime scripts
 			$js['index']['src'] = $this->url . '/src/index.ts';
+			$js['runtime'] = null;
 			$js['vendor'] = null;
 
 			// Non-module scripts loaded cross-origin

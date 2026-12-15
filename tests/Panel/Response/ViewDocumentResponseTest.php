@@ -36,6 +36,39 @@ class ViewDocumentResponseTest extends TestCase
 		);
 	}
 
+	public function testBodyPrefetchesIcons(): void
+	{
+		$response = new ViewDocumentResponse();
+		$body     = $response->body();
+		$url      = '/panel/assets/' . $this->app->versionHash() . '/icons.svg';
+
+		$this->assertStringContainsString('<link rel="prefetch" href="' . $url . '">', $body);
+	}
+
+	public function testBodyPreloadsImportMap(): void
+	{
+		$response = new ViewDocumentResponse();
+		$body     = $response->body();
+		$base     = '/media/panel/' . $this->app->versionHash();
+
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/vue.esm-browser.prod.js">', $body);
+	}
+
+	public function testBodyPreloadsModuleScripts(): void
+	{
+		$response = new ViewDocumentResponse();
+		$body     = $response->body();
+		$base     = '/media/panel/' . $this->app->versionHash();
+
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/rolldown-runtime.min.js">', $body);
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/vendor.min.js">', $body);
+		$this->assertStringContainsString('<link rel="modulepreload" href="' . $base . '/js/index.min.js">', $body);
+
+		// the plugin registry is a classic script
+		$this->assertStringNotContainsString('<link rel="modulepreload" href="' . $base . '/js/plugins.js">', $body);
+		$this->assertStringContainsString('src="' . $base . '/js/plugins.js"', $body);
+	}
+
 	public function testCors(): void
 	{
 		$response = new ViewDocumentResponse();
