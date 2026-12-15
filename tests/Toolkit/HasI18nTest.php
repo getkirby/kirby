@@ -64,6 +64,10 @@ class HasI18nTest extends TestCase
 			(string)$class->translate(fn () => 'my.key')
 		);
 		$this->assertSame(
+			'My <b>text</b>',
+			(string)$class->translate(['en' => 'My <b>text</b>'])
+		);
+		$this->assertSame(
 			'Hello &lt;script&gt;',
 			(string)$class->translate('my.name', ['name' => '<script>'])
 		);
