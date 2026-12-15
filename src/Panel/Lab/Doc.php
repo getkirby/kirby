@@ -32,7 +32,6 @@ class Doc
 		public string $source,
 		public string|HtmlString|null $description = null,
 		public string|HtmlString|null $deprecated = null,
-		public string|HtmlString|null $docBlock = null,
 		public array $events = [],
 		public array $examples = [],
 		public bool $isUnstable = false,
@@ -43,7 +42,6 @@ class Doc
 	) {
 		$this->description = Doc::kt($this->description ?? '');
 		$this->deprecated  = Doc::kt($this->deprecated ?? '');
-		$this->docBlock    = Doc::kt($this->docBlock ?? '');
 	}
 
 	/**
@@ -101,7 +99,6 @@ class Doc
 			source:      $data['sourceFile'],
 			description: $data['description'] ?? null,
 			deprecated:  $data['tags']['deprecated'][0]['description'] ?? null,
-			docBlock:    $data['docsBlocks'][0] ?? null,
 			examples:    $data['tags']['examples'] ?? [],
 			events:      $gather('events', Event::class),
 			isUnstable:  isset($data['tags']['unstable']) === true,
@@ -172,7 +169,6 @@ class Doc
 			'component'   => $this->name,
 			'deprecated'  => $this->deprecated,
 			'description' => $this->description,
-			'docBlock'    => $this->docBlock,
 			'events'      => $this->events,
 			'examples'    => $this->examples,
 			'isUnstable'  => $this->isUnstable,
