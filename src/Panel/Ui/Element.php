@@ -68,7 +68,7 @@ class Element extends Node
 	 * Joins a class list; keys with a boolean value
 	 * are conditional classes
 	 */
-	protected static function classes(array $classes): string
+	public static function classes(array $classes): string
 	{
 		$list = [];
 
