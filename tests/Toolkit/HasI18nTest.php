@@ -68,4 +68,60 @@ class HasI18nTest extends TestCase
 			(string)$class->translate('my.name', ['name' => '<script>'])
 		);
 	}
+
+	public function testI18nHtmlWithEnglishFallback(): void
+	{
+		$class = new class () {
+			use HasI18n;
+
+			public function translate($key, $data = [])
+			{
+				return $this->i18nHtml($key, $data);
+			}
+		};
+
+		I18n::$locale       = 'sv';
+		I18n::$translations = [
+			'en' => ['my.name' => '<b>Hello</b> {name}'],
+			'sv' => []
+		];
+
+		$this->assertSame(
+			'<b>Hello</b> &lt;script&gt;',
+			(string)$class->translate('my.name', ['name' => '<script>'])
+		);
+		$this->assertSame('my.missing', (string)$class->translate('my.missing'));
+	}
+
+	public function testI18nWithEnglishFallback(): void
+	{
+		$class = new class () {
+			use HasI18n;
+
+			public function translate($key, $data = null)
+			{
+				return $this->i18n($key, $data);
+			}
+		};
+
+		I18n::$locale       = 'sv';
+		I18n::$fallback     = ['de', 'en'];
+		I18n::$translations = [
+			'de' => ['Category' => 'Kategorie'],
+			'en' => [
+				'my.count'  => 'All {count} things',
+				'my.key'    => 'My translation',
+				'my.locale' => 'English'
+			],
+			'sv' => ['my.locale' => 'Svenska']
+		];
+
+		$this->assertSame('Svenska', $class->translate('my.locale'));
+		$this->assertSame('My translation', $class->translate('my.key'));
+		$this->assertSame('All 3 things', $class->translate('my.count', ['count' => 3]));
+
+		$this->assertSame('Category', $class->translate('Category'));
+		$this->assertSame('my.missing', $class->translate('my.missing'));
+		$this->assertSame('my.missing', $class->translate('my.missing', ['count' => 3]));
+	}
 }
