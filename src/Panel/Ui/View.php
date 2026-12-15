@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Ui;
 
 use Kirby\Panel\Ui\Button\ViewButtons;
+use Stringable;
 
 /**
  * @copyright Bastian Allgeier
@@ -40,8 +41,23 @@ class View extends Component
 		return $this->buttons;
 	}
 
+	/**
+	 * Adds the main content of a view composed as UI tree
+	 * @since 7.0.0
+	 */
+	public function default(Node|Stringable|string|array|null ...$children): static
+	{
+		return $this->slot('default', ...$children);
+	}
+
 	public function props(): array
 	{
+		// a composed view renders its buttons and title in its tree;
+		// as props they would end up as attributes on the wrapper
+		if ($this->slots !== []) {
+			return parent::props();
+		}
+
 		return [
 			...parent::props(),
 			'buttons' => $this->buttons()->render(),

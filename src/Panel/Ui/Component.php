@@ -14,7 +14,7 @@ use Kirby\Toolkit\Str;
  * @license   https://getkirby.com/license
  * @since     5.0.0
  */
-class Component
+class Component extends Node
 {
 	use HasI18n;
 
@@ -82,7 +82,9 @@ class Component
 	 */
 	public function render(): array|null
 	{
-		return [
+		$slots = $this->renderSlots();
+
+		$node = [
 			'component' => $this->component,
 			'key'       => $this->key(),
 			'props'     => array_filter(
@@ -90,5 +92,16 @@ class Component
 				fn ($prop) => $prop !== null
 			)
 		];
+
+		// in a tree, the position is the key
+		if ($this->path !== null) {
+			unset($node['key']);
+		}
+
+		if ($slots !== []) {
+			$node['slots'] = $slots;
+		}
+
+		return $node;
 	}
 }

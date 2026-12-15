@@ -45,6 +45,26 @@ class ViewTest extends TestCase
 		$this->assertSame('My Button', $buttons[0]['props']['text']);
 	}
 
+	public function testDefault(): void
+	{
+		$view = new View(
+			component: 'k-panel-inside',
+			buttons: [['text' => 'My Button']],
+			class: 'k-my-view',
+			title: 'My View'
+		);
+
+		$view->default(new Element('h1', children: ['My View']));
+
+		$render = $view->render();
+
+		// buttons and title belong to the tree, not the wrapper
+		$this->assertSame(['class' => 'k-my-view'], $render['props']);
+		$this->assertSame([['tag' => 'h1', 'children' => ['My View']]], $render['slots']['default']);
+		$this->assertSame('My View', $render['title']);
+		$this->assertArrayNotHasKey('key', $render);
+	}
+
 	public function testProps(): void
 	{
 		$view = new View(

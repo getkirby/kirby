@@ -4,6 +4,7 @@ import Feature, {
 	type FeatureState
 } from "./feature";
 import type Panel from "./panel";
+import { replace, type TreeNode } from "./tree";
 
 export type ViewState = FeatureState & {
 	breadcrumb: {
@@ -16,6 +17,8 @@ export type ViewState = FeatureState & {
 	id: string | null;
 	link: string | null;
 	search: string;
+	// children of a view composed as UI tree on the server
+	slots: Record<string, TreeNode[]>;
 	// timestamp from the backend to force refresh the reactive state
 	timestamp: number | null;
 	title: string | null;
@@ -30,6 +33,7 @@ export function defaults(): ViewState {
 		id: null,
 		link: null,
 		search: "pages",
+		slots: {},
 		timestamp: null,
 		title: null
 	};
@@ -60,6 +64,29 @@ export default function View(panel: Panel) {
 			this.abortController?.abort();
 
 			return parent.load.call(this, url, options);
+		},
+
+		/**
+		 * Replaces the nodes of a composed view that the
+		 * server found changed, e.g. after a dialog submit
+		 * @since 7.0.0
+		 */
+		patch(patches: Record<string, TreeNode | Partial<ViewState>>): void {
+			for (const [path, node] of Object.entries(patches)) {
+				// the view itself changed
+				if (path === "root") {
+					this.set({ ...this.state(), ...(node as Partial<ViewState>) });
+					continue;
+				}
+
+				const root = replace(
+					{ component: this.component!, props: this.props, slots: this.slots },
+					path,
+					node as TreeNode
+				);
+
+				this.slots = (root as { slots: ViewState["slots"] }).slots;
+			}
 		},
 
 		/**

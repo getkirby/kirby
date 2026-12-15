@@ -112,4 +112,52 @@ class ComponentTest extends TestCase
 		$result = $component->render();
 		$this->assertSame(['foo' => []], $result['props']);
 	}
+
+	public function testRenderSlots(): void
+	{
+		$child     = new Component(component: 'k-child');
+		$component = new Component(component: 'k-test');
+		$component->slot('default', $child, 'Text');
+		$component->slot('footer', 'Footer');
+
+		$this->assertSame([
+			'component' => 'k-test',
+			'props'     => [],
+			'slots'     => [
+				'default' => [
+					['component' => 'k-child', 'props' => []],
+					'Text'
+				],
+				'footer' => ['Footer']
+			]
+		], $component->render());
+
+		$this->assertSame('root', $component->path());
+		$this->assertSame('root.default.0', $child->path());
+	}
+
+	public function testRenderSlotsInTree(): void
+	{
+		$grandchild = new Component(component: 'k-grandchild');
+		$child      = new Component(component: 'k-child');
+		$child->slot('default', $grandchild);
+
+		$component = new Component(component: 'k-test');
+		$component->slot('default', 'Text', $child);
+		$component->render();
+
+		$this->assertSame('root.default.1', $child->path());
+		$this->assertSame('root.default.1.default.0', $grandchild->path());
+	}
+
+	public function testSlot(): void
+	{
+		$a = new Component(component: 'k-a');
+		$b = new Component(component: 'k-b');
+
+		$component = new Component(component: 'k-test');
+		$component->slot('default', $a, null, [$b, null, 'Text']);
+
+		$this->assertSame(['default' => [$a, $b, 'Text']], $component->slots());
+	}
 }

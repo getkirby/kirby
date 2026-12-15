@@ -51,6 +51,19 @@ export default defineComponent({
 		this.$panel.events.unsubscribe();
 	},
 	render() {
+		// a view composed as UI tree on the server; keyed by
+		// path, as all of them share their root component
+		if (this.component && Object.keys(this.$panel.view.slots).length > 0) {
+			return h(resolveComponent("k-node"), {
+				key: this.$panel.view.path ?? undefined,
+				node: {
+					component: this.component,
+					props: this.view,
+					slots: this.$panel.view.slots
+				}
+			});
+		}
+
 		if (this.component) {
 			return h(resolveComponent(this.component), {
 				key: this.component,

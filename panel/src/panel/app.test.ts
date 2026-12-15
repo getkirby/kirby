@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import Node from "@/components/Misc/Node.vue";
 import App from "./app";
 import Panel from "./panel";
 
@@ -8,7 +9,10 @@ const View = { props: ["foo"], render: () => null };
 
 function render(panel: Panel) {
 	return mount(App, {
-		global: { components: { "k-test-view": View }, mocks: { $panel: panel } }
+		global: {
+			components: { "k-node": Node, "k-test-view": View },
+			mocks: { $panel: panel }
+		}
 	});
 }
 
@@ -31,6 +35,29 @@ describe("panel.app", () => {
 			const view = wrapper.findComponent(View);
 			expect(view.exists()).toStrictEqual(true);
 			expect(view.props()).toStrictEqual({ foo: "bar" });
+		});
+	});
+
+	describe("render() for composed views", () => {
+		it("should render the view as node with its slots", () => {
+			const panel = Panel.create(app);
+			panel.view.component = "k-test-view";
+			panel.view.path = "/system";
+			panel.view.props = { foo: "bar" };
+			panel.view.slots = { default: [{ tag: "h1", children: ["System"] }] };
+
+			const wrapper = render(panel);
+
+			const node = wrapper.findComponent(Node);
+			expect(node.exists()).toStrictEqual(true);
+			expect(node.props("node")).toStrictEqual({
+				component: "k-test-view",
+				props: { foo: "bar" },
+				slots: { default: [{ tag: "h1", children: ["System"] }] }
+			});
+			expect(wrapper.findComponent(View).props()).toStrictEqual({
+				foo: "bar"
+			});
 		});
 	});
 
