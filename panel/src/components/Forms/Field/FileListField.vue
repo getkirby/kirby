@@ -42,7 +42,7 @@ export default {
 	},
 	methods: {
 		onAction(action, file) {
-			if (action === "replace" && this.uploadOptions !== null) {
+			if (action === "replace") {
 				this.$panel.upload.replace(file, this.uploadOptions);
 			}
 		},

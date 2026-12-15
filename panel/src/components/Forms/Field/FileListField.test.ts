@@ -131,6 +131,17 @@ describe("k-filelist-field", () => {
 			);
 		});
 
+		it("replaces a file without uploads", async () => {
+			const replace = vi
+				.spyOn(window.panel.upload, "replace")
+				.mockImplementation(() => {});
+			get.mockResolvedValue({ ...state, upload: false });
+			const wrapper = mount();
+			await flushPromises();
+			wrapper.vm.onAction("replace", { id: "a" });
+			expect(replace).toHaveBeenCalledWith({ id: "a" }, null);
+		});
+
 		it("ignores other actions", async () => {
 			const replace = vi.spyOn(window.panel.upload, "replace");
 			const wrapper = mount();
