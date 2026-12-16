@@ -17,39 +17,75 @@ use Kirby\Toolkit\Str;
  */
 class VideoTag extends KirbyTag
 {
+	/**
+	 * Starts the video automatically, muted and inline by default (not for YouTube and Vimeo)
+	 */
 	#[Prop]
 	public string|bool|null $autoplay = null;
 
+	/**
+	 * Caption below the video
+	 */
 	#[Prop]
 	public string|array|null $caption = null;
 
+	/**
+	 * Class name(s) for the `<figure>` element
+	 */
 	#[Prop]
 	public string|array|null $class = 'video';
 
+	/**
+	 * Shows the playback controls, defaults to `true`
+	 */
 	#[Prop]
 	public string|bool|null $controls = null;
 
+	/**
+	 * Prevents the picture-in-picture mode
+	 */
 	#[Prop]
 	public string|bool|null $disablepictureinpicture = null;
 
+	/**
+	 * Height in pixels
+	 */
 	#[Prop]
 	public string|int|null $height = null;
 
+	/**
+	 * Restarts the video when it ends
+	 */
 	#[Prop]
 	public string|bool|null $loop = null;
 
+	/**
+	 * Mutes the video, defaults to the `autoplay` value
+	 */
 	#[Prop]
 	public string|bool|null $muted = null;
 
+	/**
+	 * Plays the video inline on mobile, defaults to the `autoplay` value
+	 */
 	#[Prop]
 	public string|bool|null $playsinline = null;
 
+	/**
+	 * URL or file of an image to show before the video plays
+	 */
 	#[Prop]
 	public string|null $poster = null;
 
+	/**
+	 * How much to load in advance: `auto`, `metadata` or `none`
+	 */
 	#[Prop]
 	public string|null $preload = null;
 
+	/**
+	 * Width in pixels
+	 */
 	#[Prop]
 	public string|int|null $width = null;
 

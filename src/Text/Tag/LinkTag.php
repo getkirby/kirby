@@ -18,24 +18,45 @@ use Kirby\Uuid\Uuid;
  */
 class LinkTag extends KirbyTag
 {
+	/**
+	 * Class name(s) for the link
+	 */
 	#[Prop]
 	public string|array|null $class = null;
 
+	/**
+	 * Language code to link to the page in that language
+	 */
 	#[Prop]
 	public string|null $lang = null;
 
+	/**
+	 * The `rel` attribute of the link
+	 */
 	#[Prop]
 	public string|null $rel = null;
 
+	/**
+	 * The `role` attribute of the link
+	 */
 	#[Prop]
 	public string|null $role = null;
 
+	/**
+	 * The `target` attribute of the link, e.g. `_blank`
+	 */
 	#[Prop]
 	public string|null $target = null;
 
+	/**
+	 * Link text, defaults to the URL
+	 */
 	#[Prop]
 	public string|null $text = null;
 
+	/**
+	 * The `title` attribute of the link
+	 */
 	#[Prop]
 	public string|null $title = null;
 
