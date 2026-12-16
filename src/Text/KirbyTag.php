@@ -115,20 +115,21 @@ abstract class KirbyTag
 	}
 
 	/**
-	 * Returns the supported attribute names for a registered type
+	 * Returns the supported attribute names for a type or alias
 	 * before an instance exists (used while parsing the raw tag).
 	 *
+	 * @throws InvalidArgumentException if the type is not defined
 	 * @since 7.0.0
 	 */
 	protected static function attrsFor(string $type): array
 	{
-		$definition = static::$types[$type] ?? null;
+		$definition = static::$types[static::resolve($type)];
 
-		return match (true) {
-			is_string($definition) => $definition::attrs(),
-			is_array($definition)  => $definition['attr'] ?? [],
-			default                => []
-		};
+		if (is_array($definition) === true) {
+			return $definition['attr'] ?? [];
+		}
+
+		return $definition::attrs();
 	}
 
 	/**
@@ -149,18 +150,8 @@ abstract class KirbyTag
 		array $attrs = [],
 		array $data = []
 	): self {
-		// resolve type aliases
-		if (isset(static::$types[$type]) === false) {
-			if (isset(static::$aliases[$type]) === false) {
-				throw new InvalidArgumentException(
-					message: 'Undefined tag type: ' . $type
-				);
-			}
-
-			$type = static::$aliases[$type];
-		}
-
-		$tag = static::$types[$type];
+		$type = static::resolve($type);
+		$tag  = static::$types[$type];
 
 		// legacy array definitions are wrapped
 		if (is_array($tag) === true) {
@@ -271,8 +262,7 @@ abstract class KirbyTag
 		$pos   = strpos($tag, ':');
 		$type  = trim(substr($tag, 0, $pos ?: null));
 		$type  = strtolower($type);
-		$name  = isset(static::$types[$type]) === true ? $type : (static::$aliases[$type] ?? $type);
-		$attrs = static::attrsFor($name);
+		$attrs = static::attrsFor($type);
 
 		// the type should be parsed as an attribute, so we add it here
 		// to the list of possible attributes
@@ -335,6 +325,24 @@ abstract class KirbyTag
 	}
 
 	abstract public function render(): string;
+
+	/**
+	 * Returns the tag type for a type or alias;
+	 * a defined type wins over an alias of the same name
+	 *
+	 * @throws InvalidArgumentException if the type is not defined
+	 * @since 7.0.0
+	 */
+	protected static function resolve(string $type): string
+	{
+		if (isset(static::$types[$type]) === true) {
+			return $type;
+		}
+
+		return static::$aliases[$type] ?? throw new InvalidArgumentException(
+			message: 'Undefined tag type: ' . $type
+		);
+	}
 
 	public function type(): string
 	{
