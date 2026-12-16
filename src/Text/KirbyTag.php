@@ -62,12 +62,28 @@ abstract class KirbyTag
 		// merge the per-type option defaults and map the attribute
 		// keys onto the names the tag type declares
 		$defaults = $this->kirby()->option('kirbytext.' . $type, []);
+		$props    = new Props($this);
 
-		foreach (array_replace($defaults, $attrs) as $name => $value) {
-			$this->attrs[$this->attrName($name)] = $value;
+		foreach (array_replace($defaults, $attrs) as $name => $attr) {
+			$name = $this->attrName($name);
+			$this->attrs[$name] = $attr;
+
+			// set the matching `#[Prop]` property, if any
+			$prop = $props->name($name);
+
+			if ($prop === null) {
+				continue;
+			}
+
+			try {
+				$props->set($prop, $attr);
+			} catch (TypeError $e) {
+				throw new InvalidArgumentException(
+					message: 'The "' . $name . '" attribute of the "' . $type . '" tag must be of type ' . $props->type($prop),
+					previous: $e
+				);
+			}
 		}
-
-		$this->register($this->attrs);
 	}
 
 	/**
@@ -276,35 +292,6 @@ abstract class KirbyTag
 		$value = array_shift($attrs);
 
 		return static::factory($type, $value, $attrs, $data);
-	}
-
-	/**
-	 * Sets the `#[Prop]` properties from the attributes
-	 *
-	 * @param array<string, mixed> $attrs
-	 * @throws InvalidArgumentException if a value has the wrong type
-	 * @since 7.0.0
-	 */
-	protected function register(array $attrs): void
-	{
-		$props = new Props($this);
-
-		foreach ($attrs as $key => $value) {
-			$name = $props->name($key);
-
-			if ($name === null) {
-				continue;
-			}
-
-			try {
-				$props->set($name, $value);
-			} catch (TypeError $e) {
-				throw new InvalidArgumentException(
-					message: 'The "' . $key . '" attribute of the "' . $this->type . '" tag must be of type ' . $props->type($name),
-					previous: $e
-				);
-			}
-		}
 	}
 
 	abstract public function render(): string;

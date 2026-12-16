@@ -179,6 +179,14 @@ class KirbyTagTest extends TestCase
 		$this->assertSame('bar', $tag->value);
 	}
 
+	public function testConstructInvalidType(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageIs('The "a" attribute of the "test" tag must be of type ?string');
+
+		KirbyTag::factory('test', 'test value', ['a' => ['attrA']]);
+	}
+
 	public function testConstructMissingTagType(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -565,14 +573,6 @@ class KirbyTagTest extends TestCase
 		$tag = KirbyTag::parse('(legacy: bar a: attrA b: attrB)');
 		$this->assertSame('legacy', $tag->type);
 		$this->assertSame(['a' => 'attrA b: attrB'], $tag->attrs);
-	}
-
-	public function testRegisterInvalidType(): void
-	{
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('The "a" attribute of the "test" tag must be of type ?string');
-
-		KirbyTag::factory('test', 'test value', ['a' => ['attrA']]);
 	}
 
 	public function testRender(): void

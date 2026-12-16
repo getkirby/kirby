@@ -28,6 +28,19 @@ final class LegacyKirbyTag extends KirbyTag
 		array $data = []
 	) {
 		parent::__construct($type, $value, $attrs, $data);
+
+		// keep the declared attributes apart from the
+		// class's own properties like `$definition`
+		$declared = $this->declaredAttrs();
+
+		foreach ($this->attrs as $name => $attr) {
+			if (in_array($name, $declared, true) === true) {
+				$this->values[strtolower($name)] = $attr;
+			}
+		}
+
+		// make the tag value available under its type name (e.g. $tag->test)
+		$this->values[strtolower($type)] = $value;
 	}
 
 	public function __get(string $name): mixed
@@ -53,24 +66,6 @@ final class LegacyKirbyTag extends KirbyTag
 	protected function declaredAttrs(): array
 	{
 		return $this->definition['attr'] ?? [];
-	}
-
-	/**
-	 * Stores the attributes the array definition declares,
-	 * apart from the class's own properties like `$definition`
-	 */
-	protected function register(array $attrs): void
-	{
-		$defined = $this->declaredAttrs();
-
-		foreach ($attrs as $name => $value) {
-			if (in_array($name, $defined, true) === true) {
-				$this->values[strtolower($name)] = $value;
-			}
-		}
-
-		// make the tag value available under its type name (e.g. $tag->test)
-		$this->values[strtolower($this->type)] = $this->value;
 	}
 
 	public function render(): string
