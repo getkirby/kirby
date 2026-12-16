@@ -39,6 +39,8 @@ export default {
 		return {
 			// content box width from the observer, `null` until it reports one
 			available: null,
+			// width of all items incl. their gaps, `null` until measured
+			extent: null,
 			// whether the fallback is rendered
 			isCollapsed: false,
 			// keeps own renders from starting another calculation
@@ -69,6 +71,12 @@ export default {
 				return;
 			}
 
+			// hidden items measure 0px, the observer
+			// reports a new width once they show again
+			if (this.$el.checkVisibility() === false) {
+				return;
+			}
+
 			this.isMeasuring = true;
 
 			// measure all items without the fallback
@@ -83,6 +91,7 @@ export default {
 			const space = this.available + 0.5;
 			let count = this.fit(widths, gap, space);
 
+			this.extent = this.width(widths, widths.length, gap);
 			this.total = widths.length;
 			this.isCollapsed =
 				count < widths.length && this.$slots.fallback !== undefined;
@@ -192,21 +201,30 @@ export default {
 
 	render() {
 		const props = { offset: this.offset, total: this.total };
+		const attrs = { ...this.$attrs };
+
+		if (this.extent !== null) {
+			attrs.style = [
+				attrs.style,
+				{ "--collapsible-width": this.extent + "px" }
+			];
+		}
+
 		/** @slot Items, render `offset` of `total`, the last ones for `direction="start"` */
 		const slot = this.$slots.default?.(props) ?? [];
 
 		if (this.isCollapsed === false) {
-			return h(this.element, this.$attrs, slot);
+			return h(this.element, attrs, slot);
 		}
 
 		/** @slot Rendered next to the items when not all fit, gets `offset` and `total` */
 		const fallback = this.$slots.fallback?.(props) ?? [];
 
 		if (this.direction === "start") {
-			return h(this.element, this.$attrs, [...fallback, ...slot]);
+			return h(this.element, attrs, [...fallback, ...slot]);
 		}
 
-		return h(this.element, this.$attrs, [...slot, ...fallback]);
+		return h(this.element, attrs, [...slot, ...fallback]);
 	}
 };
 </script>

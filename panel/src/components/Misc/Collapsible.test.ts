@@ -64,7 +64,9 @@ function mount(
 	return vueMount(Collapsible, {
 		props,
 		attrs,
-		slots
+		slots,
+		// only rendered elements get measured
+		attachTo: document.body
 	});
 }
 
@@ -209,7 +211,7 @@ describe("k-collapsible", () => {
 							})
 						})
 				},
-				{}
+				{ attachTo: document.body }
 			);
 
 			const collapsible = wrapper.findComponent(Collapsible);
@@ -231,6 +233,23 @@ describe("k-collapsible", () => {
 			await wrapper.vm.calculate();
 			expect(wrapper.vm.isCollapsed).toBe(false);
 			expect(wrapper.vm.offset).toBe(Infinity);
+		});
+
+		it("waits while the element is hidden", async () => {
+			const wrapper = collapse();
+			const parent = wrapper.element.parentElement as HTMLElement;
+			layout(wrapper);
+			await resize(wrapper, 110);
+
+			// e.g. a drawer below a nested one
+			parent.style.display = "none";
+			await resize(wrapper, 0);
+			expect(wrapper.vm.isCollapsed).toBe(false);
+			expect(wrapper.vm.offset).toBe(3);
+
+			parent.style.display = "";
+			await resize(wrapper, 60);
+			expect(wrapper.vm.isCollapsed).toBe(true);
 		});
 
 		it("does nothing while measuring", async () => {
@@ -349,6 +368,30 @@ describe("k-collapsible", () => {
 			await resize(wrapper, 200);
 			expect(wrapper.vm.isCollapsed).toBe(false);
 			expect(wrapper.vm.offset).toBe(3);
+		});
+
+		it("exposes the width of all items once measured", async () => {
+			const wrapper = collapse();
+			const width = () =>
+				wrapper.element.style.getPropertyValue("--collapsible-width");
+
+			layout(wrapper, "5px");
+			expect(width()).toBe("");
+
+			// 50 + 30 + 30 and two gaps
+			await resize(wrapper, 200);
+			expect(width()).toBe("120px");
+		});
+
+		it("keeps the width of all items while collapsed", async () => {
+			const wrapper = collapse();
+			layout(wrapper);
+			await resize(wrapper, 60);
+
+			expect(wrapper.vm.isCollapsed).toBe(true);
+			expect(
+				wrapper.element.style.getPropertyValue("--collapsible-width")
+			).toBe("110px");
 		});
 	});
 
