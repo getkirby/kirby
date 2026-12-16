@@ -81,6 +81,8 @@ class KirbyTagTest extends TestCase
 		$this->assertSame('attrB', $tag->b());
 		// data-only value
 		$this->assertSame('dataC', $tag->c());
+		// neither data nor property
+		$this->assertNull($tag->d());
 	}
 
 	public function test__callStatic(): void

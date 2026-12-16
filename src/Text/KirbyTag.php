@@ -75,7 +75,7 @@ abstract class KirbyTag
 	 */
 	public function __call(string $name, array $arguments = [])
 	{
-		return $this->data[$name] ?? $this->$name;
+		return $this->data[$name] ?? $this->$name ?? null;
 	}
 
 	/**
