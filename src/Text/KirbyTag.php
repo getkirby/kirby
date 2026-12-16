@@ -134,16 +134,16 @@ abstract class KirbyTag
 	 * @return list<string>
 	 * @since 7.0.0
 	 */
-	public static function attrs(): array
+	protected static function attrNames(): array
 	{
 		$props = new Props(static::class);
-		$attrs = [];
+		$names = [];
 
 		foreach (array_keys($props->all()) as $name) {
-			$attrs = [...$attrs, ...$props->names($name)];
+			$names = [...$names, ...$props->names($name)];
 		}
 
-		return $attrs;
+		return $names;
 	}
 
 	/**
@@ -161,7 +161,7 @@ abstract class KirbyTag
 			return $definition['attr'] ?? [];
 		}
 
-		return $definition::attrs();
+		return $definition::attrNames();
 	}
 
 	/**
@@ -170,7 +170,7 @@ abstract class KirbyTag
 	 */
 	protected function declaredAttrs(): array
 	{
-		return static::attrs();
+		return static::attrNames();
 	}
 
 	/**
