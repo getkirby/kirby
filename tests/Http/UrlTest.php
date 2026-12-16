@@ -325,6 +325,16 @@ class UrlTest extends TestCase
 		$this->assertSame('getkirby.com###', Url::short($this->_docs, 12, false, '###'));
 	}
 
+	public function testShortWww(): void
+	{
+		// only the `www.` prefix of the host is removed
+		$this->assertSame('getkirby.com/docs', Url::short('https://www.getkirby.com/docs'));
+		$this->assertSame('getkirby.com', Url::short('https://www.getkirby.com/docs', 0, true));
+		$this->assertSame('awww.getkirby.com/docs', Url::short('https://awww.getkirby.com/docs'));
+		$this->assertSame('getkirby.com/docs/www.png', Url::short('https://getkirby.com/docs/www.png'));
+		$this->assertSame('getkirby.com/awww.png', Url::short('https://getkirby.com/awww.png'));
+	}
+
 	public function testStripFragment(): void
 	{
 		$this->assertSame('https://getkirby.com', Url::stripFragment('https://getkirby.com#a/b'));
