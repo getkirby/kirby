@@ -114,6 +114,9 @@ export default {
 	:where(.k-drawer-tabs, .k-block-type-fields-form) {
 	display: none;
 }
+.k-block-type-fields-header .k-drawer-tabs {
+	flex-grow: 1;
+}
 .k-block-type-fields-header .k-drawer-tabs.k-tabs .k-tabs-button {
 	bottom: -2px;
 }

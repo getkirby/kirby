@@ -120,6 +120,8 @@ export default {
 	--button-height: var(--height-md);
 	--button-padding: var(--spacing-2);
 	display: flex;
+	flex-basis: var(--collapsible-width, auto);
+	min-width: 0;
 	gap: var(--spacing-1);
 	margin-bottom: var(--spacing-12);
 	margin-inline: calc(var(--button-padding) * -1);
