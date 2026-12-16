@@ -4,17 +4,18 @@ namespace Kirby\Text;
 
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class TestKirbyTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $a = null,
-		public string|null $b = null
-	) {
-	}
+	#[Prop]
+	public string|null $a = null;
+
+	#[Prop]
+	public string|null $b = null;
 
 	public function render(): string
 	{
@@ -24,14 +25,23 @@ class TestKirbyTag extends KirbyTag
 
 class CamelKirbyTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $linkClass = null
-	) {
-	}
+	#[Prop]
+	public string|null $linkClass = null;
 
 	public function render(): string
 	{
 		return 'camel: ' . $this->value . '-' . $this->linkClass;
+	}
+}
+
+class AliasKirbyTag extends KirbyTag
+{
+	#[Prop(aliases: ['caption'])]
+	public string|null $text = null;
+
+	public function render(): string
+	{
+		return 'alias: ' . $this->value . '-' . $this->text;
 	}
 }
 
@@ -43,6 +53,7 @@ class KirbyTagTest extends TestCase
 		KirbyTag::$types = [
 			'test'   => TestKirbyTag::class,
 			'camel'  => CamelKirbyTag::class,
+			'alias'  => AliasKirbyTag::class,
 			'legacy' => [
 				'attr' => ['a'],
 				'html' => fn ($tag) => 'legacy'
@@ -98,6 +109,17 @@ class KirbyTagTest extends TestCase
 		$this->assertSame('attrB', $tag->attr('b', 'fallback'));
 	}
 
+	public function testAttrAlias(): void
+	{
+		$tag = KirbyTag::factory('alias', 'test value', [
+			'caption' => 'hello'
+		]);
+
+		$this->assertSame('hello', $tag->text);
+		$this->assertSame('hello', $tag->attr('text'));
+		$this->assertSame('hello', $tag->attr('caption'));
+	}
+
 	public function testAttrCamelCase(): void
 	{
 		$tag = KirbyTag::factory('camel', 'test value', [
@@ -123,6 +145,11 @@ class KirbyTagTest extends TestCase
 	public function testAttrs(): void
 	{
 		$this->assertSame(['a', 'b'], TestKirbyTag::attrs());
+	}
+
+	public function testAttrsWithAliases(): void
+	{
+		$this->assertSame(['text', 'caption'], AliasKirbyTag::attrs());
 	}
 
 	public function testConstruct(): void
@@ -157,6 +184,23 @@ class KirbyTagTest extends TestCase
 		KirbyTag::parse('invalid: test');
 	}
 
+	public function testConstructWithOptionDefaults(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'kirbytext' => [
+					'test' => ['b' => 'defaultB']
+				]
+			]
+		]);
+
+		// the attribute keys are mapped onto the declared names
+		$tag = new TestKirbyTag('test', 'foo', ['A' => 'attrA']);
+		$this->assertSame('attrA', $tag->a);
+		$this->assertSame('defaultB', $tag->b);
+		$this->assertSame(['b' => 'defaultB', 'a' => 'attrA'], $tag->attrs);
+	}
+
 	public function testFactory(): void
 	{
 		// class-based type
@@ -174,7 +218,7 @@ class KirbyTagTest extends TestCase
 
 	public function testFactoryCamelCaseAttr(): void
 	{
-		// a camel-cased constructor argument is filled from any casing
+		// a camel-cased prop is filled from any casing
 		foreach (['linkClass', 'linkclass', 'LINKCLASS'] as $name) {
 			$tag = KirbyTag::factory('camel', 'test value', [$name => 'red']);
 
@@ -472,10 +516,17 @@ class KirbyTagTest extends TestCase
 		}
 	}
 
+	public function testParseAttrAlias(): void
+	{
+		$tag = KirbyTag::parse('(alias: bar caption: hello)');
+		$this->assertSame('hello', $tag->text);
+		$this->assertSame(['caption' => 'hello'], $tag->attrs);
+	}
+
 	public function testParseCamelCaseAttr(): void
 	{
 		// the attribute regex is case-insensitive, so a camel-cased
-		// constructor argument must be filled whatever the user types
+		// prop must be filled whatever the user types
 		foreach (['linkClass', 'linkclass', 'LinkClass'] as $name) {
 			$tag = KirbyTag::parse('camel: test value ' . $name . ': red');
 
@@ -502,6 +553,14 @@ class KirbyTagTest extends TestCase
 		$tag = KirbyTag::parse('(legacy: bar a: attrA b: attrB)');
 		$this->assertSame('legacy', $tag->type);
 		$this->assertSame(['a' => 'attrA b: attrB'], $tag->attrs);
+	}
+
+	public function testRegisterInvalidType(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageIs('The "a" attribute of the "test" tag must be of type ?string');
+
+		KirbyTag::factory('test', 'test value', ['a' => ['attrA']]);
 	}
 
 	public function testRender(): void

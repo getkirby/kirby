@@ -17,9 +17,17 @@ final class LegacyKirbyTag extends KirbyTag
 {
 	protected array $props = [];
 
+	/**
+	 * @param array<string, mixed> $definition The `attr` list and `html` callback
+	 */
 	public function __construct(
-		protected array $definition
+		protected array $definition,
+		string $type,
+		string|null $value = null,
+		array $attrs = [],
+		array $data = []
 	) {
+		parent::__construct($type, $value, $attrs, $data);
 	}
 
 	public function __get(string $name): mixed
@@ -42,37 +50,27 @@ final class LegacyKirbyTag extends KirbyTag
 		unset($this->props[strtolower($name)]);
 	}
 
-	/**
-	 * Injects the shared state and, as legacy tags cannot receive
-	 * their attributes as constructor arguments, applies the
-	 * attributes the array definition declares
-	 */
-	protected function bind(
-		string $type,
-		string|null $value,
-		array $data,
-		array $attrs
-	): static {
-		parent::bind($type, $value, $data, $attrs);
+	protected function declaredAttrs(): array
+	{
+		return $this->definition['attr'] ?? [];
+	}
 
-		// only keep attributes that the definition actually declares
+	/**
+	 * Applies the attributes the array definition declares
+	 * as magic properties, as legacy tags have no `#[Prop]`s
+	 */
+	protected function register(array $attrs): void
+	{
 		$defined = $this->declaredAttrs();
 
-		foreach ($attrs as $name => $attrValue) {
+		foreach ($attrs as $name => $value) {
 			if (in_array($name, $defined, true) === true) {
-				$this->$name = $attrValue;
+				$this->$name = $value;
 			}
 		}
 
 		// make the tag value available under its type name (e.g. $tag->test)
-		$this->{strtolower($type)} = $this->value;
-
-		return $this;
-	}
-
-	protected function declaredAttrs(): array
-	{
-		return $this->definition['attr'] ?? [];
+		$this->{strtolower($this->type)} = $this->value;
 	}
 
 	public function render(): string

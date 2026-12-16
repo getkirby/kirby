@@ -6,15 +6,16 @@ use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Reflection\Constructor;
+use Kirby\Reflection\Props;
 use Kirby\Uuid\Uri as UuidUri;
 use Kirby\Uuid\Uuid;
+use TypeError;
 
 /**
  * Represents and parses a single KirbyTag.
  *
  * Each tag type is implemented as a subclass.
- * Its attributes are declared as named constructor arguments.
+ * Its attributes are declared as `#[Prop]` properties.
  * Custom tags registered in the legacy array form
  * are wrapped in a `Kirby\Text\LegacyKirbyTag` instance.
  *
@@ -38,19 +39,36 @@ abstract class KirbyTag
 	 */
 	public static array $types = [];
 
-	protected static array $attrsCache = [];
-
 	/**
+	 * All attributes, incl. those the tag type doesn't declare
+	 *
 	 * @var array<string, mixed>
 	 */
 	public array $attrs = [];
 
 	/**
-	 * @var array<string, mixed>
+	 * Custom constructors need to pass
+	 * all arguments on to `parent::__construct()`
+	 *
+	 * @param array<string, mixed> $attrs
+	 * @param array<string, mixed> $data
 	 */
-	public array $data = [];
-	public string $type = '';
-	public string|null $value = null;
+	public function __construct(
+		public string $type,
+		public string|null $value = null,
+		array $attrs = [],
+		public array $data = []
+	) {
+		// merge the per-type option defaults and map the attribute
+		// keys onto the names the tag type declares
+		$defaults    = $this->kirby()->option('kirbytext.' . $type, []);
+		$this->attrs = static::normalizeAttrs(
+			array_replace($defaults, $attrs),
+			$this->declaredAttrs()
+		);
+
+		$this->register($this->attrs);
+	}
 
 	/**
 	 * Magic data and property getter
@@ -73,20 +91,27 @@ abstract class KirbyTag
 	public function attr(string $name, $default = null)
 	{
 		$name = static::normalizeAttr($name, $this->declaredAttrs());
+		$name = new Props($this)->name($name) ?? $name;
 		return $this->$name ?? $default;
 	}
 
 	/**
-	 * Returns the list of attribute names this tag type supports.
+	 * Returns the names and aliases of all `#[Prop]`
+	 * properties, which the tag supports as attributes
 	 *
+	 * @return list<string>
 	 * @since 7.0.0
 	 */
 	public static function attrs(): array
 	{
-		// Deriving the list of attributes from
-		// the named constructor arguments
-		return static::$attrsCache[static::class] ??=
-			Constructor::for(static::class)?->getParameterNames() ?? [];
+		$props = new Props(static::class);
+		$attrs = [];
+
+		foreach (array_keys($props->all()) as $name) {
+			$attrs = [...$attrs, ...$props->names($name)];
+		}
+
+		return $attrs;
 	}
 
 	/**
@@ -104,24 +129,6 @@ abstract class KirbyTag
 			is_array($definition)  => $definition['attr'] ?? [],
 			default                => []
 		};
-	}
-
-	/**
-	 * Injects shared, non-attribute state after the tag
-	 * instance has been created from its attribute arguments
-	 * @since 7.0.0
-	 */
-	protected function bind(
-		string $type,
-		string|null $value,
-		array $data,
-		array $attrs
-	): static {
-		$this->type  = $type;
-		$this->value = $value;
-		$this->data  = $data;
-		$this->attrs = $attrs;
-		return $this;
 	}
 
 	/**
@@ -155,27 +162,12 @@ abstract class KirbyTag
 
 		$tag = static::$types[$type];
 
-		// merge the per-type option defaults and map the attribute keys
-		// onto the names the type declares, so they can be passed on
-		// as named constructor arguments
-		$kirby    = $data['kirby'] ?? App::instance();
-		$defaults = $kirby->option('kirbytext.' . $type, []);
-		$attrs    = static::normalizeAttrs(
-			array_replace($defaults, $attrs),
-			static::attrsFor($type)
-		);
+		// legacy array definitions are wrapped
+		if (is_array($tag) === true) {
+			return new LegacyKirbyTag($tag, $type, $value, $attrs, $data);
+		}
 
-		// legacy array definitions are wrapped, class-based definitions
-		// receive their attributes as named constructor arguments;
-		// the shared state is injected afterwards via `bind()`
-		$tag = match (true) {
-			is_array($tag) => new LegacyKirbyTag($tag),
-			default        => new $tag(
-				...(Constructor::for($tag)?->getAcceptedArguments($attrs) ?? [])
-			)
-		};
-
-		return $tag->bind($type, $value, $data, $attrs);
+		return new $tag($type, $value, $attrs, $data);
 	}
 
 	/**
@@ -311,6 +303,35 @@ abstract class KirbyTag
 		$value = array_shift($attrs);
 
 		return static::factory($type, $value, $attrs, $data);
+	}
+
+	/**
+	 * Sets the `#[Prop]` properties from the attributes
+	 *
+	 * @param array<string, mixed> $attrs
+	 * @throws InvalidArgumentException if a value has the wrong type
+	 * @since 7.0.0
+	 */
+	protected function register(array $attrs): void
+	{
+		$props = new Props($this);
+
+		foreach ($attrs as $key => $value) {
+			$name = $props->name($key);
+
+			if ($name === null) {
+				continue;
+			}
+
+			try {
+				$props->set($name, $value);
+			} catch (TypeError $e) {
+				throw new InvalidArgumentException(
+					message: 'The "' . $key . '" attribute of the "' . $this->type . '" tag must be of type ' . $props->type($name),
+					previous: $e
+				);
+			}
+		}
 	}
 
 	abstract public function render(): string;
