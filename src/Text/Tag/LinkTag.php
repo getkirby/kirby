@@ -6,7 +6,7 @@ use Kirby\Cms\Html;
 use Kirby\Cms\Url;
 use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
-use Kirby\Toolkit\Str;
+use Kirby\Toolkit\A;
 use Kirby\Uuid\Uuid;
 
 /**
@@ -19,7 +19,7 @@ use Kirby\Uuid\Uuid;
 class LinkTag extends KirbyTag
 {
 	#[Prop]
-	public string|null $class = null;
+	public string|array|null $class = null;
 
 	#[Prop]
 	public string|null $lang = null;
@@ -50,7 +50,7 @@ class LinkTag extends KirbyTag
 			}
 
 			return Html::tag('span', '🚨 ' . $error, [
-				'class' => Str::trim('kirby-broken-link ' . $this->class)
+				'class' => ['kirby-broken-link', ...A::wrap($this->class)]
 			]);
 		}
 

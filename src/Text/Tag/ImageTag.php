@@ -26,19 +26,19 @@ class ImageTag extends KirbyTag
 	public string|array|null $caption = null;
 
 	#[Prop]
-	public string|null $class = null;
+	public string|array|null $class = null;
 
 	#[Prop]
 	public string|int|null $height = null;
 
 	#[Prop]
-	public string|null $imgClass = null;
+	public string|array|null $imgClass = null;
 
 	#[Prop]
 	public string|null $link = null;
 
 	#[Prop]
-	public string|null $linkClass = null;
+	public string|array|null $linkClass = null;
 
 	#[Prop]
 	public string|null $rel = null;
