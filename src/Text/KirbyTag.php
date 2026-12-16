@@ -97,7 +97,7 @@ abstract class KirbyTag
 	/**
 	 * Magic call `KirbyTag::myType($parameter1, $parameter2)`
 	 */
-	public static function __callStatic(
+	final public static function __callStatic(
 		string $type,
 		array $arguments = []
 	): string {
@@ -153,7 +153,7 @@ abstract class KirbyTag
 	 * @throws InvalidArgumentException if the type is not defined
 	 * @since 7.0.0
 	 */
-	protected static function attrsFor(string $type): array
+	final protected static function attrsFor(string $type): array
 	{
 		$definition = static::$types[static::resolve($type)];
 
@@ -245,7 +245,7 @@ abstract class KirbyTag
 		return $this->data['parent'] ?? null;
 	}
 
-	public static function parse(
+	final public static function parse(
 		string $string,
 		array $data = []
 	): self {
@@ -303,7 +303,7 @@ abstract class KirbyTag
 	 * @throws InvalidArgumentException if the type is not defined
 	 * @since 7.0.0
 	 */
-	protected static function resolve(string $type): string
+	final protected static function resolve(string $type): string
 	{
 		if (isset(static::$types[$type]) === true) {
 			return $type;
