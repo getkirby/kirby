@@ -15,6 +15,9 @@ use Kirby\Toolkit\Escape;
  */
 class DateTag extends KirbyTag
 {
+	/**
+	 * Cache expiry of the page, e.g. `tomorrow`; defaults to the next year
+	 */
 	#[Prop]
 	public string|null $expiry = null;
 

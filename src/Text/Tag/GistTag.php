@@ -15,6 +15,9 @@ use Kirby\Text\KirbyTag;
  */
 class GistTag extends KirbyTag
 {
+	/**
+	 * Name of a single file of the gist to embed
+	 */
 	#[Prop]
 	public string|null $file = null;
 

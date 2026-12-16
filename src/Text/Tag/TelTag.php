@@ -15,15 +15,27 @@ use Kirby\Text\KirbyTag;
  */
 class TelTag extends KirbyTag
 {
+	/**
+	 * Class name(s) for the link
+	 */
 	#[Prop]
 	public string|array|null $class = null;
 
+	/**
+	 * The `rel` attribute of the link
+	 */
 	#[Prop]
 	public string|null $rel = null;
 
+	/**
+	 * Link text, defaults to the phone number
+	 */
 	#[Prop]
 	public string|null $text = null;
 
+	/**
+	 * The `title` attribute of the link
+	 */
 	#[Prop]
 	public string|null $title = null;
 

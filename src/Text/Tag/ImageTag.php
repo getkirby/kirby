@@ -19,39 +19,75 @@ use Kirby\Toolkit\Str;
  */
 class ImageTag extends KirbyTag
 {
+	/**
+	 * Alternative text, defaults to the file's `alt` field
+	 */
 	#[Prop]
 	public string|null $alt = null;
 
+	/**
+	 * KirbyText caption, defaults to the file's `caption` field
+	 */
 	#[Prop]
 	public string|array|null $caption = null;
 
+	/**
+	 * Class name(s) for the `<figure>` element
+	 */
 	#[Prop]
 	public string|array|null $class = null;
 
+	/**
+	 * Height in pixels, or `auto` for the file's height
+	 */
 	#[Prop]
 	public string|int|null $height = null;
 
+	/**
+	 * Class name(s) for the `<img>` element
+	 */
 	#[Prop]
 	public string|array|null $imgClass = null;
 
+	/**
+	 * Wraps the image in a link to a URL, a file or the image itself (`self`)
+	 */
 	#[Prop]
 	public string|null $link = null;
 
+	/**
+	 * Class name(s) for the link around the image
+	 */
 	#[Prop]
 	public string|array|null $linkClass = null;
 
+	/**
+	 * The `rel` attribute of the link around the image
+	 */
 	#[Prop]
 	public string|null $rel = null;
 
+	/**
+	 * Comma-separated widths or the name of a `thumbs.srcsets` preset
+	 */
 	#[Prop]
 	public string|array|null $srcset = null;
 
+	/**
+	 * The `target` attribute of the link around the image
+	 */
 	#[Prop]
 	public string|null $target = null;
 
+	/**
+	 * The `title` attribute, defaults to the file's `title` field
+	 */
 	#[Prop]
 	public string|null $title = null;
 
+	/**
+	 * Width in pixels, or `auto` for the file's width
+	 */
 	#[Prop]
 	public string|int|null $width = null;
 
