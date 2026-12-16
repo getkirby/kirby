@@ -244,8 +244,8 @@ class CoreTest extends TestCase
 	{
 		$templates = $this->core->templates();
 
-		$this->assertArrayHasKey('emails/auth/login', $templates);
-		$this->assertArrayHasKey('emails/auth/password-reset', $templates);
+		$this->assertArrayHasKey('emails/auth/login.text', $templates);
+		$this->assertArrayHasKey('emails/auth/password-reset.text', $templates);
 	}
 
 	public function testUrls(): void
