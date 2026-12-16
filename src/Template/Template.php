@@ -98,13 +98,9 @@ class Template implements Stringable
 		$extension = $this->extension();
 		$store     = $this->store();
 		$root      = $this->root();
-		$names     = [$name . '.' . $this->type()];
 
 		if ($this->hasDefaultType() === true) {
-			array_unshift($names, $name);
-		}
-
-		foreach ($names as $name) {
+			// Try the default template in the default template directory
 			try {
 				return F::realpath(
 					$root . '/' . $name . '.' . $extension,
@@ -113,9 +109,8 @@ class Template implements Stringable
 			} catch (Exception) {
 				// ignore errors, continue searching
 			}
-		}
 
-		foreach ($names as $name) {
+			// Look for the default template provided by an extension.
 			$path = App::instance()->extension($store, $name);
 
 			if ($path !== null) {
@@ -123,7 +118,18 @@ class Template implements Stringable
 			}
 		}
 
-		return null;
+		$name .= '.' . $this->type();
+
+		// Try the template with type extension
+		// in the default template directory
+		try {
+			return F::realpath($root . '/' . $name . '.' . $extension, $root);
+		} catch (Exception) {
+			// Look for the template with type extension
+			// provided by an extension.
+			// This might be null if the template does not exist.
+			return App::instance()->extension($store, $name);
+		}
 	}
 
 	/**
