@@ -6,7 +6,9 @@ use Kirby\Cms\ModelWithContent;
 use Kirby\Panel\Collector\ModelsCollector;
 use Kirby\Panel\Controller\DialogController;
 use Kirby\Panel\Ui\Dialog;
+use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
+use Kirby\Uuid\Permalink;
 
 /**
  * Controls a Panel dialog for selecting
@@ -104,6 +106,7 @@ abstract class ModelPickerDialogController extends DialogController
 	 */
 	protected function value(): array
 	{
-		return Str::split($this->request->get('value', ''));
+		$ids = Str::split($this->request->get('value', ''));
+		return A::map($ids, Permalink::toUuid(...));
 	}
 }

@@ -44,6 +44,13 @@ export function detect(
 }
 
 /**
+ * Converts file UUID to file permalink
+ */
+export function getFilePermalink(value: string): string {
+	return value.replace(/^file:\/\//, "/@/file/");
+}
+
+/**
  * Converts file permalink to file UUID
  */
 export function getFileUUID(value: string): string {
@@ -171,6 +178,7 @@ export function types(keys: string[] = []): Record<string, LinkType> {
 
 export default {
 	detect,
+	getFilePermalink,
 	getFileUUID,
 	getPageUUID,
 	isFileUUID,
