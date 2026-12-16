@@ -23,6 +23,22 @@ class ImageTagTest extends TestCase
 		$this->assertSame($expected, $tag->render());
 	}
 
+	public function testRenderWithClassArrays(): void
+	{
+		$this->app->clone();
+
+		$tag = ImageTag::factory('image', 'myimage.jpg', [
+			'class'     => ['figure', 'wide'],
+			'imgClass'  => ['img', 'rounded'],
+			'link'      => 'self',
+			'linkClass' => ['link', 'zoom']
+		]);
+
+		$expected = '<figure class="figure wide"><a class="link zoom" href="/myimage.jpg"><img alt="" class="img rounded" src="/myimage.jpg"></a></figure>';
+
+		$this->assertSame($expected, $tag->render());
+	}
+
 	public function testRenderWithClasses(): void
 	{
 		$this->app->clone();

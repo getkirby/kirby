@@ -24,7 +24,7 @@ class VideoTag extends KirbyTag
 	public string|array|null $caption = null;
 
 	#[Prop]
-	public string|null $class = 'video';
+	public string|array|null $class = 'video';
 
 	#[Prop]
 	public string|bool|null $controls = null;

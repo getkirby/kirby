@@ -8,6 +8,22 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LinkTag::class)]
 class LinkTagTest extends TestCase
 {
+	public function testRenderWithClassArray(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'kirbytext' => [
+					'link' => ['class' => ['btn', 'primary']]
+				]
+			]
+		]);
+
+		$this->assertSame(
+			'<a class="btn primary" href="https://getkirby.com">getkirby.com</a>',
+			(LinkTag::factory('link', 'https://getkirby.com'))->render()
+		);
+	}
+
 	public function testRenderWithHash(): void
 	{
 		$this->app->clone([
@@ -201,6 +217,10 @@ class LinkTagTest extends TestCase
 		$this->assertSame(
 			'<span class="kirby-broken-link my-link">🚨 The link &quot;page://not-exists&quot; cannot be found</span>',
 			(LinkTag::factory('link', 'page://not-exists', ['class' => 'my-link']))->render()
+		);
+		$this->assertSame(
+			'<span class="kirby-broken-link my-link other">🚨 The link &quot;page://not-exists&quot; cannot be found</span>',
+			(LinkTag::factory('link', 'page://not-exists', ['class' => ['my-link', 'other']]))->render()
 		);
 	}
 

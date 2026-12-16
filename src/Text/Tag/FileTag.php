@@ -16,7 +16,7 @@ use Kirby\Text\KirbyTag;
 class FileTag extends KirbyTag
 {
 	#[Prop]
-	public string|null $class = null;
+	public string|array|null $class = null;
 
 	#[Prop]
 	public string|null $download = null;

@@ -15,7 +15,7 @@ use Kirby\Reflection\Attributes\Prop;
 class TelTag extends LinkTag
 {
 	#[Prop]
-	public string|null $class = null;
+	public string|array|null $class = null;
 
 	#[Prop]
 	public string|null $rel = null;
