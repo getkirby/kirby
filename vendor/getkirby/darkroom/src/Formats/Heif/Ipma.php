@@ -107,12 +107,20 @@ final readonly class Ipma
 	}
 
 	/**
-	 * With the index added to the item's, as not essential
+	 * With the index added to the item's, as not essential,
+	 * at `$position` in its list or else at the end
 	 */
-	public function with(int $item, int $index): self
-	{
-		$items          = $this->items;
-		$items[$item][] = $index;
+	public function with(
+		int $item,
+		int $index,
+		int|null $position = null
+	): self {
+		$items = $this->items;
+		$list  = $items[$item] ?? [];
+
+		array_splice($list, $position ?? count($list), 0, [$index]);
+
+		$items[$item] = $list;
 
 		return new self($this->version, $this->flags, $items);
 	}

@@ -273,8 +273,9 @@ final class Imagick extends Driver
 			$frame->setImagePage(0, 0, 0, 0);
 		}
 
-		// ImageMagick's default filter: Lanczos,
-		// or Mitchell for alpha and palettes
+		// ImageMagick's default filter: Lanczos, or Mitchell for alpha and
+		// palettes; Lanczos with two lobes, as three take a third longer
+		$frame->setImageArtifact('filter:lobes', '2');
 		$frame->resizeImage(
 			$resample->width,
 			$resample->height,
