@@ -186,6 +186,9 @@ class Imagick extends Darkroom
 	protected function quality(Image $image, array $options): Image
 	{
 		$image->setImageCompressionQuality($options['quality']);
+
+		// AVIF and JPEG XL read the wand's quality, not the image's
+		$image->setCompressionQuality($options['quality']);
 		return $image;
 	}
 
