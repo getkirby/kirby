@@ -4,6 +4,7 @@ namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
 use Kirby\Reflection\Attributes\Prop;
+use Kirby\Text\KirbyTag;
 
 /**
  * Renders the `(email: …)` tag.
@@ -12,13 +13,16 @@ use Kirby\Reflection\Attributes\Prop;
  * @license   https://opensource.org/licenses/MIT
  * @since     7.0.0
  */
-class EmailTag extends LinkTag
+class EmailTag extends KirbyTag
 {
 	#[Prop]
 	public string|array|null $class = null;
 
 	#[Prop]
 	public string|null $rel = null;
+
+	#[Prop]
+	public string|null $target = null;
 
 	#[Prop]
 	public string|null $text = null;
@@ -29,9 +33,10 @@ class EmailTag extends LinkTag
 	public function render(): string
 	{
 		return Html::email($this->value, $this->text, [
-			'class' => $this->class,
-			'rel'   => $this->rel,
-			'title' => $this->title,
+			'class'  => $this->class,
+			'rel'    => $this->rel,
+			'target' => $this->target,
+			'title'  => $this->title,
 		]);
 	}
 }

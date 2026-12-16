@@ -5,6 +5,7 @@ namespace Kirby\Text\Tag;
 use Kirby\TestCase;
 use Kirby\Text\KirbyTag;
 use PHPUnit\Framework\Attributes\CoversClass;
+use ReflectionMethod;
 
 #[CoversClass(TelTag::class)]
 class TelTagTest extends TestCase
@@ -12,6 +13,12 @@ class TelTagTest extends TestCase
 	protected function setUp(): void
 	{
 		KirbyTag::$types = ['tel' => TelTag::class];
+	}
+
+	public function testAttrNames(): void
+	{
+		$method = new ReflectionMethod(TelTag::class, 'attrNames');
+		$this->assertSame(['class', 'rel', 'text', 'title'], $method->invoke(null));
 	}
 
 	public function testRender(): void

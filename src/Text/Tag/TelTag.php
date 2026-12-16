@@ -4,6 +4,7 @@ namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
 use Kirby\Reflection\Attributes\Prop;
+use Kirby\Text\KirbyTag;
 
 /**
  * Renders the `(tel: …)` tag.
@@ -12,7 +13,7 @@ use Kirby\Reflection\Attributes\Prop;
  * @license   https://opensource.org/licenses/MIT
  * @since     7.0.0
  */
-class TelTag extends LinkTag
+class TelTag extends KirbyTag
 {
 	#[Prop]
 	public string|array|null $class = null;
