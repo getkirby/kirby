@@ -3,6 +3,7 @@
 namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 
 /**
@@ -14,10 +15,8 @@ use Kirby\Text\KirbyTag;
  */
 class GistTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $file = null
-	) {
-	}
+	#[Prop]
+	public string|null $file = null;
 
 	public function render(): string
 	{

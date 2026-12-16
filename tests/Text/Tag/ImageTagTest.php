@@ -43,7 +43,7 @@ class ImageTagTest extends TestCase
 		$this->app->clone();
 
 		// the attributes are written lowercase in KirbyText,
-		// no matter how the constructor arguments are spelled
+		// no matter how the props are spelled
 		$tag = KirbyTag::parse('(image: myimage.jpg imgclass: img link: self linkclass: link)');
 
 		$expected = '<figure><a class="link" href="/myimage.jpg"><img alt="" class="img" src="/myimage.jpg"></a></figure>';

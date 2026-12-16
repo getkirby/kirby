@@ -4,6 +4,7 @@ namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
 use Kirby\Cms\Url;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 use Kirby\Toolkit\Str;
 use Kirby\Uuid\Uuid;
@@ -17,16 +18,26 @@ use Kirby\Uuid\Uuid;
  */
 class LinkTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $class = null,
-		public string|null $lang = null,
-		public string|null $rel = null,
-		public string|null $role = null,
-		public string|null $target = null,
-		public string|null $title = null,
-		public string|null $text = null
-	) {
-	}
+	#[Prop]
+	public string|null $class = null;
+
+	#[Prop]
+	public string|null $lang = null;
+
+	#[Prop]
+	public string|null $rel = null;
+
+	#[Prop]
+	public string|null $role = null;
+
+	#[Prop]
+	public string|null $target = null;
+
+	#[Prop]
+	public string|null $text = null;
+
+	#[Prop]
+	public string|null $title = null;
 
 	protected function error(): string
 	{

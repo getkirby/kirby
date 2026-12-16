@@ -4,6 +4,7 @@ namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
 use Kirby\Filesystem\Mime;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 use Kirby\Toolkit\Str;
 
@@ -16,21 +17,41 @@ use Kirby\Toolkit\Str;
  */
 class VideoTag extends KirbyTag
 {
-	public function __construct(
-		public string|bool|null $autoplay = null,
-		public string|array|null $caption = null,
-		public string|bool|null $controls = null,
-		public string|null $class = 'video',
-		public string|bool|null $disablepictureinpicture = null,
-		public string|int|null $height = null,
-		public string|bool|null $loop = null,
-		public string|bool|null $muted = null,
-		public string|bool|null $playsinline = null,
-		public string|null $poster = null,
-		public string|null $preload = null,
-		public string|int|null $width = null
-	) {
-	}
+	#[Prop]
+	public string|bool|null $autoplay = null;
+
+	#[Prop]
+	public string|array|null $caption = null;
+
+	#[Prop]
+	public string|null $class = 'video';
+
+	#[Prop]
+	public string|bool|null $controls = null;
+
+	#[Prop]
+	public string|bool|null $disablepictureinpicture = null;
+
+	#[Prop]
+	public string|int|null $height = null;
+
+	#[Prop]
+	public string|bool|null $loop = null;
+
+	#[Prop]
+	public string|bool|null $muted = null;
+
+	#[Prop]
+	public string|bool|null $playsinline = null;
+
+	#[Prop]
+	public string|null $poster = null;
+
+	#[Prop]
+	public string|null $preload = null;
+
+	#[Prop]
+	public string|int|null $width = null;
 
 	protected function attributes(): array
 	{

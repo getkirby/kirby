@@ -2,6 +2,7 @@
 
 namespace Kirby\Text\Tag;
 
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 use Kirby\Toolkit\Escape;
 
@@ -14,10 +15,8 @@ use Kirby\Toolkit\Escape;
  */
 class DateTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $expiry = null
-	) {
-	}
+	#[Prop]
+	public string|null $expiry = null;
 
 	public function render(): string
 	{

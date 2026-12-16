@@ -3,6 +3,7 @@
 namespace Kirby\Text\Tag;
 
 use Kirby\Cms\Html;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 
 /**
@@ -14,15 +15,23 @@ use Kirby\Text\KirbyTag;
  */
 class FileTag extends KirbyTag
 {
-	public function __construct(
-		public string|null $class = null,
-		public string|null $download = null,
-		public string|null $rel = null,
-		public string|null $target = null,
-		public string|null $text = null,
-		public string|null $title = null
-	) {
-	}
+	#[Prop]
+	public string|null $class = null;
+
+	#[Prop]
+	public string|null $download = null;
+
+	#[Prop]
+	public string|null $rel = null;
+
+	#[Prop]
+	public string|null $target = null;
+
+	#[Prop]
+	public string|null $text = null;
+
+	#[Prop]
+	public string|null $title = null;
 
 	public function render(): string
 	{
