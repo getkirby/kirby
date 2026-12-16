@@ -34,20 +34,6 @@
  * Sticky header containing headline (with optional edit button)
  * and optional buttons
  *
- * @example
- * <k-header :editable="true">Headline</k-header>
- *
- * <k-header>
- * 	Headline
- *
- * 	<template #buttons>
- * 		<k-button-group>
- * 			<k-button icon="open" variant="filled" />
- * 			<k-button icon="cog" variant="filled" />
- * 		</k-button-group>
- * 	</template>
- * </k-header>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

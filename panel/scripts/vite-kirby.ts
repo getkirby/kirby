@@ -118,18 +118,6 @@ function labBuild(): Plugin {
 	};
 }
 
-function removeDocsBlock(): Plugin {
-	return {
-		name: "kirby-remove-docs-block",
-		transform: {
-			filter: { id: /vue&type=docs/ },
-			handler() {
-				return { code: `export default ''`, moduleType: "js" };
-			}
-		}
-	};
-}
-
 export default function kirby(url: string): Plugin[] {
-	return [devMode(url), removeDocsBlock(), labDev(), labBuild()];
+	return [devMode(url), labDev(), labBuild()];
 }

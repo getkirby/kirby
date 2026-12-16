@@ -91,8 +91,7 @@ export const picklist = {
 		 */
 		min: Number,
 		/**
-		 * Whether to show the search input
-		 * @value false | true | { infofield, min, placeholder }
+		 * Whether to show the search input: `false | true | { infofield, min, placeholder }`
 		 */
 		search: {
 			default: true,
@@ -105,8 +104,7 @@ export const props = {
 	mixins: [InputProps, picklist],
 	props: {
 		/**
-		 * Whether to show the create button
-		 * @value false | true | { submit }
+		 * Whether to show the create button: `false | true | { submit }`
 		 */
 		create: {
 			type: [Boolean, Object],
@@ -134,13 +132,6 @@ export const props = {
 /**
  * A filterable list of checkbox/radio options
  * with an optional create button
- *
- * @example
- * <k-picklist-input
- * 		:create="create"
- * 		:options="options"
- * 		:value="value"
- *	/>
  *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license

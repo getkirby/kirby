@@ -18,9 +18,6 @@
 import { help, label, name, type } from "@/mixins/props.js";
 
 /**
- * @example
- * <k-headline-field label="This is a headline" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

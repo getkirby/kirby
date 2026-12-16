@@ -28,9 +28,6 @@ import counter from "@/mixins/forms/counter.js";
  * Have a look at `<k-field>`, `<k-input>` and `<k-text-input>`
  * for additional information.
  *
- * @example
- * <k-text-field :value="text" @input="text = $event" name="text" label="Boring text" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

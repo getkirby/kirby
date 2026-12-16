@@ -1,1 +1,1 @@
-{"description":"","tags":{"copyright":[{"description":"Bastian Allgeier","title":"copyright"}],"license":[{"description":"https://getkirby.com/license","title":"license"}]},"displayName":"StateDrawer","component":"k-state-drawer","sourceFile":"src/components/Drawers/StateDrawer.vue"}
+{"component":"k-state-drawer","source":"src/components/Drawers/StateDrawer.vue","description":"","unstable":false,"props":[],"slots":[],"events":[],"methods":[]}
