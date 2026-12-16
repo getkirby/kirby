@@ -272,6 +272,18 @@ final class Vips extends Driver
 			]);
 		}
 
+		// libwebp scales as a box, which turns fine patterns into moiré, so
+		// it stops at twice the size, as libvips' JPEG shrink-on-load does
+		if ($plan->source->format() === Format::Webp) {
+			$shrink = min(1.0, 2 * $scale->width / $header->width);
+			$image  = Image::newFromFile($file, [
+				'access' => 'sequential',
+				'scale'  => $shrink,
+			]);
+
+			return $image->thumbnail_image($scale->width, $options);
+		}
+
 		return Image::thumbnail($file, $scale->width, $options);
 	}
 
