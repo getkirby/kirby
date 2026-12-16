@@ -393,17 +393,17 @@
         },
         {
             "name": "getkirby/darkroom",
-            "version": "0.5.0",
-            "version_normalized": "0.5.0.0",
+            "version": "0.5.2",
+            "version_normalized": "0.5.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getkirby/darkroom.git",
-                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409"
+                "reference": "070d3f19b700e1c47ac62f16dea98ecc33c71ff0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/eeaeafa913d8686ddc80bb53b5d1feed616dc409",
-                "reference": "eeaeafa913d8686ddc80bb53b5d1feed616dc409",
+                "url": "https://api.github.com/repos/getkirby/darkroom/zipball/070d3f19b700e1c47ac62f16dea98ecc33c71ff0",
+                "reference": "070d3f19b700e1c47ac62f16dea98ecc33c71ff0",
                 "shasum": ""
             },
             "require": {
@@ -421,8 +421,8 @@
                 "ext-zlib": "To read and write PNG color profiles",
                 "jcupitt/vips": "For the vips driver (needs libvips)"
             },
-            "time": "2026-12-13T17:13:57+00:00",
-            "published-time": "2026-12-13T17:16:42+00:00",
+            "time": "2026-12-16T14:53:55+00:00",
+            "published-time": "2026-12-16T14:56:52+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
