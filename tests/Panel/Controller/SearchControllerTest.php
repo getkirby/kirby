@@ -26,6 +26,22 @@ class SearchControllerTest extends TestCase
 		$this->assertSame(1, $controller->page);
 	}
 
+	public function testFactoryWithInvalidQueryValues(): void
+	{
+		new App([
+			'request' => [
+				'query' => [
+					'limit' => 'abc',
+					'page'  => ['2']
+				]
+			]
+		]);
+
+		$controller = TestSearchController::factory();
+		$this->assertSame(10, $controller->limit);
+		$this->assertSame(1, $controller->page);
+	}
+
 	public function testFactoryWithQueryValues(): void
 	{
 		$app = new App([
@@ -43,5 +59,21 @@ class SearchControllerTest extends TestCase
 		$this->assertSame('simpson', $controller->query);
 		$this->assertSame(5, $controller->limit);
 		$this->assertSame(2, $controller->page);
+	}
+
+	public function testFactoryWithQueryValuesBelowOne(): void
+	{
+		new App([
+			'request' => [
+				'query' => [
+					'limit' => '0',
+					'page'  => '-1'
+				]
+			]
+		]);
+
+		$controller = TestSearchController::factory();
+		$this->assertSame(10, $controller->limit);
+		$this->assertSame(1, $controller->page);
 	}
 }

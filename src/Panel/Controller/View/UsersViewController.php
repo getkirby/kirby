@@ -38,7 +38,7 @@ class UsersViewController extends ViewController
 
 	public static function factory(): static
 	{
-		return new static(role: App::instance()->request()->get('role'));
+		return new static(role: App::instance()->request()->string('role'));
 	}
 
 	public function load(): View
@@ -71,9 +71,12 @@ class UsersViewController extends ViewController
 
 	public function users(): array
 	{
+		$page = $this->kirby->request()->int('page', 1);
+
 		$collector = new UsersCollector(
 			limit: 20,
-			page: $this->kirby->request()->get('page', 1),
+			// values below 1 fall back to the first page
+			page: $page > 0 ? $page : 1,
 			role: $this->role,
 			sortBy: 'username asc',
 		);

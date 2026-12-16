@@ -151,7 +151,9 @@ class PagePickerDialogController extends ModelPickerDialogController
 			return null;
 		}
 
-		if ($id = $this->request->get('parent')) {
+		$id = $this->request->string('parent', '');
+
+		if ($id !== '') {
 			$parent = $this->find($id);
 
 			if ($parent?->isAccessible() === true) {

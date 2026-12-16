@@ -19,6 +19,9 @@ use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\F;
 use Kirby\Form\Form;
+use Kirby\Http\Request;
+use Kirby\Http\Request\Body;
+use Kirby\Http\Request\Query;
 use Kirby\Http\Response;
 use Kirby\Http\Route;
 use Kirby\Http\Router;
@@ -71,6 +74,12 @@ class Api
 	 * @var array<string, array>
 	 */
 	protected array $models = [];
+
+	/**
+	 * The request of the current API call,
+	 * created from the request data and method
+	 */
+	protected Request|null $request = null;
 
 	/**
 	 * Request data
@@ -305,7 +314,7 @@ class Api
 
 		return $fieldApi->call(
 			$path,
-			$this->requestMethod(),
+			$this->request()->method(),
 			$this->requestData()
 		);
 	}
@@ -370,8 +379,8 @@ class Api
 	public function language(): string|null
 	{
 		return
-			$this->requestQuery('language') ??
-			$this->requestHeaders('x-language');
+			$this->request()->query()->string('language') ??
+			$this->request()->header('x-language');
 	}
 
 	/**
@@ -471,6 +480,43 @@ class Api
 	}
 
 	/**
+	 * Returns the arguments for `Collection::query()` from the
+	 * given request data, without values of the wrong type
+	 * @since 6.1.0
+	 */
+	public function queryArguments(Body|Query $data): array
+	{
+		$paginate = $data->get('paginate');
+		$search   = $data->get('search');
+
+		// a limit or an array with limit and page;
+		// values below 1 count as missing
+		if (is_array($paginate) === true) {
+			$limit    = $data->int('paginate.limit', 0);
+			$page     = $data->int('paginate.page', 0);
+			$paginate = array_filter([
+				...$paginate,
+				'limit' => $limit > 0 ? $limit : null,
+				'page'  => $page > 0 ? $page : null
+			], fn ($value) => $value !== null);
+		} elseif (is_int($paginate) === true && $paginate < 1) {
+			$paginate = null;
+		}
+
+		// a query string or an array with query and options
+		if (is_array($search) === true) {
+			$search['query'] = $data->string('search.query');
+		}
+
+		return array_filter([
+			'limit'    => $data->int('limit'),
+			'offset'   => $data->int('offset'),
+			'paginate' => $paginate,
+			'search'   => $search,
+		], fn ($value) => $value !== null);
+	}
+
+	/**
 	 * Renders the API call
 	 */
 	public function render(
@@ -496,7 +542,7 @@ class Api
 		}
 
 		// pretty print json data
-		$pretty = (bool)($requestData['query']['pretty'] ?? false) === true;
+		$pretty = $this->request()->query()->bool('pretty', false);
 		$code   = 200;
 
 		if (($result['status'] ?? 'ok') === 'error') {
@@ -510,7 +556,7 @@ class Api
 
 		// mark trusted HTML for the Panel, but never for the public
 		// API, where the marked keys would be a breaking change
-		if ((bool)$this->requestHeaders('x-panel') === true) {
+		if ((bool)$this->request()->header('x-panel') === true) {
 			$result = HtmlString::resolve($result);
 		}
 
@@ -518,7 +564,24 @@ class Api
 	}
 
 	/**
+	 * Returns the request of the current API call; its query, body,
+	 * files, headers and method never fall back to the global request
+	 * @since 6.1.0
+	 */
+	public function request(): Request
+	{
+		return $this->request ??= new Request([
+			'body'    => $this->requestData['body'] ?? [],
+			'files'   => $this->requestData['files'] ?? [],
+			'headers' => $this->requestData['headers'] ?? [],
+			'method'  => $this->requestMethod,
+			'query'   => $this->requestData['query'] ?? [],
+		]);
+	}
+
+	/**
 	 * Returns the request body if available
+	 * @deprecated 6.1.0 Use `self::request()->body()` instead
 	 */
 	public function requestBody(
 		string|null $key = null,
@@ -553,6 +616,7 @@ class Api
 
 	/**
 	 * Returns the files from the request if available
+	 * @deprecated 6.1.0 Use `self::request()->files()` instead
 	 */
 	public function requestFiles(
 		string|null $key = null,
@@ -563,6 +627,7 @@ class Api
 
 	/**
 	 * Returns all headers from the request if available
+	 * @deprecated 6.1.0 Use `self::request()->headers()` or `self::request()->header()` instead
 	 */
 	public function requestHeaders(
 		string|null $key = null,
@@ -573,6 +638,7 @@ class Api
 
 	/**
 	 * Returns the request method
+	 * @deprecated 6.1.0 Use `self::request()->method()` instead
 	 */
 	public function requestMethod(): string|null
 	{
@@ -581,6 +647,7 @@ class Api
 
 	/**
 	 * Returns the request query if available
+	 * @deprecated 6.1.0 Use `self::request()->query()` instead
 	 */
 	public function requestQuery(
 		string|null $key = null,
@@ -736,21 +803,16 @@ class Api
 	 */
 	public function searchPages(string|null $parent = null): Pages
 	{
-		$status = $this->requestQuery('status');
-		$method = $this->requestMethod();
+		$status = $this->request()->query()->string('status');
+		$method = $this->request()->method();
 		$pages  = $this->pages($parent, $status);
 
 		if ($method === 'GET') {
-			$query = $this->requestQuery('q');
+			$query = $this->request()->query()->string('q');
 			return $pages->search($query);
 		}
 
-		return $pages->query(array_filter([
-			'limit'    => $this->requestBody('limit'),
-			'offset'   => $this->requestBody('offset'),
-			'paginate' => $this->requestBody('paginate'),
-			'search'   => $this->requestBody('search'),
-		], fn ($value) => $value !== null));
+		return $pages->query($this->queryArguments($this->request()->body()));
 	}
 
 	/**
@@ -814,6 +876,7 @@ class Api
 			'files' => [],
 			...$requestData ?? []
 		];
+		$this->request = null;
 		return $this;
 	}
 
@@ -825,6 +888,7 @@ class Api
 		string|null $requestMethod = null
 	): static {
 		$this->requestMethod = $requestMethod ?? 'GET';
+		$this->request       = null;
 		return $this;
 	}
 
