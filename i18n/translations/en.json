@@ -454,7 +454,7 @@
 	"fields.empty": "No fields yet",
 
 	"file": "File",
-	"file.blueprint": "This file has no blueprint yet. You can define the setup in <strong>/site/blueprints/files/{blueprint}.yml</strong>",
+	"file.blueprint": "You can define form fields for this file in <strong>/site/blueprints/files/{blueprint}.yml</strong>",
 	"file.changeTemplate": "Change template",
 	"file.changeTemplate.notice": "Changing the file's template will remove content for fields that don't match in type. If the new template defines certain rules, e.g. image dimensions, those will also be applied irreversibly. Use with caution.",
 	"file.delete.confirm": "Do you really want to delete <br><strong>{filename}</strong>?",
@@ -680,7 +680,7 @@
 	"orientation.square": "Square",
 
 	"page": "Page",
-	"page.blueprint": "This page has no blueprint yet. You can define the setup in <strong>/site/blueprints/pages/{blueprint}.yml</strong>",
+	"page.blueprint": "You can define form fields for this page in <strong>/site/blueprints/pages/{blueprint}.yml</strong>",
 	"page.changeSlug": "Change URL",
 	"page.changeSlug.fromTitle": "Create from title",
 	"page.changeStatus": "Change status",
@@ -766,7 +766,7 @@
 	"server": "Server",
 	"settings": "Settings",
 	"show": "Show",
-	"site.blueprint": "The site has no blueprint yet. You can define the setup in <strong>/site/blueprints/site.yml</strong>",
+	"site.blueprint": "You can define form fields for the site in <strong>/site/blueprints/site.yml</strong>",
 	"size": "Size",
 	"slug": "URL appendix",
 	"sort": "Sort",
