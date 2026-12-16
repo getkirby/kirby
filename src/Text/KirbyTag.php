@@ -61,11 +61,11 @@ abstract class KirbyTag
 	) {
 		// merge the per-type option defaults and map the attribute
 		// keys onto the names the tag type declares
-		$defaults    = $this->kirby()->option('kirbytext.' . $type, []);
-		$this->attrs = static::normalizeAttrs(
-			array_replace($defaults, $attrs),
-			$this->declaredAttrs()
-		);
+		$defaults = $this->kirby()->option('kirbytext.' . $type, []);
+
+		foreach (array_replace($defaults, $attrs) as $name => $value) {
+			$this->attrs[$this->attrName($name)] = $value;
+		}
 
 		$this->register($this->attrs);
 	}
@@ -90,9 +90,25 @@ abstract class KirbyTag
 
 	public function attr(string $name, $default = null)
 	{
-		$name = static::normalizeAttr($name, $this->declaredAttrs());
+		$name = $this->attrName($name);
 		$name = new Props($this)->name($name) ?? $name;
 		return $this->$name ?? $default;
+	}
+
+	/**
+	 * Returns the name the tag type declares for the attribute,
+	 * as attribute names are case-insensitive
+	 * @since 7.0.0
+	 */
+	protected function attrName(string $name): string
+	{
+		foreach ($this->declaredAttrs() as $declared) {
+			if (strcasecmp($declared, $name) === 0) {
+				return $declared;
+			}
+		}
+
+		return strtolower($name);
 	}
 
 	/**
@@ -203,39 +219,6 @@ abstract class KirbyTag
 	public function kirby(): App
 	{
 		return $this->data['kirby'] ?? App::instance();
-	}
-
-	/**
-	 * Maps an attribute name onto the name the tag type declares
-	 * @since 7.0.0
-	 */
-	protected static function normalizeAttr(string $name, array $names): string
-	{
-		$name = strtolower($name);
-
-		foreach ($names as $declared) {
-			if (strtolower($declared) === $name) {
-				return $declared;
-			}
-		}
-
-		return $name;
-	}
-
-	/**
-	 * Maps all parsed attribute keys onto the names
-	 * the tag type declares
-	 * @since 7.0.0
-	 */
-	protected static function normalizeAttrs(array $attrs, array $names): array
-	{
-		$normalized = [];
-
-		foreach ($attrs as $name => $value) {
-			$normalized[static::normalizeAttr($name, $names)] = $value;
-		}
-
-		return $normalized;
 	}
 
 	/**
