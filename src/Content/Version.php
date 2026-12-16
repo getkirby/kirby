@@ -240,12 +240,9 @@ class Version
 		$a = $this->read($language) ?? [];
 		$b = $version->read($language) ?? [];
 
-		// without a translation file on one side, compare both
-		// sides with the fallback of the published default language
-		if (
-			$language->isDefault() === false &&
-			($this->exists($language) === false || $version->exists($language) === false)
-		) {
+		// missing fields of a translation fall back to
+		// the published default language on both sides
+		if ($language->isDefault() === false) {
 			$fallback = $this->sibling('latest')->read('default') ?? [];
 			$a = [...$fallback, ...$a];
 			$b = [...$fallback, ...$b];
