@@ -5,6 +5,7 @@ namespace Kirby\Text\Tag;
 use Kirby\Cms\File;
 use Kirby\Cms\Html;
 use Kirby\Cms\Url;
+use Kirby\Reflection\Attributes\Prop;
 use Kirby\Text\KirbyTag;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
@@ -18,23 +19,43 @@ use Kirby\Toolkit\Str;
  */
 class ImageTag extends KirbyTag
 {
-	protected File|null $file = null;
+	#[Prop]
+	public string|null $alt = null;
 
-	public function __construct(
-		public string|null $alt = null,
-		public string|array|null $caption = null,
-		public string|null $class = null,
-		public string|int|null $height = null,
-		public string|null $imgClass = null,
-		public string|null $link = null,
-		public string|null $linkClass = null,
-		public string|null $rel = null,
-		public string|array|null $srcset = null,
-		public string|null $target = null,
-		public string|null $title = null,
-		public string|int|null $width = null
-	) {
-	}
+	#[Prop]
+	public string|array|null $caption = null;
+
+	#[Prop]
+	public string|null $class = null;
+
+	#[Prop]
+	public string|int|null $height = null;
+
+	#[Prop]
+	public string|null $imgClass = null;
+
+	#[Prop]
+	public string|null $link = null;
+
+	#[Prop]
+	public string|null $linkClass = null;
+
+	#[Prop]
+	public string|null $rel = null;
+
+	#[Prop]
+	public string|array|null $srcset = null;
+
+	#[Prop]
+	public string|null $target = null;
+
+	#[Prop]
+	public string|null $title = null;
+
+	#[Prop]
+	public string|int|null $width = null;
+
+	protected File|null $file = null;
 
 	protected function alt(): string
 	{
