@@ -214,6 +214,10 @@ class KirbyTagTest extends TestCase
 		// legacy array type is wrapped in LegacyKirbyTag
 		$tag = KirbyTag::factory('legacy', 'test value');
 		$this->assertInstanceOf(LegacyKirbyTag::class, $tag);
+
+		// the registry decides the class, not the called class
+		$tag = TestKirbyTag::factory('camel', 'test value');
+		$this->assertInstanceOf(CamelKirbyTag::class, $tag);
 	}
 
 	public function testFactoryCamelCaseAttr(): void
@@ -533,6 +537,12 @@ class KirbyTagTest extends TestCase
 			$this->assertSame('red', $tag->linkClass);
 			$this->assertSame(['linkClass' => 'red'], $tag->attrs);
 		}
+	}
+
+	public function testParseOnOtherTagClass(): void
+	{
+		$tag = TestKirbyTag::parse('(camel: test value)');
+		$this->assertInstanceOf(CamelKirbyTag::class, $tag);
 	}
 
 	public function testParseWithAlias(): void
