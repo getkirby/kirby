@@ -145,4 +145,78 @@ final readonly class Iloc
 		$box = $meta->box('iloc');
 		return new static($box->data, $meta->boxes['idat'][0] ?? null);
 	}
+
+	/**
+	 * The data with `$delta` added to each offset into the file at
+	 * or past `$from`; `null` if one doesn't fit its field or the data is cut off
+	 */
+	public function shift(int $from, int $delta): string|null
+	{
+		[$cursor, $entries] = $this->entries();
+
+		$data   = $this->data;
+		$fields = $this->index + $this->offset + $this->length;
+		$steps  = 0;
+
+		for ($entry = 0; $entry < $entries; $entry++) {
+			if ($cursor->left() < $this->id + $this->method + $this->base + 4) {
+				return null;
+			}
+
+			[, $stored, $source, $start, $count] = $this->entry($cursor);
+
+			$at   = $cursor->position - 2 - $this->base;
+			$next = $cursor->position + $count * $fields;
+
+			if ($cursor->left() < $count * $fields) {
+				return null;
+			}
+
+			// only offsets into this file
+			if ($stored !== 0 || $source !== 0) {
+				$cursor->position = $next;
+				continue;
+			}
+
+			// extents count from the base offset
+			if ($start >= $from) {
+				$field = FullBox::field($start + $delta, $this->base);
+
+				if ($field === null) {
+					return null;
+				}
+
+				$data             = substr_replace($data, $field, $at, $this->base);
+				$cursor->position = $next;
+				continue;
+			}
+
+			for ($extent = 0; $extent < $count; $extent++) {
+				if (++$steps > Bytes::STEPS) {
+					return null;
+				}
+
+				$cursor->position += $this->index;
+
+				$at     = $cursor->position;
+				$offset = $cursor->int($this->offset);
+
+				$cursor->position += $this->length;
+
+				if ($start + $offset < $from) {
+					continue;
+				}
+
+				$field = FullBox::field($offset + $delta, $this->offset);
+
+				if ($field === null) {
+					return null;
+				}
+
+				$data = substr_replace($data, $field, $at, $this->offset);
+			}
+		}
+
+		return $data;
+	}
 }

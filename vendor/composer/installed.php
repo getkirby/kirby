@@ -74,9 +74,9 @@
             'dev_requirement' => false,
         ),
         'getkirby/darkroom' => array(
-            'pretty_version' => '0.5.0',
-            'version' => '0.5.0.0',
-            'reference' => 'eeaeafa913d8686ddc80bb53b5d1feed616dc409',
+            'pretty_version' => '0.5.2',
+            'version' => '0.5.2.0',
+            'reference' => '070d3f19b700e1c47ac62f16dea98ecc33c71ff0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../getkirby/darkroom',
             'aliases' => array(),
