@@ -7,21 +7,19 @@ import {
 	defineConfig,
 	loadEnv,
 	type Plugin,
-	type ProxyOptions,
 	type ServerOptions
 } from "vite";
 import vue from "@vitejs/plugin-vue";
 import copy from "./scripts/vite-copy.ts";
 import kirby from "./scripts/vite-kirby.ts";
 
-type ProxyConfig = ProxyOptions & { target: string };
-
 /**
  * Get custom server config, if present
  */
-let customServer = {};
+let customServer: ServerOptions = {};
 
 try {
+	// @ts-expect-error: the file is optional and not versioned
 	const module = await import("./vite.config.custom.js");
 	customServer = module.default ?? {};
 } catch (error) {
@@ -36,24 +34,24 @@ try {
 /**
  * Returns all aliases used in the project
  */
-function createAliases(proxy: ProxyConfig): AliasOptions {
+function createAliases(command: string, url: string): AliasOptions {
 	const aliases: Record<string, string> = {
 		"@": path.resolve(import.meta.dirname, "src")
 	};
 
 	if (process.env.VITEST) {
 		aliases["@test"] = path.resolve(import.meta.dirname, "tests");
-	} else {
-		// use absolute proxied url to avoid Vue being loaded twice
-		aliases.vue =
-			proxy.target + ":3000/node_modules/vue/dist/vue.esm-browser.js";
+	} else if (command === "serve") {
+		// use the absolute URL of the Panel's import map
+		// to avoid Vue being loaded twice
+		aliases.vue = url + "/node_modules/vue/dist/vue.esm-browser.js";
 	}
 
 	return aliases;
 }
 
 /**
- * Returns the Herd/Valet certificate for the host, if present
+ * Returns the Herd/Valet certificate for the host
  */
 function createHttps(host: string): ServerOptions["https"] {
 	const dirs = [
@@ -78,35 +76,40 @@ function createHttps(host: string): ServerOptions["https"] {
 			};
 		}
 	}
+
+	throw new Error(
+		`No certificate found for ${host}: add it to vite.config.custom.js (see README.md)`
+	);
 }
 
 /**
  * Returns the server configuration
  */
-function createServer(proxy: ProxyConfig): ServerOptions {
-	const { hostname: host, protocol } = new URL(proxy.target);
+function createServer(target: string, command: string): ServerOptions {
+	const { hostname: host, origin, protocol } = new URL(target);
+
+	// only the dev server needs a certificate, Vitest doesn't
+	const dev = command === "serve" && process.env.VITEST === undefined;
 
 	return {
 		allowedHosts: [host],
-		cors: { origin: proxy.target },
+		cors: { origin },
 		host,
-		https: protocol === "https:" ? createHttps(host) : undefined,
-		proxy: {
-			"/api": proxy,
-			"/env": proxy,
-			"/media": proxy
-		},
-		open: proxy.target + "/panel",
+		https:
+			protocol === "https:" && dev === true
+				? (customServer.https ?? createHttps(host))
+				: undefined,
+		open: target.replace(/\/$/, "") + "/panel",
 		port: 3000,
 		strictPort: true,
-		...(customServer ?? {})
+		...customServer
 	};
 }
 
 /**
  * Returns an array of plugins used
  */
-function createPlugins(): Plugin[] {
+function createPlugins(url: string): Plugin[] {
 	return [
 		vue({
 			template: {
@@ -116,7 +119,7 @@ function createPlugins(): Plugin[] {
 				}
 			}
 		}),
-		...kirby(),
+		...kirby(url),
 		// Kirby loads Vue from the dist directory via import map
 		copy(
 			[
@@ -207,25 +210,30 @@ function createTest() {
 }
 
 /**
+ * Returns the URL of the dev server, which serves
+ * the Panel on the host of the site
+ */
+function createUrl(target: string, server: ServerOptions): string {
+	const url = new URL(target);
+	url.protocol = server.https === undefined ? "http:" : "https:";
+	url.port = String(server.port);
+
+	return url.origin;
+}
+
+/**
  * Returns the Vite configuration
  */
-export default defineConfig(({ mode }) => {
-	// Load env file based on `mode` in the current working directory.
+export default defineConfig(({ command, mode }) => {
+	// Load env file based on `mode` from the Panel directory.
 	// Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
-	process.env = {
-		...process.env,
-		...loadEnv(mode, process.cwd(), "")
-	};
+	Object.assign(process.env, loadEnv(mode, import.meta.dirname, ""));
 
-	const proxy: ProxyConfig = {
-		target: process.env.SERVER ?? "https://sandbox.test",
-		changeOrigin: true,
-		secure: false
-	};
-
-	const alias = createAliases(proxy);
-	const plugins = createPlugins();
-	const server = createServer(proxy);
+	const target = process.env.SERVER ?? "https://sandbox.test";
+	const server = createServer(target, command);
+	const url = createUrl(target, server);
+	const alias = createAliases(command, url);
+	const plugins = createPlugins(url);
 	const test = createTest();
 
 	return {
@@ -260,9 +268,6 @@ export default defineConfig(({ mode }) => {
 			}
 		},
 		input: "./src/index.ts",
-		optimizeDeps: {
-			exclude: ["vue"]
-		},
 		resolve: {
 			alias
 		},

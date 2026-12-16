@@ -11,16 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelsSearchController::class)]
 class UsersSearchControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Search.UsersSearchController';
-
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'users' => [
 				['email' => 'homer@simpson.com'],
 				['email' => 'bart@simpson.com'],
@@ -29,12 +22,6 @@ class UsersSearchControllerTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-		App::destroy();
 	}
 
 	public function testItem(): void

@@ -19,9 +19,6 @@ class ChangesDialogControllerTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'users' => [
 				[
 					'id'       => 'test',
@@ -95,9 +92,6 @@ class ChangesDialogControllerTest extends TestCase
 		$uuid = uuid();
 
 		$this->app = $this->app->clone([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'files/secret-' . $uuid => [
 					'options' => ['list' => false]
@@ -225,9 +219,6 @@ class ChangesDialogControllerTest extends TestCase
 		$uuid = uuid();
 
 		$this->app = $this->app->clone([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/secret-' . $uuid => [
 					'options' => ['list' => false]
@@ -358,9 +349,6 @@ class ChangesDialogControllerTest extends TestCase
 		$uuid = uuid();
 
 		$this->app = $this->app->clone([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'users/restricted-' . $uuid => [
 					'name'    => 'restricted-' . $uuid,

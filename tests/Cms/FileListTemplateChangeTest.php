@@ -9,14 +9,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(FilePermissions::class)]
 class FileListTemplateChangeTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.FileListTemplateChange';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				// User's files blueprints from the forum post
 				'files/images' => [
@@ -87,8 +82,8 @@ class FileListTemplateChangeTest extends TestCase
 
 	protected function tearDown(): void
 	{
-		if (is_dir(static::TMP)) {
-			rmdir(static::TMP);
+		if (is_dir(static::tmp())) {
+			rmdir(static::tmp());
 		}
 	}
 

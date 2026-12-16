@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileManipulateTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileManipulate';
 
 	public function testManipulate(): void
 	{

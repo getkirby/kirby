@@ -4,7 +4,6 @@ namespace Kirby\Content;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -12,7 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FieldTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Content.Field';
 
 	protected function setUp(): void
 	{
@@ -20,19 +18,9 @@ class FieldTest extends TestCase
 
 		new App([
 			'roots' => [
-				'index'   => static::TMP,
 				'content' => static::FIXTURES
 			]
 		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	protected function field($value = '', $parent = null): Field

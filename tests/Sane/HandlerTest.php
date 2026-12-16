@@ -4,14 +4,12 @@ namespace Kirby\Sane;
 
 use Exception;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\FileTest;
+use Kirby\Filesystem\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Handler::class)]
 class HandlerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Sane.Handler';
-
 	protected static string $type = 'sane';
 
 	public function testSanitizeFile(): void
@@ -52,16 +50,12 @@ class HandlerTest extends TestCase
 	{
 		$file = $this->fixture('external-source-1.svg', true);
 
-		FileTest::$block = ['file_put_contents'];
+		Functions::$mocks['file_put_contents'] = fn () => false;
 
-		try {
-			$this->expectException(Exception::class);
-			$this->expectExceptionMessage('The sanitized file "' . $file . '" could not be written');
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The sanitized file "' . $file . '" could not be written');
 
-			CustomHandler::sanitizeFile($file);
-		} finally {
-			FileTest::$block = [];
-		}
+		CustomHandler::sanitizeFile($file);
 	}
 
 	public function testValidateFile(): void

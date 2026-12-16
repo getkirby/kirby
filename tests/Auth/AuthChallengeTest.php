@@ -16,8 +16,6 @@ use Throwable;
 #[CoversClass(Auth::class)]
 class AuthChallengeTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.AuthChallenge';
-
 	protected static string $password;
 
 	public static function setUpBeforeClass(): void
@@ -56,7 +54,7 @@ class AuthChallengeTest extends TestCase
 		// the email challenge is opt-in as a second factor,
 		// so enable it for the user that tests the 2FA flow
 		F::write(
-			static::TMP . '/site/accounts/marge/.htpasswd',
+			static::tmp() . '/site/accounts/marge/.htpasswd',
 			self::$password . "\n" . '{"email":true}'
 		);
 
@@ -146,7 +144,7 @@ class AuthChallengeTest extends TestCase
 
 	public function testCreateChallengeRateLimitingLog(): void
 	{
-		F::remove(static::TMP . '/site/accounts/.logins');
+		F::remove(static::tmp() . '/site/accounts/.logins');
 		$this->app->visitor()->ip('10.3.123.234');
 
 		$this->auth->createChallenge('marge@simpsons.com');
@@ -229,7 +227,7 @@ class AuthChallengeTest extends TestCase
 
 		// the email-based limit only ever applies to existing users,
 		// so it must not be observable from the switch response
-		F::write(static::TMP . '/site/accounts/.logins', json_encode([
+		F::write(static::tmp() . '/site/accounts/.logins', json_encode([
 			'by-ip' => [],
 			'by-email' => [
 				'marge@simpsons.com' => [
@@ -250,7 +248,7 @@ class AuthChallengeTest extends TestCase
 		$session->set('kirby.challenge.type', 'email');
 		$session->set('kirby.challenge.timeout', time() + 1000);
 
-		F::write(static::TMP . '/site/accounts/.logins', json_encode([
+		F::write(static::tmp() . '/site/accounts/.logins', json_encode([
 			'by-ip' => [],
 			'by-email' => [
 				'marge@simpsons.com' => [
@@ -302,7 +300,7 @@ class AuthChallengeTest extends TestCase
 
 	public function testVerifyChallengeInvalidCode(): void
 	{
-		F::remove(static::TMP . '/site/accounts/.logins');
+		F::remove(static::tmp() . '/site/accounts/.logins');
 		$this->app->visitor()->ip('10.3.123.234');
 
 		$session = $this->app->session();
@@ -327,7 +325,7 @@ class AuthChallengeTest extends TestCase
 
 	public function testVerifyChallengeInvalidCodeFiresLoginFailedHookOnce(): void
 	{
-		F::remove(static::TMP . '/site/accounts/.logins');
+		F::remove(static::tmp() . '/site/accounts/.logins');
 		$this->app->visitor()->ip('10.3.123.234');
 
 		$count = 0;
@@ -367,7 +365,7 @@ class AuthChallengeTest extends TestCase
 		// a code submission without an active challenge is not an
 		// authentication attempt: it must neither consume the IP
 		// rate-limit budget nor fire the user.login:failed hook
-		F::remove(static::TMP . '/site/accounts/.logins');
+		F::remove(static::tmp() . '/site/accounts/.logins');
 
 		$count = 0;
 
@@ -386,7 +384,7 @@ class AuthChallengeTest extends TestCase
 		} catch (InvalidArgumentException) {
 			$this->assertSame(0, $count);
 			$this->assertSame([], $this->auth->limits()->log()['by-ip']);
-			$this->assertFileDoesNotExist(static::TMP . '/site/accounts/.logins');
+			$this->assertFileDoesNotExist(static::tmp() . '/site/accounts/.logins');
 		}
 	}
 
@@ -432,7 +430,7 @@ class AuthChallengeTest extends TestCase
 		// must be handled like a wrong code for a real challenge:
 		// same generic error, rate-limit tracking and timing jitter,
 		// otherwise it would reveal whether the user exists
-		F::remove(static::TMP . '/site/accounts/.logins');
+		F::remove(static::tmp() . '/site/accounts/.logins');
 		$this->app->visitor()->ip('10.3.123.234');
 
 		$count = 0;
@@ -483,7 +481,7 @@ class AuthChallengeTest extends TestCase
 		$session->set('kirby.challenge.type', 'email');
 		$session->set('kirby.challenge.timeout', time() + 1000);
 
-		F::write(static::TMP . '/site/accounts/.logins', json_encode([
+		F::write(static::tmp() . '/site/accounts/.logins', json_encode([
 			'by-ip' => [],
 			'by-email' => [
 				'marge@simpsons.com' => [
@@ -516,7 +514,7 @@ class AuthChallengeTest extends TestCase
 		$session->set('kirby.challenge.type', 'email');
 		$session->set('kirby.challenge.timeout', time() + 1000);
 
-		F::write(static::TMP . '/site/accounts/.logins', json_encode([
+		F::write(static::tmp() . '/site/accounts/.logins', json_encode([
 			'by-ip' => [],
 			'by-email' => [
 				'marge@simpsons.com' => [

@@ -33,25 +33,11 @@ class DirRemoveRecursiveThrows extends Dir
 class DirTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/dir';
-	public const string TMP      = KIRBY_TMP_DIR . '/Filesystem.Dir';
-
-	protected array $ignore;
-
-	protected function setUp(): void
-	{
-		$this->ignore = Dir::$ignore;
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-		Dir::$ignore = $this->ignore;
-	}
 
 	public function testCopy(): void
 	{
 		$src    = static::FIXTURES . '/copy';
-		$target = static::TMP . '/copy';
+		$target = static::tmp() . '/copy';
 
 		$result = Dir::copy($src, $target);
 
@@ -76,7 +62,7 @@ class DirTest extends TestCase
 	public function testCopyIgnore(): void
 	{
 		$src    = static::FIXTURES . '/copy';
-		$target = static::TMP . '/copy';
+		$target = static::tmp() . '/copy';
 
 		$result = Dir::copy($src, $target, true, [$src . '/subfolder/b.txt']);
 
@@ -105,7 +91,7 @@ class DirTest extends TestCase
 		$this->expectExceptionMessageIs('The directory "/does-not-exist" does not exist');
 
 		$src    = '/does-not-exist';
-		$target = static::TMP . '/copy';
+		$target = static::tmp() . '/copy';
 
 		Dir::copy($src, $target);
 	}
@@ -113,7 +99,7 @@ class DirTest extends TestCase
 	public function testCopyNoIgnore(): void
 	{
 		$src    = static::FIXTURES . '/copy';
-		$target = static::TMP . '/copy';
+		$target = static::tmp() . '/copy';
 
 		$result = Dir::copy($src, $target, true, false);
 
@@ -128,7 +114,7 @@ class DirTest extends TestCase
 	public function testCopyNonRecursive(): void
 	{
 		$src    = static::FIXTURES . '/copy';
-		$target = static::TMP . '/copy';
+		$target = static::tmp() . '/copy';
 
 		$result = Dir::copy($src, $target, false);
 
@@ -141,30 +127,30 @@ class DirTest extends TestCase
 
 	public function testExists(): void
 	{
-		$this->assertFalse(Dir::exists(static::TMP));
-		Dir::make(static::TMP);
-		$this->assertTrue(Dir::exists(static::TMP));
+		$this->assertFalse(Dir::exists(static::tmp()));
+		Dir::make(static::tmp());
+		$this->assertTrue(Dir::exists(static::tmp()));
 	}
 
 	public function testExistsIn(): void
 	{
-		$test = static::TMP . '/test';
+		$test = static::tmp() . '/test';
 
-		$this->assertFalse(Dir::exists($test, static::TMP));
+		$this->assertFalse(Dir::exists($test, static::tmp()));
 		Dir::make($test);
-		$this->assertTrue(Dir::exists($test, static::TMP));
-		$this->assertTrue(Dir::exists(static::TMP . '/../Filesystem.Dir/test', static::TMP));
-		$this->assertTrue(Dir::exists($test, dirname(static::TMP)));
+		$this->assertTrue(Dir::exists($test, static::tmp()));
+		$this->assertTrue(Dir::exists(static::tmp() . '/../' . basename(static::tmp()) . '/test', static::tmp()));
+		$this->assertTrue(Dir::exists($test, dirname(static::tmp())));
 		$this->assertFalse(Dir::exists($test, static::FIXTURES));
 	}
 
 	public function testIndex(): void
 	{
-		Dir::make($dir = static::TMP);
-		Dir::make(static::TMP . '/sub');
+		Dir::make($dir = static::tmp());
+		Dir::make(static::tmp() . '/sub');
 
-		F::write(static::TMP . '/a.txt', 'test');
-		F::write(static::TMP . '/b.txt', 'test');
+		F::write(static::tmp() . '/a.txt', 'test');
+		F::write(static::tmp() . '/b.txt', 'test');
 
 		$expected = [
 			'a.txt',
@@ -179,17 +165,17 @@ class DirTest extends TestCase
 	{
 		Dir::$ignore = ['z.txt'];
 
-		Dir::make($dir = static::TMP);
-		Dir::make(static::TMP . '/sub');
-		Dir::make(static::TMP . '/sub/sub');
+		Dir::make($dir = static::tmp());
+		Dir::make(static::tmp() . '/sub');
+		Dir::make(static::tmp() . '/sub/sub');
 
-		F::write(static::TMP . '/a.txt', 'test');
-		F::write(static::TMP . '/d.txt', 'test');
-		F::write(static::TMP . '/z.txt', 'test');
-		F::write(static::TMP . '/sub/a.txt', 'test');
-		F::write(static::TMP . '/sub/b.txt', 'test');
-		F::write(static::TMP . '/sub/sub/a.txt', 'test');
-		F::write(static::TMP . '/sub/sub/c.txt', 'test');
+		F::write(static::tmp() . '/a.txt', 'test');
+		F::write(static::tmp() . '/d.txt', 'test');
+		F::write(static::tmp() . '/z.txt', 'test');
+		F::write(static::tmp() . '/sub/a.txt', 'test');
+		F::write(static::tmp() . '/sub/b.txt', 'test');
+		F::write(static::tmp() . '/sub/sub/a.txt', 'test');
+		F::write(static::tmp() . '/sub/sub/c.txt', 'test');
 
 		// only global static $ignore
 		$this->assertSame([
@@ -224,21 +210,21 @@ class DirTest extends TestCase
 			'sub/sub',
 			'sub/sub/c.txt'
 		], Dir::index($dir, true, [
-			static::TMP . '/a.txt',
-			static::TMP . '/sub/a.txt',
-			static::TMP . '/sub/sub/a.txt'
+			static::tmp() . '/a.txt',
+			static::tmp() . '/sub/a.txt',
+			static::tmp() . '/sub/sub/a.txt'
 		]));
 	}
 
 	public function testIndexRecursive(): void
 	{
-		Dir::make($dir = static::TMP);
-		Dir::make(static::TMP . '/sub');
-		Dir::make(static::TMP . '/sub/sub');
+		Dir::make($dir = static::tmp());
+		Dir::make(static::tmp() . '/sub');
+		Dir::make(static::tmp() . '/sub/sub');
 
-		F::write(static::TMP . '/a.txt', 'test');
-		F::write(static::TMP . '/sub/b.txt', 'test');
-		F::write(static::TMP . '/sub/sub/c.txt', 'test');
+		F::write(static::tmp() . '/a.txt', 'test');
+		F::write(static::tmp() . '/sub/b.txt', 'test');
+		F::write(static::tmp() . '/sub/sub/c.txt', 'test');
 
 		$expected = [
 			'a.txt',
@@ -253,22 +239,22 @@ class DirTest extends TestCase
 
 	public function testIsReadable(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		$this->assertSame(is_readable(static::TMP), Dir::isReadable(static::TMP));
+		$this->assertSame(is_readable(static::tmp()), Dir::isReadable(static::tmp()));
 	}
 
 	public function testIsWritable(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		$this->assertSame(is_writable(static::TMP), Dir::isWritable(static::TMP));
+		$this->assertSame(is_writable(static::tmp()), Dir::isWritable(static::tmp()));
 	}
 
 	public function testLink(): void
 	{
-		$source = static::TMP . '/source';
-		$link   = static::TMP . '/link';
+		$source = static::tmp() . '/source';
+		$link   = static::tmp() . '/link';
 
 		Dir::make($source);
 
@@ -278,8 +264,8 @@ class DirTest extends TestCase
 
 	public function testLinkExistingLink(): void
 	{
-		$source = static::TMP . '/source';
-		$link   = static::TMP . '/link';
+		$source = static::tmp() . '/source';
+		$link   = static::tmp() . '/link';
 
 		Dir::make($source);
 		Dir::link($source, $link);
@@ -289,8 +275,8 @@ class DirTest extends TestCase
 
 	public function testLinkWithoutSource(): void
 	{
-		$source = static::TMP . '/source';
-		$link   = static::TMP . '/link';
+		$source = static::tmp() . '/source';
+		$link   = static::tmp() . '/link';
 
 		$this->expectExceptionMessageIs('The directory "' . $source . '" does not exist and cannot be linked');
 
@@ -299,13 +285,13 @@ class DirTest extends TestCase
 
 	public function testMake(): void
 	{
-		$this->assertTrue(Dir::make(static::TMP));
+		$this->assertTrue(Dir::make(static::tmp()));
 		$this->assertFalse(Dir::make(''));
 	}
 
 	public function testMakeFileExists(): void
 	{
-		$test = static::TMP . '/test';
+		$test = static::tmp() . '/test';
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageIs('A file with the name "' . $test . '" already exists');
@@ -316,8 +302,8 @@ class DirTest extends TestCase
 
 	public function testMakeLinkDangling(): void
 	{
-		Dir::make(static::TMP);
-		symlink(static::TMP . '/missing', $link = static::TMP . '/link');
+		Dir::make(static::tmp());
+		symlink(static::tmp() . '/missing', $link = static::tmp() . '/link');
 
 		$this->assertFalse(@Dir::make($link));
 		$this->assertDirectoryDoesNotExist($link);
@@ -325,57 +311,53 @@ class DirTest extends TestCase
 
 	public function testModified(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		$this->assertIsInt(Dir::modified(static::TMP));
+		$this->assertIsInt(Dir::modified(static::tmp()));
 	}
 
 	public function testModifiedSubfolder(): void
 	{
-		Dir::make(static::TMP . '/sub');
-		touch(static::TMP . '/sub/a.txt', $time = time() + 60);
+		Dir::make(static::tmp() . '/sub');
+		touch(static::tmp() . '/sub/a.txt', $time = time() + 60);
 
-		$this->assertSame($time, Dir::modified(static::TMP));
+		$this->assertSame($time, Dir::modified(static::tmp()));
 	}
 
 	public function testModifiedVanishedEntry(): void
 	{
-		Dir::make(static::TMP);
-		touch(static::TMP . '/a.txt', $time = time() + 60);
+		Dir::make(static::tmp());
+		touch(static::tmp() . '/a.txt', $time = time() + 60);
 
 		// another process removes an entry
 		// right after it was listed
-		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
-		try {
-			$this->assertSame($time, Dir::modified(static::TMP));
-		} finally {
-			FileTest::$mocks = [];
-		}
+		$this->assertSame($time, Dir::modified(static::tmp()));
 	}
 
 	public function testMove(): void
 	{
-		Dir::make(static::TMP . '/1');
+		Dir::make(static::tmp() . '/1');
 
-		$this->assertTrue(Dir::move(static::TMP . '/1', static::TMP . '/2'));
+		$this->assertTrue(Dir::move(static::tmp() . '/1', static::tmp() . '/2'));
 	}
 
 	public function testMoveNonExisting(): void
 	{
-		$this->assertFalse(Dir::move('/does-not-exist', static::TMP . '/2'));
+		$this->assertFalse(Dir::move('/does-not-exist', static::tmp() . '/2'));
 	}
 
 	public function testRead(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		touch(static::TMP . '/a.jpg');
-		touch(static::TMP . '/b.jpg');
-		touch(static::TMP . '/c.jpg');
+		touch(static::tmp() . '/a.jpg');
+		touch(static::tmp() . '/b.jpg');
+		touch(static::tmp() . '/c.jpg');
 
 		// relative
-		$files    = Dir::read(static::TMP);
+		$files    = Dir::read(static::tmp());
 		$expected = [
 			'a.jpg',
 			'b.jpg',
@@ -385,17 +367,17 @@ class DirTest extends TestCase
 		$this->assertSame($expected, $files);
 
 		// absolute
-		$files    = Dir::read(static::TMP, null, true);
+		$files    = Dir::read(static::tmp(), null, true);
 		$expected = [
-			static::TMP . '/a.jpg',
-			static::TMP . '/b.jpg',
-			static::TMP . '/c.jpg'
+			static::tmp() . '/a.jpg',
+			static::tmp() . '/b.jpg',
+			static::tmp() . '/c.jpg'
 		];
 
 		$this->assertSame($expected, $files);
 
 		// ignore
-		$files    = Dir::read(static::TMP, ['a.jpg']);
+		$files    = Dir::read(static::tmp(), ['a.jpg']);
 		$expected = [
 			'b.jpg',
 			'c.jpg'
@@ -406,48 +388,48 @@ class DirTest extends TestCase
 
 	public function testReadDirsAndFiles(): void
 	{
-		Dir::make(static::TMP);
-		Dir::make(static::TMP . '/a');
-		Dir::make(static::TMP . '/b');
-		Dir::make(static::TMP . '/c');
+		Dir::make(static::tmp());
+		Dir::make(static::tmp() . '/a');
+		Dir::make(static::tmp() . '/b');
+		Dir::make(static::tmp() . '/c');
 
-		touch(static::TMP . '/a.txt');
-		touch(static::TMP . '/b.jpg');
-		touch(static::TMP . '/c.doc');
+		touch(static::tmp() . '/a.txt');
+		touch(static::tmp() . '/b.jpg');
+		touch(static::tmp() . '/c.doc');
 
-		$any = Dir::read(static::TMP);
+		$any = Dir::read(static::tmp());
 		$expected = ['a', 'a.txt', 'b', 'b.jpg', 'c', 'c.doc'];
 
 		$this->assertSame($any, $expected);
 
 		// relative dirs
-		$dirs = Dir::dirs(static::TMP);
+		$dirs = Dir::dirs(static::tmp());
 		$expected = ['a', 'b', 'c'];
 
 		$this->assertSame($expected, $dirs);
 
 		// absolute dirs
-		$dirs = Dir::dirs(static::TMP, null, true);
+		$dirs = Dir::dirs(static::tmp(), null, true);
 		$expected = [
-			static::TMP . '/a',
-			static::TMP . '/b',
-			static::TMP . '/c'
+			static::tmp() . '/a',
+			static::tmp() . '/b',
+			static::tmp() . '/c'
 		];
 
 		$this->assertSame($expected, $dirs);
 
 		// relative files
-		$files = Dir::files(static::TMP);
+		$files = Dir::files(static::tmp());
 		$expected = ['a.txt', 'b.jpg', 'c.doc'];
 
 		$this->assertSame($expected, $files);
 
 		// absolute files
-		$files = Dir::files(static::TMP, null, true);
+		$files = Dir::files(static::tmp(), null, true);
 		$expected = [
-			static::TMP . '/a.txt',
-			static::TMP . '/b.jpg',
-			static::TMP . '/c.doc'
+			static::tmp() . '/a.txt',
+			static::tmp() . '/b.jpg',
+			static::tmp() . '/c.doc'
 		];
 
 		$this->assertSame($expected, $files);
@@ -455,20 +437,16 @@ class DirTest extends TestCase
 
 	public function testReadVanished(): void
 	{
-		Dir::make($dir = static::TMP . '/vanished');
+		Dir::make($dir = static::tmp() . '/vanished');
 
 		// another process removes the directory
 		// right after it was found
-		FileTest::$mocks['scandir'] = function (string $dir): array|false {
+		Functions::$mocks['scandir'] = function (string $dir): array|false {
 			rmdir($dir);
 			return \scandir($dir);
 		};
 
-		try {
-			$this->assertSame([], Dir::read($dir));
-		} finally {
-			FileTest::$mocks = [];
-		}
+		$this->assertSame([], Dir::read($dir));
 	}
 
 	public function testRealpath(): void
@@ -492,7 +470,7 @@ class DirTest extends TestCase
 	{
 		// the parent directory itself is not considered
 		// to be *within* the parent directory
-		Dir::make($dir = static::TMP . '/site');
+		Dir::make($dir = static::tmp() . '/site');
 
 		$this->expectException('Exception');
 		$this->expectExceptionMessageIs('The directory is not within the parent directory');
@@ -535,79 +513,70 @@ class DirTest extends TestCase
 		// a sibling directory whose name starts with
 		// the parent's name (`site2` vs `site`) must not
 		// pass the containment check
-		Dir::make(static::TMP . '/site');
-		Dir::make($dir = static::TMP . '/site2');
+		Dir::make(static::tmp() . '/site');
+		Dir::make($dir = static::tmp() . '/site2');
 
 		$this->expectException('Exception');
 		$this->expectExceptionMessageIs('The directory is not within the parent directory');
 
-		Dir::realpath($dir, static::TMP . '/site');
+		Dir::realpath($dir, static::tmp() . '/site');
 	}
 
 	public function testRemove(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		$this->assertDirectoryExists(static::TMP);
-		$this->assertTrue(Dir::remove(static::TMP));
-		$this->assertDirectoryDoesNotExist(static::TMP);
+		$this->assertDirectoryExists(static::tmp());
+		$this->assertTrue(Dir::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveCatchesCleanupError(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
 		// DirRemoveRecursiveThrows always throws from removeRecursive;
 		// remove() must catch it and still return true because the
 		// original path was already atomically renamed away before cleanup ran.
-		$this->assertTrue(DirRemoveRecursiveThrows::remove(static::TMP));
-		$this->assertDirectoryDoesNotExist(static::TMP);
+		$this->assertTrue(DirRemoveRecursiveThrows::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveFallbackSucceedsOnFirstAttempt(): void
 	{
-		Dir::make(static::TMP . '/sub');
-		F::write(static::TMP . '/file.txt', 'test');
+		Dir::make(static::tmp() . '/sub');
+		F::write(static::tmp() . '/file.txt', 'test');
 
 		// Blocking rename forces the in-place fallback; the first removeRecursive
 		// call should clear all content and delete the directory.
-		FileTest::$block[] = 'rename';
+		Functions::$mocks['rename'] = fn () => false;
 
-		try {
-			$this->assertTrue(Dir::remove(static::TMP));
-			$this->assertDirectoryDoesNotExist(static::TMP);
-		} finally {
-			FileTest::$block = [];
-		}
+		$this->assertTrue(Dir::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveFallbackSucceedsOnRetry(): void
 	{
-		$dir = static::TMP . '/target';
+		$dir = static::tmp() . '/target';
 
 		Dir::make($dir . '/inner');
 
 		// Blocking rename forces the fallback; DirFlakyRemoveRecursive is a
 		// no-op for the first two calls so the retry loop must eventually
 		// succeed and return true from inside the loop.
-		FileTest::$block[]                  = 'rename';
+		Functions::$mocks['rename']         = fn () => false;
 		DirFlakyRemoveRecursive::$failCount = 2;
 
-		try {
-			$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
-			$this->assertDirectoryDoesNotExist($dir);
-		} finally {
-			FileTest::$block                    = [];
-			DirFlakyRemoveRecursive::$failCount = 0;
-		}
+		$this->assertTrue(DirFlakyRemoveRecursive::remove($dir));
+		$this->assertDirectoryDoesNotExist($dir);
 	}
 
 	public function testRemoveLeavesNoTmpSiblings(): void
 	{
-		Dir::make(static::TMP);
-		$parent = dirname(static::TMP);
+		Dir::make(static::tmp());
+		$parent = dirname(static::tmp());
 
-		Dir::remove(static::TMP);
+		Dir::remove(static::tmp());
 
 		// no .remove-* tmp dirs should be left in the parent
 		$leftovers = glob($parent . '/.remove-*');
@@ -616,13 +585,13 @@ class DirTest extends TestCase
 
 	public function testRemoveNonExistent(): void
 	{
-		$this->assertTrue(Dir::remove(static::TMP . '/does-not-exist'));
+		$this->assertTrue(Dir::remove(static::tmp() . '/does-not-exist'));
 	}
 
 	public function testRemoveSymlink(): void
 	{
-		$source = static::TMP . '/source';
-		$link   = static::TMP . '/link';
+		$source = static::tmp() . '/source';
+		$link   = static::tmp() . '/link';
 
 		Dir::make($source);
 		F::write($source . '/file.txt', 'test');
@@ -640,7 +609,7 @@ class DirTest extends TestCase
 			$this->markTestSkipped('Cannot test permission-restricted removal as root');
 		}
 
-		$parent = static::TMP . '/locked-parent';
+		$parent = static::tmp() . '/locked-parent';
 		$dir    = $parent . '/locked';
 
 		Dir::make($dir . '/inner');
@@ -656,7 +625,7 @@ class DirTest extends TestCase
 			Dir::remove($dir);
 		} finally {
 			// Dir::remove() is expected to throw (fail), so $dir still exists;
-			// restore permissions so tearDown's Dir::remove(static::TMP) can clean up.
+			// restore permissions so tearDown's Dir::remove(static::tmp()) can clean up.
 			chmod($dir, 0755);
 			chmod($parent, 0755);
 		}
@@ -664,11 +633,11 @@ class DirTest extends TestCase
 
 	public function testRemoveVanishedBeforeRename(): void
 	{
-		Dir::make($dir = static::TMP . '/vanished');
+		Dir::make($dir = static::tmp() . '/vanished');
 
 		// another process removes the directory right before
 		// the rename, which then fails like with a blocked one
-		FileTest::$mocks['rename'] = function (string $old): bool {
+		Functions::$mocks['rename'] = function (string $old): bool {
 			if (is_dir($old) === true) {
 				rmdir($old);
 			}
@@ -676,41 +645,37 @@ class DirTest extends TestCase
 			return false;
 		};
 
-		try {
-			$this->assertTrue(Dir::remove($dir));
-			$this->assertDirectoryDoesNotExist($dir);
-		} finally {
-			FileTest::$mocks = [];
-		}
+		$this->assertTrue(Dir::remove($dir));
+		$this->assertDirectoryDoesNotExist($dir);
 	}
 
 	public function testRemoveWithContents(): void
 	{
-		Dir::make(static::TMP . '/sub');
-		F::write(static::TMP . '/file.txt', 'test');
-		F::write(static::TMP . '/sub/nested.txt', 'test');
+		Dir::make(static::tmp() . '/sub');
+		F::write(static::tmp() . '/file.txt', 'test');
+		F::write(static::tmp() . '/sub/nested.txt', 'test');
 
-		$this->assertTrue(Dir::remove(static::TMP));
-		$this->assertDirectoryDoesNotExist(static::TMP);
+		$this->assertTrue(Dir::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveWithDeeplyNested(): void
 	{
-		Dir::make(static::TMP . '/a');
-		Dir::make(static::TMP . '/a/b');
-		Dir::make(static::TMP . '/a/b/c');
-		F::write(static::TMP . '/a/file.txt', 'test');
-		F::write(static::TMP . '/a/b/file.txt', 'test');
-		F::write(static::TMP . '/a/b/c/file.txt', 'test');
+		Dir::make(static::tmp() . '/a');
+		Dir::make(static::tmp() . '/a/b');
+		Dir::make(static::tmp() . '/a/b/c');
+		F::write(static::tmp() . '/a/file.txt', 'test');
+		F::write(static::tmp() . '/a/b/file.txt', 'test');
+		F::write(static::tmp() . '/a/b/c/file.txt', 'test');
 
-		$this->assertTrue(Dir::remove(static::TMP));
-		$this->assertDirectoryDoesNotExist(static::TMP);
+		$this->assertTrue(Dir::remove(static::tmp()));
+		$this->assertDirectoryDoesNotExist(static::tmp());
 	}
 
 	public function testRemoveWithSymlinkChild(): void
 	{
-		$source = static::TMP . '/source';
-		$dir    = static::TMP . '/dir';
+		$source = static::tmp() . '/source';
+		$dir    = static::tmp() . '/dir';
 
 		Dir::make($source);
 		Dir::make($dir);
@@ -723,17 +688,17 @@ class DirTest extends TestCase
 
 	public function testSize(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
-		F::write(static::TMP . '/testfile-1.txt', Str::random(5));
-		F::write(static::TMP . '/testfile-2.txt', Str::random(5));
-		F::write(static::TMP . '/testfile-3.txt', Str::random(5));
+		F::write(static::tmp() . '/testfile-1.txt', Str::random(5));
+		F::write(static::tmp() . '/testfile-2.txt', Str::random(5));
+		F::write(static::tmp() . '/testfile-3.txt', Str::random(5));
 
-		$this->assertSame(15, Dir::size(static::TMP));
-		$this->assertSame(15, Dir::size(static::TMP, false));
-		$this->assertSame('15 B', Dir::niceSize(static::TMP));
+		$this->assertSame(15, Dir::size(static::tmp()));
+		$this->assertSame(15, Dir::size(static::tmp(), false));
+		$this->assertSame('15 B', Dir::niceSize(static::tmp()));
 
-		Dir::remove(static::TMP);
+		Dir::remove(static::tmp());
 	}
 
 	public function testSizeOfNonExistingDir(): void
@@ -743,69 +708,65 @@ class DirTest extends TestCase
 
 	public function testSizeWithNestedFolders(): void
 	{
-		Dir::make(static::TMP);
-		Dir::make(static::TMP . '/sub');
-		Dir::make(static::TMP . '/sub/sub');
+		Dir::make(static::tmp());
+		Dir::make(static::tmp() . '/sub');
+		Dir::make(static::tmp() . '/sub/sub');
 
-		F::write(static::TMP . '/testfile-1.txt', Str::random(5));
-		F::write(static::TMP . '/sub/testfile-2.txt', Str::random(5));
-		F::write(static::TMP . '/sub/sub/testfile-3.txt', Str::random(5));
+		F::write(static::tmp() . '/testfile-1.txt', Str::random(5));
+		F::write(static::tmp() . '/sub/testfile-2.txt', Str::random(5));
+		F::write(static::tmp() . '/sub/sub/testfile-3.txt', Str::random(5));
 
-		$this->assertSame(15, Dir::size(static::TMP));
-		$this->assertSame(5, Dir::size(static::TMP, false));
-		$this->assertSame('15 B', Dir::niceSize(static::TMP));
+		$this->assertSame(15, Dir::size(static::tmp()));
+		$this->assertSame(5, Dir::size(static::tmp(), false));
+		$this->assertSame('15 B', Dir::niceSize(static::tmp()));
 
-		Dir::remove(static::TMP);
+		Dir::remove(static::tmp());
 	}
 
 	public function testWasModifiedAfter(): void
 	{
 		$time = time();
 
-		Dir::make(static::TMP);
-		Dir::make(static::TMP . '/sub');
-		F::write(static::TMP . '/sub/test.txt', 'foo');
+		Dir::make(static::tmp());
+		Dir::make(static::tmp() . '/sub');
+		F::write(static::tmp() . '/sub/test.txt', 'foo');
 
 		// the modification time of the folder is already later
 		// than the given time
-		$this->assertTrue(Dir::wasModifiedAfter(static::TMP, $time - 10));
+		$this->assertTrue(Dir::wasModifiedAfter(static::tmp(), $time - 10));
 
 		// ensure that the modified times are consistent
 		// to make the test more reliable
-		touch(static::TMP, $time);
-		touch(static::TMP . '/sub', $time);
-		touch(static::TMP . '/sub/test.txt', $time);
+		touch(static::tmp(), $time);
+		touch(static::tmp() . '/sub', $time);
+		touch(static::tmp() . '/sub/test.txt', $time);
 
-		$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
+		$this->assertFalse(Dir::wasModifiedAfter(static::tmp(), $time));
 
-		touch(static::TMP . '/sub/test.txt', $time + 1);
+		touch(static::tmp() . '/sub/test.txt', $time + 1);
 
-		$this->assertTrue(Dir::wasModifiedAfter(static::TMP, $time));
+		$this->assertTrue(Dir::wasModifiedAfter(static::tmp(), $time));
 
-		touch(static::TMP . '/sub', $time + 1);
-		touch(static::TMP . '/sub/test.txt', $time);
+		touch(static::tmp() . '/sub', $time + 1);
+		touch(static::tmp() . '/sub/test.txt', $time);
 
-		$this->assertTrue(Dir::wasModifiedAfter(static::TMP, $time));
+		$this->assertTrue(Dir::wasModifiedAfter(static::tmp(), $time));
 
 		// sanity check
-		touch(static::TMP . '/sub', $time);
+		touch(static::tmp() . '/sub', $time);
 
-		$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
+		$this->assertFalse(Dir::wasModifiedAfter(static::tmp(), $time));
 	}
 
 	public function testWasModifiedAfterVanishedEntry(): void
 	{
-		Dir::make(static::TMP);
-		touch(static::TMP, $time = time());
+		Dir::make(static::tmp());
+		touch(static::tmp(), $time = time());
 
 		// another process removes an entry
 		// right after it was listed
-		FileTest::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
+		Functions::$mocks['scandir'] = fn (string $dir): array => [...\scandir($dir), 'vanished.txt'];
 
-		try {
-			$this->assertFalse(Dir::wasModifiedAfter(static::TMP, $time));
-		} finally {
-			FileTest::$mocks = [];
-		}
+		$this->assertFalse(Dir::wasModifiedAfter(static::tmp(), $time));
 	}
 }

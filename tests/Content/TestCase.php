@@ -2,7 +2,6 @@
 
 namespace Kirby\Content;
 
-use Kirby\Cms\App;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Data\Data;
 use Kirby\FileSystem\Dir;
@@ -10,22 +9,7 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR;
-
 	protected ModelWithContent $model;
-
-	protected function setUp(): void
-	{
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		DiscardingStorage::$discard = false;
-
-		App::destroy();
-		$this->tearDownTmp();
-	}
 
 	public function assertContentFileDoesNotExist(string|null $language = null, VersionId|null $versionId = null): void
 	{

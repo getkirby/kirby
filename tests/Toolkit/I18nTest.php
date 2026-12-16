@@ -2,6 +2,7 @@
 
 namespace Kirby\Toolkit;
 
+use Kirby\Cms\App;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -10,6 +11,10 @@ class I18nTest extends TestCase
 {
 	protected function setUp(): void
 	{
+		// `Str::template()` boots an app if there is none,
+		// which would reset `I18n::$translations` mid-test
+		new App();
+
 		I18n::$locale       = 'en';
 		I18n::$load         = null;
 		I18n::$fallback     = 'en';

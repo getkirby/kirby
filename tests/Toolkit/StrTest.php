@@ -17,16 +17,6 @@ use TypeError;
 #[CoversClass(Str::class)]
 class StrTest extends TestCase
 {
-	public static function setUpBeforeClass(): void
-	{
-		Str::$language = [];
-	}
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function testAccepted(): void
 	{
 		$this->assertSame([
@@ -119,40 +109,30 @@ class StrTest extends TestCase
 
 	public function testAsciiMutatedMap(): void
 	{
-		$original = Str::$ascii;
+		Str::$ascii = Str::$ascii + ['☃' => 'snowman'];
+		$this->assertSame('a snowman b', Str::ascii('a ☃ b'));
+		$this->assertSame('-', Str::ascii('€-¥'));
 
-		try {
-			Str::$ascii = $original + ['☃' => 'snowman'];
-			$this->assertSame('a snowman b', Str::ascii('a ☃ b'));
-			$this->assertSame('-', Str::ascii('€-¥'));
+		Str::$ascii = Str::$ascii + ['€|¥' => 'currency'];
+		$this->assertSame('currency-currency', Str::ascii('€-¥'));
 
-			Str::$ascii = Str::$ascii + ['€|¥' => 'currency'];
-			$this->assertSame('currency-currency', Str::ascii('€-¥'));
-
-			// legacy plugin shape with PCRE delimiters
-			Str::$ascii = Str::$ascii + ['/£|¤/' => 'money'];
-			$this->assertSame('money-money', Str::ascii('£-¤'));
-		} finally {
-			Str::$ascii = $original;
-		}
+		// legacy plugin shape with PCRE delimiters
+		Str::$ascii = Str::$ascii + ['/£|¤/' => 'money'];
+		$this->assertSame('money-money', Str::ascii('£-¤'));
 	}
 
 	public function testAsciiUsesLanguageRules(): void
 	{
 		Str::$language = ['ä' => 'ae', 'ü' => 'ue'];
 
-		try {
-			$this->assertSame('fuer', Str::ascii('für'));
-			$this->assertSame('haengematte', Str::ascii('hängematte'));
+		$this->assertSame('fuer', Str::ascii('für'));
+		$this->assertSame('haengematte', Str::ascii('hängematte'));
 
-			// explicitly enabled
-			$this->assertSame('fuer', Str::ascii(
-				string: 'für',
-				language: true
-			));
-		} finally {
-			Str::$language = [];
-		}
+		// explicitly enabled
+		$this->assertSame('fuer', Str::ascii(
+			string: 'für',
+			language: true
+		));
 	}
 
 	public function testAsciiWithoutLanguageRules(): void
@@ -163,32 +143,28 @@ class StrTest extends TestCase
 			'x' => 'y'
 		];
 
-		try {
-			// falls back to the default ASCII map
-			$this->assertSame('fur', Str::ascii(
-				string: 'für',
-				language: false
-			));
-			$this->assertSame('hangematte', Str::ascii(
-				string: 'hängematte',
-				language: false
-			));
+		// falls back to the default ASCII map
+		$this->assertSame('fur', Str::ascii(
+			string: 'für',
+			language: false
+		));
+		$this->assertSame('hangematte', Str::ascii(
+			string: 'hängematte',
+			language: false
+		));
 
-			// rules for ASCII characters are not applied either
-			$this->assertSame('xyz', Str::ascii(
-				string: 'xyz',
-				language: false
-			));
-			$this->assertSame('yyz', Str::ascii('xyz'));
+		// rules for ASCII characters are not applied either
+		$this->assertSame('xyz', Str::ascii(
+			string: 'xyz',
+			language: false
+		));
+		$this->assertSame('yyz', Str::ascii('xyz'));
 
-			// the language rules are left untouched
-			$this->assertSame(
-				['ä' => 'ae', 'ü' => 'ue', 'x' => 'y'],
-				Str::$language
-			);
-		} finally {
-			Str::$language = [];
-		}
+		// the language rules are left untouched
+		$this->assertSame(
+			['ä' => 'ae', 'ü' => 'ue', 'x' => 'y'],
+			Str::$language
+		);
 	}
 
 	public function testBefore(): void
@@ -1336,18 +1312,14 @@ class StrTest extends TestCase
 	{
 		Str::$language = ['ä' => 'ae'];
 
-		try {
-			// language rules are applied by default
-			$this->assertSame('ae-b', Str::slug('ä b'));
+		// language rules are applied by default
+		$this->assertSame('ae-b', Str::slug('ä b'));
 
-			// falls back to the default ASCII map
-			$this->assertSame('a-b', Str::slug(
-				string: 'ä b',
-				language: false
-			));
-		} finally {
-			Str::$language = [];
-		}
+		// falls back to the default ASCII map
+		$this->assertSame('a-b', Str::slug(
+			string: 'ä b',
+			language: false
+		));
 	}
 
 	public function testSnake(): void

@@ -9,12 +9,7 @@ class LanguageRoutesTest extends TestCase
 {
 	protected function setUp(): void
 	{
-		App::destroy();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'en',

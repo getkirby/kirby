@@ -14,11 +14,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.File';
-
 	protected function file(): File
 	{
-		F::write(static::TMP . '/content/test/test.txt', 'test');
+		F::write(static::tmp() . '/content/test/test.txt', 'test');
 
 		return new File([
 			'filename' => 'test.txt',
@@ -29,7 +27,7 @@ class FileTest extends ModelTestCase
 	protected function image(): File
 	{
 		// 128x128 pixels
-		F::copy(__DIR__ . '/fixtures/files/test.jpg', static::TMP . '/content/test/test.jpg');
+		F::copy(__DIR__ . '/fixtures/files/test.jpg', static::tmp() . '/content/test/test.jpg');
 
 		return new File([
 			'filename' => 'test.jpg',

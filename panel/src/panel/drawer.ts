@@ -92,9 +92,9 @@ export default function Drawer(panel: Panel) {
 		 * });
 		 */
 		async open(
-			drawer: string | URL | Partial<Prettify<DrawerOptions>>,
-			options: Partial<Prettify<DrawerOptions>> | Listener = {}
-		): Promise<Prettify<DrawerState>> {
+			drawer: string | URL | Partial<DrawerOptions>,
+			options: Partial<DrawerOptions> | Listener = {}
+		): Promise<DrawerState> {
 			// extract replace and tab before drawer is transformed
 			const replace = isObject(drawer) ? drawer.replace : undefined;
 			const tab = isObject(drawer) ? drawer.tab : undefined;

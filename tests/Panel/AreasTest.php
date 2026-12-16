@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Areas::class)]
 class AreasTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Areas';
-
 	public function testArea(): void
 	{
 		// defaults

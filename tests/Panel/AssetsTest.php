@@ -11,20 +11,19 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Assets::class)]
 class AssetsTest extends TestCase
 {
-	public const string TMP               = KIRBY_TMP_DIR . '/Panel.Assets';
 	public const string VITE_RUNNING_PATH = KIRBY_DIR . '/panel/.vite-running';
 
-	protected bool $hadViteRunning;
+	protected string|false $viteRunning;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		// initialize development mode to a known state
-		$this->hadViteRunning = is_file(static::VITE_RUNNING_PATH);
+		$this->viteRunning = F::read(static::VITE_RUNNING_PATH);
 		F::remove(static::VITE_RUNNING_PATH);
 
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	protected function tearDown(): void
@@ -32,8 +31,8 @@ class AssetsTest extends TestCase
 		parent::tearDown();
 
 		// reset development mode
-		if ($this->hadViteRunning === true) {
-			touch(static::VITE_RUNNING_PATH);
+		if ($this->viteRunning !== false) {
+			F::write(static::VITE_RUNNING_PATH, $this->viteRunning);
 		} else {
 			F::remove(static::VITE_RUNNING_PATH);
 		}
@@ -67,8 +66,8 @@ class AssetsTest extends TestCase
 			]
 		]);
 
-		// add vite file
-		touch(static::VITE_RUNNING_PATH);
+		// add vite file with the URL of the dev server
+		F::write(static::VITE_RUNNING_PATH, 'http://sandbox.test:3000');
 	}
 
 	public function setPluginDevMode(): void
@@ -104,8 +103,8 @@ class AssetsTest extends TestCase
 
 	public function testCssWithCustomFile(): void
 	{
-		touch(static::TMP . '/panel.css');
-		touch(static::TMP . '/foo.css');
+		touch(static::tmp() . '/panel.css');
+		touch(static::tmp() . '/foo.css');
 
 		// single
 		$this->app->clone([
@@ -167,7 +166,7 @@ class AssetsTest extends TestCase
 	public function testCssWithPlugins(): void
 	{
 		// a plugin with only a stylesheet
-		F::write(static::TMP . '/site/plugins/a/index.css', 'a');
+		F::write(static::tmp() . '/site/plugins/a/index.css', 'a');
 
 		// app must be created again to load the new plugin
 		$this->app->clone();
@@ -193,8 +192,8 @@ class AssetsTest extends TestCase
 		]);
 
 		// create dummy assets
-		F::write(static::TMP . '/assets/panel.css', 'test');
-		F::write(static::TMP . '/assets/panel.js', 'test');
+		F::write(static::tmp() . '/assets/panel.css', 'test');
+		F::write(static::tmp() . '/assets/panel.js', 'test');
 
 		$assets   = new Assets();
 		$external = $assets->external();
@@ -424,12 +423,16 @@ class AssetsTest extends TestCase
 		$js     = $assets->js();
 
 		// js
+		$this->assertSame($base . '/js/rolldown-runtime.min.js', $js['runtime']['src']);
+		$this->assertSame('module', $js['runtime']['type']);
+
 		$this->assertSame($base . '/js/vendor.min.js', $js['vendor']['src']);
 		$this->assertSame('module', $js['vendor']['type']);
 
 		$this->assertSame($base . '/js/plugins.js', $js['plugin-registry']['src']);
 		$this->assertSame($base . '/js/index.min.js', $js['index']['src']);
 		$this->assertSame([], $js['index']['plugins']);
+		$this->assertSame('module', $js['index']['type']);
 	}
 
 	public function testJsInDevMode(): void
@@ -442,15 +445,15 @@ class AssetsTest extends TestCase
 
 		$this->assertSame([
 			'plugin-registry' => $base . '/js/plugins.js',
-			'index'           => $base . '/src/index.js',
+			'index'           => $base . '/src/index.ts',
 			'vite'            => $base . '/@vite/client'
 		], array_map(fn ($js) => $js['src'], $js));
 	}
 
 	public function testJsWithCustomFile(): void
 	{
-		touch(static::TMP . '/panel.js');
-		touch(static::TMP . '/foo.js');
+		touch(static::tmp() . '/panel.js');
+		touch(static::tmp() . '/foo.js');
 
 		// single
 		$this->app->clone([
@@ -508,15 +511,15 @@ class AssetsTest extends TestCase
 		// js
 		$this->assertSame([
 			'plugin-registry' => $base . '/js/plugins.js',
-			'index'           => $base . '/src/index.js',
+			'index'           => $base . '/src/index.ts',
 			'vite'            => $base . '/@vite/client'
 		], array_map(fn ($js) => $js['src'], $js));
 	}
 
 	public function testJsWithPlugins(): void
 	{
-		F::write(static::TMP . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
-		F::write(static::TMP . '/site/plugins/a/index.js', 'a');
+		F::write(static::tmp() . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
+		F::write(static::tmp() . '/site/plugins/a/index.js', 'a');
 
 		// app must be created again to load the new plugin
 		$this->app->clone();
@@ -539,6 +542,15 @@ class AssetsTest extends TestCase
 		// try again to create links, should be return false
 		$link = $assets->link();
 		$this->assertFalse($link);
+	}
+
+	public function testUrlInDevMode(): void
+	{
+		$this->setDevMode();
+		F::write(static::VITE_RUNNING_PATH, 'https://localhost:3001');
+
+		$assets = new Assets();
+		$this->assertSame('https://localhost:3001', $assets->url());
 	}
 
 	public function testVue(): void

@@ -11,16 +11,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ModelListField::class)]
 class PageListFieldTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Form.Fields.PageListField';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/album' => [
 					'title'  => 'Album',
@@ -53,13 +48,6 @@ class PageListFieldTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		unset($_GET['page'], $_GET['searchterm']);
-		parent::tearDown();
-		App::destroy();
 	}
 
 	protected function pagelist(array $attr = []): PageListField

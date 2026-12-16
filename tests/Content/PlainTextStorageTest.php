@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PlainTextStorage::class)]
 class PlainTextStorageTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.PlainTextStorage';
-
 	protected $storage;
 
 	public function setUpMultiLanguage(
@@ -47,7 +45,7 @@ class PlainTextStorageTest extends TestCase
 		]);
 
 		$storage = new PlainTextStorage($model);
-		$this->assertSame(static::TMP . '/content/_drafts/a-page/_changes/article.txt', $storage->contentFile(VersionId::changes(), Language::single()));
+		$this->assertSame(static::tmp() . '/content/_drafts/a-page/_changes/article.txt', $storage->contentFile(VersionId::changes(), Language::single()));
 	}
 
 	public static function contentFileProviderMultiLang(): array
@@ -89,7 +87,7 @@ class PlainTextStorageTest extends TestCase
 		};
 
 		$storage = new PlainTextStorage($model);
-		$this->assertSame(static::TMP . '/' . $expected, $storage->contentFile($id, $this->app->language($language)));
+		$this->assertSame(static::tmp() . '/' . $expected, $storage->contentFile($id, $this->app->language($language)));
 	}
 
 	public function testContentFilesChangesMultiLang(): void
@@ -150,7 +148,7 @@ class PlainTextStorageTest extends TestCase
 		};
 
 		$storage = new PlainTextStorage($model);
-		$this->assertSame(static::TMP . '/' . $expected, $storage->contentFile($id, Language::single()));
+		$this->assertSame(static::tmp() . '/' . $expected, $storage->contentFile($id, Language::single()));
 	}
 
 	public function testContentFilesLatestMultiLang(): void
@@ -408,8 +406,8 @@ class PlainTextStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		Dir::make(static::TMP . '/content/a-page/_changes');
-		touch(static::TMP . '/content/a-page/_changes/article.txt', $modified = 1234567890);
+		Dir::make(static::tmp() . '/content/a-page/_changes');
+		touch(static::tmp() . '/content/a-page/_changes/article.txt', $modified = 1234567890);
 
 		$this->assertSame($modified, $this->storage->modified(VersionId::changes(), Language::single()));
 		$this->assertNull($this->storage->modified(VersionId::latest(), Language::single()));
@@ -841,13 +839,13 @@ class PlainTextStorageTest extends TestCase
 		$freshPage = $this->app->page('b');
 		$storage   = new PlainTextStorage($stalePage);
 
-		$this->assertSame(static::TMP . '/content/2_b', $stalePage->root());
+		$this->assertSame(static::tmp() . '/content/2_b', $stalePage->root());
 
 		$freshPage = $freshPage->changeSort(3);
 
-		$this->assertSame(static::TMP . '/content/3_b', $freshPage->root());
-		$this->assertDirectoryExists(static::TMP . '/content/3_b');
-		$this->assertDirectoryDoesNotExist(static::TMP . '/content/2_b');
+		$this->assertSame(static::tmp() . '/content/3_b', $freshPage->root());
+		$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/content/2_b');
 
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessageIs('The page was moved during a concurrent operation. Please retry the write with a fresh page instance.');
@@ -857,9 +855,9 @@ class PlainTextStorageTest extends TestCase
 				'title' => 'Updated'
 			]);
 		} finally {
-			$this->assertDirectoryDoesNotExist(static::TMP . '/content/2_b');
-			$this->assertDirectoryExists(static::TMP . '/content/3_b');
-			$this->assertFileDoesNotExist(static::TMP . '/content/2_b/article.txt');
+			$this->assertDirectoryDoesNotExist(static::tmp() . '/content/2_b');
+			$this->assertDirectoryExists(static::tmp() . '/content/3_b');
+			$this->assertFileDoesNotExist(static::tmp() . '/content/2_b/article.txt');
 		}
 	}
 

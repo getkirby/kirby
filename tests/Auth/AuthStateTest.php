@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Auth::class)]
 class AuthStateTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.AuthState';
-
 	protected function auth(User $user, Status|null $status): Auth
 	{
 		return new class ($this->app, $user, $status) extends Auth {

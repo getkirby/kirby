@@ -16,7 +16,7 @@ on:
     paths: &frontend-paths
       - ".github/workflows/frontend.yml"
       - "panel/**"
-      - "!panel/scripts/**"
+      - "!panel/dist/**"
   pull_request:
     branches-ignore:
       - "main"

@@ -14,16 +14,10 @@ use ReflectionClass;
 class ImagickTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/../fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Image.Darkroom.Imagick';
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	protected function call(
@@ -67,7 +61,7 @@ class ImagickTest extends TestCase
 	): void {
 		copy(
 			static::FIXTURES . '/orientation/' . $name,
-			$file = static::TMP . '/' . $name
+			$file = static::tmp() . '/' . $name
 		);
 
 		$image   = new Image($file);
@@ -146,7 +140,7 @@ class ImagickTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/image/animated.gif',
-			$file = static::TMP . '/coalesce.gif'
+			$file = static::tmp() . '/coalesce.gif'
 		);
 
 		$image = new Image($file);
@@ -163,7 +157,7 @@ class ImagickTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/non-coalesce.jpg'
+			$file = static::tmp() . '/non-coalesce.jpg'
 		);
 
 		$image = new Image($file);
@@ -259,7 +253,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/cat.jpg'
+			$file = static::tmp() . '/cat.jpg'
 		);
 
 		$this->assertSame([
@@ -285,7 +279,7 @@ class ImagickTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/image/animated.gif',
-			$file = static::TMP . '/animated.gif'
+			$file = static::tmp() . '/animated.gif'
 		);
 
 		$imagick = new Imagick(['width' => 50]);
@@ -317,7 +311,7 @@ class ImagickTest extends TestCase
 		string $format,
 		string $type
 	): void {
-		Dir::make($dir = static::TMP . '/' . $format);
+		Dir::make($dir = static::tmp() . '/' . $format);
 
 		// a black square on a transparent canvas
 		copy(
@@ -342,7 +336,7 @@ class ImagickTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/image/animated.gif',
-			$file = static::TMP . '/animated.gif'
+			$file = static::tmp() . '/animated.gif'
 		);
 
 		$imagick = new Imagick([
@@ -370,7 +364,7 @@ class ImagickTest extends TestCase
 		// frames 2 and 3 only contain the changed area
 		copy(
 			static::FIXTURES . '/image/animated-optimized.gif',
-			$file = static::TMP . '/animated.gif'
+			$file = static::tmp() . '/animated.gif'
 		);
 
 		$imagick = new Imagick(['width' => 50]);
@@ -402,7 +396,7 @@ class ImagickTest extends TestCase
 		// frames 2 and 3 only contain the changed area
 		copy(
 			static::FIXTURES . '/image/animated.webp',
-			$file = static::TMP . '/animated.webp'
+			$file = static::tmp() . '/animated.webp'
 		);
 
 		if (new Image($file)->getNumberImages() !== 3) {
@@ -444,7 +438,7 @@ class ImagickTest extends TestCase
 			$gif->addImage($frame);
 		}
 
-		$gif->writeImages($file = static::TMP . '/grayscale.gif', true);
+		$gif->writeImages($file = static::tmp() . '/grayscale.gif', true);
 
 		$imagick = new Imagick(['grayscale' => true, 'width' => 10]);
 		$imagick->process($file);
@@ -481,7 +475,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/resize.jpg'
+			$file = static::tmp() . '/resize.jpg'
 		);
 
 		$imagick->process($file);
@@ -501,7 +495,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/orientation/Landscape_0.jpg',
-			$file = static::TMP . '/resize.jpg'
+			$file = static::tmp() . '/resize.jpg'
 		);
 
 		$imagick->process($file);
@@ -521,7 +515,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/resize.jpg'
+			$file = static::tmp() . '/resize.jpg'
 		);
 
 		$imagick->process($file);
@@ -540,7 +534,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/resize.jpg'
+			$file = static::tmp() . '/resize.jpg'
 		);
 
 		$imagick->process($file);
@@ -557,11 +551,11 @@ class ImagickTest extends TestCase
 
 		$image->expects($this->once())
 			->method('writeImages')
-			->with('webp:' . static::TMP . '/cat.jpg', true)
+			->with('webp:' . static::tmp() . '/cat.jpg', true)
 			->willReturn(true)
 			->seal();
 
-		$result = $this->call($imagick, 'save', $image, static::TMP . '/cat.jpg', [
+		$result = $this->call($imagick, 'save', $image, static::tmp() . '/cat.jpg', [
 			'format' => 'webp'
 		]);
 
@@ -574,7 +568,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/cat.jpg',
-			$file = static::TMP . '/cat.jpg'
+			$file = static::tmp() . '/cat.jpg'
 		);
 
 		$imagick->process($file);
@@ -618,7 +612,7 @@ class ImagickTest extends TestCase
 	): void {
 		copy(
 			static::FIXTURES . '/image/' . $name,
-			$file = static::TMP . '/' . $name
+			$file = static::tmp() . '/' . $name
 		);
 
 		$imagick = new Imagick();
@@ -650,14 +644,14 @@ class ImagickTest extends TestCase
 		$this->assertStringContainsString('Profile-iptc', shell_exec($command));
 
 		// IPTC is preserved when listed in profiles option
-		copy($fixture, $file = static::TMP . '/onigiri-iptc-preserved.jpg');
+		copy($fixture, $file = static::tmp() . '/onigiri-iptc-preserved.jpg');
 		$imagick = new Imagick(['profiles' => ['icc', 'iptc'], 'width' => 250]);
 		$imagick->process($file);
 		$meta = shell_exec('identify -verbose ' . escapeshellarg($file) . ' 2>/dev/null');
 		$this->assertStringContainsString('Profile-iptc', $meta);
 
 		// IPTC is stripped when not listed in profiles option
-		copy($fixture, $file = static::TMP . '/onigiri-iptc-stripped.jpg');
+		copy($fixture, $file = static::tmp() . '/onigiri-iptc-stripped.jpg');
 		$imagick = new Imagick(['width' => 250]);
 		$imagick->process($file);
 		$meta = shell_exec('identify -verbose ' . escapeshellarg($file) . ' 2>/dev/null');
@@ -673,7 +667,7 @@ class ImagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/image/' . $name,
-			$file = static::TMP . '/' . $name
+			$file = static::tmp() . '/' . $name
 		);
 
 		$imagick = new Imagick([

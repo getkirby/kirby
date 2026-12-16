@@ -30,23 +30,17 @@ class SimpleImageMock extends SimpleImage
 class GdLibTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/../fixtures/image';
-	public const string TMP      = KIRBY_TMP_DIR . '/Image.Darkroom.GdLib';
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	public function testProcess(): void
 	{
 		$gd = new GdLib();
 
-		copy(static::FIXTURES . '/cat.jpg', $file = static::TMP . '/cat.jpg');
+		copy(static::FIXTURES . '/cat.jpg', $file = static::tmp() . '/cat.jpg');
 
 		$this->assertSame([
 			'blur' => false,
@@ -67,7 +61,7 @@ class GdLibTest extends TestCase
 	public function testProcessWithFormat(): void
 	{
 		$gd = new GdLib(['format' => 'webp']);
-		copy(static::FIXTURES . '/cat.jpg', $file = static::TMP . '/cat.jpg');
+		copy(static::FIXTURES . '/cat.jpg', $file = static::tmp() . '/cat.jpg');
 		$this->assertSame('webp', $gd->process($file)['format']);
 	}
 
@@ -79,7 +73,7 @@ class GdLibTest extends TestCase
 			'height' => 150
 		]);
 
-		copy(static::FIXTURES . '/cat.jpg', $file = static::TMP . '/cat.jpg');
+		copy(static::FIXTURES . '/cat.jpg', $file = static::tmp() . '/cat.jpg');
 
 		$gd->process($file);
 
@@ -140,7 +134,7 @@ class GdLibTest extends TestCase
 			'height' => 289
 		]);
 
-		copy(static::FIXTURES . '/../orientation/Landscape_0.jpg', $file = static::TMP . '/landscape.jpg');
+		copy(static::FIXTURES . '/../orientation/Landscape_0.jpg', $file = static::tmp() . '/landscape.jpg');
 
 		$gd->process($file);
 
@@ -155,7 +149,7 @@ class GdLibTest extends TestCase
 			'height' => 150
 		]);
 
-		copy(static::FIXTURES . '/cat.jpg', $file = static::TMP . '/cat.jpg');
+		copy(static::FIXTURES . '/cat.jpg', $file = static::tmp() . '/cat.jpg');
 
 		$gd->process($file);
 

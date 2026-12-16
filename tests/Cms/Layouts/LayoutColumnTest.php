@@ -6,12 +6,6 @@ use Kirby\TestCase;
 
 class LayoutColumnTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		LayoutColumn::$methods = [];
-	}
-
 	public function testBlocks(): void
 	{
 		$column = new LayoutColumn([

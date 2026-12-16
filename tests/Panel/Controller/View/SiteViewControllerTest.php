@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SiteViewController::class)]
 class SiteViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.SiteViewController';
-
 	protected Site $site;
 
 	protected function setUp(): void

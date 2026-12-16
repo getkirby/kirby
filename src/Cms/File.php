@@ -59,6 +59,11 @@ class File extends ModelWithContent
 	protected string|null $id = null;
 
 	/**
+	 * Cache for the media token
+	 */
+	protected string|null $mediaToken = null;
+
+	/**
 	 * The parent object
 	 */
 	protected Page|Site|User|null $parent = null;
@@ -618,7 +623,7 @@ class File extends ModelWithContent
 	#[BlockCollectionAccess]
 	public function mediaToken(): string
 	{
-		return substr($this->kirby()->contentToken($this, $this->id()), 0, 10);
+		return $this->mediaToken ??= substr($this->kirby()->contentToken($this, $this->id()), 0, 10);
 	}
 
 	/**

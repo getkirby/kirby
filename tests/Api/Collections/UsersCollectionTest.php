@@ -3,18 +3,12 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 
 class UsersCollectionTest extends CollectionTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.UsersCollection';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'users' => [
 				['email' => 'a@getkirby.com'],
 				['email' => 'b@getkirby.com']
@@ -22,7 +16,6 @@ class UsersCollectionTest extends CollectionTestCase
 		]);
 
 		$this->api = $this->app->api();
-		Dir::make(static::TMP);
 
 		$this->app->impersonate('kirby');
 	}

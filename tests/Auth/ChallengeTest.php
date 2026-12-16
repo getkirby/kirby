@@ -36,8 +36,6 @@ class AttemptChallenge extends Challenge
 #[CoversClass(Challenge::class)]
 class ChallengeTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Challenge';
-
 	protected User $user;
 
 	protected function setUp(): void
@@ -54,14 +52,6 @@ class ChallengeTest extends TestCase
 		]);
 
 		$this->user = $this->app->user('marge');
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		AttemptChallenge::$singleUse = false;
-		AttemptChallenge::$throws    = false;
 	}
 
 	protected function challenge(): AttemptChallenge

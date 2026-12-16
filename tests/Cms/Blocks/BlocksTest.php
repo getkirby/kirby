@@ -13,12 +13,6 @@ class BlocksTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
-		]);
-
 		$this->page = new Page(['slug' => 'test']);
 	}
 

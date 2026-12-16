@@ -7,14 +7,12 @@ use Kirby\Cms\App;
 use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\TestCase;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Plugin::class)]
 class PluginTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Plugin';
 
 	protected static ClassLoader $classLoader;
 	protected static string $updateStatusHost;
@@ -37,26 +35,13 @@ class PluginTest extends TestCase
 
 	protected function setUp(): void
 	{
-		App::destroy();
-
-		Dir::make(static::TMP);
-
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				// the fixtures are served from the local filesystem,
 				// which the default protocol allowlist blocks
 				'remote' => ['protocols' => CURLPROTO_FILE]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-		Dir::remove(static::TMP);
 	}
 
 	public function test__call(): void

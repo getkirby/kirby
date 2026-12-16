@@ -9,23 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Cookie::class)]
 class CookieTest extends TestCase
 {
-	protected string $cookieKey;
-	protected array $cookies;
-
-	protected function setUp(): void
-	{
-		$this->cookieKey = Cookie::$key;
-		$this->cookies   = $_COOKIE;
-	}
-
-	protected function tearDown(): void
-	{
-		Cookie::$key = $this->cookieKey;
-		$_COOKIE     = $this->cookies;
-
-		App::destroy();
-	}
-
 	public function testExists(): void
 	{
 		Cookie::set('foo', 'bar');
@@ -52,11 +35,7 @@ class CookieTest extends TestCase
 
 	public function testGetSetTrack(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertSame([], $app->response()->usesCookies());
 
@@ -87,9 +66,6 @@ class CookieTest extends TestCase
 		$this->assertSame('706666d6d0d099f2eca6184e752ae30e43e70c436ca1d3fbec6a82877bb62a96+bar', $_COOKIE['foo']);
 
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'cookie' => [
 					'key' => 'VerySecureLongRandomString'

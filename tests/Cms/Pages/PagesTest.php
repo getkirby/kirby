@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Pages::class)]
 class PagesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Pages';
-
 	public function pages()
 	{
 		return new Pages([
@@ -26,9 +24,6 @@ class PagesTest extends TestCase
 	public function testAddById(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -408,9 +403,6 @@ class PagesTest extends TestCase
 	public function testDeleteWithInvalidIds(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],
@@ -708,9 +700,6 @@ class PagesTest extends TestCase
 	public function testFindChildrenTranslated(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code' => 'en',
@@ -867,9 +856,6 @@ class PagesTest extends TestCase
 	public function testFindChildrenWithSwappedSlugsTranslated(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code' => 'en',
@@ -1184,9 +1170,6 @@ class PagesTest extends TestCase
 	public function testIsAccessible(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/accessible-foo' => [
 					'options' => [
@@ -1250,9 +1233,6 @@ class PagesTest extends TestCase
 	public function testIsListable(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/visible-foo' => [
 					'options' => ['list' => true]
@@ -1306,9 +1286,6 @@ class PagesTest extends TestCase
 	public function testIsReadable(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'pages/readable-bar' => [
 					'options' => ['read' => true]
@@ -1369,9 +1346,6 @@ class PagesTest extends TestCase
 	public function testMergeById(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],
@@ -1390,9 +1364,6 @@ class PagesTest extends TestCase
 	public function testMergeByMultipleIds(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],
@@ -1411,9 +1382,6 @@ class PagesTest extends TestCase
 	public function testMergeDrafts(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1563,9 +1531,6 @@ class PagesTest extends TestCase
 	public function testMergeWithMissingId(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'a'],

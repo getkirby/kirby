@@ -4,31 +4,15 @@ namespace Kirby\Auth\Service;
 
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Webauthn::class)]
 class WebauthnTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Webauthn';
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Dir::remove(static::TMP);
-	}
-
 	protected function app(array $props = []): App
 	{
 		return new App([
-			'roots' => ['index' => static::TMP],
 			'urls'  => ['index' => 'https://example.com'],
 			'site'  => ['content' => ['title' => 'Example Site']],
 			...$props

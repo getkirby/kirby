@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Site::class)]
 class SiteTranslationsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteTranslations';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PagePickerDialogController::class)]
 class PagePickerDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PagePickerDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

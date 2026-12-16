@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Site::class)]
 class SiteBreadcrumbTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteBreadcrumb';
-
 	public function testBreadcrumb(): void
 	{
 		$site = new Site([

@@ -11,7 +11,6 @@ use Kirby\Exception\AuthException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
-use Kirby\Filesystem\Dir;
 use Kirby\Http\Response as HttpResponse;
 use Kirby\TestCase;
 use Kirby\Toolkit\Collection;
@@ -31,17 +30,12 @@ class ExtendedModel extends stdClass
 
 class ApiTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.Api';
-
 	protected Api $api;
 	protected string $locale;
 
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -79,14 +73,11 @@ class ApiTest extends TestCase
 
 		$this->app->impersonate('kirby');
 		$this->api = $this->app->api();
-
-		Dir::make(static::TMP);
 	}
 
 	protected function tearDown(): void
 	{
 		setlocale(LC_ALL, 'C');
-		Dir::remove(static::TMP);
 	}
 
 	public function test__call(): void
@@ -1098,8 +1089,6 @@ class ApiTest extends TestCase
 
 		$this->assertInstanceOf(HttpResponse::class, $result);
 		$this->assertSame(json_encode($expected), $result->body());
-
-		unset($_SERVER['DOCUMENT_ROOT']);
 	}
 
 	public function testRenderExceptionWithDebugging2(): void
@@ -1307,8 +1296,6 @@ class ApiTest extends TestCase
 
 		$this->assertInstanceOf(HttpResponse::class, $result);
 		$this->assertSame(json_encode($expected), $result->body());
-
-		unset($_SERVER['DOCUMENT_ROOT']);
 	}
 
 	public function testRenderNull(): void

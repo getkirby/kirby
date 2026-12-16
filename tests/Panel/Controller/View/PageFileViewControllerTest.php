@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageFileViewController::class)]
 class PageFileViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.PageFileViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

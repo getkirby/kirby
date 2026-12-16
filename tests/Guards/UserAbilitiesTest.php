@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class UserAbilitiesTest extends ModelTestCase
 {
 	public const FIXTURES = __DIR__ . '/../Api/Routes/fixtures';
-	public const TMP = KIRBY_TMP_DIR . '/Guards.UserAbilities';
 
 	protected function setUp(): void
 	{
@@ -42,7 +41,7 @@ class UserAbilitiesTest extends ModelTestCase
 
 	protected function createAvatar(string $email): void
 	{
-		$source = static::TMP . '/tmp-avatar.jpg';
+		$source = static::tmp() . '/tmp-avatar.jpg';
 
 		F::copy(
 			source: static::FIXTURES . '/avatar.jpg',
@@ -299,9 +298,6 @@ class UserAbilitiesTest extends ModelTestCase
 	public function testCreateFirstUser(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'roles' => [
 				['name' => 'admin']
 			]
@@ -410,9 +406,6 @@ class UserAbilitiesTest extends ModelTestCase
 	public function testDeleteLastUser(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'roles' => [
 				['name' => 'editor']
 			],

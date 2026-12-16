@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Html::class)]
 class HtmlTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Sane.Html';
-
 	protected static string $type = 'html';
 
 	public static function allowedProvider(): array

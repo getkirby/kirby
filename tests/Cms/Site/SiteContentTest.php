@@ -9,8 +9,6 @@ use TypeError;
 #[CoversClass(Site::class)]
 class SiteContentTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteContent';
-
 	public function testContent(): void
 	{
 		$content = [

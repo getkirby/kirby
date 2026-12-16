@@ -29,8 +29,6 @@ class PageWithoutChangesPreview extends Page
 #[CoversClass(PreviewViewController::class)]
 class PreviewViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.PreviewViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

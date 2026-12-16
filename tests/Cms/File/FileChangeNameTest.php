@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileChangeNameTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileChangeName';
-
 	public function testChangeName(): void
 	{
 		$file = new File([

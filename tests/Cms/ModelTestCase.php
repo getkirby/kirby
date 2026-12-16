@@ -8,7 +8,6 @@ class ModelTestCase extends TestCase
 	{
 		parent::setUp();
 
-		$this->setUpTmp();
 		$this->setUpSingleLanguage();
 
 		$this->app->impersonate('kirby');

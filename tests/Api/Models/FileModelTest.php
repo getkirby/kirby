@@ -7,8 +7,6 @@ use Kirby\Cms\Page;
 
 class FileModelTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.FileModel';
-
 	public function testNext(): void
 	{
 		$this->app->impersonate('kirby');
@@ -28,7 +26,6 @@ class FileModelTest extends ModelTestCase
 	public function testNextInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'files/next-restricted' => [
 					'options' => ['list' => false]
@@ -81,7 +78,6 @@ class FileModelTest extends ModelTestCase
 	public function testParent(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'pages/parent-restricted' => [
 					'options' => ['list' => false]
@@ -125,7 +121,6 @@ class FileModelTest extends ModelTestCase
 	public function testParents(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'pages/parents-restricted' => [
 					'options' => ['list' => false]
@@ -185,7 +180,6 @@ class FileModelTest extends ModelTestCase
 	public function testPrevInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'files/prev-restricted' => [
 					'options' => ['list' => false]

@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserRolesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserRoles';
-
 	private function roleIds(string $email): array
 	{
 		return $this->app->user($email)->roles()->values(fn ($role) => $role->id());

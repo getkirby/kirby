@@ -10,9 +10,6 @@ class SearchTest extends TestCase
 	public function app(): App
 	{
 		return new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[

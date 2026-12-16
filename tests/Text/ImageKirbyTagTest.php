@@ -3,29 +3,10 @@
 namespace Kirby\Text;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 
 class ImageKirbyTagTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Text.ImageKirbyTag';
-
-	protected function setUp(): void
-	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
-
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testWithCaption(): void
 	{
 		$kirby    = $this->app->clone();
@@ -116,9 +97,6 @@ class ImageKirbyTagTest extends TestCase
 	public function testWithParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[

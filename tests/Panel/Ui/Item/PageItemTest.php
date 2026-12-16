@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageItem::class)]
 class PageItemTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Ui.PageItem';
-
 	protected Page $model;
 
 	protected function setUp(): void

@@ -7,20 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageMethodsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageMethods';
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-		Page::$methods = [];
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		Page::$methods = [];
-	}
-
 	public function testPageMethod(): void
 	{
 		Page::$methods = [

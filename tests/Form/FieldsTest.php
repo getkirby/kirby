@@ -21,18 +21,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Fields::class)]
 class FieldsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Form.Fields';
-
 	protected App $app;
 	protected Page $model;
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
 		$this->model = new Page(['slug' => 'test']);
 	}
 

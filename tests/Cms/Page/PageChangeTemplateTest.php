@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageChangeTemplateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageChangeTemplate';
-
 	public function testChangeTemplateInMultiLanguageMode(): void
 	{
 		$calls = 0;

@@ -218,7 +218,8 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"pages/photography+trees/preview/changes"
+				"pages/photography+trees/preview/changes",
+				{ query: { browser: null } }
 			);
 		});
 
@@ -227,7 +228,8 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "/" });
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"site/preview/changes"
+				"site/preview/changes",
+				{ query: { browser: null } }
 			);
 		});
 
@@ -243,7 +245,84 @@ describe("k-preview-view", () => {
 			wrapper.vm.onTreeNavigate({ id: "photography" }, true);
 
 			expect(window.panel.view.open).toHaveBeenCalledWith(
-				"pages/photography/preview/changes"
+				"pages/photography/preview/changes",
+				{ query: { browser: null } }
+			);
+		});
+	});
+
+	describe("onViewNavigate()", () => {
+		it("opens the view", () => {
+			const wrapper = mount({ mode: "form" });
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: null } }
+			);
+		});
+
+		it("keeps a pinned browser on its page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography" } }
+			);
+		});
+
+		it("keeps a pinned browser on its relative page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes: "/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: window.location.origin + "/photography" } }
+			);
+		});
+
+		it("keeps the query of a pinned page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?page=2&_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography?page=2" } }
+			);
+		});
+
+		it("ignores a pin left over from the form", () => {
+			const wrapper = mount({
+				mode: "compare",
+				src: { changes: "https://example.com/photography?_preview=true" }
+			});
+			wrapper.vm.togglePin();
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/compare");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/compare",
+				{ query: { browser: null } }
 			);
 		});
 	});

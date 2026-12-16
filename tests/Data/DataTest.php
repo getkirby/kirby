@@ -13,8 +13,6 @@ use stdClass;
 #[CoversClass(Data::class)]
 class DataTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Data.Data';
-
 	public function testCustomAlias(): void
 	{
 		Data::$aliases['plaintext'] = 'txt';
@@ -129,12 +127,12 @@ class DataTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageIs('Missing handler for type: "foo"');
 
-		Data::read(static::TMP . '/data.foo');
+		Data::read(static::tmp() . '/data.foo');
 	}
 
 	public function testReadInvalidNoException(): void
 	{
-		$data = Data::read(static::TMP . '/data.foo', fail: false);
+		$data = Data::read(static::tmp() . '/data.foo', fail: false);
 		$this->assertSame([], $data);
 	}
 
@@ -145,7 +143,7 @@ class DataTest extends TestCase
 			'email' => 'homer@simpson.com'
 		];
 
-		$file = static::TMP . '/data.json';
+		$file = static::tmp() . '/data.json';
 
 		// automatic type detection
 		Data::write($file, $data);
@@ -174,6 +172,6 @@ class DataTest extends TestCase
 			'email' => 'homer@simpson.com'
 		];
 
-		Data::write(static::TMP . '/data.foo', $data);
+		Data::write(static::tmp() . '/data.foo', $data);
 	}
 }

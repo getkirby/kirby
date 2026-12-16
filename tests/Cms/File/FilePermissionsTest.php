@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(FilePermissions::class)]
 class FilePermissionsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FilePermissions';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -158,8 +156,8 @@ class FilePermissionsTest extends ModelTestCase
 
 		// a page blueprint that would allow the deletion
 		// if it was loaded as the file blueprint
-		F::write(static::TMP . '/site/blueprints/pages/public.yml', "options:\n  delete: true\n");
-		F::write(static::TMP . '/site/blueprints/files/image.yml', "title: Image\n");
+		F::write(static::tmp() . '/site/blueprints/pages/public.yml', "options:\n  delete: true\n");
+		F::write(static::tmp() . '/site/blueprints/files/image.yml', "title: Image\n");
 
 		$this->app->impersonate('editor');
 

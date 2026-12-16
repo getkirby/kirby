@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageChangeTitleDialogController::class)]
 class PageChangeTitleDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageChangeTitleDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

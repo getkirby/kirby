@@ -12,12 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class QrCodeTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/qr';
-	public const string TMP      = KIRBY_TMP_DIR . '/Image.QrCode';
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
 
 	protected function assertSameDataUri(string $expected, string $actual): void
 	{
@@ -185,15 +179,15 @@ class QrCodeTest extends TestCase
 
 	public function testWrite(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
 		$qr = new QrCode('https://getkirby.com');
 
-		$qr->write($file = static::TMP . '/test.svg');
+		$qr->write($file = static::tmp() . '/test.svg');
 		$this->assertFileExists($file);
 		$this->assertFileEquals(static::FIXTURES . '/test.svg', $file);
 
-		$qr->write($file = static::TMP . '/test.png');
+		$qr->write($file = static::tmp() . '/test.png');
 		$this->assertFileExists($file);
 		$this->assertSame(
 			$this->png(F::read(static::FIXTURES . '/test.png')),
@@ -205,11 +199,11 @@ class QrCodeTest extends TestCase
 		// the binary comparison with a dimension comparison,
 		// as suggested by Lukas.
 		//
-		// $qr->write($file = static::TMP . '/test.gif');
+		// $qr->write($file = static::tmp() . '/test.gif');
 		// $this->assertFileExists($file);
 		// $this->assertFileEquals(static::FIXTURES . '/test.gif', $file);
 
-		$qr->write($file = static::TMP . '/test.webp');
+		$qr->write($file = static::tmp() . '/test.webp');
 		$this->assertFileExists($file);
 		$this->assertFileEquals(static::FIXTURES . '/test.webp', $file);
 
@@ -218,12 +212,12 @@ class QrCodeTest extends TestCase
 		$fixture      = static::FIXTURES . '/test.jpg';
 		$expectedJpeg = $this->imageContent(imagecreatefromjpeg($fixture));
 
-		$qr->write($file = static::TMP . '/test.jpg');
+		$qr->write($file = static::tmp() . '/test.jpg');
 		$this->assertFileExists($file);
 		$actualJpeg = $this->imageContent(imagecreatefromjpeg($file));
 		$this->assertSame($expectedJpeg, $actualJpeg);
 
-		$qr->write($file = static::TMP . '/test.jpeg');
+		$qr->write($file = static::tmp() . '/test.jpeg');
 		$this->assertFileExists($file);
 		$actualJpeg = $this->imageContent(imagecreatefromjpeg($file));
 		$this->assertSame($expectedJpeg, $actualJpeg);
@@ -240,16 +234,16 @@ class QrCodeTest extends TestCase
 
 	public function testWriteWithStringSize(): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 
 		$qr = new QrCode('https://getkirby.com');
 
 		// SVG keeps the CSS width
-		$qr->write($file = static::TMP . '/test.svg', '50%');
+		$qr->write($file = static::tmp() . '/test.svg', '50%');
 		$this->assertStringContainsString('style="width: 50%"', F::read($file));
 
 		// raster formats need a pixel size
-		$qr->write($file = static::TMP . '/test.png', '100');
+		$qr->write($file = static::tmp() . '/test.png', '100');
 		$this->assertSame(100, getimagesize($file)[0]);
 	}
 }

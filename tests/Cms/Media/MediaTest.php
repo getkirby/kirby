@@ -24,7 +24,6 @@ class MediaTestTrackingDarkroom extends Darkroom
 class MediaTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.Media';
 
 	public function testLinkNonExistingFile(): void
 	{
@@ -33,7 +32,7 @@ class MediaTest extends TestCase
 
 	public function testLinkPageFile(): void
 	{
-		F::write(static::TMP . '/content/projects/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+		F::write(static::tmp() . '/content/projects/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
 		$file   = $this->app->file('projects/test.svg');
 		$result = Media::link($this->app->page('projects'), $file->mediaHash(), $file->filename());
@@ -45,7 +44,7 @@ class MediaTest extends TestCase
 
 	public function testLinkSiteFile(): void
 	{
-		F::write(static::TMP . '/content/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+		F::write(static::tmp() . '/content/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
 		$file   = $this->app->file('test.svg');
 		$result = Media::link($this->app->site(), $file->mediaHash(), $file->filename());
@@ -57,7 +56,7 @@ class MediaTest extends TestCase
 
 	public function testLinkWithInvalidHash(): void
 	{
-		F::write(static::TMP . '/content/projects/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+		F::write(static::tmp() . '/content/projects/test.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
 		// with the correct media token
 		$file   = $this->app->file('projects/test.svg');
@@ -82,7 +81,7 @@ class MediaTest extends TestCase
 	{
 		$site = new Site();
 
-		F::write($src = static::TMP . '/content/test.jpg', 'nice jpg');
+		F::write($src = static::tmp() . '/content/test.jpg', 'nice jpg');
 		$file = new File([
 			'kirby'    => $this->app,
 			'parent'   => $site,
@@ -91,7 +90,7 @@ class MediaTest extends TestCase
 
 		$oldToken  = crc32($filename);
 		$newToken  = $file->mediaToken();
-		$directory = static::TMP . '/media/site';
+		$directory = static::tmp() . '/media/site';
 
 		Dir::make($versionA1 = $directory . '/' . $oldToken . '-1234');
 		Dir::make($versionA2 = $directory . '/' . $oldToken . '-5678');
@@ -112,10 +111,10 @@ class MediaTest extends TestCase
 
 	public function testThumb(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
-		F::copy(static::FIXTURES . '/files/test.jpg', static::TMP . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
 
 		// get file object
 		$file  = $this->app->file('test.jpg');
@@ -142,42 +141,33 @@ class MediaTest extends TestCase
 
 	public function testThumbComponentUsesTempFile(): void
 	{
-		$originalDarkroomTypes = Darkroom::$types;
 		Darkroom::$types['tracking-test'] = MediaTestTrackingDarkroom::class;
-		MediaTestTrackingDarkroom::$processedFile = null;
 
 		App::destroy();
 		$this->app = new App([
 			'options' => [
 				'thumbs.driver' => 'tracking-test'
-			],
-			'roots'   => [
-				'index' => static::TMP
 			]
 		]);
 
-		Dir::make(static::TMP . '/content');
-		Dir::make(static::TMP . '/media');
-		F::copy(static::FIXTURES . '/files/test.jpg', $source = static::TMP . '/content/test.jpg');
+		Dir::make(static::tmp() . '/content');
+		Dir::make(static::tmp() . '/media');
+		F::copy(static::FIXTURES . '/files/test.jpg', $source = static::tmp() . '/content/test.jpg');
 
-		try {
-			$this->assertSame(
-				$destination = static::TMP . '/media/test.jpg',
-				$this->app->thumb($source, $destination, [
-					'width'  => 64,
-					'height' => 64,
-					'crop'   => 'center'
-				])
-			);
-		} finally {
-			Darkroom::$types = $originalDarkroomTypes;
-			$processedFile = MediaTestTrackingDarkroom::$processedFile;
-			MediaTestTrackingDarkroom::$processedFile = null;
-		}
+		$this->assertSame(
+			$destination = static::tmp() . '/media/test.jpg',
+			$this->app->thumb($source, $destination, [
+				'width'  => 64,
+				'height' => 64,
+				'crop'   => 'center'
+			])
+		);
+
+		$processedFile = MediaTestTrackingDarkroom::$processedFile;
 
 		$this->assertNotNull($processedFile);
 		$this->assertNotSame($destination, $processedFile);
-		$this->assertStringStartsWith(static::TMP . '/media/.test.tmp-', $processedFile);
+		$this->assertStringStartsWith(static::tmp() . '/media/.test.tmp-', $processedFile);
 		$this->assertStringEndsWith('.jpg', $processedFile);
 		$this->assertFileExists($destination);
 		$this->assertFileDoesNotExist($processedFile);
@@ -185,19 +175,19 @@ class MediaTest extends TestCase
 
 	public function testThumbStringModel(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
-		F::copy(static::FIXTURES . '/files/test.jpg', static::TMP . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
 
 		// get file object
 		$file  = $this->app->file('test.jpg');
-		Dir::make(static::TMP . '/media/assets/content/' . $file->mediaHash());
+		Dir::make(static::tmp() . '/media/assets/content/' . $file->mediaHash());
 		$this->assertIsFile($file);
 
 		// create job file
 		$jobString = '{"width":64,"height":64,"quality":null,"crop":"center","filename":"test.jpg"}';
-		F::write(static::TMP . '/media/assets/content/' . $file->mediaHash() . '/.jobs/' . $file->filename() . '.json', $jobString);
+		F::write(static::tmp() . '/media/assets/content/' . $file->mediaHash() . '/.jobs/' . $file->filename() . '.json', $jobString);
 
 		$thumb = Media::thumb('content', $file->mediaHash(), $file->filename());
 		$this->assertInstanceOf(Response::class, $thumb);
@@ -205,24 +195,24 @@ class MediaTest extends TestCase
 		$this->assertSame(200, $thumb->code());
 		$this->assertSame('image/jpeg', $thumb->type());
 
-		$thumbInfo = getimagesize(static::TMP . '/media/assets/content/' . $file->mediaHash() . '/' . $file->filename());
+		$thumbInfo = getimagesize(static::tmp() . '/media/assets/content/' . $file->mediaHash() . '/' . $file->filename());
 		$this->assertSame(64, $thumbInfo[0]);
 		$this->assertSame(64, $thumbInfo[1]);
 	}
 
 	public function testThumbWhenGenerationFails(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
-		F::copy(static::FIXTURES . '/files/test.jpg', static::TMP . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
 
 		// get file object
 		$site = $this->app->site();
 		$file = $site->file('test.jpg');
 
 		// make the image mysteriously disappear again
-		F::remove(static::TMP . '/content/test.jpg');
+		F::remove(static::tmp() . '/content/test.jpg');
 
 		// create a valid job file
 		$jobString = '{"width":64,"height":64,"quality":null,"crop":"center","filename":"test.jpg"}';
@@ -237,12 +227,12 @@ class MediaTest extends TestCase
 
 	public function testThumbWithExistingJobFile(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
 		F::copy(
 			static::FIXTURES . '/files/test.jpg',
-			static::TMP . '/content/test.jpg'
+			static::tmp() . '/content/test.jpg'
 		);
 
 		// get file object
@@ -267,10 +257,10 @@ class MediaTest extends TestCase
 
 	public function testThumbWithIncompleteJobFile(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
-		F::copy(static::FIXTURES . '/files/test.jpg', static::TMP . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
 
 		// get file object
 		$file = $this->app->file('test.jpg');
@@ -287,10 +277,10 @@ class MediaTest extends TestCase
 
 	public function testThumbWithoutJobsFile(): void
 	{
-		Dir::make(static::TMP . '/content');
+		Dir::make(static::tmp() . '/content');
 
 		// copy test image to content
-		F::copy(static::FIXTURES . '/files/test.jpg', static::TMP . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
 
 		// get file object
 		$file = $this->app->file('test.jpg');
@@ -306,7 +296,7 @@ class MediaTest extends TestCase
 	public function testThumbWithTraversalFilename(): void
 	{
 		$hash = 'test-1234';
-		$root = static::TMP . '/media/assets/content/' . $hash;
+		$root = static::tmp() . '/media/assets/content/' . $hash;
 		Dir::make($jobs = $root . '/.jobs');
 
 		// a valid JSON file outside the media root
@@ -318,7 +308,7 @@ class MediaTest extends TestCase
 		// confirm the marker really escaped the media root
 		$outside = realpath($jobs . '/' . $traversal . '.json');
 		$this->assertIsString($outside);
-		$this->assertFalse(str_starts_with($outside, realpath(static::TMP) . '/media/'));
+		$this->assertFalse(str_starts_with($outside, realpath(static::tmp()) . '/media/'));
 
 		// the traversal filename must be rejected
 		// before it is appended to the job/thumb path,
@@ -335,7 +325,7 @@ class MediaTest extends TestCase
 			'slug' => 'test'
 		]);
 
-		F::write($src = static::TMP . '/content/test.jpg', 'nice jpg');
+		F::write($src = static::tmp() . '/content/test.jpg', 'nice jpg');
 		$file = new File([
 			'kirby'    => $this->app,
 			'parent'   => $page,
@@ -344,7 +334,7 @@ class MediaTest extends TestCase
 
 		$oldToken  = crc32($filename);
 		$newToken  = $file->mediaToken();
-		$directory = static::TMP . '/media/site';
+		$directory = static::tmp() . '/media/site';
 
 		Dir::make($versionA1 = $directory . '/' . $oldToken . '-1234');
 		Dir::make($versionA2 = $directory . '/' . $oldToken . '-5678');
@@ -370,7 +360,7 @@ class MediaTest extends TestCase
 			'slug' => 'test'
 		]);
 
-		F::write($src = static::TMP . '/content/test.jpg', 'nice jpg');
+		F::write($src = static::tmp() . '/content/test.jpg', 'nice jpg');
 		$file = new File([
 			'kirby'    => $this->app,
 			'parent'   => $page,
@@ -379,7 +369,7 @@ class MediaTest extends TestCase
 
 		$oldToken  = crc32($filename);
 		$newToken  = $file->mediaToken();
-		$directory = static::TMP . '/media/site';
+		$directory = static::tmp() . '/media/site';
 
 		Dir::make($versionA1 = $directory . '/' . $oldToken . '-1234');
 		Dir::make($versionA2 = $directory . '/' . $oldToken . '-5678');
@@ -401,7 +391,7 @@ class MediaTest extends TestCase
 
 	public function testUnpublishNonExistingDirectory(): void
 	{
-		$directory = static::TMP . '/does-not-exist';
+		$directory = static::tmp() . '/does-not-exist';
 
 		$page = new Page([
 			'slug' => 'test'

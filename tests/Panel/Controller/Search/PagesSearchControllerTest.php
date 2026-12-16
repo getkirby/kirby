@@ -11,16 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelsSearchController::class)]
 class PagesSearchControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Search.PagesSearchController';
-
 	protected function setUp(): void
 	{
-		$this->setUpTmp();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -41,12 +34,6 @@ class PagesSearchControllerTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-		App::destroy();
 	}
 
 	public function testItem(): void
@@ -110,9 +97,6 @@ class PagesSearchControllerTest extends TestCase
 	public function testModelsNotListable(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[

@@ -14,24 +14,7 @@ abstract class TestCase extends BaseTestCase
 	{
 		parent::setUp();
 
-		$this->app = new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null'
-			]
-		]);
-
 		I18n::$locale = null;
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		App::destroy();
-
-		$this->tearDownTmp();
-
-		// mock class
-		ErrorLog::$log = '';
 	}
 
 	public function assertHooks(
@@ -53,7 +36,6 @@ abstract class TestCase extends BaseTestCase
 
 		$app = new App([
 			'hooks' => $hooks,
-			'roots' => ['index' => '/dev/null'],
 			'user'  => 'test@getkirby.com',
 			'users' => [
 				[

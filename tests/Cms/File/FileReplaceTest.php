@@ -10,13 +10,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileReplaceTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileReplace';
 
 	public function testReplace(): void
 	{
 		$parent      = new Page(['slug' => 'test']);
-		$original    = static::TMP . '/original.md';
-		$replacement = static::TMP . '/replacement.md';
+		$original    = static::tmp() . '/original.md';
+		$replacement = static::tmp() . '/replacement.md';
 
 		// create the dummy files
 		F::write($original, '# Original');
@@ -70,7 +69,7 @@ class FileReplaceTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		// create the dummy source
-		F::write($source = static::TMP . '/replace.csv', 'Replace');
+		F::write($source = static::tmp() . '/replace.csv', 'Replace');
 
 		File::create([
 			'filename' => 'replace.csv',
@@ -139,8 +138,8 @@ class FileReplaceTest extends ModelTestCase
 	public function testReplaceMove(): void
 	{
 		$parent      = new Page(['slug' => 'test']);
-		$original    = static::TMP . '/original.md';
-		$replacement = static::TMP . '/replacement.md';
+		$original    = static::tmp() . '/original.md';
+		$replacement = static::tmp() . '/replacement.md';
 
 		// create the dummy files
 		F::write($original, '# Original');
@@ -177,7 +176,7 @@ class FileReplaceTest extends ModelTestCase
 		$this->app->impersonate('kirby');
 
 		$parent      = new Page(['slug' => 'test']);
-		$replacement = static::TMP . '/replacement.jpg';
+		$replacement = static::tmp() . '/replacement.jpg';
 
 		F::copy(static::FIXTURES . '/cat.jpg', $replacement);
 

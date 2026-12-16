@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(FileViewController::class)]
 class FileViewControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.FileViewController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

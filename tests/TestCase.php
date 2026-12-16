@@ -4,6 +4,7 @@ namespace Kirby;
 
 use Closure;
 use Kirby\Cms\App;
+use Kirby\Cms\Core;
 use Kirby\Cms\File;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
@@ -13,69 +14,145 @@ use Kirby\Filesystem\Dir;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Locale;
 use Kirby\Toolkit\Str;
+use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+use ReflectionClass;
+use ReflectionProperty;
 
 abstract class TestCase extends BaseTestCase
 {
 	protected int $activeErrorHandlers = 0;
 	protected App $app;
-	protected string|array|Closure|null $i18nFallback;
-	protected Closure|null $i18nLoad;
-	protected string|Closure|null $i18nLocale;
-	protected array $i18nTranslations;
-	protected array|string $localeBackup;
 
-	protected function setUp(): void
+	/**
+	 * Static properties and their values before the test
+	 */
+	private array $staticProps = [];
+
+	#[Before]
+	final protected function setUpApp(): void
 	{
+		// after the hooks with higher priority have
+		// set the defaults that the app picks up
 		App::destroy();
 
-		$translationRoot = dirname(__DIR__) . '/i18n/translations';
-
-		$this->localeBackup = Locale::get();
-		Locale::set('C');
-
-		$this->i18nLocale = I18n::$locale;
-		$this->i18nFallback = I18n::$fallback;
-		$this->i18nLoad = I18n::$load;
-		$this->i18nTranslations = I18n::$translations;
-
-		I18n::$locale = 'en';
-		I18n::$fallback = 'en';
-		I18n::$load = function (string $locale) use ($translationRoot): array {
-			$file = $translationRoot . '/' . basename($locale) . '.json';
-			return Data::read($file, fail: false);
-		};
-		I18n::$translations = [];
-
-		Str::$language = [];
+		$this->app = new App();
 	}
 
-	protected function tearDown(): void
+	#[Before(priority: 1)]
+	final protected function setUpI18n(): void
 	{
-		if (isset($this->localeBackup) === true) {
-			Locale::set($this->localeBackup);
+		Locale::set('C');
+
+		Str::$language      = [];
+		I18n::$translations = [];
+		I18n::$locale       = 'en';
+		I18n::$fallback     = 'en';
+		I18n::$load         = fn (string $locale): array => Data::read(
+			dirname(__DIR__) . '/i18n/translations/' . basename($locale) . '.json',
+			fail: false
+		);
+	}
+
+	#[Before(priority: 2)]
+	final protected function setUpStaticProps(): void
+	{
+		// shared by all test classes,
+		// as they inherit this final method
+		static $props = [];
+		static $count = 0;
+
+		$classes = get_declared_classes();
+
+		// only reflect the classes declared since the last test,
+		// e.g. by a test file just loaded
+		foreach (array_slice($classes, $count) as $class) {
+			$reflection = new ReflectionClass($class);
+			$file       = $reflection->getFileName();
+
+			if (
+				$file === false ||
+				(
+					str_starts_with($file, KIRBY_DIR . '/src/') === false &&
+					str_starts_with($file, KIRBY_DIR . '/tests/') === false
+				)
+			) {
+				continue;
+			}
+
+			foreach ($reflection->getProperties(ReflectionProperty::IS_STATIC) as $property) {
+				if ($property->getDeclaringClass()->getName() === $class) {
+					$props[] = $property;
+				}
+			}
 		}
 
-		if (isset($this->i18nLocale) === true) {
-			I18n::$locale = $this->i18nLocale;
+		$count = count($classes);
+
+		// before the other hooks change any of them
+		foreach ($props as $property) {
+			if ($property->isInitialized() === true) {
+				$this->staticProps[] = [$property, $property->getValue()];
+			}
+		}
+	}
+
+	#[Before(priority: 1)]
+	final protected function setUpTmp(): void
+	{
+		// apps without an explicit index root use the test's tmp folder
+		Core::$indexRoot = static::tmp();
+	}
+
+	#[After]
+	final protected function tearDownApp(): void
+	{
+		// sessions in write mode would commit into
+		// the removed tmp folder on shutdown
+		foreach ([$this->app, App::instance(lazy: true)] as $app) {
+			if ($app === null) {
+				continue;
+			}
+
+			$sessions = new ReflectionProperty(App::class, 'sessions')->getValue($app);
+
+			if ($sessions === null) {
+				continue;
+			}
+
+			foreach (new ReflectionProperty($sessions, 'cache')->getValue($sessions) as $session) {
+				$session->destroy();
+			}
 		}
 
-		if (isset($this->i18nFallback) === true) {
-			I18n::$fallback = $this->i18nFallback;
-		}
+		App::destroy();
+	}
 
-		if (isset($this->i18nLoad) === true) {
-			I18n::$load = $this->i18nLoad;
-		}
-
-		if (isset($this->i18nTranslations) === true) {
-			I18n::$translations = $this->i18nTranslations;
-		}
-
+	#[After]
+	final protected function tearDownErrorHandlers(): void
+	{
 		while ($this->activeErrorHandlers > 0) {
 			restore_error_handler();
 			$this->activeErrorHandlers--;
 		}
+	}
+
+	#[After(priority: -1)]
+	final protected function tearDownStaticProps(): void
+	{
+		foreach ($this->staticProps as [$property, $value]) {
+			$property->setValue(null, $value);
+		}
+
+		$this->staticProps = [];
+	}
+
+	#[After(priority: -2)]
+	final protected function tearDownTmp(): void
+	{
+		// after mocked filesystem functions have been restored
+		Dir::remove(static::tmp());
 	}
 
 	public function assertError(
@@ -176,15 +253,6 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
-	 * Checks if the test class extending this test case class
-	 * has defined a temporary directory
-	 */
-	protected function hasTmp(): bool
-	{
-		return defined(static::class . '::TMP');
-	}
-
-	/**
 	 * Set up a new multi language app instance with
 	 * English and German pre-installed
 	 */
@@ -201,9 +269,6 @@ abstract class TestCase extends BaseTestCase
 					'code' => 'de'
 				]
 			],
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => $site ?? []
 		]);
 	}
@@ -215,24 +280,16 @@ abstract class TestCase extends BaseTestCase
 		array|null $site = null
 	): void {
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => $site ?? []
 		]);
 	}
 
-	protected function setUpTmp(): void
+	/**
+	 * Temporary directory of the test class,
+	 * removed after each test
+	 */
+	protected static function tmp(): string
 	{
-		if ($this->hasTmp() === true) {
-			Dir::make(static::TMP);
-		}
-	}
-
-	protected function tearDownTmp(): void
-	{
-		if ($this->hasTmp() === true) {
-			Dir::remove(static::TMP);
-		}
+		return KIRBY_TMP_DIR . '/' . str_replace('\\', '.', static::class);
 	}
 }

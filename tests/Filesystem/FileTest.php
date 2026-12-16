@@ -19,43 +19,30 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP      = KIRBY_TMP_DIR . '/Filesystem.File';
-
-	// used for the mocks
-	public static array $block = [];
-	public static array $mocks = [];
 
 	protected function setUp(): void
 	{
-		Dir::copy(static::FIXTURES, static::TMP);
-
-		static::$block = [];
-		static::$mocks = [];
+		Dir::copy(static::FIXTURES, static::tmp());
 	}
 
 	protected function tearDown(): void
 	{
-		if (file_exists(static::TMP . '/unreadable.txt') === true) {
-			chmod(static::TMP . '/unreadable.txt', 0o755);
+		if (file_exists(static::tmp() . '/unreadable.txt') === true) {
+			chmod(static::tmp() . '/unreadable.txt', 0o755);
 		}
-
-		static::$block = [];
-		static::$mocks = [];
-		App::destroy();
-		Dir::remove(static::TMP);
 	}
 
 	protected function _file($file = 'test.js')
 	{
 		return new File(
-			root: static::TMP . '/' . $file
+			root: static::tmp() . '/' . $file
 		);
 	}
 
 	public function testBase64(): void
 	{
 		$file   = $this->_file('real.svg');
-		$base64 = file_get_contents(static::TMP . '/real.svg.base64');
+		$base64 = file_get_contents(static::tmp() . '/real.svg.base64');
 		$this->assertSame($base64, $file->base64());
 	}
 
@@ -94,8 +81,8 @@ class FileTest extends TestCase
 
 	public function testCopy(): void
 	{
-		$oldRoot = static::TMP . '/test.txt';
-		$newRoot = static::TMP . '/awesome.txt';
+		$oldRoot = static::tmp() . '/test.txt';
+		$newRoot = static::tmp() . '/awesome.txt';
 
 		$file = new File(root: $oldRoot);
 		$file->write('test');
@@ -115,35 +102,35 @@ class FileTest extends TestCase
 	public function testCopyFail(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/awesome.txt" could not be copied');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/awesome.txt" could not be copied');
 
-		static::$block[] = 'copy';
-		$file = new File(root: static::TMP . '/awesome.txt');
-		$file->copy(static::TMP . '/copied.txt');
+		Functions::$mocks['copy'] = fn () => false;
+		$file = new File(root: static::tmp() . '/awesome.txt');
+		$file->copy(static::tmp() . '/copied.txt');
 	}
 
 	public function testCopyNonExisting(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/a.txt" could not be copied');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/a.txt" could not be copied');
 
 		$file = $this->_file('a.txt');
-		$file->copy(static::TMP . '/b.txt');
+		$file->copy(static::tmp() . '/b.txt');
 	}
 
 	public function testCopyToExisting(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/test.js" could not be copied');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/test.js" could not be copied');
 
 		$file = $this->_file();
-		$file->copy(static::TMP . '/folder/b.txt');
+		$file->copy(static::tmp() . '/folder/b.txt');
 	}
 
 	public function testDataUri(): void
 	{
 		$file = $this->_file('real.svg');
-		$base64 = file_get_contents(static::TMP . '/real.svg.base64');
+		$base64 = file_get_contents(static::tmp() . '/real.svg.base64');
 		$this->assertSame('data:image/svg+xml;base64,' . $base64, $file->dataUri());
 	}
 
@@ -156,7 +143,7 @@ class FileTest extends TestCase
 
 	public function testDelete(): void
 	{
-		$file = new File(root: static::TMP . '/test.txt');
+		$file = new File(root: static::tmp() . '/test.txt');
 
 		$file->write('test');
 		$this->assertTrue($file->exists());
@@ -168,9 +155,9 @@ class FileTest extends TestCase
 	public function testDeleteFail(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/test.js" could not be deleted');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/test.js" could not be deleted');
 
-		static::$block[] = 'unlink';
+		Functions::$mocks['unlink'] = fn () => false;
 		$file = $this->_file();
 		$file->delete();
 	}
@@ -263,7 +250,7 @@ class FileTest extends TestCase
 	public function testHtml(): void
 	{
 		$file = new File(
-			root: static::TMP . '/blank.pdf',
+			root: static::tmp() . '/blank.pdf',
 			url:  'https://foo.bar/blank.pdf'
 		);
 		$this->assertSame('<a href="https://foo.bar/blank.pdf">foo.bar/blank.pdf</a>', $file->html());
@@ -272,7 +259,7 @@ class FileTest extends TestCase
 	public function testHtmlImage(): void
 	{
 		$file = new File(
-			root: static::TMP . '/cat.jpg',
+			root: static::tmp() . '/cat.jpg',
 			url:  'https://foo.bar/cat.jpg'
 		);
 		$this->assertSame('<img alt="" src="https://foo.bar/cat.jpg">', $file->html());
@@ -312,15 +299,17 @@ class FileTest extends TestCase
 		$file = $this->_file();
 		$this->assertTrue($file->isWritable());
 
-		$file = new File(root: static::TMP . '/permissions/unwritable/test.txt');
+		$file = new File(root: static::tmp() . '/permissions/unwritable/test.txt');
 		$this->assertFalse($file->isWritable());
 
-		$file = new File(root: static::TMP . '/permissions/unwritable.txt');
+		$file = new File(root: static::tmp() . '/permissions/unwritable.txt');
 		$this->assertFalse($file->isWritable());
 	}
 
 	public function testKirby(): void
 	{
+		App::destroy();
+
 		$file = $this->_file();
 
 		$this->assertNull($file->kirby());
@@ -422,8 +411,8 @@ class FileTest extends TestCase
 
 	public function testMove(): void
 	{
-		$oldRoot = static::TMP . '/test.txt';
-		$newRoot = static::TMP . '/awesome.txt';
+		$oldRoot = static::tmp() . '/test.txt';
+		$newRoot = static::tmp() . '/awesome.txt';
 
 		$file = new File(root: $oldRoot);
 		$file->write('test');
@@ -442,29 +431,29 @@ class FileTest extends TestCase
 	public function testMoveFail(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file: "' . static::TMP . '/awesome.txt" could not be moved to: "' . static::TMP . '/moved.txt"');
+		$this->expectExceptionMessageIs('The file: "' . static::tmp() . '/awesome.txt" could not be moved to: "' . static::tmp() . '/moved.txt"');
 
-		static::$block[] = 'rename';
-		$file = new File(root: static::TMP . '/awesome.txt');
-		$file->move(static::TMP . '/moved.txt');
+		Functions::$mocks['rename'] = fn () => false;
+		$file = new File(root: static::tmp() . '/awesome.txt');
+		$file->move(static::tmp() . '/moved.txt');
 	}
 
 	public function testMoveNonExisting(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file: "' . static::TMP . '/a.txt" could not be moved to: "' . static::TMP . '/b.txt"');
+		$this->expectExceptionMessageIs('The file: "' . static::tmp() . '/a.txt" could not be moved to: "' . static::tmp() . '/b.txt"');
 
 		$file = $this->_file('a.txt');
-		$file->move(static::TMP . '/b.txt');
+		$file->move(static::tmp() . '/b.txt');
 	}
 
 	public function testMoveToExisting(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file: "' . static::TMP . '/test.js" could not be moved to: "' . static::TMP . '/folder/b.txt"');
+		$this->expectExceptionMessageIs('The file: "' . static::tmp() . '/test.js" could not be moved to: "' . static::tmp() . '/folder/b.txt"');
 
 		$file = $this->_file();
-		$file->move(static::TMP . '/folder/b.txt');
+		$file->move(static::tmp() . '/folder/b.txt');
 	}
 
 	public function testName(): void
@@ -499,7 +488,7 @@ class FileTest extends TestCase
 	public function testRealpath(): void
 	{
 		$file = $this->_file();
-		$this->assertSame(static::TMP . '/test.js', $file->realpath());
+		$this->assertSame(static::tmp() . '/test.js', $file->realpath());
 	}
 
 	public function testRealpathMissingFile(): void
@@ -510,7 +499,7 @@ class FileTest extends TestCase
 
 	public function testRename(): void
 	{
-		$file = new File(root: static::TMP . '/test.js');
+		$file = new File(root: static::tmp() . '/test.js');
 		$file->write('test');
 
 		$renamed = $file->rename('awesome');
@@ -521,32 +510,32 @@ class FileTest extends TestCase
 	public function testRenameFail(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file: "' . static::TMP . '/test.js" could not be renamed to: "awesome"');
+		$this->expectExceptionMessageIs('The file: "' . static::tmp() . '/test.js" could not be renamed to: "awesome"');
 
-		static::$block[] = 'rename';
+		Functions::$mocks['rename'] = fn () => false;
 		$file = $this->_file();
 		$renamed = $file->rename('awesome');
 	}
 
 	public function testRenameSameRoot(): void
 	{
-		$file = new File(root: static::TMP . '/test.txt');
+		$file = new File(root: static::tmp() . '/test.txt');
 		$file->write('test');
 		$file->rename('test');
 
 		$this->assertSame('test.txt', $file->filename());
-		$this->assertSame(static::TMP . '/test.txt', $file->root());
+		$this->assertSame(static::tmp() . '/test.txt', $file->root());
 	}
 
 	public function testRoot(): void
 	{
 		$file = $this->_file();
-		$this->assertSame(static::TMP . '/test.js', $file->root());
+		$this->assertSame(static::tmp() . '/test.js', $file->root());
 	}
 
 	public function testSanitizeContentsMissingHandler(): void
 	{
-		$file = new File(root: static::TMP . '/test.js');
+		$file = new File(root: static::tmp() . '/test.js');
 
 		// lazy mode
 		$file->sanitizeContents(true);
@@ -560,8 +549,8 @@ class FileTest extends TestCase
 
 	public function testSanitizeContentsValid(): void
 	{
-		$fixture = static::TMP . '/clean.svg';
-		$tmp     = static::TMP . '/clean.svg';
+		$fixture = static::tmp() . '/clean.svg';
+		$tmp     = static::tmp() . '/clean.svg';
 		copy($fixture, $tmp);
 
 		$file = new File(root: $tmp);
@@ -574,14 +563,14 @@ class FileTest extends TestCase
 
 	public function testSanitizeContentsWrongType(): void
 	{
-		$fixture = static::TMP . '/real.svg';
-		$tmp     = static::TMP . '/real.svg';
+		$fixture = static::tmp() . '/real.svg';
+		$tmp     = static::tmp() . '/real.svg';
 		copy($fixture, $tmp);
 
 		$file = new File(root: $tmp);
 		$file->sanitizeContents('xml');
 
-		$this->assertFileEquals(static::TMP . '/real.sanitized.svg', $tmp);
+		$this->assertFileEquals(static::tmp() . '/real.sanitized.svg', $tmp);
 	}
 
 	public function testSha1(): void
@@ -595,7 +584,7 @@ class FileTest extends TestCase
 		$file = $this->_file('does-not-exist.txt');
 
 		$this->expectException(Exception::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/does-not-exist.txt" could not be hashed');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/does-not-exist.txt" could not be hashed');
 
 		$file->sha1();
 	}
@@ -645,7 +634,7 @@ class FileTest extends TestCase
 	public function testToString(): void
 	{
 		$file = new File(
-			root: static::TMP . '/blank.pdf',
+			root: static::tmp() . '/blank.pdf',
 			url:  $expected = 'https://foo.bar/blank.pdf'
 		);
 
@@ -653,7 +642,7 @@ class FileTest extends TestCase
 		$this->assertSame($expected, $file->__toString());
 
 		$file = new File(
-			root: $expected = static::TMP . '/blank.pdf'
+			root: $expected = static::tmp() . '/blank.pdf'
 		);
 
 		$this->assertSame($expected, (string)$file);
@@ -681,7 +670,7 @@ class FileTest extends TestCase
 	{
 		$calls = 0;
 		$file  = new File(
-			root: static::TMP . '/test.js',
+			root: static::tmp() . '/test.js',
 			url:  function () use (&$calls) {
 				$calls++;
 				return 'https://foo.bar/test.js';
@@ -696,7 +685,7 @@ class FileTest extends TestCase
 
 	public function testValidateContentsMissingHandler(): void
 	{
-		$file = new File(root: static::TMP . '/test.js');
+		$file = new File(root: static::tmp() . '/test.js');
 
 		// lazy mode
 		$file->validateContents(true);
@@ -710,7 +699,7 @@ class FileTest extends TestCase
 
 	public function testValidateContentsValid(): void
 	{
-		$file = new File(root: static::TMP . '/real.svg');
+		$file = new File(root: static::tmp() . '/real.svg');
 		$this->assertNull($file->validateContents());
 		$this->assertNull($file->validateContents(true));
 		$this->assertNull($file->validateContents(false));
@@ -721,13 +710,13 @@ class FileTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('The namespace "http://www.w3.org/2000/svg" is not allowed (around line 2)');
 
-		$file = new File(root: static::TMP . '/real.svg');
+		$file = new File(root: static::tmp() . '/real.svg');
 		$file->validateContents('xml');
 	}
 
 	public function testWrite(): void
 	{
-		$root = static::TMP . '/test.txt';
+		$root = static::tmp() . '/test.txt';
 
 		$file = new File(root: $root);
 		$this->assertFalse($file->exists());
@@ -740,19 +729,19 @@ class FileTest extends TestCase
 	public function testWriteFail(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/test.txt" could not be written');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/test.txt" could not be written');
 
-		static::$block[] = 'file_put_contents';
-		$file = new File(root: static::TMP . '/test.txt');
+		Functions::$mocks['file_put_contents'] = fn () => false;
+		$file = new File(root: static::tmp() . '/test.txt');
 		$file->write('test');
 	}
 
 	public function testWriteUnwritable(): void
 	{
 		$this->expectException(GlobalException::class);
-		$this->expectExceptionMessageIs('The file "' . static::TMP . '/unwritable.txt" is not writable');
+		$this->expectExceptionMessageIs('The file "' . static::tmp() . '/unwritable.txt" is not writable');
 
-		$file = new File(root: static::TMP . '/unwritable.txt');
+		$file = new File(root: static::tmp() . '/unwritable.txt');
 		$file->write('test');
 		chmod($file->root(), 0o555);
 		$file->write('kirby');

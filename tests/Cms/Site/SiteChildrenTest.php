@@ -8,8 +8,6 @@ use TypeError;
 #[CoversClass(Site::class)]
 class SiteChildrenTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteChildren';
-
 	public function testChildren(): void
 	{
 		$site = new Site([

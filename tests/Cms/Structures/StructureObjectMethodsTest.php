@@ -9,9 +9,6 @@ class StructureObjectMethodsTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'structureObjectMethods' => [
 				'test' => fn () => 'structure object method'
 			]

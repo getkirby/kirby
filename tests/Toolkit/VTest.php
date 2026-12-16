@@ -32,12 +32,6 @@ class HasCount
 #[CoversClass(V::class)]
 class VTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		V::$validators = [];
-	}
-
 	public function testAccepted(): void
 	{
 		$this->assertTrue(V::accepted(true));

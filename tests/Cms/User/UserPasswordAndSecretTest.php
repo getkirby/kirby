@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(User::class)]
 class UserPasswordAndSecretTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserPasswordAndSecret';
-
 	public function testHasPassword(): void
 	{
 		$user = new User([
@@ -33,13 +31,13 @@ class UserPasswordAndSecretTest extends ModelTestCase
 	public function testPasswordTimestamp(): void
 	{
 		// create a user file
-		F::write(static::TMP . '/site/accounts/test/index.php', '<?php return [];');
+		F::write(static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
 
 		$user = $this->app->user('test');
 		$this->assertNull($user->passwordTimestamp());
 
 		// create a password file
-		$file = static::TMP . '/site/accounts/test/.htpasswd';
+		$file = static::tmp() . '/site/accounts/test/.htpasswd';
 		F::write($file, 'a very secure hash');
 		touch($file, 1337000000);
 
@@ -52,7 +50,7 @@ class UserPasswordAndSecretTest extends ModelTestCase
 
 	public function testSecret(): void
 	{
-		F::write(static::TMP . '/site/accounts/test/index.php', '<?php return [];');
+		F::write(static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
 		$user = $this->app->user('test');
 
 		// no secrets file
@@ -61,7 +59,7 @@ class UserPasswordAndSecretTest extends ModelTestCase
 		$this->assertNull($user->secret('invalid'));
 
 		// just a password hash
-		$file = static::TMP . '/site/accounts/test/.htpasswd';
+		$file = static::tmp() . '/site/accounts/test/.htpasswd';
 		F::write($file, 'a very secure hash');
 		$this->assertSame('a very secure hash', $user->secret('password'));
 		$this->assertNull($user->secret('totp'));
@@ -103,8 +101,8 @@ class UserPasswordAndSecretTest extends ModelTestCase
 		// nobody is logged in yet during a passkey login
 		$this->app->impersonate();
 
-		F::write(static::TMP . '/site/accounts/test/index.php', '<?php return [];');
-		$file = static::TMP . '/site/accounts/test/.htpasswd';
+		F::write(static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
+		$file = static::tmp() . '/site/accounts/test/.htpasswd';
 		F::write($file, 'a very secure hash' . "\n" . '{"webauthn":[{"id":"a","counter":0}]}');
 		touch($file, 1337000000);
 
@@ -121,7 +119,7 @@ class UserPasswordAndSecretTest extends ModelTestCase
 
 	public function testUpdateSecretWithPassword(): void
 	{
-		F::write(static::TMP . '/site/accounts/test/index.php', '<?php return [];');
+		F::write(static::tmp() . '/site/accounts/test/index.php', '<?php return [];');
 		$user = $this->app->user('test');
 
 		$this->expectException(LogicException::class);

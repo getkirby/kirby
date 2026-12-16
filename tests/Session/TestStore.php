@@ -3,13 +3,8 @@
 namespace Kirby\Session;
 
 use Exception;
-use Kirby\Tests\MockTime;
 use Kirby\Toolkit\Str;
 use Kirby\Toolkit\SymmetricCrypto;
-
-class InvalidStore
-{
-}
 
 class TestStore extends Store
 {
@@ -300,30 +295,4 @@ class TestStore extends Store
 	{
 		unset($this->isLocked[$expiryTime . '.' . $id]);
 	}
-}
-
-class MockSession extends Session
-{
-	public bool $ensuredToken       = false;
-	public bool $preparedForWriting = false;
-
-	public function __construct()
-	{
-		// do nothing here
-	}
-
-	public function ensureToken(): void
-	{
-		$this->ensuredToken = true;
-	}
-
-	public function prepareForWriting(): void
-	{
-		$this->preparedForWriting = true;
-	}
-}
-
-function time(): int
-{
-	return \Kirby\Tests\time(MockTime::$time);
 }

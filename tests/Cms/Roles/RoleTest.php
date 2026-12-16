@@ -63,9 +63,6 @@ class RoleTest extends TestCase
 	public function testIsAccessible(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor',
@@ -129,9 +126,6 @@ class RoleTest extends TestCase
 	public function testIsAccessibleWithBlueprintOptions(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'users/restricted' => [
 					'options' => [
@@ -169,11 +163,7 @@ class RoleTest extends TestCase
 
 	public function testIsAccessibleWithoutUser(): void
 	{
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
-		]);
+		new App();
 
 		$role = new Role(['name' => 'editor']);
 		$this->assertFalse($role->isAccessible());

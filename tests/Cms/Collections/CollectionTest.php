@@ -53,14 +53,6 @@ class MockObjectWith__CallException
 #[CoversClass(Collection::class)]
 class CollectionTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Collection';
-
-	public function tearDown(): void
-	{
-		parent::tearDown();
-		unset(User::$methods['allowedCustomMethod'], User::$methods['blockedCustomMethod']);
-	}
-
 	public function testAddCollectionWithNumericIds(): void
 	{
 		$a = new Collection([
@@ -123,9 +115,6 @@ class CollectionTest extends TestCase
 		$kirby = $this->kirby([
 			'collectionMethods' => [
 				'test' => fn () => 'collection test'
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			]
 		]);
 
@@ -220,7 +209,6 @@ class CollectionTest extends TestCase
 	public function testGetAttributeFromObjectBlockedInDebugMode(): void
 	{
 		new App([
-			'roots'   => ['index' => '/dev/null'],
 			'options' => ['debug' => true]
 		]);
 

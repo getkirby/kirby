@@ -5,7 +5,6 @@ namespace Kirby\Http;
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\TestCase;
-use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
@@ -14,11 +13,6 @@ use stdClass;
 class EnvironmentTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/EnvironmentTest';
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
 
 	public function testAllowFromInsecureForwardedHost(): void
 	{
@@ -400,9 +394,10 @@ class EnvironmentTest extends TestCase
 		$this->assertSame('lower case stuff', $env->get('argv'));
 	}
 
-	#[BackupGlobals(true)]
 	public function testGetGlobally(): void
 	{
+		App::destroy();
+
 		$_SERVER = [
 			'HTTP_HOST'        => 'something/GETKIRBY.COM',
 			'HTTP_K_SOMETHING' => 'custom value ($_SERVER)',

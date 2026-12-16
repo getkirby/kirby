@@ -9,14 +9,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Menu::class)]
 class MenuTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Menu';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'users' => [
 				[
 					'id'    => 'test',

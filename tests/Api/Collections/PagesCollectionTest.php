@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
 class PagesCollectionTest extends CollectionTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.PagesCollection';
-
 	public function testCollection(): void
 	{
 		$collection = $this->api->collection('pages', new Pages([

@@ -11,16 +11,6 @@ use Kirby\Http\Request\Auth\BasicAuth;
 class AppUsersTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AppUsers';
-
-	protected function setUp(): void
-	{
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
-	}
 
 	public function basicAuthApp()
 	{

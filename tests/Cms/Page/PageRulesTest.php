@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PageRules::class)]
 class PageRulesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageRules';
-
 	/**
 	 * Creates a page that can be switched between two templates
 	 */

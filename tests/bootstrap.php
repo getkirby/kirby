@@ -15,20 +15,15 @@ require_once __DIR__ . '/PhpUnitExtension.php';
 // ensure that all mocks are loaded before tests start running
 // to avoid issues when running via ParaTest
 require_once __DIR__ . '/mocks.php';
-require_once __DIR__ . '/Api/mocks.php';
-require_once __DIR__ . '/Auth/mocks.php';
-require_once __DIR__ . '/Panel/mocks.php';
-require_once __DIR__ . '/Cache/mocks.php';
-require_once __DIR__ . '/Cms/mocks.php';
-require_once __DIR__ . '/Cms/System/mocks.php';
-require_once __DIR__ . '/Content/mocks.php';
-require_once __DIR__ . '/Data/mocks.php';
-require_once __DIR__ . '/Database/mocks.php';
-require_once __DIR__ . '/Filesystem/mocks.php';
-require_once __DIR__ . '/Http/mocks.php';
-require_once __DIR__ . '/Sane/mocks.php';
-require_once __DIR__ . '/Session/mocks.php';
-require_once __DIR__ . '/Text/mocks.php';
-require_once __DIR__ . '/Toolkit/mocks.php';
+
+// load all of Kirby's classes, so that `Kirby\TestCase` can restore
+// their static properties, including what their files register
+$src = new RecursiveIteratorIterator(
+	new RecursiveDirectoryIterator(dirname(__DIR__) . '/src', FilesystemIterator::SKIP_DOTS)
+);
+
+foreach ($src as $file) {
+	require_once $file->getPathname();
+}
 
 PhpUnitExtension::init();

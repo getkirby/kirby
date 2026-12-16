@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Home::class)]
 class HomeTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Home';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -22,9 +20,6 @@ class HomeTest extends TestCase
 		$_SERVER['SERVER_SOFTWARE'] = 'php';
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'options' => [
 				'panel' => [
 					'install' => true

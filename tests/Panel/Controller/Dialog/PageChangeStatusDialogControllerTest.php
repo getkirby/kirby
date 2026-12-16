@@ -23,8 +23,6 @@ class PageWithErrors extends Page
 #[CoversClass(PageChangeStatusDialogController::class)]
 class PageChangeStatusDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageChangeStatusDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -49,12 +47,6 @@ class PageChangeStatusDialogControllerTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		unset(Page::$models['errorpage']);
-		parent::tearDown();
 	}
 
 	public function testFactory(): void

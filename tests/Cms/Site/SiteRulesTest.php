@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SiteRules::class)]
 class SiteRulesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteRules';
-
 	public function testChangeTitle(): void
 	{
 		$this->app->impersonate('kirby');

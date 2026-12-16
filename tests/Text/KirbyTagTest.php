@@ -12,8 +12,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(KirbyTag::class)]
 class KirbyTagTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Text.KirbyTag';
-
 	protected function setUp(): void
 	{
 		KirbyTag::$types = [
@@ -33,13 +31,6 @@ class KirbyTagTest extends TestCase
 				'html' => 'some string'
 			],
 		];
-	}
-
-	protected function tearDown(): void
-	{
-		KirbyTag::$aliases = [];
-		KirbyTag::$types = [];
-		App::destroy();
 	}
 
 	public function test__call(): void
@@ -170,9 +161,6 @@ class KirbyTagTest extends TestCase
 	public function testFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -196,9 +184,6 @@ class KirbyTagTest extends TestCase
 	public function testFileFromUuid(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -229,9 +214,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInFileParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -257,9 +239,6 @@ class KirbyTagTest extends TestCase
 	public function testFileInParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -284,11 +263,7 @@ class KirbyTagTest extends TestCase
 
 	public function testKirby(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			]
-		]);
+		$app = new App();
 
 		$tag = new KirbyTag('image', 'b.jpg');
 		$this->assertSame($app, $tag->kirby());
@@ -297,9 +272,6 @@ class KirbyTagTest extends TestCase
 	public function testParent(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'site' => [
 				'children' => [
 					[

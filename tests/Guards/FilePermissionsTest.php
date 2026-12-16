@@ -12,8 +12,6 @@ use ReflectionMethod;
 #[CoversClass(FilePermissions::class)]
 class FilePermissionsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.FilePermissions';
-
 	protected function permissions(array|bool $permissions = []): FilePermissions
 	{
 		$this->app = $this->app->clone([

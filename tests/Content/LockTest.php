@@ -11,14 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Lock::class)]
 class LockTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.LockTest';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[

@@ -250,9 +250,6 @@ class EmailTest extends TestCase
 	public function testUserData(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'templates' => [
 				'emails/user-info' => static::FIXTURES . '/user-info.php'
 			]

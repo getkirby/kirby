@@ -5,22 +5,16 @@ namespace Kirby\Cms;
 use Error;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\TestCase;
+use Kirby\Tests\ErrorLog;
 
 class BlockTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.Block';
 
 	protected Page $page;
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
-		]);
-
 		$this->page = new Page(['slug' => 'test']);
 	}
 
@@ -183,7 +177,6 @@ class BlockTest extends TestCase
 	{
 		$this->app = new App([
 			'roots' => [
-				'index'   => static::TMP,
 				'content' => static::FIXTURES . '/files'
 			]
 		]);

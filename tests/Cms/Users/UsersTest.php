@@ -7,14 +7,9 @@ use Kirby\Filesystem\F;
 
 class UsersTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.Users';
-
 	public function testAddById(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				['email' => 'a@getkirby.com'],
 				['email' => 'b@getkirby.com'],
@@ -141,9 +136,6 @@ class UsersTest extends TestCase
 	public function testFiles(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'email' => 'a@getkirby.com',
@@ -243,7 +235,7 @@ class UsersTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'accounts' => static::TMP . '/accounts',
+				'accounts' => static::tmp() . '/accounts',
 				'index'    => '/dev/null'
 			]
 		]);
@@ -286,7 +278,7 @@ class UsersTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'accounts' => static::TMP . '/accounts',
+				'accounts' => static::tmp() . '/accounts',
 				'index'    => '/dev/null'
 			]
 		]);
@@ -312,7 +304,7 @@ class UsersTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'accounts' => static::TMP . '/accounts',
+				'accounts' => static::tmp() . '/accounts',
 				'index'    => '/dev/null'
 			]
 		]);
@@ -322,8 +314,8 @@ class UsersTest extends TestCase
 		$app->users()->create(['id' => 'homer', 'email' => 'a@getkirby.com', 'password' => '12345678', 'role' => 'admin']);
 
 		$contents = '<?php throw new PHPUnit\Framework\AssertionFailedError("File was accessible via path traversal");';
-		F::write(static::TMP . '/index.php', $contents);
-		F::write(static::TMP . '/accounts/homer/subfolder/index.php', $contents);
+		F::write(static::tmp() . '/index.php', $contents);
+		F::write(static::tmp() . '/accounts/homer/subfolder/index.php', $contents);
 
 		// initialize a new fresh app instance to start with an empty collection
 		$app   = $app->clone();

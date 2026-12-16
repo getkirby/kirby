@@ -9,9 +9,6 @@ class LayoutMethodsTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null',
-			],
 			'layoutMethods' => [
 				'test' => fn () => 'layout method'
 			]

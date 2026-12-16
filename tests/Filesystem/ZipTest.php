@@ -11,27 +11,15 @@ use ZipArchive;
 #[CoversClass(Zip::class)]
 class ZipTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Filesystem.Zip';
-
-	protected function setUp(): void
-	{
-		$this->setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownTmp();
-	}
-
 	public function testAdd(): void
 	{
-		F::write($file = static::TMP . '/a.txt', 'a');
-		F::write(static::TMP . '/folder/b.txt', 'b');
+		F::write($file = static::tmp() . '/a.txt', 'a');
+		F::write(static::tmp() . '/folder/b.txt', 'b');
 
-		$zip = new Zip($to = static::TMP . '/a.zip');
+		$zip = new Zip($to = static::tmp() . '/a.zip');
 
 		$this->assertSame($zip, $zip->add($file));
-		$this->assertSame($zip, $zip->add(static::TMP . '/folder', 'docs/'));
+		$this->assertSame($zip, $zip->add(static::tmp() . '/folder', 'docs/'));
 		$this->assertTrue($zip->save());
 
 		$this->assertSame([
@@ -43,10 +31,10 @@ class ZipTest extends TestCase
 
 	public function testAddDuplicateEntry(): void
 	{
-		F::write($a = static::TMP . '/a/x.txt', 'a');
-		F::write($b = static::TMP . '/b/x.txt', 'b');
+		F::write($a = static::tmp() . '/a/x.txt', 'a');
+		F::write($b = static::tmp() . '/b/x.txt', 'b');
 
-		$zip = new Zip(static::TMP . '/x.zip')->add($a);
+		$zip = new Zip(static::tmp() . '/x.zip')->add($a);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "x.txt" is invalid or used twice');
@@ -56,14 +44,14 @@ class ZipTest extends TestCase
 
 	public function testAddDuplicateEntryInFolder(): void
 	{
-		F::write($file = static::TMP . '/x.txt', 'x');
-		F::write(static::TMP . '/folder/x.txt', 'other x');
-		F::write(static::TMP . '/folder/y.txt', 'y');
+		F::write($file = static::tmp() . '/x.txt', 'x');
+		F::write(static::tmp() . '/folder/x.txt', 'other x');
+		F::write(static::tmp() . '/folder/y.txt', 'y');
 
-		$zip = new Zip($to = static::TMP . '/x.zip')->add($file);
+		$zip = new Zip($to = static::tmp() . '/x.zip')->add($file);
 
 		try {
-			$zip->add(static::TMP . '/folder', '');
+			$zip->add(static::tmp() . '/folder', '');
 			$this->fail('Expected an exception');
 		} catch (InvalidArgumentException) {
 			// none of the folder's entries were added
@@ -75,18 +63,18 @@ class ZipTest extends TestCase
 
 	public function testAddFolder(): void
 	{
-		F::write(static::TMP . '/folder/a.txt', 'a');
-		F::write(static::TMP . '/folder/sub/b.txt', 'b');
-		F::write(static::TMP . '/folder/.DS_Store', 'ignored');
-		F::write(static::TMP . '/outside.txt', 'outside');
-		Dir::make(static::TMP . '/folder/empty');
+		F::write(static::tmp() . '/folder/a.txt', 'a');
+		F::write(static::tmp() . '/folder/sub/b.txt', 'b');
+		F::write(static::tmp() . '/folder/.DS_Store', 'ignored');
+		F::write(static::tmp() . '/outside.txt', 'outside');
+		Dir::make(static::tmp() . '/folder/empty');
 
 		// symlinks inside the folder are skipped
-		symlink(static::TMP . '/outside.txt', static::TMP . '/folder/file-link.txt');
-		symlink(static::TMP . '/folder/sub', static::TMP . '/folder/dir-link');
+		symlink(static::tmp() . '/outside.txt', static::tmp() . '/folder/file-link.txt');
+		symlink(static::tmp() . '/folder/sub', static::tmp() . '/folder/dir-link');
 
-		$zip = new Zip($to = static::TMP . '/folder.zip');
-		$zip->add(static::TMP . '/folder');
+		$zip = new Zip($to = static::tmp() . '/folder.zip');
+		$zip->add(static::tmp() . '/folder');
 
 		$this->assertTrue($zip->save());
 		$this->assertSame([
@@ -100,10 +88,10 @@ class ZipTest extends TestCase
 
 	public function testAddFolderAtRoot(): void
 	{
-		F::write(static::TMP . '/folder/a.txt', 'a');
+		F::write(static::tmp() . '/folder/a.txt', 'a');
 
-		$zip = new Zip($to = static::TMP . '/folder.zip');
-		$zip->add(static::TMP . '/folder', '');
+		$zip = new Zip($to = static::tmp() . '/folder.zip');
+		$zip->add(static::tmp() . '/folder', '');
 
 		$this->assertTrue($zip->save());
 		$this->assertSame(['a.txt' => 'a'], $this->unzipped($to));
@@ -111,34 +99,34 @@ class ZipTest extends TestCase
 
 	public function testAddInvalidEntry(): void
 	{
-		F::write($file = static::TMP . '/a.txt', 'a');
+		F::write($file = static::tmp() . '/a.txt', 'a');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The archive entry "../a.txt" is invalid or used twice');
 
-		new Zip(static::TMP . '/a.zip')->add($file, '../a.txt');
+		new Zip(static::tmp() . '/a.zip')->add($file, '../a.txt');
 	}
 
 	public function testAddMissingPath(): void
 	{
-		$path = static::TMP . '/missing.txt';
+		$path = static::tmp() . '/missing.txt';
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The file or folder "' . $path . '" does not exist');
 
-		new Zip(static::TMP . '/a.zip')->add($path);
+		new Zip(static::tmp() . '/a.zip')->add($path);
 	}
 
 	public function testAddSymlink(): void
 	{
-		F::write(static::TMP . '/IMG_0001.jpg', 'image');
-		F::write(static::TMP . '/folder/a.txt', 'a');
+		F::write(static::tmp() . '/IMG_0001.jpg', 'image');
+		F::write(static::tmp() . '/folder/a.txt', 'a');
 
 		// named after the link, not its target
-		symlink(static::TMP . '/IMG_0001.jpg', $file = static::TMP . '/photo.jpg');
-		symlink(static::TMP . '/folder', $folder = static::TMP . '/docs');
+		symlink(static::tmp() . '/IMG_0001.jpg', $file = static::tmp() . '/photo.jpg');
+		symlink(static::tmp() . '/folder', $folder = static::tmp() . '/docs');
 
-		$zip = new Zip($to = static::TMP . '/a.zip');
+		$zip = new Zip($to = static::tmp() . '/a.zip');
 		$zip->add($file)->add($folder);
 
 		$this->assertTrue($zip->save());
@@ -151,12 +139,12 @@ class ZipTest extends TestCase
 
 	public function testAddTarget(): void
 	{
-		F::write(static::TMP . '/folder/a.txt', 'a');
-		F::write($to = static::TMP . '/folder/folder.zip', 'old');
+		F::write(static::tmp() . '/folder/a.txt', 'a');
+		F::write($to = static::tmp() . '/folder/folder.zip', 'old');
 
 		// an older version of the archive is skipped
 		$zip = new Zip($to);
-		$zip->add(static::TMP . '/folder');
+		$zip->add(static::tmp() . '/folder');
 		$zip->add($to);
 
 		$this->assertTrue($zip->save(overwrite: true));
@@ -168,24 +156,24 @@ class ZipTest extends TestCase
 
 	public function testExtract(): void
 	{
-		F::write(static::TMP . '/folder/a.txt', 'a');
-		F::write(static::TMP . '/folder/sub/b.txt', 'b');
+		F::write(static::tmp() . '/folder/a.txt', 'a');
+		F::write(static::tmp() . '/folder/sub/b.txt', 'b');
 
-		$zip = new Zip(static::TMP . '/folder.zip');
-		$zip->add(static::TMP . '/folder')->save();
+		$zip = new Zip(static::tmp() . '/folder.zip');
+		$zip->add(static::tmp() . '/folder')->save();
 
-		$this->assertTrue($zip->extract($to = static::TMP . '/extracted'));
+		$this->assertTrue($zip->extract($to = static::tmp() . '/extracted'));
 		$this->assertSame('a', F::read($to . '/folder/a.txt'));
 		$this->assertSame('b', F::read($to . '/folder/sub/b.txt'));
 	}
 
 	public function testExtractInvalidArchive(): void
 	{
-		F::write($file = static::TMP . '/a.zip', 'not a zip');
+		F::write($file = static::tmp() . '/a.zip', 'not a zip');
 
 		$zip = new Zip($file);
 
-		$this->assertFalse($zip->extract(static::TMP . '/extracted'));
+		$this->assertFalse($zip->extract(static::tmp() . '/extracted'));
 	}
 
 	public function testExtractUnwritableTarget(): void
@@ -194,11 +182,11 @@ class ZipTest extends TestCase
 			$this->markTestSkipped('Cannot test an unwritable folder as root');
 		}
 
-		F::write($file = static::TMP . '/a.txt', 'a');
-		Dir::make($to = static::TMP . '/locked');
+		F::write($file = static::tmp() . '/a.txt', 'a');
+		Dir::make($to = static::tmp() . '/locked');
 		chmod($to, 0o555);
 
-		$zip = new Zip(static::TMP . '/a.zip');
+		$zip = new Zip(static::tmp() . '/a.zip');
 		$zip->add($file)->save();
 
 		try {
@@ -211,9 +199,9 @@ class ZipTest extends TestCase
 
 	public function testSave(): void
 	{
-		F::write($file = static::TMP . '/a.txt', 'a');
+		F::write($file = static::tmp() . '/a.txt', 'a');
 
-		$zip = new Zip($to = static::TMP . '/archives/a.zip');
+		$zip = new Zip($to = static::tmp() . '/archives/a.zip');
 		$zip->add($file);
 
 		$this->assertTrue($zip->save());
@@ -222,10 +210,10 @@ class ZipTest extends TestCase
 
 	public function testSaveCompress(): void
 	{
-		F::write($file = static::TMP . '/a.txt', str_repeat('a', 1000));
+		F::write($file = static::tmp() . '/a.txt', str_repeat('a', 1000));
 
-		new Zip($a = static::TMP . '/a.zip')->add($file)->save();
-		new Zip($b = static::TMP . '/b.zip')->add($file)->save(compress: false);
+		new Zip($a = static::tmp() . '/a.zip')->add($file)->save();
+		new Zip($b = static::tmp() . '/b.zip')->add($file)->save(compress: false);
 
 		$this->assertLessThan(1000, filesize($a));
 		$this->assertGreaterThan(1000, filesize($b));
@@ -234,7 +222,7 @@ class ZipTest extends TestCase
 
 	public function testSaveEmpty(): void
 	{
-		$zip = new Zip($to = static::TMP . '/a.zip');
+		$zip = new Zip($to = static::tmp() . '/a.zip');
 
 		$this->assertFalse($zip->save());
 		$this->assertFileDoesNotExist($to);
@@ -242,8 +230,8 @@ class ZipTest extends TestCase
 
 	public function testSaveExistingTarget(): void
 	{
-		F::write($file = static::TMP . '/a.txt', 'new');
-		F::write($to = static::TMP . '/a.zip', 'old');
+		F::write($file = static::tmp() . '/a.txt', 'new');
+		F::write($to = static::tmp() . '/a.zip', 'old');
 
 		$zip = new Zip($to)->add($file);
 
@@ -260,10 +248,10 @@ class ZipTest extends TestCase
 			$this->markTestSkipped('Cannot test an unreadable file as root');
 		}
 
-		F::write($file = static::TMP . '/a.txt', 'a');
+		F::write($file = static::tmp() . '/a.txt', 'a');
 		chmod($file, 0o000);
 
-		$zip = new Zip($to = static::TMP . '/a.zip')->add($file);
+		$zip = new Zip($to = static::tmp() . '/a.zip')->add($file);
 
 		try {
 			$this->assertFalse($zip->save());

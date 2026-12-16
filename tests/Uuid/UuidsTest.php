@@ -11,8 +11,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Uuids::class)]
 class UuidsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Uuid.Uuids';
-
 	public function testCache(): void
 	{
 		$this->assertInstanceOf(Cache::class, Uuids::cache());

@@ -6,15 +6,12 @@ use Kirby\Auth\Exception\RateLimitException;
 use Kirby\Cms\App;
 use Kirby\Cms\User;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Filesystem\Dir;
-use Kirby\Form\Field;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
 
 class AccountRoutesTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AccountRoutes';
 
 	protected static string $password;
 
@@ -37,9 +34,6 @@ class AccountRoutesTest extends TestCase
 					'name' => 'editor'
 				]
 			],
-			'roots' => [
-				'index' => static::TMP
-			],
 			'users' => [
 				[
 					'email'    => 'test@getkirby.com',
@@ -54,15 +48,6 @@ class AccountRoutesTest extends TestCase
 		]);
 
 		$this->app->impersonate('test@getkirby.com');
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-		Field::$types = [];
-		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	public function testAvatar(): void

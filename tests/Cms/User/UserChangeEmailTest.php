@@ -8,15 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeEmailTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeEmail';
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		$this->app->session()->destroy();
-		MockTime::reset();
-	}
-
 	public function testChangeEmail(): void
 	{
 		$user = new User(['email' => 'editor@domain.com']);

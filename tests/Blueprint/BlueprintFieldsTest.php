@@ -10,9 +10,6 @@ class BlueprintFieldsTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'fields/test' => [
 					'label' => 'Test',

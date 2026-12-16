@@ -4,7 +4,6 @@ namespace Kirby\Sane;
 
 use FilesystemIterator;
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase as BaseTestCase;
 use RecursiveDirectoryIterator;
@@ -25,12 +24,6 @@ abstract class TestCase extends BaseTestCase
 		]);
 	}
 
-	protected function tearDown(): void
-	{
-		App::destroy();
-		Dir::remove(static::TMP);
-	}
-
 	/**
 	 * Returns the path to a test fixture file
 	 *
@@ -45,7 +38,7 @@ abstract class TestCase extends BaseTestCase
 			return $fixtureRoot;
 		}
 
-		$tmpRoot = static::TMP . '/' . static::$type . '/' . $name;
+		$tmpRoot = static::tmp() . '/' . static::$type . '/' . $name;
 		F::copy($fixtureRoot, $tmpRoot);
 		return $tmpRoot;
 	}

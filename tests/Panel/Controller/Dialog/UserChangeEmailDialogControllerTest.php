@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserChangeEmailDialogController::class)]
 class UserChangeEmailDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.UserChangeEmailDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

@@ -10,8 +10,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageTemplateTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageTemplate';
-
 	public function testIntendedTemplate(): void
 	{
 		$page = new Page([
@@ -25,13 +23,13 @@ class PageTemplateTest extends ModelTestCase
 
 	public function testIntendedTemplateFromContentFile(): void
 	{
-		F::write(static::TMP . '/test/article.txt', '');
-		F::write(static::TMP . '/test/cover.jpg', '');
-		F::write(static::TMP . '/test/cover.jpg.txt', '');
+		F::write(static::tmp() . '/test/article.txt', '');
+		F::write(static::tmp() . '/test/cover.jpg', '');
+		F::write(static::tmp() . '/test/cover.jpg.txt', '');
 
 		$page = new Page([
 			'slug' => 'test',
-			'root' => static::TMP . '/test'
+			'root' => static::tmp() . '/test'
 		]);
 
 		$this->assertSame('article', $page->intendedTemplate()->name());
@@ -39,34 +37,34 @@ class PageTemplateTest extends ModelTestCase
 
 	public function testIntendedTemplateReadsDirectoryOnce(): void
 	{
-		F::write(static::TMP . '/test/article.txt', '');
+		F::write(static::tmp() . '/test/article.txt', '');
 
 		$page = new Page([
 			'slug' => 'test',
-			'root' => static::TMP . '/test'
+			'root' => static::tmp() . '/test'
 		]);
 
 		$page->intendedTemplate();
 
 		// the inventory reuses the listing read for the template
-		F::write(static::TMP . '/test/cover.jpg', '');
+		F::write(static::tmp() . '/test/cover.jpg', '');
 
 		$this->assertSame([], $page->inventory()->files());
 	}
 
 	public function testIntendedTemplateWithInventory(): void
 	{
-		F::write(static::TMP . '/test/article.txt', '');
+		F::write(static::tmp() . '/test/article.txt', '');
 
 		$page = new Page([
 			'slug' => 'test',
-			'root' => static::TMP . '/test'
+			'root' => static::tmp() . '/test'
 		]);
 
 		$page->inventory();
 
 		// the template reuses the listing read for the inventory
-		F::write(static::TMP . '/test/note.txt', '');
+		F::write(static::tmp() . '/test/note.txt', '');
 
 		$this->assertSame('article', $page->intendedTemplate()->name());
 	}

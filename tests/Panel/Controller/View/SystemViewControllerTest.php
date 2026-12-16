@@ -72,7 +72,6 @@ class SystemMock
 class SystemViewControllerTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/system';
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.View.SystemViewController';
 
 	protected static string $host;
 
@@ -99,12 +98,6 @@ class SystemViewControllerTest extends TestCase
 				'remote' => ['protocols' => CURLPROTO_FILE]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Cookie::$key = 'KirbyHttpCookieKey';
-		parent::tearDown();
 	}
 
 	protected function installPlugins(): void

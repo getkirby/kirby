@@ -14,16 +14,10 @@ use ReflectionMethod;
 class ImageMagickTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/../fixtures/image';
-	public const string TMP      = KIRBY_TMP_DIR . '/Image.Darkroom.ImageMagick';
 
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	public static function coalesceProvider(): array
@@ -70,7 +64,7 @@ class ImageMagickTest extends TestCase
 			'width' => 250, // do some arbitrary transformation
 		]);
 
-		copy(static::FIXTURES . '/' . $basename, $file = static::TMP . '/' . $basename);
+		copy(static::FIXTURES . '/' . $basename, $file = static::tmp() . '/' . $basename);
 
 		// test if profile has been kept
 		// errors have to be redirected to /dev/null, otherwise they would be printed to stdout by ImageMagick
@@ -98,7 +92,7 @@ class ImageMagickTest extends TestCase
 	{
 		$im = new ImageMagick();
 
-		copy(static::FIXTURES . '/cat.jpg', $file = static::TMP . '/cat.jpg');
+		copy(static::FIXTURES . '/cat.jpg', $file = static::tmp() . '/cat.jpg');
 
 		$this->assertSame([
 			'blur' => false,
@@ -132,7 +126,7 @@ class ImageMagickTest extends TestCase
 		string $format,
 		string $type
 	): void {
-		Dir::make($dir = static::TMP . '/' . $format);
+		Dir::make($dir = static::tmp() . '/' . $format);
 
 		copy(
 			static::FIXTURES . '/animated-optimized.gif',
@@ -154,7 +148,7 @@ class ImageMagickTest extends TestCase
 		// frames 2 and 3 only contain the changed area
 		copy(
 			static::FIXTURES . '/animated-optimized.gif',
-			$file = static::TMP . '/thumb.webp'
+			$file = static::tmp() . '/thumb.webp'
 		);
 
 		$im = new ImageMagick(['width' => 50, 'format' => 'webp']);
@@ -175,7 +169,7 @@ class ImageMagickTest extends TestCase
 		// frames 2 and 3 only contain the changed area
 		copy(
 			static::FIXTURES . '/animated.webp',
-			$file = static::TMP . '/thumb.webp'
+			$file = static::tmp() . '/thumb.webp'
 		);
 
 		$frames = shell_exec('identify -format "%n\\n" ' . escapeshellarg($file) . ' 2>/dev/null');
@@ -248,7 +242,7 @@ class ImageMagickTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/cat.jpg',
-			$file = static::TMP . '/cat.jpg'
+			$file = static::tmp() . '/cat.jpg'
 		);
 
 		$format = shell_exec('identify -format "%m" ' . escapeshellarg($file) . ' 2>/dev/null');

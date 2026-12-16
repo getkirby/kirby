@@ -2,7 +2,6 @@
 
 namespace Kirby\Http\Request\Auth;
 
-use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 use Kirby\Http\Request\Auth;
 use Kirby\TestCase;
@@ -12,23 +11,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SessionAuth::class)]
 class SessionAuthTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Http.Request.Auth.SessionAuth';
-
 	protected function setUp(): void
 	{
-		Dir::make(static::TMP . '/site/sessions');
-
-		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			]
-		]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-		Dir::remove(static::TMP);
+		Dir::make(static::tmp() . '/site/sessions');
 	}
 
 	public function testInstance(): void

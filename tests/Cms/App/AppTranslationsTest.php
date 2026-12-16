@@ -12,15 +12,11 @@ use WeakReference;
 class AppTranslationsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.AppTranslations';
 
-	protected array $locale = [];
 	protected string|null $localeSuffix = null;
 
 	protected function setUp(): void
 	{
-		$this->locale = Locale::get();
-
 		// test which locale suffix the system supports
 		setlocale(LC_ALL, 'de_DE.' . $this->localeSuffix);
 		if (setlocale(LC_ALL, '0') === 'de_DE.' . $this->localeSuffix) {
@@ -33,9 +29,6 @@ class AppTranslationsTest extends TestCase
 		setlocale(LC_ALL, 'C');
 
 		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'email' => 'admin@getkirby.com',
@@ -55,14 +48,6 @@ class AppTranslationsTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		Locale::set($this->locale);
-		$this->locale = [];
 	}
 
 	public function app()
@@ -131,12 +116,12 @@ class AppTranslationsTest extends TestCase
 	public function testLanguageTranslationWithSlugs(): void
 	{
 		// create a dummy template
-		F::write(static::TMP . '/test.php', '<?= t("button") ?>');
+		F::write(static::tmp() . '/test.php', '<?= t("button") ?>');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'languages' => [
 				[
@@ -203,9 +188,6 @@ class AppTranslationsTest extends TestCase
 		$this->assertSame('C', setlocale(LC_ALL, '0'));
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'locale' => [
 					'LC_ALL'   => 'de_AT.' . $this->localeSuffix,
@@ -226,9 +208,6 @@ class AppTranslationsTest extends TestCase
 		$this->assertSame('C', setlocale(LC_ALL, '0'));
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'locale' => 'de_DE.' . $this->localeSuffix
 			]
@@ -241,18 +220,11 @@ class AppTranslationsTest extends TestCase
 	public function testPanelLanguage(): void
 	{
 		// single-language setup
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 		$this->assertSame('en', $app->panelLanguage());
 
 		// override with the panel.language option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'panel.language' => 'it'
 			]
@@ -261,9 +233,6 @@ class AppTranslationsTest extends TestCase
 
 		// multi-language setup with a simple default language
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'fr',
@@ -275,9 +244,6 @@ class AppTranslationsTest extends TestCase
 
 		// multi-language setup with a default language with country code
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'de-ch',
@@ -289,9 +255,6 @@ class AppTranslationsTest extends TestCase
 
 		// override with the panel.language option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'fr',
@@ -306,9 +269,6 @@ class AppTranslationsTest extends TestCase
 
 		// override with the translation query parameter
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'request' => [
 				'query' => [
 					'translation' => 'it'
@@ -320,9 +280,6 @@ class AppTranslationsTest extends TestCase
 
 		// override with invalid translation query parameter
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'request' => [
 				'query' => [
 					'translation' => 'does-not-exist'
@@ -349,9 +306,6 @@ class AppTranslationsTest extends TestCase
 	public function testTranslationFallback(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'         => 'de-de',
@@ -394,9 +348,6 @@ class AppTranslationsTest extends TestCase
 	public function testTranslationFromCurrentLanguage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'         => 'de',
@@ -449,12 +400,12 @@ class AppTranslationsTest extends TestCase
 	public function testTranslationInTemplate(): void
 	{
 		// create a dummy template
-		F::write(static::TMP . '/test.php', '<?= t("button") ?>');
+		F::write(static::tmp() . '/test.php', '<?= t("button") ?>');
 
 		$app = new App([
 			'roots' => [
 				'index'     => '/dev/null',
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'languages' => [
 				[

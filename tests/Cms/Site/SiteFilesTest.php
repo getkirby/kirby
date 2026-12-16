@@ -9,11 +9,9 @@ use TypeError;
 #[CoversClass(Site::class)]
 class SiteFilesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteFiles';
-
 	public function testCreateFile(): void
 	{
-		F::write($source = static::TMP . '/source.md', '');
+		F::write($source = static::tmp() . '/source.md', '');
 
 		$site = new Site();
 		$file = $site->createFile([

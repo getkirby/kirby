@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileIsTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.FileIs';
 
 	protected function setUp(): void
 	{

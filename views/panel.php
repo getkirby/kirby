@@ -46,14 +46,19 @@ use Kirby\Toolkit\Html;
 	<?= Html::tag('link', null, $icon) ?>
 	<?php endforeach ?>
 
+	<?php foreach ($assets['import-maps'] as $url): ?>
+	<link rel="modulepreload" href="<?= $url ?>">
+	<?php endforeach ?>
 	<?php foreach ($assets['js'] as $js): ?>
-	<?php if (($js['defer'] ?? null) !== true): ?>
+	<?php if (($js['type'] ?? null) === 'module' && ($js['defer'] ?? null) !== true): ?>
 	<link rel="modulepreload" href="<?= $js['src'] ?>">
 	<?php endif ?>
 	<?php foreach ($js['plugins'] ?? [] as $plugin): ?>
 	<link rel="modulepreload" href="<?= $plugin ?>">
 	<?php endforeach ?>
 	<?php endforeach ?>
+
+	<link rel="prefetch" href="<?= $assets['sprite'] ?>">
 
 	<base href="<?= $panelUrl ?>">
 </head>

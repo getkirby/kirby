@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PagePermissions::class)]
 class PagePermissionsTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PagePermissions';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

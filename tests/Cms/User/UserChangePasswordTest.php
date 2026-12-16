@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangePasswordTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangePassword';
-
 	public function testChangePassword(): void
 	{
 		$user = new User(['email' => 'editor@domain.com']);
@@ -87,7 +85,5 @@ class UserChangePasswordTest extends ModelTestCase
 
 		$user->changePassword('topsecret2018');
 		$this->assertSame(15, $calls);
-
-		$this->app->session()->destroy();
 	}
 }

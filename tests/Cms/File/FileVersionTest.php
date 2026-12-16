@@ -9,7 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class FileVersionTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.FileVersion';
 
 	public function testCall(): void
 	{
@@ -88,7 +87,7 @@ class FileVersionTest extends ModelTestCase
 
 		$version = new FileVersion(
 			original:      $original,
-			root:          static::TMP . '/test-version.jpg',
+			root:          static::tmp() . '/test-version.jpg',
 			modifications: [
 				'width' => 50,
 			]
@@ -119,7 +118,7 @@ class FileVersionTest extends ModelTestCase
 
 		$version = new FileVersion(
 			original:      $original,
-			root:          static::TMP . '/test-version.jpg',
+			root:          static::tmp() . '/test-version.jpg',
 			url:           $url = 'https://example.com/test-version.jpg',
 			modifications: ['width' => 50]
 		);
@@ -140,7 +139,7 @@ class FileVersionTest extends ModelTestCase
 
 		$version = new FileVersion(
 			original:      new File(['filename' => 'test.jpg', 'parent' => $page]),
-			root:          $root = static::TMP . '/test-version.jpg',
+			root:          $root = static::tmp() . '/test-version.jpg',
 			modifications: ['width' => 50]
 		);
 

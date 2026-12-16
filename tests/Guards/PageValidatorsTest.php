@@ -15,8 +15,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageValidators::class)]
 class PageValidatorsTest extends ModelTestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Guards.PageValidators';
-
 	public function testContent(): void
 	{
 		$validators = $this->validators(new Page([

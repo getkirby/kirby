@@ -3,23 +3,17 @@
 namespace Kirby\Api;
 
 use Kirby\Cms\App;
-use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/routes/site.php')]
 class SiteRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.SiteRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
 			'options' => [
 				'api.allowImpersonation' => true
-			],
-			'roots' => [
-				'index' => static::TMP,
 			],
 			'site' => [
 				'content' => [
@@ -29,13 +23,6 @@ class SiteRoutesTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-		App::destroy();
 	}
 
 	public function testChildren(): void

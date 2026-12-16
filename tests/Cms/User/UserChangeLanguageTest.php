@@ -7,8 +7,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeLanguageTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeLanguage';
-
 	public function testChangeLanguage(): void
 	{
 		$user = new User(['email' => 'editor@domain.com']);

@@ -19,28 +19,13 @@ use Whoops\Handler\PrettyPageHandler;
 class AppTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures';
-	public const string TMP      = KIRBY_TMP_DIR . '/Cms.App';
-
-	protected $_SERVER;
-
-	protected function setUp(): void
-	{
-		$this->_SERVER = $_SERVER;
-	}
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-		Dir::remove(static::TMP);
-		$_SERVER = $this->_SERVER;
-	}
 
 	public function testBlueprints(): void
 	{
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'blueprints' => static::TMP,
+				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
 				'pages/a' => ['title' => 'A'],
@@ -49,9 +34,9 @@ class AppTest extends TestCase
 			]
 		]);
 
-		Data::write(static::TMP . '/pages/b.yml', ['title' => 'B']);
-		Data::write(static::TMP . '/pages/c.yml', ['title' => 'C']);
-		Data::write(static::TMP . '/files/b.yml', ['title' => 'File B']);
+		Data::write(static::tmp() . '/pages/b.yml', ['title' => 'B']);
+		Data::write(static::tmp() . '/pages/c.yml', ['title' => 'C']);
+		Data::write(static::tmp() . '/files/b.yml', ['title' => 'File B']);
 
 		$expected = [
 			'a',
@@ -98,9 +83,6 @@ class AppTest extends TestCase
 	public function testCollection(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					['slug' => 'test']
@@ -121,9 +103,6 @@ class AppTest extends TestCase
 	{
 		$test = $this;
 		$app  = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'collections' => [
 				// order of parameters does not matter as their values
 				// are assigned by name
@@ -216,8 +195,8 @@ class AppTest extends TestCase
 		$this->assertSame(hash_hmac('sha1', 'test', ' salt'), $app->contentToken(null, 'test'));
 
 		// with symlinked content root: the salt should use the real path
-		$target = static::TMP . '/real-content';
-		$link   = static::TMP . '/linked-content';
+		$target = static::tmp() . '/real-content';
+		$link   = static::tmp() . '/linked-content';
 		Dir::make($target, true);
 
 		if (@symlink($target, $link) !== true) {
@@ -258,9 +237,6 @@ class AppTest extends TestCase
 	public function testControllerCallback(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'controllers' => [
 				'test' => fn () => ['homer' => 'simpson']
 
@@ -363,7 +339,7 @@ class AppTest extends TestCase
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'sessions' => static::TMP,
+				'sessions' => static::tmp(),
 			]
 		]);
 
@@ -433,11 +409,7 @@ class AppTest extends TestCase
 
 	public function testEmail(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$email = $app->email(
 			[
@@ -457,9 +429,6 @@ class AppTest extends TestCase
 	public function testEnvironment(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'server' => $info = [
 				'foo' => 'bar'
 			]
@@ -484,9 +453,6 @@ class AppTest extends TestCase
 	public function testFindFileByDeadUuidNoIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'content' => [
 					'uuid' => [
@@ -502,9 +468,6 @@ class AppTest extends TestCase
 	public function testFindFileByUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -529,9 +492,6 @@ class AppTest extends TestCase
 	public function testFindPageFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -561,9 +521,6 @@ class AppTest extends TestCase
 	public function testFindSiteFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'test-a.jpg'],
@@ -605,9 +562,6 @@ class AppTest extends TestCase
 	public function testFindUserFile(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'users' => [
 				[
 					'email' => 'test@getkirby.com',
@@ -633,9 +587,6 @@ class AppTest extends TestCase
 	public function testImage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'sitefile.jpg']
@@ -671,6 +622,7 @@ class AppTest extends TestCase
 
 	public function testInstance(): void
 	{
+		App::destroy();
 		$this->assertNull(App::instance(lazy: true));
 
 		$instance1 = new App();
@@ -689,9 +641,6 @@ class AppTest extends TestCase
 	public function testModels(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'files' => [
 					['filename' => 'sitefile.jpg']
@@ -740,11 +689,7 @@ class AppTest extends TestCase
 
 	public function testNonce(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertIsString($nonce = $app->nonce());
 	}
@@ -752,9 +697,6 @@ class AppTest extends TestCase
 	public function testOption(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'foo' => 'bar'
 			]
@@ -778,9 +720,6 @@ class AppTest extends TestCase
 		]);
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'namespace.plugin' => [
 					'key' => 'A1'
@@ -809,9 +748,6 @@ class AppTest extends TestCase
 	public function testOptions(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => $options = [
 				'a' => 'A',
 				'b' => 'B',
@@ -953,9 +889,6 @@ class AppTest extends TestCase
 	public function testOptionWithDotNotation(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'mother' => [
 					'child' => 'test'
@@ -969,9 +902,6 @@ class AppTest extends TestCase
 	public function testPageWithUUID(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1027,8 +957,7 @@ class AppTest extends TestCase
 	{
 		$app = new App([
 			'roots' => [
-				'index' => static::TMP,
-				'templates' => static::TMP
+				'templates' => static::tmp()
 			],
 			'site' => [
 				'children' => [
@@ -1039,7 +968,7 @@ class AppTest extends TestCase
 			]
 		]);
 
-		F::write(static::TMP . '/default.php', 'Hello');
+		F::write(static::tmp() . '/default.php', 'Hello');
 
 		$this->assertSame('Hello', $app->render()->body());
 
@@ -1057,8 +986,6 @@ class AppTest extends TestCase
 
 		$_ENV['KIRBY_RENDER'] = 'true';
 		$this->assertNotNull($app->render());
-
-		unset($_ENV['KIRBY_RENDER']);
 	}
 
 	public function testRolesFromFixtures(): void
@@ -1090,9 +1017,6 @@ class AppTest extends TestCase
 	public function testRoute(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'site' => [
 				'children' => [
 					[
@@ -1117,7 +1041,7 @@ class AppTest extends TestCase
 		$app = new App([
 			'roots' => [
 				'index' => '/dev/null',
-				'sessions' => static::TMP,
+				'sessions' => static::tmp(),
 			]
 		]);
 
@@ -1146,9 +1070,6 @@ class AppTest extends TestCase
 	{
 		// string option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => 'fr'
 			]
@@ -1160,9 +1081,6 @@ class AppTest extends TestCase
 
 		// array option
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => [
 					'language' => 'de'
@@ -1184,9 +1102,6 @@ class AppTest extends TestCase
 		Str::$language = [];
 
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'slugs' => [
 					'maxlength' => 100
@@ -1213,9 +1128,6 @@ class AppTest extends TestCase
 	public function testUrl($url, $expected): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'url' => $url
 			]

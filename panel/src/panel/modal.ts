@@ -191,9 +191,9 @@ export default function Modal<T extends ModalState>(
 		 * isOpen state.
 		 */
 		async open(
-			modal: string | URL | Partial<Prettify<T>>,
-			options: Partial<Prettify<T>> | Listener = {}
-		): Promise<Prettify<T>> {
+			modal: string | URL | Partial<T>,
+			options: Partial<T> | Listener = {}
+		): Promise<T> {
 			// close previous notifications from other
 			// contexts, if the modal wasn't open so far
 			if (this.isOpen === false) {
@@ -218,7 +218,7 @@ export default function Modal<T extends ModalState>(
 		 * @example
 		 * panel.dialog.reload();
 		 */
-		async reload(options?: Partial<Prettify<T>>): Promise<Prettify<T> | false> {
+		async reload(options?: Partial<T>): Promise<T | false> {
 			if (!this.path) {
 				return false;
 			}
@@ -234,7 +234,7 @@ export default function Modal<T extends ModalState>(
 		 * This is done whenever the state is an object
 		 * and not undefined or null
 		 */
-		set(state: Partial<Prettify<T>>): Prettify<T> {
+		set(state: Partial<T>): T {
 			parent.set.call(this, state);
 
 			// create a unique ID for the drawer if it does not have one
@@ -250,7 +250,7 @@ export default function Modal<T extends ModalState>(
 		 */
 		async submit(
 			value?: Record<string, unknown>,
-			options: Partial<Prettify<T>> = {}
+			options: Partial<T> = {}
 		): Promise<unknown> {
 			if (this.isLoading === true) {
 				return;

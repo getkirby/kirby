@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserChangeNameTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserChangeName';
-
 	public function testChangeName(): void
 	{
 		$user = new User(['email' => 'editor@domain.com']);

@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Kirby\Exception\Exception;
 use Kirby\Filesystem\F;
+use Kirby\Tests\ErrorLog;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 use WeakReference;
@@ -18,8 +19,6 @@ class AppErrorsTest extends TestCase
 	protected function setUp(): void
 	{
 		parent::setUp();
-
-		ErrorLog::$log = '';
 
 		// Whoops is normally enabled by default, but disabled in CI
 		// to reduce memory leaks; in this test class we need it!
@@ -42,9 +41,6 @@ class AppErrorsTest extends TestCase
 
 		parent::tearDown();
 		$this->originalApp = null;
-
-		// reset to the value set by tests/bootstrap.php
-		App::$enableWhoops = false;
 	}
 
 	/**

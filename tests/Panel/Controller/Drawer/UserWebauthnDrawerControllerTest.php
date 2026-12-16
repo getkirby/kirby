@@ -16,8 +16,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(UserCredentialDrawerController::class)]
 class UserWebauthnDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.UserWebauthnDrawerController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

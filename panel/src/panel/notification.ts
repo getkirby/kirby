@@ -65,7 +65,7 @@ export default function Notification(panel: Panel) {
 		/**
 		 * Closes the notification by setting the inactive state (defaults)
 		 */
-		close(): Prettify<NotificationState> {
+		close(): NotificationState {
 			// stop any previous timers
 			this.timer.stop();
 
@@ -90,7 +90,7 @@ export default function Notification(panel: Panel) {
 		 * panel.notification.error("Something went wrong");
 		 * panel.notification.error(new Error("Something went wrong"));
 		 */
-		error(error: unknown): Prettify<NotificationState> {
+		error(error: unknown): NotificationState {
 			if (error instanceof AuthError) {
 				// only redirect to logout if panel state actually
 				// assumes the user is authenticated, otherwise
@@ -139,9 +139,7 @@ export default function Notification(panel: Panel) {
 		 * panel.notification.info("The file has been uploaded");
 		 * panel.notification.info({ message: "The file has been uploaded", icon: "upload" });
 		 */
-		info(
-			info: Partial<Prettify<NotificationState>> | string
-		): Prettify<NotificationState> {
+		info(info: Partial<NotificationState> | string): NotificationState {
 			if (typeof info === "string") {
 				info = { message: info };
 			}
@@ -169,7 +167,7 @@ export default function Notification(panel: Panel) {
 		 * @example
 		 * panel.notification.fatal("The response could not be parsed");
 		 */
-		fatal(error: Error | string): Prettify<NotificationState> {
+		fatal(error: Error | string): NotificationState {
 			if (typeof error === "string") {
 				return this.open({
 					message: error,
@@ -198,9 +196,7 @@ export default function Notification(panel: Panel) {
 		 * panel.notification.open("Saved");
 		 * panel.notification.open({ message: "Saved", icon: "check", theme: "positive" });
 		 */
-		open(
-			notification: Partial<Prettify<NotificationState>> | string
-		): Prettify<NotificationState> {
+		open(notification: Partial<NotificationState> | string): NotificationState {
 			// stop any previous timers
 			this.timer.stop();
 
@@ -239,9 +235,7 @@ export default function Notification(panel: Panel) {
 		 * panel.notification.success("Saved");
 		 * panel.notification.success({ message: "Saved", icon: "star" });
 		 */
-		success(
-			success: Partial<Prettify<NotificationState>> | string
-		): Prettify<NotificationState> {
+		success(success: Partial<NotificationState> | string): NotificationState {
 			if (typeof success === "string") {
 				success = { message: success };
 			}

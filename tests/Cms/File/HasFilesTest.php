@@ -25,11 +25,9 @@ class NewHasFileTraitUser
 #[CoversClass(Page::class)]
 class NewHasFilesTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.NewHasFiles';
-
 	public function testCreateFile(): void
 	{
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');
@@ -51,7 +49,7 @@ class NewHasFilesTest extends ModelTestCase
 
 	public function testCreateFileMove(): void
 	{
-		$source = static::TMP . '/source.md';
+		$source = static::tmp() . '/source.md';
 
 		// create the dummy source
 		F::write($source, '# Test');

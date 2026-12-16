@@ -4,6 +4,7 @@ namespace Kirby\Database;
 
 use Kirby\Database\Sql\Sqlite;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Filesystem\Dir;
 use PDO;
 use Pdo\Sqlite as PdoSqlite;
 use PDOException;
@@ -12,8 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Database::class)]
 class DatabaseTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Database.Database';
-
 	protected function setUp(): void
 	{
 		$this->database = new Database([
@@ -57,12 +56,6 @@ class DatabaseTest extends TestCase
 			'email'    => 'george@test.com',
 			'password' => 'beatles'
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Database::$connections = [];
-		$this->tearDownTmp();
 	}
 
 	public function testAffected(): void
@@ -157,8 +150,6 @@ class DatabaseTest extends TestCase
 				'The memory connection requires a "database" parameter',
 				$e->getMessage()
 			);
-		} finally {
-			unset(Database::$types['memory']);
 		}
 	}
 
@@ -478,9 +469,9 @@ class DatabaseTest extends TestCase
 
 	public function testValidateWhenLocked(): void
 	{
-		$this->setUpTmp();
+		Dir::make(static::tmp());
 
-		$file     = static::TMP . '/locked.sqlite';
+		$file     = static::tmp() . '/locked.sqlite';
 		$database = new Database([
 			'database' => $file,
 			'type'     => 'sqlite'

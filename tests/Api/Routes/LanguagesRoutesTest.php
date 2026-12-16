@@ -8,14 +8,9 @@ use Kirby\TestCase;
 
 class LanguagesRoutesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguagesRoutes';
-
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'api.allowImpersonation' => true,
 				'languages' => true

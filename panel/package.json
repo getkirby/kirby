@@ -16,7 +16,7 @@
 		"lint:fix": "npm run lint -- --fix",
 		"test": "vitest run",
 		"test:coverage": "npm run test -- --coverage",
-		"types": "vue-tsc --noEmit"
+		"types": "vue-tsc && tsc -p tsconfig.node.json"
 	},
 	"dependencies": {
 		"autosize": "^6.0.1",
@@ -36,6 +36,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@types/autosize": "^4.0.3",
+		"@types/node": "~22.18.0",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"@vitest/coverage-v8": "^5.0.5",
 		"@vitest/eslint-plugin": "^1.6.28",
@@ -55,6 +56,6 @@
 		"vue-tsc": "^3.4.1"
 	},
 	"allowScripts": {
-		"fsevents@2.3.3": true
+		"fsevents": false
 	}
 }

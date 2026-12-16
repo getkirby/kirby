@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PageDuplicateDialogController::class)]
 class PageDuplicateDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.PageDuplicateDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

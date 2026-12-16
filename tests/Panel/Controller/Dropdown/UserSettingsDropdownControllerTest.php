@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelSettingsDropdownController::class)]
 class UserSettingsDropdownControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dropdown.UserSettingsDropdownController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

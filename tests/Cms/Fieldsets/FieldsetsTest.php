@@ -9,9 +9,6 @@ class FieldsetsTest extends TestCase
 	public function testExtendGroups(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'blocks/testgroup' => [
 					'name' => 'Text',
@@ -41,9 +38,6 @@ class FieldsetsTest extends TestCase
 	public function testExtendsTabsOverwrite(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'blocks/foo' => [
 					'name' => 'Text',
@@ -82,11 +76,7 @@ class FieldsetsTest extends TestCase
 
 	public function testFieldsetWithNull(): void
 	{
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 
 		$fieldsets = Fieldsets::factory([
 			'heading' => null

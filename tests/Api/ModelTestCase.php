@@ -2,7 +2,6 @@
 
 namespace Kirby\Api;
 
-use Kirby\Cms\App;
 use Kirby\Cms\TestCase;
 
 class ModelTestCase extends TestCase
@@ -11,19 +10,7 @@ class ModelTestCase extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => $this->hasTmp() ? static::TMP : '/dev/null',
-			],
-		]);
-
 		$this->api = $this->app->api();
-	}
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-		$this->tearDownTmp();
 	}
 
 	public function assertAttr($object, $attr, $value): void

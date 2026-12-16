@@ -2,11 +2,13 @@
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.4/phpunit.xsd"
+	backupGlobals="true"
 	beStrictAboutOutputDuringTests="true"
 	bootstrap="tests/bootstrap.php"
 	cacheDirectory=".phpunit.cache"
 	colors="true"
 	controlGarbageCollector="true"
+	executionOrder="random"
 	failOnAllIssues="true"
 	requireSealedMockObjects="true"
 	stderr="true"

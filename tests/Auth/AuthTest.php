@@ -19,8 +19,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Auth::class)]
 class AuthTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Auth';
-
 	protected static string $passwordA;
 	protected static string $passwordB;
 
@@ -75,8 +73,8 @@ class AuthTest extends TestCase
 			]
 		]);
 
-		F::write(static::TMP . '/site/accounts/marge/.htpasswd', self::$passwordA);
-		F::write(static::TMP . '/site/accounts/homer/.htpasswd', self::$passwordA);
+		F::write(static::tmp() . '/site/accounts/marge/.htpasswd', self::$passwordA);
+		F::write(static::tmp() . '/site/accounts/homer/.htpasswd', self::$passwordA);
 
 		$this->auth = $this->app->auth();
 	}
@@ -201,7 +199,7 @@ class AuthTest extends TestCase
 
 		// a correct password records no failure at all
 		$this->assertNull($this->failedEmail);
-		$this->assertFileDoesNotExist(static::TMP . '/site/accounts/.logins');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/accounts/.logins');
 	}
 
 	public function testEnsurePasswordInvalid(): void
@@ -254,7 +252,7 @@ class AuthTest extends TestCase
 
 		$this->assertSame('success', $result);
 		$this->assertNull($this->failedEmail);
-		$this->assertFileDoesNotExist(static::TMP . '/site/accounts/.logins');
+		$this->assertFileDoesNotExist(static::tmp() . '/site/accounts/.logins');
 	}
 
 	public function testGuardEnforcesRateLimit(): void
@@ -268,7 +266,7 @@ class AuthTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.2 (10 trials) is already blocked
@@ -420,7 +418,7 @@ class AuthTest extends TestCase
 
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		// IP 10.2 (10 trials) is blocked, so an
@@ -962,7 +960,7 @@ class AuthTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.3.123.234');
@@ -976,7 +974,7 @@ class AuthTest extends TestCase
 	{
 		copy(
 			static::FIXTURES . '/logins.json',
-			static::TMP . '/site/accounts/.logins'
+			static::tmp() . '/site/accounts/.logins'
 		);
 
 		$this->app->visitor()->ip('10.3.123.234');

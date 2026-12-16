@@ -15,13 +15,6 @@ class UrlTest extends TestCase
 	protected $_SERVER = null;
 	protected string $_yts  = 'https://www.youtube.com/watch?v=9q_aXttJduk';
 
-	protected function setUp(): void
-	{
-		Uri::$current = null;
-		Url::$current = null;
-		Url::$home    = '/';
-	}
-
 	public function testBase(): void
 	{
 		$this->assertNull(Url::base());
@@ -174,9 +167,6 @@ class UrlTest extends TestCase
 	{
 		new App([
 			'cli' => false,
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'server' => [
 				'SERVER_NAME' => $host,
 				'SCRIPT_NAME' => $scriptName
@@ -331,6 +321,17 @@ class UrlTest extends TestCase
 		$this->assertSame('getkirby.com…', Url::short($this->_docs, 12));
 		$this->assertSame('getkirby.com', Url::short($this->_docs, 20, true));
 		$this->assertSame('getkirby.com###', Url::short($this->_docs, 12, false, '###'));
+	}
+
+	public function testShortWww(): void
+	{
+		// only the `www.` prefix of the host is removed
+		$this->assertSame('getkirby.com/docs', Url::short('https://www.getkirby.com/docs'));
+		$this->assertSame('getkirby.com', Url::short('https://www.getkirby.com/docs', 0, true));
+		$this->assertSame('awww.getkirby.com/docs', Url::short('https://awww.getkirby.com/docs'));
+		$this->assertSame('sub.www.getkirby.com/docs', Url::short('https://sub.www.getkirby.com/docs'));
+		$this->assertSame('getkirby.com/docs/www.png', Url::short('https://getkirby.com/docs/www.png'));
+		$this->assertSame('getkirby.com/awww.png', Url::short('https://getkirby.com/awww.png'));
 	}
 
 	public function testStripFragment(): void

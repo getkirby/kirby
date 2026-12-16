@@ -10,13 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(VersionId::class)]
 class VersionIdTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		VersionId::$render = null;
-	}
-
 	public function testChanges(): void
 	{
 		$version = VersionId::changes();

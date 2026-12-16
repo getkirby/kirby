@@ -10,11 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Totp::class)]
 class TotpTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		MockTime::$time = 1337000000;
-	}
-
 	public function testGenerate(): void
 	{
 		// test cases taken from the appendix of RFC6238:

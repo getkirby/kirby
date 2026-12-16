@@ -8,11 +8,7 @@ class UrlsTest extends TestCase
 {
 	public function testCurrent(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
-		]);
+		$app = new App();
 
 		$this->assertSame('/', $app->url('current'));
 	}
@@ -46,9 +42,6 @@ class UrlsTest extends TestCase
 	public function testCurrentWithCustomIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'http://getkirby.com'
 			]
@@ -60,9 +53,6 @@ class UrlsTest extends TestCase
 	public function testCurrentWithCustomPath(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'path' => 'test/path'
 		]);
 
@@ -72,9 +62,6 @@ class UrlsTest extends TestCase
 	public function testCurrentWithCustomPathAndCustomIndex(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'http://getkirby.com',
 			],
@@ -119,9 +106,6 @@ class UrlsTest extends TestCase
 	public function testWithCustomBaseUrl($url, $method): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com'
 			]
@@ -143,9 +127,6 @@ class UrlsTest extends TestCase
 	public function testWithCustomUrl($url, $method): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'urls' => [
 				'index' => 'https://getkirby.com',
 				'media' => 'https://cdn.getkirby.com',

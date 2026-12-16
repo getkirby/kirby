@@ -512,9 +512,6 @@ class BlocksFieldTest extends TestCase
 	public function testTranslateField(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],
@@ -568,9 +565,6 @@ class BlocksFieldTest extends TestCase
 	public function testTranslateFieldset(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],

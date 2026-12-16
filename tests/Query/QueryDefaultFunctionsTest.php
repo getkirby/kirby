@@ -4,7 +4,6 @@ namespace Kirby\Query;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Pages;
-use Kirby\Filesystem\Dir;
 use Kirby\Image\QrCode;
 use Kirby\Query\Runners\DefaultRunner;
 use Kirby\TestCase;
@@ -12,8 +11,6 @@ use Kirby\Toolkit\I18n;
 
 class QueryDefaultFunctionsTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Query.QueryDefaultFunctions';
-
 	protected function setUp(): void
 	{
 		new App([
@@ -23,12 +20,6 @@ class QueryDefaultFunctionsTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		App::destroy();
-		Dir::remove(static::TMP);
 	}
 
 	public function testCollection(): void
@@ -90,9 +81,6 @@ class QueryDefaultFunctionsTest extends TestCase
 	public function testPage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[

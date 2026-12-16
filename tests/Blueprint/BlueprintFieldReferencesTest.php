@@ -15,12 +15,6 @@ class BlueprintFieldReferencesTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
-
 		$this->model = new Page(['slug' => 'test']);
 	}
 
@@ -55,9 +49,6 @@ class BlueprintFieldReferencesTest extends TestCase
 	public function testFieldReferenceWithExtends(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'blueprints' => [
 				'fields/customtext' => [
 					'type'  => 'text',

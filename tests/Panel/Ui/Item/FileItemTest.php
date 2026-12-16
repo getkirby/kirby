@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(FileItem::class)]
 class FileItemTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Ui.FileItem';
-
 	protected File $model;
 
 	protected function setUp(): void

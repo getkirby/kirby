@@ -159,24 +159,12 @@ class ProviderChallenge extends Challenge
 #[CoversClass(Challenges::class)]
 class ChallengesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Auth.Challenges';
-
 	protected Challenges $challenges;
 	protected array $original;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
-
-		DummyChallenge::$available  = true;
-		DummyChallenge::$enabled    = true;
-		DummyChallenge::$singleUse  = false;
-		DummyChallenge::$created    = [];
-		DummyChallenge::$verified   = [];
-		DummyChallenge::$pending    = null;
-		DummyChallenge::$throw      = null;
-		DummyChallenge2::$available = true;
-		ProviderChallenge::$checked = [];
 
 		Challenges::$challenges['broken']     = BrokenChallenge::class;
 		Challenges::$challenges['dummy']      = DummyChallenge::class;
@@ -201,21 +189,6 @@ class ChallengesTest extends TestCase
 
 		$this->auth       = $this->app->auth();
 		$this->challenges = new Challenges($this->auth, $this->app);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		unset(
-			Challenges::$challenges['broken'],
-			Challenges::$challenges['dummy'],
-			Challenges::$challenges['dummy2'],
-			Challenges::$challenges['dummy3'],
-			Challenges::$challenges['sms'],
-			Challenges::$challenges['sms-twilio'],
-			Challenges::$challenges['sms-vonage']
-		);
-
 	}
 
 	protected function session(): Session
@@ -247,7 +220,7 @@ class ChallengesTest extends TestCase
 
 		// the user has set up TOTP as their second factor
 		F::write(
-			static::TMP . '/site/accounts/marge/.htpasswd',
+			static::tmp() . '/site/accounts/marge/.htpasswd',
 			User::hashPassword('12345678') . "\n" . '{"totp":"JBSWY3DPEHPK3PXP"}'
 		);
 
@@ -317,7 +290,7 @@ class ChallengesTest extends TestCase
 
 	public function testConfigDefaults(): void
 	{
-		$app        = new App(['roots' => ['index' => static::TMP]]);
+		$app        = new App();
 		$challenges = new Challenges($app->auth(), $app);
 
 		$this->assertSame([
@@ -330,7 +303,6 @@ class ChallengesTest extends TestCase
 	public function testConfigNormalization(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
 			'options' => [
 				'auth' => [
 					'challenges' => [
@@ -505,7 +477,7 @@ class ChallengesTest extends TestCase
 
 	public function testEnabledDefaults(): void
 	{
-		$app        = new App(['roots' => ['index' => static::TMP]]);
+		$app        = new App();
 		$challenges = new Challenges($app->auth(), $app);
 
 		$this->assertSame(['webauthn', 'totp', 'email'], $challenges->enabled());
@@ -514,7 +486,6 @@ class ChallengesTest extends TestCase
 	public function testEnabledPerType(): void
 	{
 		$app = new App([
-			'roots'   => ['index' => static::TMP],
 			'options' => [
 				'auth' => [
 					'challenges' => [
@@ -548,7 +519,7 @@ class ChallengesTest extends TestCase
 
 		// the user has set up TOTP as their second factor
 		F::write(
-			static::TMP . '/site/accounts/marge/.htpasswd',
+			static::tmp() . '/site/accounts/marge/.htpasswd',
 			User::hashPassword('12345678') . "\n" . '{"totp":"JBSWY3DPEHPK3PXP"}'
 		);
 

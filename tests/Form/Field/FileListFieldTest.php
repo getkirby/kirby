@@ -14,16 +14,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ModelListField::class)]
 class FileListFieldTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Form.Fields.FileListField';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'files/image' => [
 					'fields' => [
@@ -63,13 +58,6 @@ class FileListFieldTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
-	}
-
-	protected function tearDown(): void
-	{
-		unset($_GET['page'], $_GET['searchterm']);
-		parent::tearDown();
-		App::destroy();
 	}
 
 	protected function filelist(array $attr = []): FileListField

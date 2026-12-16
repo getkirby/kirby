@@ -8,8 +8,6 @@ use TypeError;
 #[CoversClass(Page::class)]
 class PageUrlAndUriTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageUrl';
-
 	public function testHomeChildUrlAndUriInMultiLanguageMode(): void
 	{
 		$this->setUpMultiLanguage();

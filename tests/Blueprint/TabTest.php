@@ -2,7 +2,6 @@
 
 namespace Kirby\Blueprint;
 
-use Kirby\Cms\App;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Form\Fields;
@@ -17,12 +16,6 @@ class TabTest extends TestCase
 	protected function setUp(): void
 	{
 		parent::setUp();
-
-		$this->app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
 
 		$this->model = new Page(['slug' => 'a']);
 	}

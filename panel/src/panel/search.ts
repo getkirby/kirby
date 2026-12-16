@@ -52,7 +52,7 @@ export default function Search(panel: Panel) {
 			type: string,
 			query: string,
 			options: { limit?: number; page?: number } = {}
-		): Promise<Prettify<SearchResponse> | undefined> {
+		): Promise<SearchResponse | undefined> {
 			// abort any previous ongoing search requests
 			this.controller?.abort();
 			this.controller = new AbortController();

@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(User::class)]
 class UserAuthTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.UserAuth';
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -24,12 +22,6 @@ class UserAuthTest extends ModelTestCase
 				]
 			],
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->app->session()->destroy();
-		parent::tearDown();
 	}
 
 	public function testIsLoggedIn(): void
@@ -146,7 +138,7 @@ class UserAuthTest extends ModelTestCase
 
 	public function testSessionDataWithPassword(): void
 	{
-		F::write(static::TMP . '/site/accounts/testuser/.htpasswd', 'a very secure hash');
+		F::write(static::tmp() . '/site/accounts/testuser/.htpasswd', 'a very secure hash');
 
 		$user    = $this->app->user('test@getkirby.com');
 		$session = $this->app->session();

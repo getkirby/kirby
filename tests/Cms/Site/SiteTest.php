@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Site::class)]
 class SiteTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Site';
-
 	public function testApiUrl(): void
 	{
 		$site = new Site();
@@ -45,9 +43,6 @@ class SiteTest extends ModelTestCase
 	public function testIsAccessible()
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'roles' => [
 				[
 					'name' => 'editor',
@@ -82,9 +77,6 @@ class SiteTest extends ModelTestCase
 				'site' => [
 					'options' => ['access' => false]
 				]
-			],
-			'roots' => [
-				'index' => '/dev/null'
 			],
 			'roles' => [
 				[

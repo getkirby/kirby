@@ -15,11 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Request::class)]
 class RequestTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function test__debuginfo(): void
 	{
 		$request = new Request();
@@ -40,11 +35,7 @@ class RequestTest extends TestCase
 
 	public function testAuthTrack(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		$app = new App();
 
 		$this->assertFalse($app->response()->usesAuth());
 

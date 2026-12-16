@@ -12,25 +12,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Inventory::class)]
 class InventoryTest extends TestCase
 {
-	public const TMP = KIRBY_TMP_DIR . '/Cms.Inventory';
-
-	protected function setUp(): void
-	{
-		static::setUpTmp();
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-		static::tearDownTmp();
-		Inventory::$numSeparator = '_';
-		Page::$models = [];
-	}
-
 	protected function create(array $items): void
 	{
 		foreach ($items as $item) {
-			$root = static::TMP . '/' . $item;
+			$root = static::tmp() . '/' . $item;
 
 			// a trailing slash creates a directory with a dot in its name
 			if (str_ends_with($item, '/') === false && F::extension($item)) {
@@ -49,7 +34,7 @@ class InventoryTest extends TestCase
 			'project.txt'
 		]);
 
-		$inventory = new Inventory(static::TMP);
+		$inventory = new Inventory(static::tmp());
 
 		$this->assertCount(1, $inventory->children());
 		$this->assertSame('project-a', $inventory->children()[0]['slug']);
@@ -64,7 +49,7 @@ class InventoryTest extends TestCase
 			'project_b'
 		]);
 
-		$children = new Inventory(static::TMP)->children();
+		$children = new Inventory(static::tmp())->children();
 
 		$this->assertSame(1, $children[0]['num']);
 		$this->assertSame('project-a', $children[0]['slug']);
@@ -82,7 +67,7 @@ class InventoryTest extends TestCase
 			'project.txt'
 		]);
 
-		$inventory = new Inventory(static::TMP);
+		$inventory = new Inventory(static::tmp());
 
 		$this->assertSame(['cover.jpg'], array_keys($inventory->files()));
 	}
@@ -99,7 +84,7 @@ class InventoryTest extends TestCase
 			'.invisible'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('project-a', $inventory['children'][0]['slug']);
 		$this->assertSame(1, $inventory['children'][0]['num']);
@@ -128,7 +113,7 @@ class InventoryTest extends TestCase
 			'child-without-model-c/c.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('a', $inventory['children'][0]['model']);
 		$this->assertSame('b', $inventory['children'][1]['model']);
@@ -154,7 +139,7 @@ class InventoryTest extends TestCase
 			'6_child/c.txt',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame(
 			['c', 'c', 'a', null, 'b', 'c'],
@@ -165,9 +150,6 @@ class InventoryTest extends TestCase
 	public function testForChildMultilangModels(): void
 	{
 		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -195,7 +177,7 @@ class InventoryTest extends TestCase
 			'child-without-model-c/c.en.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP, 'txt', null, true);
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('a', $inventory['children'][0]['model']);
 		$this->assertSame('b', $inventory['children'][1]['model']);
@@ -210,7 +192,7 @@ class InventoryTest extends TestCase
 			'11_project-a',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('project-c', $inventory['children'][0]['slug']);
 		$this->assertSame('project-b', $inventory['children'][1]['slug']);
@@ -225,7 +207,7 @@ class InventoryTest extends TestCase
 			'03_project-a',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('project-c', $inventory['children'][0]['slug']);
 		$this->assertSame(1, $inventory['children'][0]['num']);
@@ -243,7 +225,7 @@ class InventoryTest extends TestCase
 			'about/about.txt',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('about', $inventory['children'][0]['dirname']);
 		$this->assertSame('about', $inventory['children'][0]['slug']);
@@ -258,7 +240,7 @@ class InventoryTest extends TestCase
 			'notes.txt/'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame([], $inventory['children']);
 		$this->assertSame('notes', $inventory['template']);
@@ -272,7 +254,7 @@ class InventoryTest extends TestCase
 			'article.md'
 		]);
 
-		$inventory = Inventory::for(static::TMP, 'md');
+		$inventory = Inventory::for(static::tmp(), 'md');
 
 		$this->assertSame('cover.jpg', $inventory['files']['cover.jpg']['filename']);
 		$this->assertSame('article', $inventory['template']);
@@ -286,7 +268,7 @@ class InventoryTest extends TestCase
 			'11-a.jpg',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 		$files     = array_values($inventory['files']);
 
 		$this->assertSame('1-c.jpg', $files[0]['filename']);
@@ -301,7 +283,7 @@ class InventoryTest extends TestCase
 			'article.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP, 'txt', ['cover.jpg']);
+		$inventory = Inventory::for(static::tmp(), 'txt', ['cover.jpg']);
 
 		$this->assertCount(0, $inventory['files']);
 		$this->assertSame('article', $inventory['template']);
@@ -314,7 +296,7 @@ class InventoryTest extends TestCase
 			'cover.jpg.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('cover.jpg', $inventory['files']['cover.jpg']['filename']);
 		$this->assertSame('default', $inventory['template']);
@@ -329,7 +311,7 @@ class InventoryTest extends TestCase
 			'article.de.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP, 'txt', null, true);
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('cover.jpg', $inventory['files']['cover.jpg']['filename']);
 		$this->assertSame('article', $inventory['template']);
@@ -338,11 +320,7 @@ class InventoryTest extends TestCase
 	public function testForMultilangWithoutChildren(): void
 	{
 		// the default language is only needed to match children
-		new App([
-			'roots' => [
-				'index' => '/dev/null'
-			]
-		]);
+		new App();
 
 		Page::$models = [
 			'article' => 'A'
@@ -352,7 +330,7 @@ class InventoryTest extends TestCase
 			'article.en.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP, 'txt', null, true);
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame([], $inventory['children']);
 		$this->assertSame('article', $inventory['template']);
@@ -378,7 +356,7 @@ class InventoryTest extends TestCase
 			'note.txt',
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('note', $inventory['template']);
 	}
@@ -391,7 +369,7 @@ class InventoryTest extends TestCase
 			'article.video.txt'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame('cover.jpg', $inventory['files']['cover.jpg']['filename']);
 		$this->assertSame('article.video', $inventory['template']);
@@ -406,7 +384,7 @@ class InventoryTest extends TestCase
 			'skipped.php'
 		]);
 
-		$inventory = Inventory::for(static::TMP);
+		$inventory = Inventory::for(static::tmp());
 
 		$this->assertSame(['valid.jpg'], A::pluck($inventory['files'], 'filename'));
 	}
@@ -472,10 +450,10 @@ class InventoryTest extends TestCase
 	#[DataProvider('templateProvider')]
 	public function testTemplate(array $items, string $expected): void
 	{
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 		$this->create($items);
 
-		$inventory = new Inventory(static::TMP);
+		$inventory = new Inventory(static::tmp());
 
 		$this->assertSame($expected, $inventory->template());
 	}
@@ -489,7 +467,7 @@ class InventoryTest extends TestCase
 			'article.de.txt'
 		]);
 
-		$inventory = new Inventory(static::TMP, 'txt', null, true);
+		$inventory = new Inventory(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('article', $inventory->template());
 	}

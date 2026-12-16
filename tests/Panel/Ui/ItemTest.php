@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Item::class)]
 class ItemTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Item';
-
 	public function testImage(): void
 	{
 		$item = new Item(

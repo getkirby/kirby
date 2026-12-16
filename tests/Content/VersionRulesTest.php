@@ -32,8 +32,6 @@ class LockedVersion extends Version
 #[CoversClass(VersionRules::class)]
 class VersionRulesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.VersionRules';
-
 	public function testCreateWhenTheVersionAlreadyExists(): void
 	{
 		$this->setUpSingleLanguage();

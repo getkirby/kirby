@@ -13,16 +13,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Changes::class)]
 class ChangesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Content.Changes';
-
 	protected function setUp(): void
 	{
-		parent::setUpTmp();
-
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'site' => [
 				'children' => [
 					[
@@ -51,11 +44,6 @@ class ChangesTest extends TestCase
 		$this->app->impersonate('kirby');
 
 		Uuids::populate();
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDownTmp();
 	}
 
 	public function testCache(): void

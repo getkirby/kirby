@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Page::class)]
 class PageMoveTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.PageMove';
-
 	public function testIsMovableTo(): void
 	{
 		$this->app = $this->app->clone([
@@ -182,8 +180,8 @@ class PageMoveTest extends ModelTestCase
 		$moved = $a->move($b);
 
 		$this->assertSame('1_b/2_a', $moved->diruri());
-		$this->assertSame(['1_b'], Dir::dirs(static::TMP . '/content'));
-		$this->assertSame(['1_c', '2_a'], Dir::dirs(static::TMP . '/content/1_b'));
+		$this->assertSame(['1_b'], Dir::dirs(static::tmp() . '/content'));
+		$this->assertSame(['1_c', '2_a'], Dir::dirs(static::tmp() . '/content/1_b'));
 	}
 
 	public function testMoveListedPageWithCustomNum(): void

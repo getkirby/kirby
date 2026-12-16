@@ -24,8 +24,6 @@ class SessionTest extends TestCase
 	{
 		$this->store    = new TestStore();
 		$this->sessions = Sessions::factory($this->store);
-
-		MockTime::$time = 1337000000;
 	}
 
 	protected function tearDown(): void

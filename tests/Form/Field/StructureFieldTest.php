@@ -730,9 +730,6 @@ class StructureFieldTest extends TestCase
 	public function testTranslate(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => '/dev/null'
-			],
 			'options' => [
 				'languages' => true
 			],

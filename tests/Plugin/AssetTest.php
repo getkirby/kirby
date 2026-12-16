@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class AssetTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/plugin-assets';
-	public const string TMP      = KIRBY_TMP_DIR . '/Plugin.Asset';
 
 	protected Plugin $plugin;
 
@@ -18,21 +17,21 @@ class AssetTest extends TestCase
 	{
 		parent::setUp();
 
-		Dir::copy(static::FIXTURES, static::TMP . '/test-plugin');
+		Dir::copy(static::FIXTURES, static::tmp() . '/test-plugin');
 
 		$this->plugin = new Plugin(
 			name: 'getkirby/test-plugin',
-			root: static::TMP . '/test-plugin'
+			root: static::tmp() . '/test-plugin'
 		);
 
-		touch(static::TMP . '/test-plugin/assets/test.css', 1337000000);
+		touch(static::tmp() . '/test-plugin/assets/test.css', 1337000000);
 	}
 
 	public function testExtension(): void
 	{
 		$asset = new Asset(
 			'test.css',
-			static::TMP . '/test-plugin/assets/test.css',
+			static::tmp() . '/test-plugin/assets/test.css',
 			$this->plugin
 		);
 
@@ -43,7 +42,7 @@ class AssetTest extends TestCase
 	{
 		$asset = new Asset(
 			'test.css',
-			static::TMP . '/test-plugin/assets/test.css',
+			static::tmp() . '/test-plugin/assets/test.css',
 			$this->plugin
 		);
 
@@ -54,7 +53,7 @@ class AssetTest extends TestCase
 	{
 		$asset = new Asset(
 			'test.css',
-			static::TMP . '/test-plugin/assets/test.css',
+			static::tmp() . '/test-plugin/assets/test.css',
 			$this->plugin
 		);
 
@@ -69,7 +68,7 @@ class AssetTest extends TestCase
 	{
 		$asset = new Asset(
 			'test.css',
-			static::TMP . '/test-plugin/assets/test.css',
+			static::tmp() . '/test-plugin/assets/test.css',
 			$this->plugin
 		);
 
@@ -80,7 +79,7 @@ class AssetTest extends TestCase
 	{
 		$asset = new Asset(
 			$path = 'test.css',
-			$root = static::TMP . '/test-plugin/assets/test.css',
+			$root = static::tmp() . '/test-plugin/assets/test.css',
 			$plugin = $this->plugin
 		);
 
@@ -93,7 +92,7 @@ class AssetTest extends TestCase
 	{
 		$asset = new Asset(
 			'test.css',
-			static::TMP . '/test-plugin/assets/test.css',
+			static::tmp() . '/test-plugin/assets/test.css',
 			$this->plugin
 		);
 

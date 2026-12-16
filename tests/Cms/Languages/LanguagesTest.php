@@ -9,16 +9,11 @@ use Kirby\TestCase;
 
 class LanguagesTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.Languages';
-
 	protected Languages $languages;
 
 	protected function setUp(): void
 	{
 		$this->app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -39,17 +34,9 @@ class LanguagesTest extends TestCase
 		$this->languages = $this->app->languages();
 	}
 
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testCodes(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			],
 			'languages' => [
 				[
 					'code'    => 'en',
@@ -69,11 +56,7 @@ class LanguagesTest extends TestCase
 
 		$this->assertSame(['en', 'de'], $app->languages()->codes());
 
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
+		$app = new App();
 
 		$this->assertSame(['default'], $app->languages()->codes());
 	}
@@ -109,11 +92,7 @@ class LanguagesTest extends TestCase
 
 	public function testEnsureInSingleLanguageMode(): void
 	{
-		new App([
-			'roots' => [
-				'index' => static::TMP,
-			]
-		]);
+		new App();
 
 		$languages = Languages::ensure();
 
@@ -141,16 +120,16 @@ class LanguagesTest extends TestCase
 	{
 		$this->app->clone([
 			'roots' => [
-				'languages' => static::TMP
+				'languages' => static::tmp()
 			]
 		]);
 
-		Data::write(static::TMP . '/en.php', [
+		Data::write(static::tmp() . '/en.php', [
 			'code' => 'en',
 			'default' => true
 		]);
 
-		Data::write(static::TMP . '/de.php', [
+		Data::write(static::tmp() . '/de.php', [
 			'code' => 'de'
 		]);
 
@@ -160,7 +139,7 @@ class LanguagesTest extends TestCase
 		$this->assertSame(['de', 'en'], $languages->codes());
 		$this->assertSame('en', $languages->default()->code());
 
-		Dir::remove(static::TMP);
+		Dir::remove(static::tmp());
 	}
 
 	public function testMultipleDefault(): void

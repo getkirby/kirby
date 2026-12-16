@@ -10,8 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(FieldDrawerController::class)]
 class FieldDrawerControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Drawer.FieldDrawerController';
-
 	protected function field(): InputField
 	{
 		return new class () extends InputField {

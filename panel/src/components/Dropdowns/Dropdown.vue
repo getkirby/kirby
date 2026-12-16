@@ -39,6 +39,9 @@
 </template>
 
 <script>
+import { camelize, toHandlerKey } from "vue";
+import { wrap } from "@/helpers/array";
+
 let OpenDropdown = null;
 
 /**
@@ -222,7 +225,19 @@ export default {
 			// and optional flag to also emit globally
 			if (option.click) {
 				if (option.click.name) {
-					this.$emit(option.click.name, option.click.payload);
+					// Vue warns about emitting an undeclared event, so the listener
+					// for such a name is called the way `$emit` would look it up
+					const listeners =
+						this.$attrs[toHandlerKey(option.click.name)] ??
+						this.$attrs[toHandlerKey(camelize(option.click.name))];
+
+					if (listeners !== undefined) {
+						for (const listener of wrap(listeners)) {
+							listener(option.click.payload);
+						}
+					} else {
+						this.$emit(option.click.name, option.click.payload);
+					}
 				}
 
 				if (option.click.global) {

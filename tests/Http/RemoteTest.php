@@ -7,6 +7,7 @@ use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
+use Kirby\Tests\IniStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
@@ -15,10 +16,7 @@ use WeakReference;
 #[CoversClass(Remote::class)]
 class RemoteTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Http.Remote';
-
 	protected string|false $cwd;
-	protected array $defaults;
 
 	protected function setUp(): void
 	{
@@ -26,26 +24,20 @@ class RemoteTest extends TestCase
 
 		$this->cwd = getcwd();
 
-		$this->defaults = Remote::$defaults;
 		IniStore::$data['curl.cainfo'] = false;
 
 		Remote::$defaults = [
-			...$this->defaults,
+			...Remote::$defaults,
 			'test' => true,
 			'key'  => 'value'
 		];
 
-		Dir::make(static::TMP);
+		Dir::make(static::tmp());
 	}
 
 	protected function tearDown(): void
 	{
 		chdir($this->cwd);
-
-		Remote::$defaults = $this->defaults;
-		unset(IniStore::$data['curl.cainfo']);
-
-		Dir::remove(static::TMP);
 
 		parent::tearDown();
 	}
@@ -214,19 +206,19 @@ class RemoteTest extends TestCase
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
 
 		// default with php.ini setting (invalid): internal CA
-		ini_set('curl.cainfo', __DIR__ . '/does-not-exist.pem');
+		IniStore::$data['curl.cainfo'] = __DIR__ . '/does-not-exist.pem';
 		$request = Remote::get('https://getkirby.com');
 		$this->assertTrue($request->curlopt[CURLOPT_SSL_VERIFYPEER]);
 		$this->assertSame(dirname(__DIR__, 2) . '/cacert.pem', $request->curlopt[CURLOPT_CAINFO]);
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
 
 		// default with php.ini setting (valid): system CA
-		ini_set('curl.cainfo', __FILE__);
+		IniStore::$data['curl.cainfo'] = __FILE__;
 		$request = Remote::get('https://getkirby.com');
 		$this->assertTrue($request->curlopt[CURLOPT_SSL_VERIFYPEER]);
 		$this->assertArrayNotHasKey(CURLOPT_CAINFO, $request->curlopt);
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
-		ini_restore('curl.cainfo');
+		unset(IniStore::$data['curl.cainfo']);
 
 		// explicit internal CA
 		$request = Remote::get('https://getkirby.com', [
@@ -237,17 +229,17 @@ class RemoteTest extends TestCase
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
 
 		// explicit internal CA with php.ini setting
-		ini_set('curl.cainfo', __FILE__);
+		IniStore::$data['curl.cainfo'] = __FILE__;
 		$request = Remote::get('https://getkirby.com', [
 			'ca' => Remote::CA_INTERNAL
 		]);
 		$this->assertTrue($request->curlopt[CURLOPT_SSL_VERIFYPEER]);
 		$this->assertSame(dirname(__DIR__, 2) . '/cacert.pem', $request->curlopt[CURLOPT_CAINFO]);
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
-		ini_restore('curl.cainfo');
+		unset(IniStore::$data['curl.cainfo']);
 
 		// explicit internal CA with an existing file named like the constant
-		chdir(static::TMP);
+		chdir(static::tmp());
 		touch(Remote::CA_INTERNAL);
 		$request = Remote::get('https://getkirby.com', [
 			'ca' => Remote::CA_INTERNAL
@@ -281,7 +273,7 @@ class RemoteTest extends TestCase
 		$this->assertArrayNotHasKey(CURLOPT_CAPATH, $request->curlopt);
 
 		// system CA with an existing file named like the constant
-		chdir(static::TMP);
+		chdir(static::tmp());
 		touch(Remote::CA_SYSTEM);
 		$request = Remote::get('https://getkirby.com', [
 			'ca' => Remote::CA_SYSTEM

@@ -15,11 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Date::class)]
 class DateTest extends TestCase
 {
-	protected function tearDown(): void
-	{
-		App::destroy();
-	}
-
 	public function test__constructWithDate(): void
 	{
 		$date = new Date(new Date('2021-12-12'));

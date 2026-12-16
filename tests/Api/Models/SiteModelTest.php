@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversFile;
 #[CoversFile(KIRBY_DIR . '/config/api/models/Site.php')]
 class SiteModelTest extends ModelTestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Api.SiteModel';
-
 	public function testBlueprint(): void
 	{
 		$this->app = $this->app->clone([
@@ -47,7 +45,6 @@ class SiteModelTest extends ModelTestCase
 	public function testChildrenInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'pages/children-restricted' => [
 					'options' => ['list' => false]
@@ -112,7 +109,6 @@ class SiteModelTest extends ModelTestCase
 	public function testDraftsInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'pages/drafts-restricted' => [
 					'options' => ['list' => false]
@@ -165,7 +161,6 @@ class SiteModelTest extends ModelTestCase
 	public function testFilesInaccessible(): void
 	{
 		$this->app = new App([
-			'roots' => ['index' => static::TMP],
 			'blueprints' => [
 				'files/files-restricted' => [
 					'options' => ['list' => false]

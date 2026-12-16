@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(LanguageFormDialogController::class)]
 class LanguageFormDialogControllerTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Panel.Controller.Dialog.LanguageFormDialogController';
-
 	protected function setUp(): void
 	{
 		parent::setUp();

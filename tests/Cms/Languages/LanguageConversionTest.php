@@ -3,31 +3,14 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
-use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Language::class)]
 class LanguageConversionTest extends TestCase
 {
-	public const string TMP = KIRBY_TMP_DIR . '/Cms.LanguageConversion';
-
-	protected function setUp(): void
-	{
-		Dir::make(static::TMP);
-	}
-
-	protected function tearDown(): void
-	{
-		Dir::remove(static::TMP);
-	}
-
 	public function testConvertFromMultiLanguageToSingleLanguage(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
-		]);
+		$app = new App();
 
 		// create two languages
 		Data::write($app->root('languages') . '/en.php', [
@@ -90,11 +73,7 @@ class LanguageConversionTest extends TestCase
 
 	public function testConvertFromSingleLanguageToMultiLanguage(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
-		]);
+		$app = new App();
 
 		// create the page model
 		Data::write($app->root('content') . '/test/test.txt', [
@@ -134,11 +113,7 @@ class LanguageConversionTest extends TestCase
 
 	public function testDeleteLanguageInLastPosition(): void
 	{
-		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
-		]);
+		$app = new App();
 
 		// create two languages
 		Data::write($app->root('languages') . '/de.php', [
