@@ -15,7 +15,7 @@ use Kirby\Exception\BadMethodCallException;
  */
 final class LegacyKirbyTag extends KirbyTag
 {
-	protected array $props = [];
+	protected array $values = [];
 
 	/**
 	 * @param array<string, mixed> $definition The `attr` list and `html` callback
@@ -32,22 +32,22 @@ final class LegacyKirbyTag extends KirbyTag
 
 	public function __get(string $name): mixed
 	{
-		return $this->props[strtolower($name)] ?? null;
+		return $this->values[strtolower($name)] ?? null;
 	}
 
 	public function __isset(string $name): bool
 	{
-		return isset($this->props[strtolower($name)]);
+		return isset($this->values[strtolower($name)]);
 	}
 
 	public function __set(string $name, mixed $value): void
 	{
-		$this->props[strtolower($name)] = $value;
+		$this->values[strtolower($name)] = $value;
 	}
 
 	public function __unset(string $name): void
 	{
-		unset($this->props[strtolower($name)]);
+		unset($this->values[strtolower($name)]);
 	}
 
 	protected function declaredAttrs(): array
