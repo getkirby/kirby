@@ -56,8 +56,8 @@ final class LegacyKirbyTag extends KirbyTag
 	}
 
 	/**
-	 * Applies the attributes the array definition declares
-	 * as magic properties, as legacy tags have no `#[Prop]`s
+	 * Stores the attributes the array definition declares,
+	 * apart from the class's own properties like `$definition`
 	 */
 	protected function register(array $attrs): void
 	{
@@ -65,12 +65,12 @@ final class LegacyKirbyTag extends KirbyTag
 
 		foreach ($attrs as $name => $value) {
 			if (in_array($name, $defined, true) === true) {
-				$this->$name = $value;
+				$this->values[strtolower($name)] = $value;
 			}
 		}
 
 		// make the tag value available under its type name (e.g. $tag->test)
-		$this->{strtolower($this->type)} = $this->value;
+		$this->values[strtolower($this->type)] = $this->value;
 	}
 
 	public function render(): string

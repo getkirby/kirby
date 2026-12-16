@@ -162,6 +162,21 @@ class LegacyKirbyTagTest extends TestCase
 		$this->assertSame(['a' => 'attrA', 'b' => 'attrB'], $tag->attrs);
 	}
 
+	public function testRegisterWithPropertyNames(): void
+	{
+		KirbyTag::$types['clash'] = [
+			'attr' => ['definition', 'values'],
+			'html' => fn ($tag) => $tag->definition . '-' . $tag->values
+		];
+
+		$tag = KirbyTag::factory('clash', 'test value', [
+			'definition' => 'a',
+			'values'     => 'b'
+		]);
+
+		$this->assertSame('a-b', $tag->render());
+	}
+
 	public function testRender(): void
 	{
 		$tag = KirbyTag::factory('test', 'test value', [
