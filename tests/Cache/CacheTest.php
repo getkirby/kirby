@@ -2,6 +2,7 @@
 
 namespace Kirby\Cache;
 
+use Kirby\Cms\Event;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
@@ -121,6 +122,40 @@ class CacheTest extends TestCase
 		$this->assertSame(1, $count);
 		$this->assertSame('foo', $cache->getOrSet('bar', $callback));
 		$this->assertSame(1, $count);
+	}
+
+	public function testInvalidate(): void
+	{
+		$cache = new TestCache();
+		$cache->set('foo', 'foo');
+
+		$cache->invalidate(new Event('page.update:after'));
+
+		$this->assertSame([], $cache->store);
+	}
+
+	public function testInvalidateWithClosure(): void
+	{
+		$calls = [];
+		$cache = new TestCache([
+			'invalidate' => function (Event $event, Cache $cache, string $foo) use (&$calls) {
+				$calls[] = [$this, $event, $cache, $foo];
+			}
+		]);
+
+		$cache->set('foo', 'foo');
+
+		$event = new Event('page.update:after', ['foo' => 'bar']);
+		$cache->invalidate($event);
+
+		$this->assertCount(1, $calls);
+		$this->assertSame($this->app, $calls[0][0]);
+		$this->assertSame($event, $calls[0][1]);
+		$this->assertSame($cache, $calls[0][2]);
+		$this->assertSame('bar', $calls[0][3]);
+
+		// the closure replaces the flush
+		$this->assertSame('foo', $cache->get('foo'));
 	}
 
 	public function testKey(): void
