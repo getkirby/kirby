@@ -148,7 +148,7 @@ abstract class KirbyTag
 		string|null $value = null,
 		array $attrs = [],
 		array $data = []
-	): static {
+	): self {
 		// resolve type aliases
 		if (isset(static::$types[$type]) === false) {
 			if (isset(static::$aliases[$type]) === false) {
@@ -258,7 +258,7 @@ abstract class KirbyTag
 	public static function parse(
 		string $string,
 		array $data = []
-	): static {
+	): self {
 		// remove the brackets, extract the first attribute (the tag type)
 		$tag = trim(ltrim($string, '('));
 
