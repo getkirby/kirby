@@ -52,7 +52,6 @@ export default {
 
 <style>
 .k-drawer-tabs.k-tabs {
-	flex-grow: 1;
 	gap: 0;
 	margin: 0;
 	justify-content: end;

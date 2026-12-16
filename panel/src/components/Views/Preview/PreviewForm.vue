@@ -145,6 +145,7 @@ export default {
 }
 
 .k-preview-form-header .k-form-controls {
+	flex-shrink: 0;
 	margin-inline-start: auto;
 }
 
