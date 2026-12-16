@@ -8,6 +8,7 @@ use Kirby\Reflection\Attributes\Prop;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 
 class TestKirbyTag extends KirbyTag
 {
@@ -144,14 +145,16 @@ class KirbyTagTest extends TestCase
 		$this->assertSame('fallback', $tag->attr('b', 'fallback'));
 	}
 
-	public function testAttrs(): void
+	public function testAttrNames(): void
 	{
-		$this->assertSame(['a', 'b'], TestKirbyTag::attrs());
+		$method = new ReflectionMethod(TestKirbyTag::class, 'attrNames');
+		$this->assertSame(['a', 'b'], $method->invoke(null));
 	}
 
-	public function testAttrsWithAliases(): void
+	public function testAttrNamesWithAliases(): void
 	{
-		$this->assertSame(['text', 'caption'], AliasKirbyTag::attrs());
+		$method = new ReflectionMethod(AliasKirbyTag::class, 'attrNames');
+		$this->assertSame(['text', 'caption'], $method->invoke(null));
 	}
 
 	public function testConstruct(): void
