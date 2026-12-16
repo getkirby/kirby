@@ -129,6 +129,21 @@ class LegacyKirbyTagTest extends TestCase
 		}
 	}
 
+	public function testConstructWithPropertyNames(): void
+	{
+		KirbyTag::$types['clash'] = [
+			'attr' => ['definition', 'values'],
+			'html' => fn ($tag) => $tag->definition . '-' . $tag->values
+		];
+
+		$tag = KirbyTag::factory('clash', 'test value', [
+			'definition' => 'a',
+			'values'     => 'b'
+		]);
+
+		$this->assertSame('a-b', $tag->render());
+	}
+
 	public function testDefinedAttrs(): void
 	{
 		// only attributes declared in the definition are applied as props
@@ -160,21 +175,6 @@ class LegacyKirbyTagTest extends TestCase
 		$this->assertSame('test', $tag->type);
 		$this->assertSame('test value', $tag->value);
 		$this->assertSame(['a' => 'attrA', 'b' => 'attrB'], $tag->attrs);
-	}
-
-	public function testRegisterWithPropertyNames(): void
-	{
-		KirbyTag::$types['clash'] = [
-			'attr' => ['definition', 'values'],
-			'html' => fn ($tag) => $tag->definition . '-' . $tag->values
-		];
-
-		$tag = KirbyTag::factory('clash', 'test value', [
-			'definition' => 'a',
-			'values'     => 'b'
-		]);
-
-		$this->assertSame('a-b', $tag->render());
 	}
 
 	public function testRender(): void
