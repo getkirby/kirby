@@ -331,6 +331,7 @@ class UrlTest extends TestCase
 		$this->assertSame('getkirby.com/docs', Url::short('https://www.getkirby.com/docs'));
 		$this->assertSame('getkirby.com', Url::short('https://www.getkirby.com/docs', 0, true));
 		$this->assertSame('awww.getkirby.com/docs', Url::short('https://awww.getkirby.com/docs'));
+		$this->assertSame('sub.www.getkirby.com/docs', Url::short('https://sub.www.getkirby.com/docs'));
 		$this->assertSame('getkirby.com/docs/www.png', Url::short('https://getkirby.com/docs/www.png'));
 		$this->assertSame('getkirby.com/awww.png', Url::short('https://getkirby.com/awww.png'));
 	}
