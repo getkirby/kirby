@@ -13,7 +13,9 @@ use Closure;
 trait HasI18n
 {
 	/**
-	 * Translates a key or template string
+	 * Translates a key or template string, trying the English
+	 * translation before falling back to the key itself
+	 *
 	 * @return ($key is string|array ? string : string|HtmlString|null)
 	 */
 	protected static function i18n(
@@ -32,11 +34,16 @@ trait HasI18n
 			return $key;
 		}
 
+		$fallback = match (is_string($key)) {
+			true  => I18n::translate($key, $key, 'en'),
+			false => $key
+		};
+
 		if ($data === null) {
-			return I18n::translate($key, $key);
+			return I18n::translate($key, $fallback);
 		}
 
-		return I18n::template($key, $key, $data);
+		return I18n::template($key, $fallback, $data);
 	}
 
 	/**
@@ -61,6 +68,11 @@ trait HasI18n
 			return $key;
 		}
 
-		return HtmlString::translate($key, $data);
+		$fallback = match (is_string($key)) {
+			true  => I18n::translate($key, $key, 'en'),
+			false => $key
+		};
+
+		return HtmlString::translate($key, $data, $fallback);
 	}
 }
