@@ -171,14 +171,38 @@ class MediaTest extends TestCase
 
 	public function testThumbStringModel(): void
 	{
-		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/content/test.jpg');
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/assets/test.jpg');
 
-		$asset   = new Asset('content/test.jpg');
+		$asset   = new Asset('assets/test.jpg');
 		$version = $asset->thumb(['width' => 64]);
-		$thumb   = Media::thumb('content', $asset->mediaHash(), $version->filename());
+		$thumb   = Media::thumb('assets', $asset->mediaHash(), $version->filename());
 
 		$this->assertSame(200, $thumb->code());
 		$this->assertFileExists($asset->mediaDir() . '/' . $version->filename());
+	}
+
+	public static function thumbStringModelInPrivateRootProvider(): array
+	{
+		return [
+			'content'        => ['content/test.jpg'],
+			'content folder' => ['content/_drafts/secret/test.jpg'],
+			'accounts'       => ['site/accounts/abc/profile.jpg'],
+		];
+	}
+
+	#[DataProvider('thumbStringModelInPrivateRootProvider')]
+	public function testThumbStringModelInPrivateRoot(string $path): void
+	{
+		F::copy(static::FIXTURES . '/files/test.jpg', static::tmp() . '/' . $path);
+
+		// signed by Kirby itself, but pages and users have their own routes
+		$asset   = new Asset($path);
+		$version = $asset->thumb(['width' => 64]);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessageIs('The thumbnail could not be found');
+
+		Media::thumb(dirname($path), $asset->mediaHash(), $version->filename());
 	}
 
 	public function testThumbWhenComponentFails(): void

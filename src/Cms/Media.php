@@ -77,8 +77,22 @@ class Media
 		}
 
 		if (is_string($model) === true) {
-			$index = App::instance()->root('index');
+			$kirby = App::instance();
+			$index = $kirby->root('index');
 			$root  = Dir::realpath($index . '/' . $model, $index);
+
+			// files of pages and users only go through their own routes
+			foreach (['content', 'accounts'] as $name) {
+				$private = realpath($kirby->root($name));
+
+				if (
+					$private !== false &&
+					str_starts_with($root . DIRECTORY_SEPARATOR, $private . DIRECTORY_SEPARATOR) === true
+				) {
+					return null;
+				}
+			}
+
 			$files = array_map(
 				fn (string $name) => new Asset($model . '/' . $name),
 				Dir::files($root)
