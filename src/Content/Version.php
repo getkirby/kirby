@@ -46,9 +46,8 @@ class Version
 		// in the future, to provide multi-language support with truly
 		// individual versions of pages and no longer enforce the fallback.
 		if ($language->isDefault() === false) {
-			// Merge the default language. A secondary language can be
-			// edited on its own, so this version may not have default
-			// content yet; fall back to the published default language.
+			// merge the fields with the default language
+			// (the published one if this version has none yet)
 			$fields = [
 				...$this->read('default') ?? $this->sibling('latest')->read('default') ?? [],
 				...$fields
@@ -240,6 +239,17 @@ class Version
 		// read fields low-level from storage
 		$a = $this->read($language) ?? [];
 		$b = $version->read($language) ?? [];
+
+		// without a translation file on one side, compare both
+		// sides with the fallback of the published default language
+		if (
+			$language->isDefault() === false &&
+			($this->exists($language) === false || $version->exists($language) === false)
+		) {
+			$fallback = $this->sibling('latest')->read('default') ?? [];
+			$a = [...$fallback, ...$a];
+			$b = [...$fallback, ...$b];
+		}
 
 		// remove fields that should not be
 		// considered in the comparison

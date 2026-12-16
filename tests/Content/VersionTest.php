@@ -3,7 +3,6 @@
 namespace Kirby\Content;
 
 use Kirby\Cms\App;
-use Kirby\Cms\Blueprint;
 use Kirby\Cms\File;
 use Kirby\Cms\Page;
 use Kirby\Data\Data;
@@ -313,10 +312,6 @@ class VersionTest extends TestCase
 	 */
 	private function setUpChangesLanguageFallback(): void
 	{
-		// Blueprint::find() caches by name for the whole process.
-		// Drop it so this article blueprint does not leak into later tests.
-		Blueprint::$loaded = [];
-
 		$this->setUpMultiLanguage();
 
 		$this->app = $this->app->clone([
@@ -334,12 +329,6 @@ class VersionTest extends TestCase
 				]
 			]
 		]);
-	}
-
-	protected function tearDown(): void
-	{
-		Blueprint::$loaded = [];
-		parent::tearDown();
 	}
 
 	public function testCreateMultiLanguage(): void
