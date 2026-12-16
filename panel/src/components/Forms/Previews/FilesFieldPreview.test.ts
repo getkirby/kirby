@@ -32,7 +32,7 @@ describe("k-files-field-preview", () => {
 			mount({ value: ["file://a"] });
 			await flushPromises();
 			expect(get).toHaveBeenCalledExactlyOnceWith("items/files", {
-				query: { items: "file://a" }
+				query: { items: "/@/file/a" }
 			});
 		});
 	});
