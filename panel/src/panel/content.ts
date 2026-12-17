@@ -397,6 +397,14 @@ export default function Content(panel: Panel) {
 		 * @returns Whether the lock has been released
 		 */
 		async unlock(env?: Partial<Env>): Promise<boolean> {
+			const permissions = panel.view.props.permissions as
+				| Record<string, boolean>
+				| undefined;
+
+			if (this.isCurrent(env) === true && permissions?.update === false) {
+				return true;
+			}
+
 			// persist any pending changes before releasing the lock, so that
 			// the changes cannot be dropped or the lock left behind
 			// due to a save that finishes after the unlock request.
