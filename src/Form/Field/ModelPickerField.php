@@ -11,6 +11,7 @@ use Kirby\Panel\Ui\Item\ProtectedItem;
 use Kirby\Reflection\Attributes\Prop;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
+use Kirby\Uuid\Permalink;
 use Kirby\Uuid\Uri;
 use Kirby\Uuid\Uuid;
 use Kirby\Uuid\Uuids;
@@ -104,7 +105,7 @@ abstract class ModelPickerField extends InputField
 				'pattern' => 'items',
 				'action'  => function () use ($field): array {
 					$ids = $field->kirby()->request()->get('items', '');
-					$ids = Str::split($ids);
+					$ids = A::map(Str::split($ids), Permalink::toUuid(...));
 
 					return A::map(
 						$ids,

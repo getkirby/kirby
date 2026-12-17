@@ -16,7 +16,6 @@ use Kirby\Toolkit\A;
 use Kirby\Toolkit\BlockCollectionAccess;
 use Kirby\Toolkit\Str;
 use SensitiveParameter;
-use Throwable;
 
 /**
  * UserActions
@@ -335,21 +334,9 @@ trait UserActions
 	#[BlockCollectionAccess]
 	public function createId(): string
 	{
-		$length = 8;
-
-		do {
-			try {
-				$id = Str::random($length);
-				$this->guards()->validators()->validateId($id);
-				return $id;
-
-				// we can't really test for a random match
-				// @codeCoverageIgnoreStart
-			} catch (Throwable) {
-				$length++;
-			}
-		} while (true);
-		// @codeCoverageIgnoreEnd
+		// random ids always match the id pattern and are too long
+		// to be reserved; `::create()` rejects a taken one
+		return Str::random(8);
 	}
 
 	/**

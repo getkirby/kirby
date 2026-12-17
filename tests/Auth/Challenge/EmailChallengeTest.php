@@ -7,6 +7,7 @@ use Kirby\Auth\Pending;
 use Kirby\Auth\TestCase;
 use Kirby\Cms\User;
 use Kirby\Email\Email;
+use Kirby\Filesystem\F;
 use Kirby\Panel\Ui\Component;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -151,6 +152,40 @@ class EmailChallengeTest extends TestCase
 		$this->assertStringContainsString(
 			"HTML: marge@simpsons.com\nTest Site\n7\n",
 			$email->body()->html()
+		);
+	}
+
+	public function testCreateCustomTextFromPlugin(): void
+	{
+		$this->app = $this->app->clone([
+			'templates' => [
+				'emails/auth/login.text' => static::FIXTURES . '/auth.email.text.php'
+			]
+		]);
+
+		$user = $this->app->user('marge@simpsons.com');
+		$challenge = new EmailChallenge($user, 'email', 'login', 7.3 * 60);
+		$challenge->create();
+
+		$this->assertStringContainsString(
+			"marge@simpsons.com\nTest Site\n7\n",
+			Email::$emails[0]->body()->text()
+		);
+	}
+
+	public function testCreateCustomTextFromSite(): void
+	{
+		F::copy(
+			static::FIXTURES . '/auth.email.text.php',
+			static::tmp() . '/site/templates/emails/auth/login.text.php'
+		);
+
+		$challenge = new EmailChallenge($this->user, 'email', 'login', 7.3 * 60);
+		$challenge->create();
+
+		$this->assertStringContainsString(
+			"marge@simpsons.com\nTest Site\n7\n",
+			Email::$emails[0]->body()->text()
 		);
 	}
 

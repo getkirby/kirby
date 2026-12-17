@@ -19,6 +19,8 @@
  * @since     6.0.0
  */
 
+import { getFilePermalink } from "./link";
+
 /** Item props from the response */
 type Item = Record<string, unknown>;
 /** Request options passed on to the endpoint */
@@ -151,7 +153,7 @@ class Batch {
 			>(this.endpoint, {
 				query: {
 					...this.query,
-					items: chunk.join(",")
+					items: chunk.map((id) => getFilePermalink(id)).join(",")
 				}
 			});
 

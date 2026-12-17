@@ -79,7 +79,9 @@ export default {
 							await this.$panel.dialog.refresh({
 								query: {
 									...this.$panel.dialog.query,
-									value
+									value: value.map((id) =>
+										this.$helper.link.getFilePermalink(id)
+									)
 								}
 							});
 						}
