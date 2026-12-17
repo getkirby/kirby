@@ -46,24 +46,14 @@
 			</k-button-group>
 		</header>
 
-		<div class="k-preview-browser-frame">
-			<iframe
-				ref="browserA"
-				:class="['k-preview-browser-iframe', active === 0 ? 'is-active' : null]"
-				:inert="active !== 0"
-				:src="srcs[0]"
-				:title="label ?? $t('preview')"
-				@load="onLoad(0)"
-			/>
-			<iframe
-				ref="browserB"
-				:class="['k-preview-browser-iframe', active === 1 ? 'is-active' : null]"
-				:inert="active !== 1"
-				:src="srcs[1]"
-				:title="label ?? $t('preview')"
-				@load="onLoad(1)"
-			/>
-		</div>
+		<k-iframe
+			ref="iframe"
+			:src="src"
+			:title="label ?? $t('preview')"
+			class="k-preview-browser-frame"
+			@load="onLoad"
+			@loadstart="isLoading = true"
+		/>
 	</div>
 </template>
 
@@ -99,32 +89,28 @@ export default {
 	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
 	data() {
 		return {
-			isLoading: false,
-			active: 0,
-			pending: null,
-			pendingScroll: null,
-			srcs: [this.src, null]
+			isLoading: false
 		};
 	},
 	computed: {
+		/**
+		 * Window of the shown page
+		 */
 		window() {
-			return this.activeIframe()?.contentWindow;
-		}
-	},
-	watch: {
-		src(value) {
-			this.loadSrc(value);
+			return this.$refs.iframe?.window;
 		}
 	},
 	methods: {
 		/**
 		 * Returns the currently visible iframe element
+		 * @deprecated 6.1.0 Use `window` instead
 		 */
 		activeIframe() {
-			return this.getIframe(this.active);
+			return this.$refs.iframe?.iframe(this.$refs.iframe.active);
 		},
 		/**
 		 * Adds a cache-busting param to force an iframe reload
+		 * @deprecated 6.1.0 Use `reload()` instead, which adds the param itself
 		 */
 		addReloadParam(src) {
 			const url = new URL(src, window.location.origin);
@@ -133,9 +119,10 @@ export default {
 		},
 		/**
 		 * Returns iframe element by index (0 = A, 1 = B)
+		 * @deprecated 6.1.0 Use `window` instead
 		 */
 		getIframe(index) {
-			return this.$refs[index === 0 ? "browserA" : "browserB"];
+			return this.$refs.iframe?.iframe(index);
 		},
 		/**
 		 * Checks if a link points to the Panel
@@ -154,23 +141,10 @@ export default {
 		 * Double-buffered load:
 		 * - set src on the inactive iframe
 		 * - swap to it once the load finishes
+		 * @deprecated 6.1.0 Change `src` or use `reload()` instead
 		 */
 		loadSrc(src, { force = false } = {}) {
-			this.pending = this.active === 0 ? 1 : 0;
-			const iframe = this.getIframe(this.pending);
-			this.isLoading = true;
-
-			this.srcs[this.pending] = force ? this.addReloadParam(src) : src;
-
-			// If the target iframe already has the src loaded, swap immediately
-			if (
-				iframe?.src === this.srcs[this.pending] &&
-				iframe.contentDocument?.readyState === "complete"
-			) {
-				this.active = this.pending;
-				this.pending = null;
-				this.isLoading = false;
-			}
+			this.$refs.iframe.loadSrc(src, { force });
 		},
 		/**
 		 * Handle link clicks inside the iframe
@@ -204,43 +178,23 @@ export default {
 			}
 		},
 		/**
-		 * Handles iframe load events for both buffers
+		 * Follows redirects of the shown page and
+		 * handles its link clicks and scrolling
 		 */
-		onLoad(index) {
-			const iframe = this.getIframe(index);
-			const document = iframe?.contentDocument;
+		onLoad(iframe) {
+			const document = iframe.contentDocument;
+			this.isLoading = false;
 
+			// cross-origin pages hide their document, so the browser
+			// can't follow their redirects, link clicks or scrolling
 			if (!document) {
-				return;
-			}
-
-			if (this.pending === index) {
-				// restore the scroll position before the swap,
-				// so that the iframe is already in place when it becomes
-				// visible and a reload triggered right after the swap
-				// doesn't pick up a scroll position of 0
-				if (this.pendingScroll !== null) {
-					iframe.contentWindow.scrollTo({
-						top: this.pendingScroll,
-						behavior: "instant"
-					});
-					this.pendingScroll = null;
-				}
-
-				// Only swap when the preloaded iframe finishes loading
-				this.pending = null;
-				this.active = index;
-				this.isLoading = false;
-			}
-
-			if (index !== this.active) {
 				return;
 			}
 
 			// if the browser got redirected during load
 			// navigate to the proper preview URL for this new URL
 			// (but only if the new URL doesn't already contain _version and _token)
-			if (this.srcs[index] !== document.URL) {
+			if (iframe.src !== document.URL) {
 				const url = new URL(document.URL);
 
 				if (
@@ -254,42 +208,38 @@ export default {
 			// capture all link clicks inside the iframe, also of links
 			// added later or whose own handlers stop the propagation
 			document.addEventListener("click", this.onClick, { capture: true });
-
-			document.addEventListener("scroll", (e) => this.$emit("scroll", e));
+			document.addEventListener("scroll", this.onScroll);
+		},
+		/**
+		 * @since 6.1.0
+		 */
+		onScroll(event) {
+			this.$emit("scroll", event);
 		},
 		/**
 		 * Refresh the iframe (e.g. for content updates)
 		 */
 		reload() {
-			// keep scroll in place when swapping buffers
-			this.pendingScroll = this.window?.scrollY ?? 0;
-			this.loadSrc(this.src, { force: true });
+			this.$refs.iframe.reload();
 		},
 		/**
 		 * Restore an iframe URL and scroll position
 		 * (only when iframe browser is pinned)
 		 * @deprecated 6.0.3 Open the preview view with the `browser` query instead
 		 */
-		restore({ src, scroll }) {
+		restore(browser) {
 			// if the browser isn't pinned, we keep it as loaded with the view
 			if (!this.isPinned) {
 				return;
 			}
 
-			// restore scroll position once the iframe finished loading
-			const target = this.active === 0 ? 1 : 0;
-			this.pendingScroll = scroll ?? null;
-
-			// load restored URL in iframe
-			this.srcs[target] = src;
-			this.pending = target;
-			this.isLoading = true;
+			this.$refs.iframe.restore(browser);
 		},
 		/**
 		 * Scrolls the active iframe to a given position
 		 */
 		scrollTo(y) {
-			this.window?.scrollTo(0, y);
+			this.$refs.iframe.scrollTo(y);
 		},
 		/**
 		 * Returns the current iframe URL and scroll position,
@@ -297,10 +247,7 @@ export default {
 		 * @deprecated 6.0.3 Only needed for the deprecated `restore()`
 		 */
 		store() {
-			return {
-				src: this.activeIframe()?.src,
-				scroll: this.window?.scrollY
-			};
+			return this.$refs.iframe.store();
 		}
 	}
 };
@@ -342,26 +289,7 @@ export default {
 	color: var(--color-text-dimmed);
 }
 .k-preview-browser-frame {
-	width: 100%;
 	flex-grow: 1;
-	position: relative;
-}
-.k-preview-browser-iframe {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	border: 0;
-	opacity: 0;
-	pointer-events: none;
-}
-/* keep the active iframe on top of the stack,
-   Safari doesn't pass scroll events through an iframe
-   with `pointer-events: none` to the one below */
-.k-preview-browser-iframe.is-active {
-	z-index: 1;
-	opacity: 1;
-	pointer-events: auto;
 }
 @container (max-width: 30rem) {
 	.k-preview-browser-message {

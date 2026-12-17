@@ -4,6 +4,7 @@ export { default as "k-fatal" } from "./Fatal.vue";
 export { default as "k-collapsible" } from "./Collapsible.vue";
 export { default as "k-icon" } from "./Icon.vue";
 export { default as "k-icons" } from "./Icons.vue";
+export { default as "k-iframe" } from "./Iframe.vue";
 export { default as "k-notification" } from "./Notification.vue";
 export { default as "k-offline-warning" } from "./OfflineWarning.vue";
 export { default as "k-progress" } from "./Progress.vue";
