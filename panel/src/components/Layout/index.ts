@@ -14,6 +14,7 @@ export { default as "k-image" } from "./Frame/ImageFrame.vue";
 export { default as "k-overlay" } from "./Overlay.vue";
 export { default as "k-scrollable" } from "./Scrollable.vue";
 export { default as "k-section" } from "./Section.vue";
+export { default as "k-split" } from "./Split.vue";
 export { default as "k-stack" } from "./Stack.vue";
 export { default as "k-stat" } from "./Stat.vue";
 export { default as "k-stats" } from "./Stats.vue";
