@@ -86,7 +86,10 @@ class Cookie
 		// modify CMS caching behavior
 		static::trackUsage($key);
 
-		if ($value = $_COOKIE[$key] ?? null) {
+		/** @var string|array|null $value */
+		$value = $_COOKIE[$key] ?? null;
+
+		if ($value && is_string($value) === true) {
 			return static::parse($value);
 		}
 

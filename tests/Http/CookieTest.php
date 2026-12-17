@@ -66,6 +66,15 @@ class CookieTest extends TestCase
 		$this->assertSame(['foo', 'bar'], $app->response()->usesCookies());
 	}
 
+	public function testGetWithArrayCookie(): void
+	{
+		$_COOKIE['foo'] = ['bar'];
+
+		$this->assertNull(Cookie::get('foo'));
+		$this->assertSame('default', Cookie::get('foo', 'default'));
+		$this->assertFalse(Cookie::exists('foo'));
+	}
+
 	public function testKey(): void
 	{
 		$this->assertSame('KirbyHttpCookieKey', Cookie::$key);
