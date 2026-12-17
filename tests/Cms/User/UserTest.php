@@ -55,6 +55,38 @@ class UserTest extends ModelTestCase
 		$this->assertSame('de', $credentials['language']);
 	}
 
+	public function testCreateId(): void
+	{
+		$user = new User(['email' => 'user@domain.com']);
+		$this->assertMatchesRegularExpression('/^[a-z0-9]{8}$/i', $user->id());
+	}
+
+	public function testCreateIdWithoutApp(): void
+	{
+		$indexRoot = Core::$indexRoot;
+		Core::$indexRoot = static::TMP . '/default';
+		App::destroy();
+
+		F::write(
+			static::TMP . '/default/site/plugins/test/index.php',
+			'<?php Kirby\Cms\App::plugin("test/default", []);'
+		);
+
+		try {
+			$app = new App([
+				'roots' => ['index' => static::TMP . '/app'],
+				'users' => [['email' => 'user@domain.com']]
+			]);
+
+			// creating the id must not boot an app in the default roots,
+			// which would open a session and load the plugins there
+			$this->assertDirectoryDoesNotExist(static::TMP . '/default/site/sessions');
+			$this->assertArrayNotHasKey('test/default', $app->plugins());
+		} finally {
+			Core::$indexRoot = $indexRoot;
+		}
+	}
+
 	public function testCredentials(): void
 	{
 		$user = new User([
