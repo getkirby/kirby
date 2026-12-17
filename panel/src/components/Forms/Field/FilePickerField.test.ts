@@ -175,9 +175,9 @@ describe("k-filepicker-field", () => {
 			window.panel.dialog.isOpen = true;
 			window.panel.dialog.query = { page: 2 };
 			const wrapper = mount({ uploads: {} });
-			await wrapper.vm.uploadOptions.on.done([{ id: "b" }]);
+			await wrapper.vm.uploadOptions.on.done([{ id: "b", uuid: "file://b" }]);
 			expect(refresh).toHaveBeenCalledWith({
-				query: { page: 2, value: ["b"] }
+				query: { page: 2, value: ["/@/file/b"] }
 			});
 		});
 	});
