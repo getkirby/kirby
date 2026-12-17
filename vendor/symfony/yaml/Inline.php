@@ -193,7 +193,7 @@ class Inline
                 $doubleQuoted = Escaper::escapeWithDoubleQuotes($value);
 
                 return \strlen($doubleQuoted) < \strlen($singleQuoted) ? $doubleQuoted : $singleQuoted;
-            case Parser::preg_match('{^[+-]?[0-9][0-9_]*(\.[0-9_]+)?$}', $value):
+            case Parser::preg_match('{^[+-]?[0-9][0-9_]*+(\.[0-9_]++)?$}', $value):
             case Parser::preg_match('{^[+-]?0o[0-7_]++$}', $value):
             case Parser::preg_match(self::getHexRegex(), $value):
             case Parser::preg_match(self::getTimestampRegex(), $value):
@@ -235,7 +235,7 @@ class Inline
         if (($value || Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE & $flags) && !self::isHash($value)) {
             $output = [];
             foreach ($value as $val) {
-                $output[] = self::dump($val, $flags);
+                $output[] = '' === ($dumped = self::dump($val, $flags)) ? 'null' : $dumped;
             }
 
             return \sprintf('[%s]', implode(', ', $output));
@@ -439,7 +439,15 @@ class Inline
                         // a !php/const or !php/enum key of an embedded mapping is evaluated by parseMapping()
                         $evaluate = null === $tag && !Parser::preg_match('/!php\/(?:const|enum) [^ ,\]]+?(?<!:): +[^ ,\]]/A', substr($sequence, $i, strcspn($sequence, ',]', $i)));
                         $offset = $i;
-                        $value = self::parseScalar($sequence, $flags, [',', ']'], $i, $evaluate, $references, $isQuoted, $state);
+                        $quoted = '"' === $sequence[$i] || "'" === $sequence[$i];
+                        $value = self::parseScalar($sequence, $flags, $quoted ? [',', ']', ':'] : [',', ']'], $i, $evaluate, $references, $isQuoted, $state);
+
+                        if ($quoted && ':' === $sequence[$i + strspn($sequence, ' ', $i)]) {
+                            // embedded mapping with a quoted key
+                            $i = self::findEmbeddedMappingEnd($sequence, $offset);
+                            $pos = 0;
+                            $value = self::parseMapping($state, '{'.substr($sequence, $offset, $i - $offset).'}', $flags, $pos, $references);
+                        }
 
                         // the value can be an array if a reference has been resolved to an array var
                         if (\is_string($value) && !$isQuoted && str_contains($value, ': ')) {
@@ -617,10 +625,10 @@ class Inline
                     throw new ParseException(\sprintf('Malformed inline YAML string: "%s".', $mapping), self::$parsedLineNumber + 1, null, self::$parsedFilename);
                 }
 
-                $isKeyEvaluated = '!php/const' === $key || '!php/enum' === $key || (!$isKeyQuoted && str_starts_with($key, '*'));
+                $isKeyEvaluated = !$isKeyQuoted && ('!php/const' === $key || '!php/enum' === $key || str_starts_with($key, '*') || str_starts_with($key, '!!binary '));
 
                 if ($isKeyEvaluated) {
-                    if ('*' !== $key[0]) {
+                    if (str_starts_with($key, '!php/')) {
                         $key .= ' '.self::parseScalar($mapping, $flags, ['(?<!:):(?!:)'], $i, false);
                     }
 
@@ -662,8 +670,10 @@ class Inline
                     $allowOverwrite = true;
                 }
 
+                ++$i;
+
                 while ($i < $len) {
-                    if (':' === $mapping[$i] || ' ' === $mapping[$i] || "\n" === $mapping[$i]) {
+                    if (' ' === $mapping[$i] || "\n" === $mapping[$i]) {
                         ++$i;
 
                         continue;
@@ -848,7 +858,12 @@ class Inline
 
                         if (\in_array($s[0] ?? '', ['"', "'"], true)) {
                             $isQuotedString = true;
-                            $s = self::parseQuotedScalar($s);
+                            $i = 6;
+                            $s = self::parseQuotedScalar($scalar, $i);
+
+                            if (isset($scalar[$i])) {
+                                throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($scalar, $i)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
+                            }
                         }
 
                         return $s;
@@ -943,7 +958,7 @@ class Inline
 
                 return octdec($value);
             case \in_array($scalar[0], ['+', '-', '.'], true) || is_numeric($scalar[0]):
-                if (Parser::preg_match('{^[+-]?[0-9][0-9_]*$}', $scalar)) {
+                if (Parser::preg_match('{^[+-]?[0-9][0-9_]*+$}', $scalar)) {
                     $scalar = str_replace('_', '', $scalar);
 
                     if ('+' === $scalar[0]) {
@@ -972,7 +987,7 @@ class Inline
                         return \NAN;
                     case '-.inf' === $scalarLower:
                         return log(0);
-                    case Parser::preg_match('/^(-|\+)?[0-9][0-9_]*(\.[0-9_]+)?$/', $scalar):
+                    case Parser::preg_match('/^(-|\+)?[0-9][0-9_]*+(\.[0-9_]++)?$/', $scalar):
                         return (float) str_replace('_', '', $scalar);
                     case Parser::preg_match(self::getTimestampRegex(), $scalar):
                         try {
@@ -1061,15 +1076,19 @@ class Inline
     {
         $parsedBinaryData = preg_replace('/\s/', '', $scalar);
 
-        if ('' === $parsedBinaryData || '' === $parsedBinaryData = self::parseScalar($parsedBinaryData)) {
+        if (\in_array($parsedBinaryData[0] ?? '', ['"', "'"], true)) {
+            $quotedBinaryData = $parsedBinaryData;
+            $i = 0;
+            $parsedBinaryData = self::parseQuotedScalar($quotedBinaryData, $i);
+
+            if (isset($quotedBinaryData[$i])) {
+                throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($quotedBinaryData, $i)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
+            }
+        }
+
+        if ('' === $parsedBinaryData) {
             return '';
         }
-
-        if (!\is_scalar($parsedBinaryData ?? '') && !$parsedBinaryData instanceof \Stringable) {
-            throw new ParseException(\sprintf('The "!!binary" tag only supports a base64 encoded string, got "%s".', get_debug_type($parsedBinaryData)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
-        }
-
-        $parsedBinaryData = (string) $parsedBinaryData;
 
         if (0 !== (\strlen($parsedBinaryData) % 4)) {
             throw new ParseException(\sprintf('The normalized base64 encoded data (data without whitespace characters) length must be a multiple of four (%d bytes given).', \strlen($parsedBinaryData)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
@@ -1103,7 +1122,7 @@ class Inline
                     (?P<hour>[0-9][0-9]?)
                     :(?P<minute>[0-9][0-9])
                     :(?P<second>[0-9][0-9])
-                    (?:\.(?P<fraction>[0-9]*))?
+                    (?:\.(?P<fraction>[0-9]*+))?
                     (?:[ \t]*(?P<tz>Z|(?P<tz_sign>[-+])(?P<tz_hour>[0-9][0-9]?)
                     (?::(?P<tz_minute>[0-9][0-9]))?))?)?
                     $~x
