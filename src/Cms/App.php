@@ -681,7 +681,7 @@ class App
 		$id       = dirname($path);
 		$filename = basename($path);
 
-		if ($parent instanceof User) {
+		if ($parent instanceof User && $id === '.') {
 			return $parent->file($filename);
 		}
 
@@ -693,7 +693,12 @@ class App
 			return $parent->file($filename) ?? $this->site()->file($filename);
 		}
 
-		if ($page = $this->page($id, $parent, $drafts)) {
+		if ($parent instanceof User) {
+			// users don't have child pages, only their own files
+			if ($id === $parent->id()) {
+				return $parent->file($filename);
+			}
+		} elseif ($page = $this->page($id, $parent, $drafts)) {
 			return $page->file($filename);
 		}
 
