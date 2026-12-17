@@ -485,7 +485,7 @@ class ImagickTest extends TestCase
 	{
 		$sizes = [];
 
-		foreach ([10, 90] as $quality) {
+		foreach ([10, 82, 90] as $quality) {
 			copy(
 				static::FIXTURES . '/image/png-srgb-gps.png',
 				$file = static::TMP . '/png-' . $quality . '.png'
@@ -498,21 +498,15 @@ class ImagickTest extends TestCase
 		}
 
 		// PNG is lossless, quality must not change the compression
-		$this->assertSame($sizes[0], $sizes[1]);
+		$this->assertCount(1, array_unique($sizes));
 	}
 
 	public function testQuality(): void
 	{
 		$image = $this->createMock(Image::class);
 		$image->expects($this->once())
-			->method('setCompressionQuality')
-			->with(90);
-		$image->expects($this->once())
 			->method('setImageCompressionQuality')
 			->with(90);
-		$image->expects($this->once())
-			->method('setOption')
-			->with('png:compression-level', '7');
 
 		$imagick = new Imagick();
 		$this->call($imagick, 'quality', $image, ['quality' => 90]);
@@ -603,12 +597,17 @@ class ImagickTest extends TestCase
 		$image   = $this->createMock(Image::class);
 
 		$image->expects($this->once())
+			->method('setCompressionQuality')
+			->with(90);
+
+		$image->expects($this->once())
 			->method('writeImages')
 			->with('webp:' . static::TMP . '/cat.jpg', true)
 			->willReturn(true);
 
 		$result = $this->call($imagick, 'save', $image, static::TMP . '/cat.jpg', [
-			'format' => 'webp'
+			'format'  => 'webp',
+			'quality' => 90
 		]);
 
 		$this->assertTrue($result);
