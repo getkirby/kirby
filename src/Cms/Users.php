@@ -65,7 +65,7 @@ class Users extends LazyCollection
 	{
 		// add a users collection
 		if ($object instanceof self) {
-			$this->data = [...$this->data, ...$object->data];
+			$this->data = array_replace($this->data, iterator_to_array($object));
 
 		// add a user by id
 		} elseif (
