@@ -45,6 +45,7 @@ export function detect(
 
 /**
  * Converts file UUID to file permalink
+ * @since 6.0.3
  */
 export function getFilePermalink(value: string): string {
 	return value.replace(/^file:\/\//, "/@/file/");

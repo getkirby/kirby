@@ -63,6 +63,7 @@ class Permalink
 	 * Converts the permalink path of a page or file to its UUID string,
 	 * e.g. `/@/file/my-file-uuid` to `file://my-file-uuid`;
 	 * any other ID is returned unchanged
+	 * @since 6.0.3
 	 */
 	public static function toUuid(string $id): string
 	{
