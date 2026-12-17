@@ -450,6 +450,33 @@ class ModelCommitTest extends TestCase
 		$this->assertSame(0, $calls);
 	}
 
+	public function testAfterTriggersCacheInvalidateHook(): void
+	{
+		$calls = [];
+
+		// the pages cache stays inactive
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'cache.invalidate' => function (Event $source) use (&$calls) {
+					$calls[] = [$this, $source];
+				}
+			]
+		]);
+
+		$page   = new Page(['slug' => 'test']);
+		$commit = new ModelCommit(
+			model: $page,
+			action: 'delete'
+		);
+
+		$commit->after(true);
+
+		$this->assertCount(1, $calls);
+		$this->assertSame($this->app, $calls[0][0]);
+		$this->assertSame('page.delete:after', $calls[0][1]->name());
+		$this->assertSame($page, $calls[0][1]->argument('page'));
+	}
+
 	public function testBefore(): void
 	{
 		$phpunit = $this;
