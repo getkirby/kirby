@@ -109,6 +109,25 @@ class Dir
 	}
 
 	/**
+	 * Removes all files and folders inside the directory
+	 * but keeps the directory itself, so that a linked
+	 * directory stays in place
+	 * @since 6.1.0
+	 */
+	public static function empty(string $dir): bool
+	{
+		foreach (static::read($dir, [], absolute: true) as $item) {
+			$removed = is_dir($item) === true ? static::remove($item) : F::remove($item);
+
+			if ($removed !== true) {
+				return false; // @codeCoverageIgnore
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Checks if the directory exists on disk
 	 */
 	public static function exists(string $dir, string|null $in = null): bool

@@ -298,11 +298,9 @@ class Assets
 			return false;
 		}
 
-		// delete the panel folder and all previous versions
-		Dir::remove($mediaRoot);
-
-		// recreate the panel folder
-		Dir::make($mediaRoot, true);
+		// delete all previous versions but keep the panel folder,
+		// so that a linked folder stays in place
+		Dir::empty($mediaRoot);
 
 		// copy assets to the dist folder
 		if (Dir::copy($panelRoot, $versionRoot) !== true) {
