@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "The content salt has not been changed from its default value",
 	"system.issues.cookie.key": "The cookie signing key has not been changed from its default value",
 	"system.issues.eol.kirby": "De geïnstalleerde Kirby versie is niet meer actueel en zal geen verdere beveiligingsupdates meer ontvangen.",
-	"system.issues.eol.plugin": "De geïnstalleerde versie van plugin { plugin } is niet meer actueel en zal geen verdere beveiligingsupdates meer ontvangen.",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "De geïnstalleerde PHP versie { release } is niet meer actueel en zal geen verdere beveiligingsupdates meer ontvangen.",
 	"system.issues.debug": "De debug modus moet uitgeschakeld zijn in productie",
 	"system.issues.git": "De .git map lijkt zichtbaar te zijn",

@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "The content salt has not been changed from its default value",
 	"system.issues.cookie.key": "The cookie signing key has not been changed from its default value",
 	"system.issues.eol.kirby": "你正在使用已終止維護的 Kirby 版本",
-	"system.issues.eol.plugin": "你安裝的 {plugin} 外掛已達到生命週期終點，將不再收到安全性更新。",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "你安裝的 PHP 版本 {release} 已達生命週期終點，將不再收到安全性更新。",
 	"system.issues.debug": "目前系統處於除錯模式",
 	"system.issues.git": "專案資料夾中未偵測到 Git 儲存庫",

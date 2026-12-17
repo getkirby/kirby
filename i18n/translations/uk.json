@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "The content salt has not been changed from its default value",
 	"system.issues.cookie.key": "The cookie signing key has not been changed from its default value",
 	"system.issues.eol.kirby": "Ваша версія Kirby більше не підтримується і не отримуватиме оновлень безпеки",
-	"system.issues.eol.plugin": "Ваша версія плагіна { plugin } більше не підтримується і не отримуватиме оновлень безпеки",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "Ваша версія PHP { release } більше не підтримується і не отримуватиме оновлень безпеки",
 	"system.issues.debug": "Виробничий режим: налагодження має бути вимкнено",
 	"system.issues.git": "Папка .git відкрита для доступу",

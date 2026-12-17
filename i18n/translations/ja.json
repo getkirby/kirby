@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "The content salt has not been changed from its default value",
 	"system.issues.cookie.key": "The cookie signing key has not been changed from its default value",
 	"system.issues.eol.kirby": "インストールされているKirbyバージョンはサポート終了しており、セキュリティアップデートは行われません",
-	"system.issues.eol.plugin": "インストールされている{ plugin }プラグインのバージョンはサポート終了しており、セキュリティアップデートは行われません",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "インストールされているPHPリリース{ release }はサポート終了しており、セキュリティアップデートは行われません",
 	"system.issues.debug": "本番環境ではデバッグをオフにしてください",
 	"system.issues.git": ".gitフォルダが公開されているようです",
