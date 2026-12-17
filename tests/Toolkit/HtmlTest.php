@@ -861,6 +861,28 @@ class HtmlTest extends TestCase
 		// invalid file type
 		$html = Html::video('https://getkirby.com/myvideo.mp3');
 		$this->assertNull($html);
+
+		$html = Html::video('https://getkirby.com/myvideo.mp3?t=10');
+		$this->assertNull($html);
+	}
+
+	public static function videoFileWithQueryProvider(): array
+	{
+		return [
+			['https://getkirby.com/myvideo.mp4?t=10', 'video/mp4'],
+			['https://getkirby.com/myvideo.mp4#t=10', 'video/mp4'],
+			['https://getkirby.com/myvideo.mp4?v=1.2#t=10', 'video/mp4'],
+			['../myvideo.mp4?t=10', 'video/mp4'],
+			['https://getkirby.com/myvideo.webm?fallback=myvideo.mp4', 'video/webm'],
+			['https://getkirby.com/download?file=myvideo.mp4', 'video/mp4'],
+		];
+	}
+
+	#[DataProvider('videoFileWithQueryProvider')]
+	public function testVideoFileWithQuery(string $url, string $mime): void
+	{
+		$expected = '<video><source src="' . $url . '" type="' . $mime . '"></video>';
+		$this->assertSame($expected, Html::video($url));
 	}
 
 	public function testVideoFileWithUnsupportedScheme(): void
