@@ -189,6 +189,10 @@ class Imagick extends Darkroom
 
 		// AVIF and JPEG XL read the wand's quality, not the image's
 		$image->setCompressionQuality($options['quality']);
+
+		// PNG would read the quality's tens as zlib level,
+		// so keep ImageMagick's default level
+		$image->setOption('png:compression-level', '7');
 		return $image;
 	}
 

@@ -481,6 +481,26 @@ class ImagickTest extends TestCase
 		$this->assertEqualsWithDelta([0.35, 0.38], $gray, 0.08);
 	}
 
+	public function testProcessPngQuality(): void
+	{
+		$sizes = [];
+
+		foreach ([10, 90] as $quality) {
+			copy(
+				static::FIXTURES . '/image/png-srgb-gps.png',
+				$file = static::TMP . '/png-' . $quality . '.png'
+			);
+
+			$imagick = new Imagick(['quality' => $quality]);
+			$imagick->process($file);
+
+			$sizes[] = filesize($file);
+		}
+
+		// PNG is lossless, quality must not change the compression
+		$this->assertSame($sizes[0], $sizes[1]);
+	}
+
 	public function testQuality(): void
 	{
 		$image = $this->createMock(Image::class);
@@ -490,6 +510,9 @@ class ImagickTest extends TestCase
 		$image->expects($this->once())
 			->method('setImageCompressionQuality')
 			->with(90);
+		$image->expects($this->once())
+			->method('setOption')
+			->with('png:compression-level', '7');
 
 		$imagick = new Imagick();
 		$this->call($imagick, 'quality', $image, ['quality' => 90]);
