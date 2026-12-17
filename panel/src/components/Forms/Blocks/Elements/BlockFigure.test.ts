@@ -1,28 +1,14 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import BlockFigure from "./BlockFigure.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "text"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Caption = {
-	name: "k-block-figure-caption",
-	props: ["disabled", "marks", "value"],
-	emits: ["input"],
-	template: "<figcaption />"
-};
+import Caption from "./BlockFigureCaption.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockFigure, {
 		props,
 		attrs,
-		slots: { default: `<img src="a.jpg" />` },
-		global: {
-			stubs: { "k-block-figure-caption": Caption, "k-button": Button }
-		}
+		slots: { default: `<img src="a.jpg" />` }
 	});
 }
 
@@ -58,7 +44,7 @@ describe("k-block-figure", () => {
 	describe("caption prop", () => {
 		it("shows the caption", () => {
 			const wrapper = mount({ caption: "Hello", disabled: true });
-			expect(wrapper.findComponent(Caption).props()).toStrictEqual({
+			expect(wrapper.findComponent(Caption).props()).toMatchObject({
 				disabled: true,
 				marks: true,
 				value: "Hello"
@@ -90,7 +76,9 @@ describe("k-block-figure", () => {
 
 		it("disables the empty button", () => {
 			const wrapper = mount({ disabled: true, isEmpty: true });
-			expect(wrapper.findComponent(Button).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				disabled: true
+			});
 		});
 	});
 
@@ -112,7 +100,7 @@ describe("k-block-figure", () => {
 			expect(wrapper.attributes("data-empty")).toBe("true");
 			expect(wrapper.find("img").exists()).toBe(false);
 			expect(button.classes()).toContain("k-block-figure-empty");
-			expect(button.props()).toStrictEqual({
+			expect(button.props()).toMatchObject({
 				disabled: false,
 				icon: "image",
 				text: "Select an image"
@@ -121,7 +109,7 @@ describe("k-block-figure", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open on click of the empty button", async () => {
 			const wrapper = mount({ isEmpty: true });
 			await wrapper.findComponent(Button).trigger("click");
@@ -133,7 +121,9 @@ describe("k-block-figure", () => {
 			await wrapper.find(".k-block-figure-container").trigger("dblclick");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
+	});
 
+	describe("update event", () => {
 		it("emits the changed caption", () => {
 			const wrapper = mount({ caption: "Hello" });
 			wrapper.findComponent(Caption).vm.$emit("input", "Hi");

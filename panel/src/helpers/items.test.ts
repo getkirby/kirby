@@ -40,6 +40,15 @@ describe("$helper.items()", () => {
 		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }, { id: "c" }]);
 	});
 
+	it("should send file UUIDs as permalinks", async () => {
+		const get = mockPanel(() => ({ items: [{ id: "a" }, { id: "b" }] }));
+
+		const results = await items("items/files", ["file://a", "page://b"]);
+
+		expect(get.mock.calls[0][1].query.items).toBe("/@/file/a,page://b");
+		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }]);
+	});
+
 	it("should keep calls with different options apart", async () => {
 		const get = mockPanel(echo);
 

@@ -1,36 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
-import { clone } from "@/helpers/object";
 import UsersFieldPreview from "./UsersFieldPreview.vue";
-
-const Tags = {
-	name: "k-tags-field-preview",
-	props: ["removable", "value"],
-	emits: ["remove"],
-	template: "<ul />"
-};
-
-const helper = {
-	clone,
-	items: vi.fn()
-};
+import Tags from "./TagsFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UsersFieldPreview, {
 		props,
-		attrs,
-		global: {
-			mocks: { $helper: helper, $panel: { language: { code: "en" } } },
-			stubs: { "k-tags-field-preview": Tags }
-		}
+		attrs
 	});
 }
 
 describe("k-users-field-preview", () => {
-	beforeEach(() => {
-		helper.items.mockReset();
-	});
-
 	// $el
 	describe("element", () => {
 		it.rendersAs(mount, "UL", "k-users-field-preview");
@@ -46,12 +26,14 @@ describe("k-users-field-preview", () => {
 	// options
 	describe("endpoint option", () => {
 		it("loads the items from the users endpoint", async () => {
-			helper.items.mockResolvedValueOnce([{ text: "a" }]);
+			const get = vi
+				.spyOn(window.panel, "get")
+				.mockResolvedValueOnce({ items: [{ text: "a" }] });
 			mount({ value: ["user://a"] });
 			await flushPromises();
-			expect(helper.items).toHaveBeenCalledExactlyOnceWith("items/users", [
-				"user://a"
-			]);
+			expect(get).toHaveBeenCalledExactlyOnceWith("items/users", {
+				query: { items: "user://a" }
+			});
 		});
 	});
 

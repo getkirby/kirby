@@ -1,36 +1,30 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
+import Input from "../Input.vue";
+import TelInput from "../Input/TelInput.vue";
 import TelField from "./TelField.vue";
-
-const Input = {
-	name: "k-input",
-	props: ["icon", "id", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<input />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(TelField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input }
-		}
+		attrs
 	});
 }
 
 describe("k-tel-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-tel-field");
+		it.rendersAs(mount, Field, "k-tel-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a tel k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("tel");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "tel"
+			});
 		});
 	});
 
@@ -38,29 +32,37 @@ describe("k-tel-field", () => {
 	describe("icon prop", () => {
 		it("defaults to phone", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("icon")).toBe("phone");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "phone"
+			});
 		});
 
 		it("passes the icon to the k-input", () => {
 			const wrapper = mount({ icon: "mobile" });
-			expect(wrapper.findComponent(Input).props("icon")).toBe("mobile");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				icon: "mobile"
+			});
 		});
 	});
 
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "phone" });
-			expect(wrapper.attributes("input")).toBe("phone");
-			expect(wrapper.findComponent(Input).props("id")).toBe("phone");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "phone"
+			});
+			expect(wrapper.findComponent(TelInput).props()).toMatchObject({
+				id: "phone"
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "+49 30 1234567" });
-			expect(wrapper.findComponent(Input).props("value")).toBe(
-				"+49 30 1234567"
-			);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "+49 30 1234567"
+			});
 		});
 	});
 
@@ -68,8 +70,9 @@ describe("k-tel-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

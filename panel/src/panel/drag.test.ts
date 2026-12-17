@@ -29,6 +29,12 @@ describe("panel.drag", () => {
 			expect(drag.type).toStrictEqual("text");
 			expect(drag.data).toStrictEqual({ a: "a", b: "b" });
 		});
+
+		it("sets text as data", () => {
+			const drag = Drag();
+			drag.start("text", "(link: a)");
+			expect(drag.data).toStrictEqual("(link: a)");
+		});
 	});
 
 	describe("stop()", () => {

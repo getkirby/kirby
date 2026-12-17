@@ -1,11 +1,13 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Link from "@/components/Navigation/Link.vue";
 import Label from "./Label.vue";
 
-function mount(props = {}, attrs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Label, {
 		props,
-		attrs
+		attrs,
+		slots
 	});
 }
 
@@ -52,15 +54,15 @@ describe("k-label", () => {
 	describe("link prop", () => {
 		it("wraps content in a k-link", () => {
 			const wrapper = mount({ link: "/foo" });
-			expect(wrapper.find("k-link").attributes("to")).toBe("/foo");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "/foo"
+			});
 		});
 
 		it("renders slot without k-link when not provided", () => {
-			const wrapper = vueMount(Label, {
-				slots: { default: "My Label" }
-			});
+			const wrapper = mount({}, {}, { default: "My Label" });
 
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 			expect(wrapper.find(".k-label-text").text()).toBe("My Label");
 		});
 	});
@@ -97,9 +99,7 @@ describe("k-label", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders slotted content", () => {
-			const wrapper = vueMount(Label, {
-				slots: { default: "My Label" }
-			});
+			const wrapper = mount({}, {}, { default: "My Label" });
 			expect(wrapper.text()).toContain("My Label");
 		});
 	});

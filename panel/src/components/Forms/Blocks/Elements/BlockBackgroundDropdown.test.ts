@@ -1,28 +1,15 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import ColorFrame from "@/components/Layout/Frame/ColorFrame.vue";
+import Button from "@/components/Navigation/Button.vue";
 import BlockBackgroundDropdown from "./BlockBackgroundDropdown.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["dropdown", "size", "variant"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options"],
-	emits: ["action"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(BlockBackgroundDropdown, {
 		props: { value: "var(--pattern)", ...props },
 		attrs,
-		global: {
-			stubs: { "k-button": Button, "k-dropdown": Dropdown }
-		}
+		global: { stubs: { "k-dropdown": true } }
 	});
 }
 
@@ -35,7 +22,7 @@ describe("k-block-background-dropdown", () => {
 
 		it("renders a small dropdown button", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Button).props()).toStrictEqual({
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				dropdown: true,
 				size: "xs",
 				variant: "filled"
@@ -61,33 +48,35 @@ describe("k-block-background-dropdown", () => {
 				}
 			]);
 		});
-	});
 
-	// props
-	describe("value prop", () => {
-		it("shows the background", () => {
-			const frame = mount().find("k-color-frame");
-			expect(frame.attributes("color")).toBe("var(--pattern)");
-			expect(frame.attributes("ratio")).toBe("1/1");
-		});
-
-		it("shows transparent as the plain background", () => {
-			const wrapper = mount({ value: "transparent" });
-			expect(wrapper.find("k-color-frame").attributes("color")).toBe(
-				"var(--block-color-back)"
-			);
-		});
-	});
-
-	// events
-	describe("events", () => {
 		it("toggles the dropdown on click", async () => {
 			const wrapper = mount();
 			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
 			await wrapper.findComponent(Button).trigger("click");
 			expect(toggle).toHaveBeenCalledOnce();
 		});
+	});
 
+	// props
+	describe("value prop", () => {
+		it("shows the background", () => {
+			const frame = mount().findComponent(ColorFrame);
+			expect(frame.props()).toMatchObject({
+				color: "var(--pattern)",
+				ratio: "1/1"
+			});
+		});
+
+		it("shows transparent as the plain background", () => {
+			const wrapper = mount({ value: "transparent" });
+			expect(wrapper.findComponent(ColorFrame).props()).toMatchObject({
+				color: "var(--block-color-back)"
+			});
+		});
+	});
+
+	// events
+	describe("input event", () => {
 		it("emits the selected background", () => {
 			const wrapper = mount();
 			wrapper

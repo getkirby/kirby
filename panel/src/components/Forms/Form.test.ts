@@ -1,14 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Fieldset from "./Fieldset.vue";
 import Form from "./Form.vue";
 
-const Fieldset = {
-	name: "k-fieldset",
-	props: ["disabled", "fields", "value"],
-	emits: ["focus", "input", "submit"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
 const fields = { title: { type: "text" } };
 
 function mount(props = {}, attrs = {}, slots = {}) {
@@ -17,10 +11,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		attrs,
 		slots,
 		// the hidden submit button only works in a connected form
-		attachTo: document.body,
-		global: {
-			stubs: { "k-fieldset": Fieldset }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -77,8 +68,9 @@ describe("k-form", () => {
 	describe("focus()", () => {
 		it("focuses the field in the k-fieldset", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Fieldset).vm, "focus");
 			wrapper.vm.focus("title");
-			expect(Fieldset.methods.focus).toHaveBeenCalledWith("title");
+			expect(focus).toHaveBeenCalledWith("title");
 		});
 	});
 

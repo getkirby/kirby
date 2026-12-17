@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import Theme, { defaults } from "./theme";
 import Panel from "./panel";
 
@@ -104,10 +104,9 @@ describe("panel.theme", () => {
 			const matchMedia = window.matchMedia.bind(window);
 			let media: MediaQueryList | undefined;
 
-			const spy = vi
-				.spyOn(window, "matchMedia")
-				.mockImplementation((query) => (media = matchMedia(query)));
-			onTestFinished(() => spy.mockRestore());
+			vi.spyOn(window, "matchMedia").mockImplementation(
+				(query) => (media = matchMedia(query))
+			);
 
 			const theme = Theme(panel);
 

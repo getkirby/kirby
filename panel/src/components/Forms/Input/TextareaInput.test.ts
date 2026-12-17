@@ -1,46 +1,16 @@
-import {
-	afterAll,
-	beforeAll,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "@test/unit";
+import { afterAll, beforeAll, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Toolbar from "@/components/Forms/Toolbar/TextareaToolbar.vue";
 import { library } from "@/libraries";
+import type { DialogState } from "@/panel/dialog";
 import TextareaInput from "./TextareaInput.vue";
 
-const Toolbar = {
-	name: "k-textarea-toolbar",
-	props: ["buttons", "disabled", "uploads"],
-	emits: ["command"],
-	methods: { close: vi.fn(), shortcut: vi.fn() },
-	template: "<nav />"
-};
-
-function panel(kirbytext = true) {
-	return {
-		config: { kirbytext },
-		content: { update: vi.fn() },
-		dialog: { close: vi.fn(), open: vi.fn() },
-		drag: { data: null as unknown, type: null as string | null },
-		upload: { open: vi.fn(), pick: vi.fn() },
-		urls: { api: "/api" }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(TextareaInput, {
 		props: { endpoints: { field: "pages/a/fields/text" }, ...props },
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			directives: { direction: {} },
-			mocks: { $panel },
-			stubs: { "k-textarea-toolbar": Toolbar }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -94,29 +64,19 @@ describe("k-textarea-input", () => {
 	});
 
 	// props
-	describe.each([
-		["id", "text"],
-		["minlength", 10],
-		["name", "text"],
-		["placeholder", "Write something …"]
-	])("%s prop", (prop, value) => {
-		it("sets the attribute on the textarea", () => {
-			const wrapper = mount({ [prop]: value });
-			expect(wrapper.find("textarea").attributes(prop)).toBe(String(value));
-		});
-	});
-
 	describe("buttons prop", () => {
 		it("shows the toolbar by default", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Toolbar).props("buttons")).toBe(true);
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				buttons: true
+			});
 		});
 
 		it("passes the buttons to the toolbar", () => {
 			const wrapper = mount({ buttons: ["bold"] });
-			expect(wrapper.findComponent(Toolbar).props("buttons")).toStrictEqual([
-				"bold"
-			]);
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				buttons: ["bold"]
+			});
 		});
 
 		it("hides the toolbar when turned off", () => {
@@ -139,6 +99,18 @@ describe("k-textarea-input", () => {
 			expect(wrapper.find("textarea").attributes("data-font")).toBe(
 				"monospace"
 			);
+		});
+	});
+
+	describe.each([
+		["id", "text"],
+		["minlength", 10],
+		["name", "text"],
+		["placeholder", "Write something …"]
+	])("%s prop", (prop, value) => {
+		it("sets the attribute on the textarea", () => {
+			const wrapper = mount({ [prop]: value });
+			expect(wrapper.find("textarea").attributes(prop)).toBe(String(value));
 		});
 	});
 
@@ -171,8 +143,8 @@ describe("k-textarea-input", () => {
 	describe("uploads prop", () => {
 		it("passes the uploads to the toolbar", () => {
 			const wrapper = mount({ uploads: { template: "image" } });
-			expect(wrapper.findComponent(Toolbar).props("uploads")).toStrictEqual({
-				template: "image"
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				uploads: { template: "image" }
 			});
 		});
 	});
@@ -187,6 +159,7 @@ describe("k-textarea-input", () => {
 	// computed
 	describe("uploadOptions computed", () => {
 		it("uploads a single file to the field", () => {
+			window.panel.urls.api = "/api";
 			const wrapper = mount();
 			expect(wrapper.vm.uploadOptions).toMatchObject({
 				multiple: false,
@@ -195,12 +168,14 @@ describe("k-textarea-input", () => {
 		});
 
 		it("inserts the uploaded files when done", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: "Hello" }, {}, $panel);
+			const update = vi
+				.spyOn(window.panel.content, "update")
+				.mockResolvedValue(true);
+			const wrapper = mount({ value: "Hello" });
 			await select(wrapper, 5, 5);
 			await wrapper.vm.uploadOptions.on.done([{ dragText: "(image: a.jpg)" }]);
 			expect(textarea(wrapper).value).toBe("Hello(image: a.jpg)");
-			expect($panel.content.update).toHaveBeenCalledOnce();
+			expect(update).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -208,7 +183,6 @@ describe("k-textarea-input", () => {
 	describe("value watcher", () => {
 		it("resizes the textarea", async () => {
 			const update = vi.spyOn(library.autosize, "update");
-			onTestFinished(() => update.mockRestore());
 			const wrapper = mount({ value: "a" });
 			await wrapper.setProps({ value: "a\nb" } as never);
 			await wrapper.vm.$nextTick();
@@ -220,7 +194,6 @@ describe("k-textarea-input", () => {
 	describe("mounted hook", () => {
 		it("sizes the textarea to its content", async () => {
 			const autosize = vi.spyOn(library, "autosize");
-			onTestFinished(() => autosize.mockRestore());
 			const wrapper = mount();
 			await wrapper.vm.$nextTick();
 			expect(autosize).toHaveBeenCalledWith(textarea(wrapper));
@@ -243,11 +216,13 @@ describe("k-textarea-input", () => {
 	// methods
 	describe("dialog()", () => {
 		it("opens the dialog with the selected link", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: "(link: a.de text: A)" }, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as DialogState);
+			const wrapper = mount({ value: "(link: a.de text: A)" });
 			await select(wrapper, 0, 20);
 			wrapper.vm.dialog("link");
-			expect($panel.dialog.open).toHaveBeenCalledWith(
+			expect(open).toHaveBeenCalledWith(
 				expect.objectContaining({
 					component: "k-toolbar-link-dialog",
 					props: { value: { href: "a.de", title: "A" } }
@@ -256,23 +231,29 @@ describe("k-textarea-input", () => {
 		});
 
 		it("inserts the submitted text", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: "Hello" }, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as DialogState);
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount({ value: "Hello" });
 			await select(wrapper, 0, 5);
 			wrapper.vm.dialog("link");
-			await $panel.dialog.open.mock.calls[0][0].on.submit("(link: a.de)");
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			const dialog = open.mock.calls[0][0] as DialogState;
+			await dialog.on.submit("(link: a.de)");
+			expect(close).toHaveBeenCalledOnce();
 			expect(textarea(wrapper).value).toBe("(link: a.de)");
 		});
 	});
 
 	describe("file()", () => {
 		it("inserts the selected files", async () => {
-			const $panel = panel();
-			const wrapper = mount({ value: "" }, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as DialogState);
+			const wrapper = mount({ value: "" });
 			await select(wrapper, 0, 0);
 			wrapper.vm.file();
-			const [url, options] = $panel.dialog.open.mock.calls[0];
+			const [url, options] = open.mock.calls[0] as [string, DialogState];
 			expect(url).toBe("pages/a/fields/text/files");
 			await options.on.submit({
 				items: [{ dragText: "(file: a.pdf)" }, { dragText: "(file: b.pdf)" }]
@@ -327,10 +308,57 @@ describe("k-textarea-input", () => {
 
 		it("warns about an unknown command", () => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 			const wrapper = mount();
 			wrapper.vm.onCommand("unknown");
 			expect(warn).toHaveBeenCalledWith("unknown is not a valid command");
+		});
+	});
+
+	describe("onDrop()", () => {
+		it("uploads dropped files", () => {
+			const open = vi
+				.spyOn(window.panel.upload, "open")
+				.mockImplementation(() => {});
+			const wrapper = mount({ uploads: true });
+			const file = new File(["a"], "a.jpg");
+			textarea(wrapper).dispatchEvent(drag("drop", ["Files"], [file]));
+			expect(open).toHaveBeenCalledWith([file], wrapper.vm.uploadOptions);
+		});
+
+		it("inserts dropped text", async () => {
+			window.panel.drag.start("text", "(link: a.de)");
+			const wrapper = mount({ value: "" });
+			await select(wrapper, 0, 0);
+			textarea(wrapper).dispatchEvent(drag("drop", ["text/plain"]));
+			await wrapper.vm.$nextTick();
+			expect(textarea(wrapper).value).toBe("(link: a.de)");
+		});
+	});
+
+	describe("onOut()", () => {
+		it("removes the highlight when leaving", async () => {
+			const wrapper = mount({ uploads: true });
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			textarea(wrapper).dispatchEvent(new Event("dragleave"));
+			await wrapper.vm.$nextTick();
+			expect(wrapper.attributes("data-over")).toBe("false");
+		});
+	});
+
+	describe("onOver()", () => {
+		it("highlights the textarea for files to upload", () => {
+			const wrapper = mount({ uploads: true });
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			return wrapper.vm.$nextTick(() => {
+				expect(wrapper.attributes("data-over")).toBe("true");
+			});
+		});
+
+		it("ignores files without uploads", async () => {
+			const wrapper = mount();
+			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
+			await wrapper.vm.$nextTick();
+			expect(wrapper.attributes("data-over")).toBe("false");
 		});
 	});
 
@@ -348,22 +376,25 @@ describe("k-textarea-input", () => {
 	describe("onShortcut()", () => {
 		it("passes the key to the toolbar", () => {
 			const wrapper = mount();
+			const shortcut = vi.spyOn(wrapper.findComponent(Toolbar).vm, "shortcut");
 			const event = new KeyboardEvent("keydown", { key: "b" });
 			wrapper.vm.onShortcut(event);
-			expect(Toolbar.methods.shortcut).toHaveBeenCalledWith("b", event);
+			expect(shortcut).toHaveBeenCalledWith("b", event);
 		});
 
 		it("ignores the modifier key itself", () => {
 			const wrapper = mount();
+			const shortcut = vi.spyOn(wrapper.findComponent(Toolbar).vm, "shortcut");
 			wrapper.vm.onShortcut(new KeyboardEvent("keydown", { key: "Meta" }));
 			wrapper.vm.onShortcut(new KeyboardEvent("keydown", { key: "Control" }));
-			expect(Toolbar.methods.shortcut).not.toHaveBeenCalled();
+			expect(shortcut).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("parseSelection()", () => {
 		async function parse(value: string, kirbytext = true) {
-			const wrapper = mount({ value }, {}, panel(kirbytext));
+			window.panel.config.kirbytext = kirbytext;
+			const wrapper = mount({ value });
 			await select(wrapper, 0, value.length);
 			return wrapper.vm.parseSelection();
 		}
@@ -523,10 +554,12 @@ describe("k-textarea-input", () => {
 
 	describe("upload()", () => {
 		it("opens the file picker for uploads", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const pick = vi
+				.spyOn(window.panel.upload, "pick")
+				.mockImplementation(() => {});
+			const wrapper = mount();
 			wrapper.vm.upload();
-			expect($panel.upload.pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
+			expect(pick).toHaveBeenCalledWith(wrapper.vm.uploadOptions);
 		});
 	});
 
@@ -550,8 +583,9 @@ describe("k-textarea-input", () => {
 	describe("click event", () => {
 		it("closes the toolbar dropdowns", async () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			await wrapper.find("textarea").trigger("click");
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -562,52 +596,6 @@ describe("k-textarea-input", () => {
 			wrapper.findComponent(Toolbar).vm.$emit("command", "toggle", "*");
 			await wrapper.vm.$nextTick();
 			expect(textarea(wrapper).value).toBe("*Hello*");
-		});
-	});
-
-	describe("drag events", () => {
-		it("highlights the textarea for files to upload", () => {
-			const wrapper = mount({ uploads: true });
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			return wrapper.vm.$nextTick(() => {
-				expect(wrapper.attributes("data-over")).toBe("true");
-			});
-		});
-
-		it("ignores files without uploads", async () => {
-			const wrapper = mount();
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			await wrapper.vm.$nextTick();
-			expect(wrapper.attributes("data-over")).toBe("false");
-		});
-
-		it("removes the highlight when leaving", async () => {
-			const wrapper = mount({ uploads: true });
-			textarea(wrapper).dispatchEvent(drag("dragover", ["Files"]));
-			textarea(wrapper).dispatchEvent(new Event("dragleave"));
-			await wrapper.vm.$nextTick();
-			expect(wrapper.attributes("data-over")).toBe("false");
-		});
-
-		it("uploads dropped files", () => {
-			const $panel = panel();
-			const wrapper = mount({ uploads: true }, {}, $panel);
-			const file = new File(["a"], "a.jpg");
-			textarea(wrapper).dispatchEvent(drag("drop", ["Files"], [file]));
-			expect($panel.upload.open).toHaveBeenCalledWith(
-				[file],
-				wrapper.vm.uploadOptions
-			);
-		});
-
-		it("inserts dropped text", async () => {
-			const $panel = panel();
-			$panel.drag = { data: "(link: a.de)", type: "text" };
-			const wrapper = mount({ value: "" }, {}, $panel);
-			await select(wrapper, 0, 0);
-			textarea(wrapper).dispatchEvent(drag("drop", ["text/plain"]));
-			await wrapper.vm.$nextTick();
-			expect(textarea(wrapper).value).toBe("(link: a.de)");
 		});
 	});
 
@@ -640,13 +628,14 @@ describe("k-textarea-input", () => {
 			"passes %s shortcuts to the toolbar",
 			async (key) => {
 				const wrapper = mount();
+				const shortcut = vi.spyOn(
+					wrapper.findComponent(Toolbar).vm,
+					"shortcut"
+				);
 				await wrapper
 					.find("textarea")
 					.trigger("keydown", { key: "b", [key + "Key"]: true });
-				expect(Toolbar.methods.shortcut).toHaveBeenCalledWith(
-					"b",
-					expect.any(KeyboardEvent)
-				);
+				expect(shortcut).toHaveBeenCalledWith("b", expect.any(KeyboardEvent));
 			}
 		);
 	});

@@ -2,8 +2,8 @@ import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Progress from "./Progress.vue";
 
-function mount(props: Record<string, unknown> = {}) {
-	return vueMount(Progress, { props: props as never });
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
+	return vueMount(Progress, { props: props as never, attrs });
 }
 
 function bar(wrapper: ReturnType<typeof mount>) {

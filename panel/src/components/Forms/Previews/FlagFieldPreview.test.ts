@@ -1,12 +1,7 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import FlagFieldPreview from "./FlagFieldPreview.vue";
-
-const Button = {
-	name: "k-button",
-	props: ["dialog", "disabled", "icon", "size", "theme", "title"],
-	template: "<button />"
-};
 
 // the status button that the page list builds for each page
 const flag = {
@@ -21,17 +16,14 @@ const flag = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(FlagFieldPreview, {
 		props: { value: flag, ...props },
-		attrs,
-		global: {
-			stubs: { "k-button": Button }
-		}
+		attrs
 	});
 }
 
 describe("k-flag-field-preview", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "BUTTON", "k-flag-field-preview");
+		it.rendersAs(mount, Button, "k-flag-field-preview");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -41,7 +33,7 @@ describe("k-flag-field-preview", () => {
 	describe("value prop", () => {
 		it("renders the status button in medium size", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Button).props()).toStrictEqual({
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				...flag,
 				size: "md"
 			});

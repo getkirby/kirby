@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "مقدار salt محتوا از مقدار پیش‌فرض تغییر نکرده است",
 	"system.issues.cookie.key": "کلید امضای کوکی از مقدار پیش‌فرض تغییر نکرده است",
 	"system.issues.eol.kirby": "نسخه نصب‌شده Kirby به پایان دوره پشتیبانی رسیده است و به‌روزرسانی امنیتی دیگری دریافت نخواهد کرد",
-	"system.issues.eol.plugin": "نسخه نصب‌شده افزونه { plugin } به پایان دوره پشتیبانی رسیده است و به‌روزرسانی امنیتی دیگری دریافت نخواهد کرد",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "نسخه نصب‌شده PHP یعنی { release } به پایان دوره پشتیبانی رسیده است و به‌روزرسانی امنیتی دیگری دریافت نخواهد کرد",
 	"system.issues.debug": "حالت اشکال‌زدایی باید در محیط عملیاتی غیرفعال باشد",
 	"system.issues.git": "به نظر می‌رسد پوشه .git در معرض دسترسی عمومی قرار دارد",

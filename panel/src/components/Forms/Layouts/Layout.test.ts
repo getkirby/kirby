@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Grid from "@/components/Layout/Grid.vue";
+import SortHandle from "@/components/Misc/SortHandle.vue";
+import Button from "@/components/Navigation/Button.vue";
+import type { DialogState } from "@/panel/dialog";
+import type { DrawerState } from "@/panel/drawer";
 import Layout from "./Layout.vue";
+import Column from "./LayoutColumn.vue";
 
 type Option = {
 	click: () => void;
@@ -8,33 +15,6 @@ type Option = {
 	icon: string;
 	text: string;
 	when?: boolean;
-};
-
-const Button = {
-	name: "k-button",
-	props: ["icon", "title"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Column = {
-	name: "k-layout-column",
-	props: [
-		"blocks",
-		"disabled",
-		"endpoints",
-		"fieldsetGroups",
-		"fieldsets",
-		"id",
-		"width"
-	],
-	emits: ["input"],
-	template: "<div />"
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["alignX", "options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
 };
 
 const columns = [
@@ -52,30 +32,18 @@ function settings() {
 	};
 }
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		drawer: { open: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Layout, {
 		props: { columns, endpoints, fieldsets, id: "a", ...props },
 		attrs,
-		global: {
-			mocks: { $panel },
-			stubs: {
-				"k-button": Button,
-				"k-dropdown": Dropdown,
-				"k-layout-column": Column
-			}
-		}
+		global: { stubs: { "k-blocks": true, "k-dropdown": true } }
 	});
 }
 
 function buttons(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(Button);
+	return wrapper
+		.findAllComponents(Button)
+		.filter((button) => button.classes("k-layout-toolbar-button"));
 }
 
 function options(wrapper: ReturnType<typeof mount>) {
@@ -103,10 +71,12 @@ describe("k-layout", () => {
 
 		it("renders the columns in a grid", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-grid").classes()).toContain("k-layout-columns");
+			expect(wrapper.findComponent(Grid).classes()).toContain(
+				"k-layout-columns"
+			);
 			expect(
 				wrapper.findAllComponents(Column).map((column) => column.props())
-			).toStrictEqual([
+			).toMatchObject([
 				{
 					...columns[0],
 					disabled: false,
@@ -127,14 +97,21 @@ describe("k-layout", () => {
 		it("renders a toolbar", () => {
 			const wrapper = mount();
 			const toolbar = wrapper.find("nav.k-layout-toolbar");
-			expect(toolbar.find("k-sort-handle").exists()).toBe(true);
-			expect(
-				buttons(wrapper).map((button) => button.props("icon"))
-			).toStrictEqual(["angle-down"]);
-			expect(wrapper.findComponent(Dropdown).props()).toStrictEqual({
+			expect(toolbar.findComponent(SortHandle).exists()).toBe(true);
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
+				{ icon: "angle-down" }
+			]);
+			expect(wrapper.findComponent(Dropdown).props()).toMatchObject({
 				alignX: "end",
 				options: options(wrapper)
 			});
+		});
+
+		it("toggles the options from the options button", async () => {
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			await buttons(wrapper)[0].trigger("click");
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -143,7 +120,9 @@ describe("k-layout", () => {
 		it("disables the layout", () => {
 			const wrapper = mount({ disabled: true });
 			expect(wrapper.attributes("data-disabled")).toBe("true");
-			expect(wrapper.findComponent(Column).props("disabled")).toBe(true);
+			expect(wrapper.findComponent(Column).props()).toMatchObject({
+				disabled: true
+			});
 		});
 
 		it("hides the toolbar", () => {
@@ -156,9 +135,9 @@ describe("k-layout", () => {
 		it("passes the groups to each column", () => {
 			const fieldsetGroups = { text: { label: "Text", sets: ["text"] } };
 			const wrapper = mount({ fieldsetGroups });
-			expect(
-				wrapper.findComponent(Column).props("fieldsetGroups")
-			).toStrictEqual(fieldsetGroups);
+			expect(wrapper.findComponent(Column).props()).toMatchObject({
+				fieldsetGroups
+			});
 		});
 	});
 
@@ -186,7 +165,7 @@ describe("k-layout", () => {
 	describe("settings prop", () => {
 		it("adds a settings button", () => {
 			const wrapper = mount({ settings: settings() });
-			expect(buttons(wrapper).map((button) => button.props())).toStrictEqual([
+			expect(buttons(wrapper).map((button) => button.props())).toMatchObject([
 				{ icon: "settings", title: "settings" },
 				{ icon: "angle-down", title: undefined }
 			]);
@@ -237,17 +216,17 @@ describe("k-layout", () => {
 		});
 
 		it("opens the settings", () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
 			option(wrapper, "settings").click();
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("asks before removing the layout", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			option(wrapper, "trash").click();
-			expect($panel.dialog.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("remove")).toBeUndefined();
 		});
 	});
@@ -270,11 +249,11 @@ describe("k-layout", () => {
 	// methods
 	describe("openSettings()", () => {
 		it("opens the settings drawer", () => {
-			const $panel = panel();
+			const open = vi.spyOn(window.panel.drawer, "open");
 			const attrs = { class: "a" };
-			const wrapper = mount({ attrs, settings: settings() }, {}, $panel);
+			const wrapper = mount({ attrs, settings: settings() });
 			wrapper.vm.openSettings();
-			expect($panel.drawer.open).toHaveBeenCalledWith({
+			expect(open).toHaveBeenCalledWith({
 				component: "k-form-drawer",
 				props: {
 					icon: "settings",
@@ -287,21 +266,29 @@ describe("k-layout", () => {
 		});
 
 		it("emits the changed attributes", () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
 			wrapper.vm.openSettings();
-			$panel.drawer.open.mock.calls[0][0].on.input({ class: "b" });
+			(open.mock.calls[0][0] as DrawerState).on.input({ class: "b" });
 			expect(wrapper.emitted("updateAttrs")).toStrictEqual([[{ class: "b" }]]);
+		});
+
+		it("opens the settings from the settings button", async () => {
+			const open = vi.spyOn(window.panel.drawer, "open");
+			const wrapper = mount({ settings: settings() });
+			await buttons(wrapper)[0].trigger("click");
+			expect(open).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("remove()", () => {
 		it("removes the layout after confirmation", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.remove();
 
-			const dialog = $panel.dialog.open.mock.calls[0][0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog).toMatchObject({
 				component: "k-remove-dialog",
 				props: { text: "field.layout.delete.confirm" }
@@ -309,18 +296,20 @@ describe("k-layout", () => {
 
 			dialog.on.submit();
 			expect(wrapper.emitted("remove")).toHaveLength(1);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	// events
-	describe("events", () => {
+	describe("select event", () => {
 		it("emits select on click", async () => {
 			const wrapper = mount();
 			await wrapper.trigger("click");
 			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
+	});
 
+	describe("updateColumn event", () => {
 		it("emits the changed blocks of a column", () => {
 			const wrapper = mount();
 			const blocks = [{ content: {}, id: "y", type: "text" }];
@@ -328,20 +317,6 @@ describe("k-layout", () => {
 			expect(wrapper.emitted("updateColumn")).toStrictEqual([
 				[{ blocks, column: columns[1], columnIndex: 1 }]
 			]);
-		});
-
-		it("opens the settings from the settings button", async () => {
-			const $panel = panel();
-			const wrapper = mount({ settings: settings() }, {}, $panel);
-			await buttons(wrapper)[0].trigger("click");
-			expect($panel.drawer.open).toHaveBeenCalledOnce();
-		});
-
-		it("toggles the options from the options button", async () => {
-			const wrapper = mount();
-			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
-			await buttons(wrapper)[0].trigger("click");
-			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 });

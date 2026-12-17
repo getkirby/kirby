@@ -8,11 +8,7 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		// focus only works on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-range-input": RangeInput }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -23,7 +19,7 @@ function range(wrapper: ReturnType<typeof mount>) {
 describe("k-alpha-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-alpha-input");
+		it.rendersAs(mount, RangeInput, "k-alpha-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

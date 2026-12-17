@@ -4,83 +4,23 @@ import {
 	describe,
 	expect,
 	it,
+	type MockInstance,
 	onTestFinished,
 	vi
 } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Draggable from "@/components/Misc/Draggable.vue";
+import type { DialogState } from "@/panel/dialog";
+import KBlock from "./Block.vue";
 import Blocks from "./Blocks.vue";
+import TextType from "./Types/Text.vue";
 
 type Block = {
 	content: Record<string, unknown>;
 	id: string;
 	isHidden?: boolean;
 	type: string;
-};
-
-const Editor = {
-	name: "BlockEditor",
-	methods: { merge: vi.fn() },
-	template: "<span />"
-};
-const BlockStub = {
-	name: "k-block",
-	components: { BlockEditor: Editor },
-	props: [
-		"content",
-		"disabled",
-		"fieldset",
-		"id",
-		"isBatched",
-		"isFull",
-		"isHidden",
-		"isLastSelected",
-		"isMergable",
-		"isSelected",
-		"next",
-		"prev",
-		"type"
-	],
-	emits: [
-		"append",
-		"choose-to-append",
-		"choose-to-convert",
-		"choose-to-prepend",
-		"click",
-		"close",
-		"copy",
-		"duplicate",
-		"focus",
-		"hide",
-		"merge",
-		"open",
-		"paste",
-		"prepend",
-		"remove",
-		"remove-selected",
-		"select-down",
-		"select-up",
-		"show",
-		"sort-down",
-		"sort-up",
-		"split",
-		"update"
-	],
-	methods: {
-		collapse: vi.fn(),
-		expand: vi.fn(),
-		focus: vi.fn(),
-		isCollapsed: vi.fn(() => false),
-		isCollapsible: vi.fn(() => true),
-		isExpandable: vi.fn(() => true),
-		open: vi.fn()
-	},
-	template: `<div class="k-block"><BlockEditor ref="editor" /></div>`
-};
-const Draggable = {
-	name: "k-draggable",
-	props: ["data", "group", "handle", "list", "move"],
-	emits: ["sort"],
-	template: "<div><slot /></div>"
 };
 
 function fields(...names: string[]) {
@@ -110,17 +50,10 @@ function blocks(): Block[] {
 	];
 }
 
-const api = { get: vi.fn(), post: vi.fn() };
-const events = { off: vi.fn(), on: vi.fn() };
+let get: MockInstance;
+let post: MockInstance;
 
-function panel() {
-	return {
-		dialog: { close: vi.fn(), isOpen: false, open: vi.fn() },
-		notification: { success: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Blocks, {
 		props: {
 			endpoints: { field: "pages/a/fields/text" },
@@ -129,16 +62,12 @@ function mount(props = {}, attrs = {}, $panel = panel()) {
 			...props
 		},
 		attrs,
-		attachTo: document.body,
-		global: {
-			mocks: { $api: api, $events: events, $panel },
-			stubs: { "k-block": BlockStub, "k-draggable": Draggable }
-		}
+		attachTo: document.body
 	});
 }
 
 function items(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findAllComponents(BlockStub);
+	return wrapper.findAllComponents(KBlock);
 }
 
 function ids(list: Block[] | undefined) {
@@ -154,18 +83,22 @@ function selection(wrapper: ReturnType<typeof mount>, ids: string[]) {
 	wrapper.vm.selected = ids as never[];
 }
 
-function dialog($panel: ReturnType<typeof panel>) {
-	return $panel.dialog.open.mock.calls.at(-1)?.[0];
+function dialog(open: MockInstance) {
+	return open.mock.calls.at(-1)?.[0] as DialogState;
 }
 
 describe("k-blocks", () => {
 	beforeEach(() => {
-		api.get.mockImplementation(async (path: string) => ({
-			content: { text: "" },
-			id: "new",
-			type: path.split("/").pop()
-		}));
-		api.post.mockResolvedValue([{ content: {}, id: "pasted", type: "text" }]);
+		get = vi
+			.spyOn(window.panel.api, "get")
+			.mockImplementation(async (path: string) => ({
+				content: { text: "" },
+				id: "new",
+				type: path.split("/").pop()
+			}));
+		post = vi
+			.spyOn(window.panel.api, "post")
+			.mockResolvedValue([{ content: {}, id: "pasted", type: "text" }]);
 	});
 
 	// $el
@@ -185,7 +118,11 @@ describe("k-blocks", () => {
 	describe("disabled prop", () => {
 		it("disables the blocks", () => {
 			const wrapper = mount({ disabled: true });
-			expect(items(wrapper).every((item) => item.props("disabled"))).toBe(true);
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ disabled: true },
+				{ disabled: true },
+				{ disabled: true }
+			]);
 			expect(wrapper.attributes("data-disabled")).toBe("true");
 		});
 	});
@@ -205,15 +142,15 @@ describe("k-blocks", () => {
 	describe("fieldsets prop", () => {
 		it("passes the fieldset of each block", () => {
 			const wrapper = mount();
-			expect(items(wrapper)[2].props("fieldset")).toStrictEqual(
-				fieldsets.image
-			);
+			expect(items(wrapper)[2].props()).toMatchObject({
+				fieldset: fieldsets.image
+			});
 		});
 
 		it("explains missing fieldsets", () => {
 			const wrapper = mount({ fieldsets: {} });
 			expect(items(wrapper)).toHaveLength(0);
-			expect(wrapper.find("k-empty").text()).toBe(
+			expect(wrapper.findComponent(Empty).text()).toBe(
 				"field.blocks.fieldsets.empty"
 			);
 		});
@@ -229,10 +166,10 @@ describe("k-blocks", () => {
 	describe("value prop", () => {
 		it("renders a block for each value", () => {
 			const wrapper = mount();
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"a",
-				"b",
-				"c"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "a" },
+				{ id: "b" },
+				{ id: "c" }
 			]);
 		});
 
@@ -240,7 +177,18 @@ describe("k-blocks", () => {
 			const value = blocks();
 			value[1].isHidden = true;
 			const wrapper = mount({ value });
-			expect(items(wrapper)[1].props("isHidden")).toBe(true);
+			expect(items(wrapper)[1].props()).toMatchObject({ isHidden: true });
+		});
+	});
+
+	// data
+	describe("isEditing data", () => {
+		it("opens and closes the editing state", () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("open");
+			expect(wrapper.vm.isEditing).toBe(true);
+			items(wrapper)[0].vm.$emit("close");
+			expect(wrapper.vm.isEditing).toBe(false);
 		});
 	});
 
@@ -264,7 +212,7 @@ describe("k-blocks", () => {
 
 		it("is full at the maximum", () => {
 			const wrapper = mount({ max: 3 });
-			expect(items(wrapper)[0].props("isFull")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ isFull: true });
 		});
 	});
 
@@ -293,8 +241,8 @@ describe("k-blocks", () => {
 		it("renders the blocks of a new value", async () => {
 			const wrapper = mount();
 			await wrapper.setProps({ value: [blocks()[2]] } as never);
-			expect(items(wrapper).map((item) => item.props("id"))).toStrictEqual([
-				"c"
+			expect(items(wrapper).map((item) => item.props())).toMatchObject([
+				{ id: "c" }
 			]);
 		});
 	});
@@ -306,8 +254,10 @@ describe("k-blocks", () => {
 		});
 
 		it("listens to global events until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
-			const names = events.on.mock.calls.map(([name]) => name);
+			const names = on.mock.calls.map(([name]) => name);
 			expect(names).toStrictEqual([
 				"blur",
 				"click",
@@ -318,14 +268,15 @@ describe("k-blocks", () => {
 				"paste"
 			]);
 			wrapper.unmount();
-			expect(events.off.mock.calls.map(([name]) => name)).toStrictEqual(names);
+			expect(off.mock.calls.map(([name]) => name)).toStrictEqual(names);
 		});
 
 		it("focuses the first block with autofocus", () => {
 			vi.useFakeTimers();
-			mount({ autofocus: true });
+			const wrapper = mount({ autofocus: true });
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			vi.advanceTimersByTime(100);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -333,55 +284,61 @@ describe("k-blocks", () => {
 	describe("add()", () => {
 		it("inserts a new block of the type and focuses it", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.vm, "focus");
 			await wrapper.vm.add("heading", 1);
 			await flushPromises();
-			expect(api.get).toHaveBeenCalledWith(
-				"pages/a/fields/text/fieldsets/heading"
-			);
+			expect(get).toHaveBeenCalledWith("pages/a/fields/text/fieldsets/heading");
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ id: "new" })
+			);
 		});
 
 		it("opens a new block that is no wysiwyg block", async () => {
+			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount();
 			await wrapper.vm.add("image", 3);
-			expect(BlockStub.methods.open).toHaveBeenCalledOnce();
+			expect(open).toHaveBeenCalledOnce();
+		});
+
+		it("appends a new block", async () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("append", "heading");
+			await flushPromises();
+			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
 		});
 	});
 
 	describe("choose()", () => {
 		it("adds the only fieldset right away", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ fieldsets: { text: fieldsets.text } },
-				{},
-				$panel
-			);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ fieldsets: { text: fieldsets.text } });
 			await wrapper.vm.choose(0);
-			expect($panel.dialog.open).not.toHaveBeenCalled();
+			expect(open).not.toHaveBeenCalled();
 			expect(ids(lastInput(wrapper))).toStrictEqual(["new", "a", "b", "c"]);
 		});
 
 		it("asks for the fieldset to add", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.choose(1);
-			const options = dialog($panel);
+			const options = dialog(open);
 			expect(options.component).toBe("k-block-selector");
 			expect(options.props.fieldsets).toStrictEqual(fieldsets);
 			await options.on.submit("heading");
 			await flushPromises();
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("chooseToConvert()", () => {
 		it("asks for another fieldset and converts the block", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			wrapper.vm.chooseToConvert(blocks()[0]);
-			const options = dialog($panel);
+			const options = dialog(open);
 			expect(options.props).toMatchObject({
 				disabledFieldsets: ["text"],
 				headline: "field.blocks.changeType"
@@ -399,8 +356,13 @@ describe("k-blocks", () => {
 	describe("collapseAll()", () => {
 		it("collapses each block", () => {
 			const wrapper = mount();
+			const collapse = items(wrapper).map((item) =>
+				vi.spyOn(item.vm, "collapse")
+			);
 			wrapper.vm.collapseAll();
-			expect(BlockStub.methods.collapse).toHaveBeenCalledTimes(3);
+			expect(collapse.map((spy) => spy.mock.calls.length)).toStrictEqual([
+				1, 1, 1
+			]);
 		});
 	});
 
@@ -426,18 +388,17 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const write = vi.spyOn(wrapper.vm.$helper.clipboard, "write");
 			write.mockImplementation(() => true);
-			onTestFinished(() => write.mockRestore());
 			return write;
 		}
 
 		it("copies the selected blocks", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			const write = clipboard(wrapper);
 			selection(wrapper, ["c", "a"]);
 			wrapper.vm.copy();
 			expect(ids(write.mock.calls[0][0] as Block[])).toStrictEqual(["a", "c"]);
-			expect($panel.notification.success).toHaveBeenCalledOnce();
+			expect(success).toHaveBeenCalledOnce();
 		});
 
 		it("copies nothing without selection", () => {
@@ -474,8 +435,11 @@ describe("k-blocks", () => {
 	describe("expandAll()", () => {
 		it("expands each block", () => {
 			const wrapper = mount();
+			const expand = items(wrapper).map((item) => vi.spyOn(item.vm, "expand"));
 			wrapper.vm.expandAll();
-			expect(BlockStub.methods.expand).toHaveBeenCalledTimes(3);
+			expect(expand.map((spy) => spy.mock.calls.length)).toStrictEqual([
+				1, 1, 1
+			]);
 		});
 	});
 
@@ -494,16 +458,18 @@ describe("k-blocks", () => {
 	describe("focus()", () => {
 		it("selects and focuses the block", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[1].vm, "focus");
 			wrapper.vm.focus(blocks()[1]);
 			expect(wrapper.vm.selected).toStrictEqual(["b"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("selects and focuses the first block without block", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			wrapper.vm.focus();
 			expect(wrapper.vm.selected).toStrictEqual(["a"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -518,7 +484,13 @@ describe("k-blocks", () => {
 
 	describe("isCollapsible()", () => {
 		it("asks the blocks", () => {
-			const wrapper = mount();
+			// text blocks with a collapsible preview
+			const wrapper = mount({
+				fieldsets: {
+					...fieldsets,
+					text: { ...fieldsets.text, preview: "fields" }
+				}
+			});
 			expect(wrapper.vm.isCollapsible()).toBe(true);
 			expect(wrapper.vm.isExpandable()).toBe(true);
 			expect(wrapper.vm.isFullyCollapsed()).toBe(false);
@@ -529,11 +501,10 @@ describe("k-blocks", () => {
 	describe("merge()", () => {
 		it("merges the selected blocks into the first one", async () => {
 			const wrapper = mount();
+			const merge = vi.spyOn(wrapper.findComponent(TextType).vm, "merge");
 			selection(wrapper, ["b", "a"]);
 			await wrapper.vm.merge();
-			expect(
-				ids(Editor.methods.merge.mock.calls[0][0] as Block[])
-			).toStrictEqual(["a", "b"]);
+			expect(ids(merge.mock.calls[0][0] as Block[])).toStrictEqual(["a", "b"]);
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c"]);
 		});
 	});
@@ -645,20 +616,19 @@ describe("k-blocks", () => {
 		function clipboard(wrapper: ReturnType<typeof mount>) {
 			const read = vi.spyOn(wrapper.vm.$helper.clipboard, "read");
 			read.mockImplementation(() => "<p>Pasted</p>");
-			onTestFinished(() => read.mockRestore());
 		}
 
 		it("converts the clipboard into blocks after the selection", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const success = vi.spyOn(window.panel.notification, "success");
+			const wrapper = mount();
 			clipboard(wrapper);
 			selection(wrapper, ["a"]);
 			await wrapper.vm.paste(new Event("paste"));
-			expect(api.post).toHaveBeenCalledWith("pages/a/fields/text/paste", {
+			expect(post).toHaveBeenCalledWith("pages/a/fields/text/paste", {
 				html: "<p>Pasted</p>"
 			});
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "pasted", "b", "c"]);
-			expect($panel.notification.success).toHaveBeenCalledOnce();
+			expect(success).toHaveBeenCalledOnce();
 		});
 
 		it("pastes at the end without selection", async () => {
@@ -669,7 +639,7 @@ describe("k-blocks", () => {
 		});
 
 		it("pastes no more blocks than the maximum allows", async () => {
-			api.post.mockResolvedValue([
+			post.mockResolvedValue([
 				{ content: {}, id: "x", type: "text" },
 				{ content: {}, id: "y", type: "text" }
 			]);
@@ -680,7 +650,7 @@ describe("k-blocks", () => {
 		});
 
 		it("pastes nothing into a field over the maximum", async () => {
-			api.post.mockResolvedValue([
+			post.mockResolvedValue([
 				{ content: {}, id: "x", type: "text" },
 				{ content: {}, id: "y", type: "text" },
 				{ content: {}, id: "z", type: "text" }
@@ -694,10 +664,10 @@ describe("k-blocks", () => {
 
 	describe("pasteboard()", () => {
 		it("opens the pasteboard", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			wrapper.vm.pasteboard();
-			expect(dialog($panel)).toStrictEqual({
+			expect(dialog(open)).toStrictEqual({
 				component: "k-block-pasteboard",
 				on: { paste: wrapper.vm.paste }
 			});
@@ -727,25 +697,34 @@ describe("k-blocks", () => {
 		});
 
 		it("removes all blocks once confirmed", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			wrapper.vm.removeAll();
-			dialog($panel).on.submit();
+			dialog(open).on.submit();
 			expect(lastInput(wrapper)).toStrictEqual([]);
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("removes the selected blocks once confirmed", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount();
 			selection(wrapper, ["a", "c"]);
 			wrapper.vm.removeSelected();
-			expect(dialog($panel).props.text).toBe(
+			expect(dialog(open).props.text).toBe(
 				"field.blocks.delete.confirm.selected"
 			);
-			dialog($panel).on.submit();
+			dialog(open).on.submit();
 			expect(ids(lastInput(wrapper))).toStrictEqual(["b"]);
 			expect(wrapper.vm.selected).toStrictEqual([]);
+		});
+
+		it("removes and duplicates the block", () => {
+			const wrapper = mount();
+			items(wrapper)[0].vm.$emit("duplicate");
+			expect(lastInput(wrapper)).toHaveLength(4);
+			items(wrapper)[0].vm.$emit("remove");
+			expect(lastInput(wrapper)).toHaveLength(3);
 		});
 	});
 
@@ -778,7 +757,7 @@ describe("k-blocks", () => {
 			expect(
 				items(wrapper).map((item) => item.props("isLastSelected"))
 			).toStrictEqual([false, true, false]);
-			expect(items(wrapper)[0].props("isBatched")).toBe(true);
+			expect(items(wrapper)[0].props()).toMatchObject({ isBatched: true });
 		});
 	});
 
@@ -795,15 +774,23 @@ describe("k-blocks", () => {
 	describe("sort()", () => {
 		it("moves the block and keeps the focus on it", async () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(items(wrapper)[0].vm, "focus");
 			await wrapper.vm.sort(blocks()[0], 0, 1);
 			expect(ids(lastInput(wrapper))).toStrictEqual(["b", "a", "c"]);
-			expect(BlockStub.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the first block at the top", async () => {
 			const wrapper = mount();
 			await wrapper.vm.sort(blocks()[0], 0, -1);
 			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+
+		it("sorts the block down and up", async () => {
+			const wrapper = mount();
+			items(wrapper)[1].vm.$emit("sortDown");
+			await flushPromises();
+			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c", "b"]);
 		});
 	});
 
@@ -824,53 +811,21 @@ describe("k-blocks", () => {
 			wrapper.vm.update(blocks()[1], { text: "B2" });
 			expect(lastInput(wrapper)?.[1].content).toStrictEqual({ text: "B2" });
 		});
-	});
 
-	// events
-	describe("block events", () => {
-		it("opens and closes the editing state", () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("open");
-			expect(wrapper.vm.isEditing).toBe(true);
-			items(wrapper)[0].vm.$emit("close");
-			expect(wrapper.vm.isEditing).toBe(false);
-		});
-
-		it("removes and duplicates the block", () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("duplicate");
-			expect(lastInput(wrapper)).toHaveLength(4);
-			items(wrapper)[0].vm.$emit("remove");
-			expect(lastInput(wrapper)).toHaveLength(3);
-		});
-
-		it("sorts the block down and up", async () => {
-			const wrapper = mount();
-			items(wrapper)[1].vm.$emit("sort-down");
-			await flushPromises();
-			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c", "b"]);
-		});
-
-		it("updates the content of the block", () => {
+		it("updates the content of the block on its update event", () => {
 			const wrapper = mount();
 			items(wrapper)[2].vm.$emit("update", { alt: "C2" });
 			expect(lastInput(wrapper)?.[2].content).toStrictEqual({ alt: "C2" });
 		});
-
-		it("appends a new block", async () => {
-			const wrapper = mount();
-			items(wrapper)[0].vm.$emit("append", "heading");
-			await flushPromises();
-			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "new", "b", "c"]);
-		});
 	});
 
+	// events
 	describe("click event", () => {
 		it("chooses a block with a click on the empty state", () => {
-			const $panel = panel();
-			const wrapper = mount({ value: [] }, {}, $panel);
+			const open = vi.spyOn(window.panel.dialog, "open");
+			const wrapper = mount({ value: [] });
 			wrapper.find(".k-blocks-empty").trigger("click");
-			expect(dialog($panel).component).toBe("k-block-selector");
+			expect(dialog(open).component).toBe("k-block-selector");
 		});
 	});
 

@@ -1,5 +1,6 @@
 import {
 	afterEach,
+	beforeEach,
 	describe,
 	expect,
 	it,
@@ -7,34 +8,11 @@ import {
 	vi
 } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import mitt from "mitt";
-import type Api from "@/api";
-import Pages from "@/api/pages";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "@/components/Navigation/Button.vue";
+import Panel from "@/components/View/Panel.vue";
+import PreviewBrowser from "./PreviewBrowser.vue";
 import PreviewView from "./PreviewView.vue";
-
-const browser = {
-	emits: ["open"],
-	methods: { reload: vi.fn() },
-	render: () => null
-};
-const dropdown = { methods: { close: vi.fn() }, render: () => null };
-const events = mitt();
-const panel = {
-	content: {
-		diff: () => ({}),
-		hasDiff: () => false,
-		isProcessing: false,
-		unlockBeaconRequest: vi.fn()
-	},
-	isLoading: false,
-	language: { code: "en" },
-	overlays: vi.fn((): string[] => []),
-	view: {
-		open: vi.fn(),
-		path: "/pages/photography/preview/changes",
-		refresh: vi.fn()
-	}
-};
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(PreviewView, {
@@ -50,14 +28,10 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: {
-				"k-dropdown": dropdown,
-				"k-preview-browser": browser
-			},
-			mocks: {
-				$api: { pages: Pages({} as Api) },
-				$events: events,
-				$panel: panel
+			stubs: {
+				"k-dropdown": true,
+				"k-page-tree": true,
+				"k-preview-browser": true
 			}
 		}
 	});
@@ -71,26 +45,30 @@ function remote(wrapper: ReturnType<typeof mount>) {
 	const channel = new BroadcastChannel("preview$photography");
 	channel.addEventListener("message", (e) => messages.push(e.data));
 
-	wrapper.findComponent(browser).vm.$emit("open");
+	wrapper.findComponent(PreviewBrowser).vm.$emit("open");
 
-	// the view closes its channel when the remote exits
-	onTestFinished(async () => {
-		channel.postMessage({ on: "remote:exit" });
-		await vi.waitFor(() => expect(wrapper.vm.channel).toBeNull());
-		channel.close();
-	});
+	// the view disconnects itself when it unmounts
+	onTestFinished(() => channel.close());
 
 	return messages;
 }
 
 describe("k-preview-view", () => {
-	afterEach(() => {
-		events.all.clear();
+	beforeEach(() => {
+		window.panel.view.path = "/pages/photography/preview/changes";
+		window.panel.view.props = {
+			api: "pages/photography",
+			versions: { changes: {}, latest: {} }
+		};
+		vi.spyOn(window.panel.view, "open").mockResolvedValue(
+			window.panel.view.state()
+		);
+		vi.spyOn(window.panel.view, "refresh").mockResolvedValue(undefined);
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-PANEL", "k-preview-view");
+		it.rendersAs(mount, Panel, "k-preview-view");
 		it.inheritsNoAttrs(mount);
 	});
 
@@ -104,16 +82,23 @@ describe("k-preview-view", () => {
 		] as const;
 
 		it.each(changes)("reloads the browser on %s", (event, data) => {
-			mount({ mode: "form" });
-			events.emit(event, data);
+			const wrapper = mount({ mode: "form" });
+			const reload = vi.spyOn(
+				wrapper.findComponent(PreviewBrowser).vm,
+				"reload"
+			);
+			window.panel.events.emit(event, data);
 
-			expect(browser.methods.reload).toHaveBeenCalledOnce();
+			expect(reload).toHaveBeenCalledOnce();
 		});
 
 		it("announces changes to the remote preview", async () => {
 			const wrapper = mount({ mode: "form" });
 			const messages = remote(wrapper);
-			events.emit("content.save", { api: "pages/photography", language: "en" });
+			window.panel.events.emit("content.save", {
+				api: "pages/photography",
+				language: "en"
+			});
 
 			await vi.waitFor(() =>
 				expect(messages).toStrictEqual([{ on: "host:changes" }])
@@ -147,34 +132,34 @@ describe("k-preview-view", () => {
 	describe("exit()", () => {
 		it("opens the model view on back", async () => {
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 
-			expect(panel.view.open).toHaveBeenCalledWith("/pages/photography");
+			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/photography");
 		});
 
 		it("opens the model view on Esc", () => {
 			mount();
-			events.emit("keydown.esc");
+			window.panel.events.emit("keydown.esc");
 
-			expect(panel.view.open).toHaveBeenCalledWith("/pages/photography");
+			expect(window.panel.view.open).toHaveBeenCalledWith("/pages/photography");
 		});
 
 		it("ignores back while overlays are open", async () => {
-			panel.overlays.mockReturnValueOnce(["dialog"]);
+			window.panel.dialog.isOpen = true;
 
 			const wrapper = mount();
-			await wrapper.find("k-button").trigger("click");
+			await wrapper.findComponent(Button).trigger("click");
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("ignores Esc while overlays are open", () => {
-			panel.overlays.mockReturnValueOnce(["drawer"]);
+			window.panel.drawer.isOpen = true;
 
 			mount();
-			events.emit("keydown.esc");
+			window.panel.events.emit("keydown.esc");
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -182,7 +167,7 @@ describe("k-preview-view", () => {
 		it("lets the remote preview exit", async () => {
 			const wrapper = mount({ mode: "form" });
 			const messages = remote(wrapper);
-			events.emit("beforeunload", new Event("beforeunload"));
+			window.panel.events.emit("beforeunload", new Event("beforeunload"));
 
 			await vi.waitFor(() =>
 				expect(messages).toStrictEqual([{ on: "remote:exit" }])
@@ -222,17 +207,19 @@ describe("k-preview-view", () => {
 	describe("onTreeNavigate()", () => {
 		it("closes the tree dropdown", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(wrapper.findComponent(Dropdown).vm, "close");
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
-			expect(dropdown.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("opens the preview of the selected page", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography/trees" });
 
-			expect(panel.view.open).toHaveBeenCalledWith(
-				"pages/photography+trees/preview/changes"
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/changes",
+				{ query: { browser: null } }
 			);
 		});
 
@@ -240,22 +227,102 @@ describe("k-preview-view", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "/" });
 
-			expect(panel.view.open).toHaveBeenCalledWith("site/preview/changes");
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"site/preview/changes",
+				{ query: { browser: null } }
+			);
 		});
 
 		it("ignores the current page", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography" });
 
-			expect(panel.view.open).not.toHaveBeenCalled();
+			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});
 
 		it("reopens the current page when forced", () => {
 			const wrapper = mount();
 			wrapper.vm.onTreeNavigate({ id: "photography" }, true);
 
-			expect(panel.view.open).toHaveBeenCalledWith(
-				"pages/photography/preview/changes"
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography/preview/changes",
+				{ query: { browser: null } }
+			);
+		});
+	});
+
+	describe("onViewNavigate()", () => {
+		it("opens the view", () => {
+			const wrapper = mount({ mode: "form" });
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: null } }
+			);
+		});
+
+		it("keeps a pinned browser on its page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography" } }
+			);
+		});
+
+		it("keeps a pinned browser on its relative page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes: "/photography?_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: window.location.origin + "/photography" } }
+			);
+		});
+
+		it("keeps the query of a pinned page", () => {
+			const wrapper = mount({
+				mode: "form",
+				src: {
+					changes:
+						"https://example.com/photography?page=2&_token=abc&_version=changes&_preview=true"
+				}
+			});
+			wrapper.findComponent(PreviewBrowser).vm.$emit("pin");
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/form");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/form",
+				{ query: { browser: "https://example.com/photography?page=2" } }
+			);
+		});
+
+		it("ignores a pin left over from the form", () => {
+			const wrapper = mount({
+				mode: "compare",
+				src: { changes: "https://example.com/photography?_preview=true" }
+			});
+			wrapper.vm.togglePin();
+			wrapper.vm.onViewNavigate("pages/photography+trees/preview/compare");
+
+			expect(window.panel.view.open).toHaveBeenCalledWith(
+				"pages/photography+trees/preview/compare",
+				{ query: { browser: null } }
 			);
 		});
 	});

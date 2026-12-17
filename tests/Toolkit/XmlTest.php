@@ -54,6 +54,14 @@ class XmlTest extends TestCase
 		$this->assertSame('a="&"', $result);
 	}
 
+	public function testCreateNull(): void
+	{
+		$this->assertSame('<name />', Xml::create(null, 'name', false));
+
+		$expected = '<contact>' . PHP_EOL . '  <name>Homer</name>' . PHP_EOL . '  <email />' . PHP_EOL . '</contact>';
+		$this->assertSame($expected, Xml::create(['name' => 'Homer', 'email' => null], 'contact', false));
+	}
+
 	public function testDecodeQuotes(): void
 	{
 		$this->assertSame('It\'s "quoted"', Xml::decode('It&#039;s &quot;quoted&quot;'));

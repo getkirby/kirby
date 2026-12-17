@@ -11,6 +11,7 @@ use Kirby\Panel\Ui\Item\ProtectedItem;
 use Kirby\Reflection\Attributes\Prop;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
+use Kirby\Uuid\Permalink;
 use Kirby\Uuid\Uuids;
 
 /**
@@ -101,7 +102,7 @@ abstract class ModelPickerField extends InputField
 				'pattern' => 'items',
 				'action'  => function () use ($field): array {
 					$ids = $field->kirby()->request()->get('items', '');
-					$ids = Str::split($ids);
+					$ids = A::map(Str::split($ids), Permalink::toUuid(...));
 
 					return A::map(
 						$ids,
@@ -162,6 +163,11 @@ abstract class ModelPickerField extends InputField
 		// resolve models to an ID that `::toModel()` can find,
 		// models of another type (e.g. a page for files) are dropped
 		foreach ($value as $key => $item) {
+			if ($this->isEmptyValue($item) === true) {
+				unset($value[$key]);
+				continue;
+			}
+
 			if ($item instanceof ModelWithContent) {
 				$id = $item->uuid()?->toString() ?? $item->id();
 

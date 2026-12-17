@@ -25,13 +25,17 @@ export default class OrderedList extends Node {
 	}
 
 	inputRules({ type, utils }: NodeContext): InputRule[] {
+		const regexp = /^(\d+)\.\s$/;
+		const getAttrs = (match: RegExpMatchArray) => ({ order: +match[1] });
+
 		return [
 			utils.wrappingInputRule(
-				/^(\d+)\.\s$/,
+				regexp,
 				type,
-				(match) => ({ order: +match[1] }),
+				getAttrs,
 				(match, node) => node.childCount + node.attrs.order === +match[1]
-			)
+			),
+			utils.listInputRule(regexp, type, getAttrs)
 		];
 	}
 

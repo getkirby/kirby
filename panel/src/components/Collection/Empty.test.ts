@@ -1,64 +1,88 @@
-import { describe, it, expect } from "@test/unit";
+import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Box from "@/components/Layout/Box.vue";
 import Empty from "./Empty.vue";
 
 function mount(
 	props: Record<string, unknown> = {},
-	attrs: Record<string, unknown> = {}
+	attrs: Record<string, unknown> = {},
+	slots = {}
 ) {
 	return vueMount(Empty, {
 		props,
-		attrs
+		attrs,
+		slots
 	});
 }
 
 describe("k-empty", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs?: Record<string, unknown>) => mount({}, attrs);
-
-		it.rendersAs(component, "K-BOX", "k-empty");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, Box, "k-empty");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
 	describe("icon prop", () => {
 		it("passes to k-box as icon attribute", () => {
 			const wrapper = mount({ icon: "image" });
-			expect(wrapper.attributes("icon")).toBe("image");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				icon: "image"
+			});
+		});
+
+		it("passes false to k-box", () => {
+			const warn = vi.spyOn(console, "warn");
+			const wrapper = mount({ icon: false });
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				icon: false
+			});
+			expect(warn).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("layout prop", () => {
 		it("sets align to center in cards layout", () => {
 			const wrapper = mount({ layout: "cards" });
-			expect(wrapper.attributes("align")).toBe("center");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				align: "center"
+			});
 		});
 
 		it("sets align to center in cardlets layout", () => {
 			const wrapper = mount({ layout: "cardlets" });
-			expect(wrapper.attributes("align")).toBe("center");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				align: "center"
+			});
 		});
 
 		it("does not set align in list layout", () => {
 			const wrapper = mount({ layout: "list" });
-			expect(wrapper.attributes("align")).toBeUndefined();
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				align: "start"
+			});
 		});
 
 		it("sets a height in cards layout", () => {
 			const wrapper = mount({ layout: "cards" });
-			expect(wrapper.attributes("height")).toBeDefined();
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				height: expect.any(String)
+			});
 		});
 
 		it("sets a height in cardlets layout", () => {
 			const wrapper = mount({ layout: "cardlets" });
-			expect(wrapper.attributes("height")).toBeDefined();
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				height: expect.any(String)
+			});
 		});
 
 		it("does not set a height in list layout", () => {
 			const wrapper = mount({ layout: "list" });
-			expect(wrapper.attributes("height")).toBeUndefined();
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				height: undefined
+			});
 		});
 	});
 
@@ -69,27 +93,38 @@ describe("k-empty", () => {
 		});
 	});
 
-	describe("attrs", () => {
+	// methods
+	describe("attrs()", () => {
 		it("always sets theme to empty", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("theme")).toBe("empty");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				theme: "empty"
+			});
 		});
 
 		it("sets button to true when onClick is provided", () => {
 			const wrapper = mount({ onClick: () => {} });
-			expect(wrapper.attributes("button")).toBe("true");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				button: true
+			});
 		});
 
 		it("sets button to true when onClick is added later", async () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("button")).toBe("false");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				button: false
+			});
 			await wrapper.setProps({ onClick: () => {} });
-			expect(wrapper.attributes("button")).toBe("true");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				button: true
+			});
 		});
 
 		it("sets button to false without onClick", () => {
 			const wrapper = mount();
-			expect(wrapper.attributes("button")).toBe("false");
+			expect(wrapper.findComponent(Box).props()).toMatchObject({
+				button: false
+			});
 		});
 	});
 
@@ -105,17 +140,20 @@ describe("k-empty", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders slotted content", () => {
-			const wrapper = vueMount(Empty, {
-				slots: { default: "<span>Custom empty message</span>" }
-			});
+			const wrapper = mount(
+				{},
+				{},
+				{ default: "<span>Custom empty message</span>" }
+			);
 			expect(wrapper.find("span").text()).toBe("Custom empty message");
 		});
 
 		it("prefers slot content over text prop", () => {
-			const wrapper = vueMount(Empty, {
-				props: { text: "fallback text" },
-				slots: { default: "Slot content" }
-			});
+			const wrapper = mount(
+				{ text: "fallback text" },
+				{},
+				{ default: "Slot content" }
+			);
 			expect(wrapper.text()).toBe("Slot content");
 		});
 	});

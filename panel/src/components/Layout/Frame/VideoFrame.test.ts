@@ -1,5 +1,4 @@
 import {
-	afterEach,
 	beforeEach,
 	describe,
 	expect,
@@ -19,10 +18,7 @@ let items: MockInstance;
 function mount(props = {}, attrs = {}) {
 	return vueMount(VideoFrame, {
 		props: { url: "https://www.youtube.com/watch?v=abc", ...props },
-		attrs,
-		global: {
-			components: { "k-frame": Frame }
-		}
+		attrs
 	});
 }
 
@@ -31,13 +27,9 @@ describe("k-video-frame", () => {
 		items = vi.spyOn(helper, "items");
 	});
 
-	afterEach(() => {
-		items.mockRestore();
-	});
-
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "FIGURE", "k-frame");
+		it.rendersAs(mount, Frame, "k-frame");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

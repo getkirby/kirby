@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { length } from "./object";
 import {
 	detect,
+	getFilePermalink,
 	getFileUUID,
 	getPageUUID,
 	isFileUUID,
@@ -30,6 +31,18 @@ describe("$helper.link", () => {
 
 		it("should fall back to url type when custom types are empty", () => {
 			expect(detect("", {})!.type).toStrictEqual("url");
+		});
+	});
+
+	describe("getFilePermalink()", () => {
+		it("should return permalink from UUID", () => {
+			expect(getFilePermalink("file://324hjk24")).toBe("/@/file/324hjk24");
+		});
+
+		it("should keep other values", () => {
+			expect(getFilePermalink("page://324hjk24")).toBe("page://324hjk24");
+			expect(getFilePermalink("user://324hjk24")).toBe("user://324hjk24");
+			expect(getFilePermalink("notes/cover.jpg")).toBe("notes/cover.jpg");
 		});
 	});
 

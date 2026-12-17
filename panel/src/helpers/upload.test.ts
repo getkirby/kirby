@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { upload, uploadAsChunks } from "./upload";
 
 type LoadListener = (event: Event) => void;
@@ -73,10 +73,6 @@ const makeFile = (content = "content") =>
 beforeEach(() => {
 	MockXHR.instances = [];
 	vi.stubGlobal("XMLHttpRequest", MockXHR);
-});
-
-afterEach(() => {
-	vi.restoreAllMocks();
 });
 
 describe("$helper.upload()", () => {

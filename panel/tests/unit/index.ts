@@ -1,57 +1,73 @@
 export * from "vitest";
 import { it as vitestIt, expect } from "vitest";
-import { mount, type VueWrapper, type DOMWrapper } from "@vue/test-utils";
+import type { VueWrapper, DOMWrapper } from "@vue/test-utils";
 import type { Component } from "vue";
-
-type Wrapper = VueWrapper | DOMWrapper<Element>;
-type MountCallback = (attrs?: Record<string, unknown>) => Wrapper;
-type Mountable = Component | MountCallback;
+import * as components from "@/components/index";
 
 /**
- * Ensure that the component is mounted,
- * either via the default mount() or a custom callback
+ * The test file's `mount()`, or a closure around it.
+ * The checks pass their attrs as first argument:
+ * VTU hands props and attrs to the component alike.
  */
-function ensureMount(
-	Component: Mountable,
-	attrs: Record<string, unknown> = {}
-): Wrapper {
-	if (typeof Component === "function") {
-		return (Component as MountCallback)(attrs);
+type Mount = (
+	attrs?: Record<string, unknown>
+) => VueWrapper | DOMWrapper<Element>;
+
+/**
+ * Returns the name the component is registered with
+ */
+function name(component: Component): string {
+	for (const [key, value] of Object.entries(components)) {
+		if (value === component) {
+			return key;
+		}
 	}
 
-	return mount(Component, { attrs });
+	throw new Error("The component is not registered");
 }
 
 export const it = Object.assign(vitestIt, {
-	acceptsClass(Component: Mountable) {
+	acceptsClass(mount: Mount) {
 		vitestIt("accepts a custom class", () => {
-			const wrapper = ensureMount(Component, { class: "my-class" });
+			const wrapper = mount({ class: "my-class" });
 			expect(wrapper.classes()).toContain("my-class");
 		});
 	},
-	acceptsStyle(Component: Mountable) {
+	acceptsStyle(mount: Mount) {
 		vitestIt("accepts a custom style", () => {
-			const wrapper = ensureMount(Component, { style: { "--foo:": "bar" } });
+			const wrapper = mount({ style: { "--foo:": "bar" } });
 			expect(wrapper.attributes("style")).toContain("--foo");
 		});
 
 		vitestIt("accepts a custom style as string", () => {
-			const wrapper = ensureMount(Component, { style: "--foo: bar" });
+			const wrapper = mount({ style: "--foo: bar" });
 			expect(wrapper.attributes("style")).toContain("--foo: bar");
 		});
 	},
-	inheritsNoAttrs(Component: Mountable) {
+	inheritsNoAttrs(mount: Mount) {
+		// not a `data-*` attribute, which the Panel keeps on every component
 		vitestIt("does not inherit random attrs", () => {
-			const wrapper = ensureMount(Component, { "data-foo": "bar" });
-			expect(wrapper.attributes("data-foo")).toBeUndefined();
+			const wrapper = mount({ foo: "bar" });
+			expect(wrapper.attributes("foo")).toBeUndefined();
 		});
 	},
-	rendersAs(Component: Mountable, tag: string, className?: string) {
+	/**
+	 * Expects the element, or the component
+	 * the root element belongs to
+	 */
+	rendersAs(mount: Mount, root: string | Component, className?: string) {
+		const tag = typeof root === "string" ? root : name(root);
+
 		vitestIt(
 			`renders a <${tag}>${className ? ` with class ${className}` : ""}`,
 			() => {
-				const wrapper = ensureMount(Component);
-				expect(wrapper.element.tagName).toBe(tag);
+				const wrapper = mount();
+
+				if (typeof root === "string") {
+					expect(wrapper.element.tagName).toBe(root);
+				} else {
+					expect(wrapper.findComponent(root).element).toBe(wrapper.element);
+				}
 
 				if (className) {
 					expect(wrapper.classes()).toContain(className);

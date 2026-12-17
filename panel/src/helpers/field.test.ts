@@ -1,32 +1,18 @@
-import type { ConcreteComponent } from "vue";
-import { describe, expect, it } from "vitest";
+import { createApp } from "vue";
+import { beforeEach, describe, expect, it } from "vitest";
 import { defaultValue, form, isVisible, options, subfields } from "./field";
-import type Panel from "@/panel/panel";
-
-// mock the Panel app with the component definitions used by defaultValue()
-// and the translation used by options()
-window.panel = {
-	app: {
-		component(name: string) {
-			const components: Record<string, ConcreteComponent> = {
-				"k-custom-field": {
-					props: { value: { default: "test" } }
-				},
-				"k-fn-field": {
-					props: { value: { default: () => "from function" } }
-				},
-				"k-no-default-field": {
-					props: { value: {} }
-				}
-			};
-
-			return components[name];
-		}
-	},
-	t: (key: string) => key
-} as unknown as Panel;
 
 describe("$helper.field", () => {
+	// field types as plugins register them, for defaultValue()
+	beforeEach(() => {
+		window.panel.app = createApp({})
+			.component("k-custom-field", { props: { value: { default: "test" } } })
+			.component("k-fn-field", {
+				props: { value: { default: () => "from function" } }
+			})
+			.component("k-no-default-field", { props: { value: {} } });
+	});
+
 	describe("defaultValue()", () => {
 		it("should return the field's explicit default", () => {
 			expect(defaultValue({ type: "text", default: "Hello" })).toBe("Hello");

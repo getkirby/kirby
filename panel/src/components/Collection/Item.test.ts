@@ -1,31 +1,30 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import OptionsDropdown from "@/components/Dropdowns/OptionsDropdown.vue";
+import SortHandle from "@/components/Misc/SortHandle.vue";
+import Button from "@/components/Navigation/Button.vue";
+import Link from "@/components/Navigation/Link.vue";
 import html from "@/panel/html";
 import Item from "./Item.vue";
+import ItemImage from "./ItemImage.vue";
 
-const OptionsDropdown = {
-	props: ["options"],
-	emits: ["option"],
-	render: () => null
-};
-
-function mount(props = {}, attrs = {}) {
+function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Item, {
 		props,
 		attrs,
-		global: { components: { "k-options-dropdown": OptionsDropdown } }
+		slots,
+		// a checkbox only fires change when it is in the document
+		attachTo: document.body
 	});
 }
-
-const component = (attrs = {}) => mount({}, attrs);
 
 describe("k-item", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(component, "DIV", "k-item");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, "DIV", "k-item");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// props
@@ -37,10 +36,10 @@ describe("k-item", () => {
 					{ icon: "trash", text: "Remove" }
 				]
 			});
-			const buttons = wrapper.findAll(".k-item-options k-button");
-			expect(buttons.map((button) => button.attributes("icon"))).toStrictEqual([
-				"edit",
-				"trash"
+			const buttons = wrapper.findAllComponents(Button);
+			expect(buttons.map((button) => button.props())).toMatchObject([
+				{ icon: "edit" },
+				{ icon: "trash" }
 			]);
 		});
 
@@ -63,16 +62,8 @@ describe("k-item", () => {
 
 	describe("image prop", () => {
 		it("shows the image in the layout", () => {
-			const ItemImage = {
-				name: "k-item-image",
-				props: ["image", "layout"],
-				template: "<figure />"
-			};
-			const wrapper = vueMount(Item, {
-				props: { image: { icon: "page" }, layout: "cards" },
-				global: { stubs: { "k-item-image": ItemImage } }
-			});
-			expect(wrapper.findComponent(ItemImage).props()).toStrictEqual({
+			const wrapper = mount({ image: { icon: "page" }, layout: "cards" });
+			expect(wrapper.findComponent(ItemImage).props()).toMatchObject({
 				image: { icon: "page" },
 				layout: "cards"
 			});
@@ -115,12 +106,14 @@ describe("k-item", () => {
 	describe("link prop", () => {
 		it("wraps the text in a link by default", () => {
 			const wrapper = mount({ text: "Kirby", link: "/pages/test" });
-			expect(wrapper.find("k-link").attributes("to")).toBe("/pages/test");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "/pages/test"
+			});
 		});
 
 		it("drops the link when it is `false`", () => {
 			const wrapper = mount({ text: "Kirby", link: false });
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 		});
 
 		it("drops the link while selecting", () => {
@@ -129,7 +122,7 @@ describe("k-item", () => {
 				link: "/pages/test",
 				selecting: true
 			});
-			expect(wrapper.find("k-link").exists()).toBe(false);
+			expect(wrapper.findComponent(Link).exists()).toBe(false);
 		});
 	});
 
@@ -184,30 +177,6 @@ describe("k-item", () => {
 		});
 	});
 
-	describe("selectmode prop", () => {
-		it("renders a checkbox by default", () => {
-			const wrapper = mount({ selecting: true });
-			expect(wrapper.find("input").element.type).toBe("checkbox");
-		});
-
-		it("renders a radio in single mode", () => {
-			const wrapper = mount({ selecting: true, selectmode: "single" });
-			expect(wrapper.find("input").element.type).toBe("radio");
-		});
-	});
-
-	describe("sortable prop", () => {
-		it("renders no sort handle by default", () => {
-			const wrapper = mount();
-			expect(wrapper.find("k-sort-handle").exists()).toBe(false);
-		});
-
-		it("renders a sort handle when true", () => {
-			const wrapper = mount({ sortable: true });
-			expect(wrapper.find("k-sort-handle").exists()).toBe(true);
-		});
-	});
-
 	describe("selecting prop", () => {
 		it("marks the item as selectable while selecting", () => {
 			const wrapper = mount({ selecting: true });
@@ -223,10 +192,36 @@ describe("k-item", () => {
 		});
 	});
 
+	describe("selectmode prop", () => {
+		it("renders a checkbox by default", () => {
+			const wrapper = mount({ selecting: true });
+			expect(wrapper.find("input").element.type).toBe("checkbox");
+		});
+
+		it("renders a radio in single mode", () => {
+			const wrapper = mount({ selecting: true, selectmode: "single" });
+			expect(wrapper.find("input").element.type).toBe("radio");
+		});
+	});
+
+	describe("sortable prop", () => {
+		it("renders no sort handle by default", () => {
+			const wrapper = mount();
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(false);
+		});
+
+		it("renders a sort handle when true", () => {
+			const wrapper = mount({ sortable: true });
+			expect(wrapper.findComponent(SortHandle).exists()).toBe(true);
+		});
+	});
+
 	describe("target prop", () => {
 		it("sets the target of the link", () => {
 			const wrapper = mount({ link: "https://getkirby.com", target: "_blank" });
-			expect(wrapper.find("k-link").attributes("target")).toBe("_blank");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				target: "_blank"
+			});
 		});
 	});
 
@@ -267,40 +262,35 @@ describe("k-item", () => {
 			const wrapper = mount({ text: "Kirby" });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is false for an empty image object", () => {
 			const wrapper = mount({ text: "Kirby", image: {} });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is false when the image is disabled", () => {
 			const wrapper = mount({ text: "Kirby", image: false });
 
 			expect(wrapper.attributes("data-has-image")).toBe("false");
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 
 		it("is true for an image with options", () => {
 			const wrapper = mount({ text: "Kirby", image: { back: "black" } });
 
 			expect(wrapper.attributes("data-has-image")).toBe("true");
-			expect(wrapper.find("k-item-image").exists()).toBe(true);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(true);
 		});
 	});
 
 	// methods
 	describe("onClick()", () => {
 		it("selects the item instead while selecting", async () => {
-			// a checkbox only fires change when it is in the document
-			const wrapper = vueMount(Item, {
-				props: { text: "Kirby", selecting: true },
-				attachTo: document.body
-			});
-			onTestFinished(() => wrapper.unmount());
+			const wrapper = mount({ text: "Kirby", selecting: true });
 			await wrapper.trigger("click");
 
 			expect(wrapper.emitted("select")).toHaveLength(1);
@@ -371,23 +361,11 @@ describe("k-item", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("emits click when not selecting", async () => {
 			const wrapper = mount({ text: "Kirby" });
 			await wrapper.trigger("click");
 			expect(wrapper.emitted("click")).toHaveLength(1);
-		});
-
-		it("emits drag when dragged", async () => {
-			const wrapper = mount({ text: "Kirby" });
-			await wrapper.trigger("dragstart");
-			expect(wrapper.emitted("drag")).toHaveLength(1);
-		});
-
-		it("emits select when the select input changes", async () => {
-			const wrapper = mount({ selecting: true });
-			await wrapper.find("input").trigger("change");
-			expect(wrapper.emitted("select")).toHaveLength(1);
 		});
 
 		it("keeps clicks on the select input from the item", async () => {
@@ -399,33 +377,52 @@ describe("k-item", () => {
 		});
 	});
 
+	describe("drag event", () => {
+		it("emits drag when dragged", async () => {
+			const wrapper = mount({ text: "Kirby" });
+			await wrapper.trigger("dragstart");
+			expect(wrapper.emitted("drag")).toHaveLength(1);
+		});
+	});
+
+	describe("select event", () => {
+		it("emits select when the select input changes", async () => {
+			const wrapper = mount({ selecting: true });
+			await wrapper.find("input").trigger("change");
+			expect(wrapper.emitted("select")).toHaveLength(1);
+		});
+	});
+
 	// slots
 	describe("image slot", () => {
 		it("replaces the image", () => {
-			const wrapper = vueMount(Item, {
-				props: { image: { icon: "page" } },
-				slots: { image: `<img class="custom" src="a.jpg" />` }
-			});
+			const wrapper = mount(
+				{ image: { icon: "page" } },
+				{},
+				{ image: `<img class="custom" src="a.jpg" />` }
+			);
 			expect(wrapper.find(".k-item-box > img.custom").exists()).toBe(true);
-			expect(wrapper.find("k-item-image").exists()).toBe(false);
+			expect(wrapper.findComponent(ItemImage).exists()).toBe(false);
 		});
 	});
 
 	describe("options slot", () => {
 		it("replaces the options dropdown", () => {
-			const wrapper = vueMount(Item, {
-				props: { options: [{ text: "Remove" }] },
-				slots: { options: `<button class="custom">More</button>` },
-				global: { components: { "k-options-dropdown": OptionsDropdown } }
-			});
+			const wrapper = mount(
+				{ options: [{ text: "Remove" }] },
+				{},
+				{ options: `<button class="custom">More</button>` }
+			);
 			expect(wrapper.find(".k-item-options .custom").exists()).toBe(true);
 			expect(wrapper.findComponent(OptionsDropdown).exists()).toBe(false);
 		});
 
 		it("renders the options bar for the slot alone", () => {
-			const wrapper = vueMount(Item, {
-				slots: { options: `<button class="custom">More</button>` }
-			});
+			const wrapper = mount(
+				{},
+				{},
+				{ options: `<button class="custom">More</button>` }
+			);
 			expect(wrapper.find(".k-item-options .custom").exists()).toBe(true);
 		});
 	});

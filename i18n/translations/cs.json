@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "The content salt has not been changed from its default value",
 	"system.issues.cookie.key": "The cookie signing key has not been changed from its default value",
 	"system.issues.eol.kirby": "Instalovaná verze Kirby dosáhla konce životnosti a nebude již dále dostávat bezpečnostní aktualizace",
-	"system.issues.eol.plugin": "Instalovaná verze doplňku { plugin } dosáhla konce životnosti a nebude již dále dostávat bezpečnostní aktualizace",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "Instalovaná verze PHP  { release } dosálhla konce životnosti a nebude již dále dostávat bezpečností aktualizace",
 	"system.issues.debug": "Debug mode musí být v produkci vypnutý",
 	"system.issues.git": "Složka .git je zřejmě přístupná zvenčí",

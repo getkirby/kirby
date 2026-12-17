@@ -1,42 +1,9 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import Tag from "@/components/Navigation/Tag.vue";
+import Dropdown from "@/components/Dropdowns/PicklistDropdown.vue";
 import Tags from "@/components/Navigation/Tags.vue";
 import TagsInput from "./TagsInput.vue";
 
-const Draggable = {
-	name: "k-draggable",
-	template: `<div><slot /><slot name="footer" /></div>`
-};
-const Dropdown = {
-	name: "k-picklist-dropdown",
-	props: [
-		"create",
-		"disabled",
-		"max",
-		"min",
-		"multiple",
-		"options",
-		"search",
-		"value"
-	],
-	emits: ["create", "input"],
-	data: () => ({ isOpen: false }),
-	methods: {
-		close(this: { isOpen: boolean }) {
-			this.isOpen = false;
-		},
-		open(this: { isOpen: boolean }) {
-			this.isOpen = true;
-		}
-	},
-	template: "<div />"
-};
-const Navigate = {
-	name: "k-navigate",
-	methods: { move: vi.fn() },
-	template: "<div><slot /></div>"
-};
 const options = [
 	{ text: "Alpha", value: "a" },
 	{ text: "Beta", value: "b" }
@@ -46,16 +13,7 @@ function mount(props = {}, attrs = {}) {
 	return vueMount(TagsInput, {
 		props,
 		attrs,
-		global: {
-			components: { "k-tag": Tag, "k-tags": Tags },
-			stubs: {
-				// keeps the click and keydown listeners on a plain button
-				"k-button": { template: "<button />" },
-				"k-draggable": Draggable,
-				"k-navigate": Navigate,
-				"k-picklist-dropdown": Dropdown
-			}
-		}
+		global: { stubs: { "k-picklist-dropdown": true } }
 	});
 }
 
@@ -68,7 +26,7 @@ function create(wrapper: ReturnType<typeof mount>) {
 }
 
 function toggle(wrapper: ReturnType<typeof mount>) {
-	return wrapper.find(".k-tags-input-toggle");
+	return wrapper.findComponent({ ref: "toggle" });
 }
 
 describe("k-tags-input", () => {
@@ -89,12 +47,12 @@ describe("k-tags-input", () => {
 	describe("accept prop", () => {
 		it("accepts custom tags by default", () => {
 			const wrapper = mount();
-			expect(create(wrapper).props("create")).toBe(true);
+			expect(create(wrapper).props()).toMatchObject({ create: true });
 		});
 
 		it("offers no custom tags for options only", () => {
 			const wrapper = mount({ accept: "options", options });
-			expect(create(wrapper).props("create")).toBe(false);
+			expect(create(wrapper).props()).toMatchObject({ create: false });
 		});
 	});
 
@@ -171,7 +129,7 @@ describe("k-tags-input", () => {
 	describe("creatableOptions computed", () => {
 		it("offers only options that are not selected", () => {
 			const wrapper = mount({ options, value: ["a"] });
-			expect(create(wrapper).props("options")).toStrictEqual([options[1]]);
+			expect(create(wrapper).props()).toMatchObject({ options: [options[1]] });
 		});
 	});
 
@@ -282,33 +240,37 @@ describe("k-tags-input", () => {
 
 		it("closes the dropdown", async () => {
 			const wrapper = mount();
+			const close = vi.spyOn(create(wrapper).vm, "close");
 			wrapper.vm.focus();
 			wrapper.vm.create("a");
-			expect(create(wrapper).vm.isOpen).toBe(false);
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("edit()", () => {
 		it("opens the replace dropdown for the tag", async () => {
 			const wrapper = mount({ value: ["a"] });
+			const open = vi.spyOn(replace(wrapper).vm, "open");
 			await wrapper.vm.edit(0, { text: "a", value: "a" });
 			await wrapper.vm.$nextTick();
-			expect(replace(wrapper).vm.isOpen).toBe(true);
-			expect(replace(wrapper).props("value")).toBe("a");
+			expect(open).toHaveBeenCalledOnce();
+			expect(replace(wrapper).props()).toMatchObject({ value: "a" });
 		});
 	});
 
 	describe("focus()", () => {
 		it("opens the create dropdown", () => {
 			const wrapper = mount();
+			const open = vi.spyOn(create(wrapper).vm, "open");
 			wrapper.vm.focus();
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("does nothing at the maximum", () => {
 			const wrapper = mount({ max: 1, value: ["a"] });
+			const open = vi.spyOn(create(wrapper).vm, "open");
 			wrapper.vm.focus();
-			expect(create(wrapper).vm.isOpen).toBe(false);
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -337,20 +299,22 @@ describe("k-tags-input", () => {
 	describe("pick()", () => {
 		it("emits the picked tags and closes the dropdown", () => {
 			const wrapper = mount();
+			const close = vi.spyOn(create(wrapper).vm, "close");
 			wrapper.vm.focus();
 			wrapper.vm.pick(["a", "b"]);
 			expect(wrapper.emitted("input")).toStrictEqual([[["a", "b"]]]);
-			expect(create(wrapper).vm.isOpen).toBe(false);
+			expect(close).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("replace()", () => {
 		it("replaces the edited tag", async () => {
 			const wrapper = mount({ value: ["a", "b"] });
+			const navigate = vi.spyOn(wrapper.findComponent(Tags).vm, "navigate");
 			await wrapper.vm.edit(1, { text: "b", value: "b" });
 			wrapper.vm.replace("c");
 			expect(wrapper.emitted("input")).toStrictEqual([[["a", "c"]]]);
-			expect(Navigate.methods.move).toHaveBeenCalledWith(1);
+			expect(navigate).toHaveBeenCalledWith(1);
 		});
 
 		it("keeps the tags for a tag that is not allowed", async () => {
@@ -362,9 +326,10 @@ describe("k-tags-input", () => {
 
 		it("closes the dropdown and stops editing", async () => {
 			const wrapper = mount({ value: ["a"] });
+			const close = vi.spyOn(replace(wrapper).vm, "close");
 			await wrapper.vm.edit(0, { text: "a", value: "a" });
 			wrapper.vm.replace("b");
-			expect(replace(wrapper).vm.isOpen).toBe(false);
+			expect(close).toHaveBeenCalledOnce();
 			expect(wrapper.vm.editing).toBe(null);
 		});
 
@@ -379,27 +344,30 @@ describe("k-tags-input", () => {
 	describe("toggle()", () => {
 		it("opens the create dropdown on arrow down", () => {
 			const wrapper = mount();
+			const open = vi.spyOn(create(wrapper).vm, "open");
 			const event = new KeyboardEvent("keydown", {
 				cancelable: true,
 				key: "ArrowDown"
 			});
 			wrapper.vm.toggle(event);
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			expect(open).toHaveBeenCalledOnce();
 			expect(event.defaultPrevented).toBe(true);
 		});
 
 		it("opens the create dropdown when typing a letter", () => {
 			const wrapper = mount();
+			const open = vi.spyOn(create(wrapper).vm, "open");
 			wrapper.vm.toggle(new KeyboardEvent("keydown", { keyCode: 65 }));
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		it("ignores keys with a modifier", () => {
 			const wrapper = mount();
+			const open = vi.spyOn(create(wrapper).vm, "open");
 			wrapper.vm.toggle(
 				new KeyboardEvent("keydown", { ctrlKey: true, keyCode: 65 })
 			);
-			expect(create(wrapper).vm.isOpen).toBe(false);
+			expect(open).not.toHaveBeenCalled();
 		});
 	});
 
@@ -407,24 +375,29 @@ describe("k-tags-input", () => {
 	describe("click event", () => {
 		it("opens the create dropdown with the toggle", async () => {
 			const wrapper = mount();
-			await toggle(wrapper).trigger("click");
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			const open = vi.spyOn(create(wrapper).vm, "open");
+			await toggle(wrapper).vm.$emit("click", new MouseEvent("click"));
+			expect(open).toHaveBeenCalledOnce();
 		});
 
 		// happy-dom lacks the guard against nested clicks that keeps
 		// the click on the toggle from bouncing back via the tags
-		it("opens the create dropdown on a click on the tags", () => {
+		it("opens the create dropdown on a click on the tags", async () => {
 			const wrapper = mount({ value: ["a"] });
-			wrapper.findComponent(Tags).vm.$emit("click", new MouseEvent("click"));
-			expect(create(wrapper).vm.isOpen).toBe(true);
+			const click = vi
+				.spyOn(toggle(wrapper).element as HTMLElement, "click")
+				.mockImplementation(() => {});
+			await wrapper.findComponent(Tags).trigger("click");
+			expect(click).toHaveBeenCalledOnce();
 		});
 	});
 
 	describe("edit event", () => {
 		it("opens the replace dropdown on a double click on a tag", async () => {
 			const wrapper = mount({ value: ["a"] });
+			const open = vi.spyOn(replace(wrapper).vm, "open");
 			await wrapper.find(".k-tag").trigger("dblclick");
-			expect(replace(wrapper).vm.isOpen).toBe(true);
+			expect(open).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -451,8 +424,9 @@ describe("k-tags-input", () => {
 	describe("keydown event", () => {
 		it("moves to the last tag on delete in the toggle", async () => {
 			const wrapper = mount({ value: ["a"] });
+			const focus = vi.spyOn(wrapper.findComponent(Tags).vm, "focus");
 			await toggle(wrapper).trigger("keydown.delete");
-			expect(Navigate.methods.move).toHaveBeenCalledWith("prev");
+			expect(focus).toHaveBeenCalledWith("prev");
 		});
 	});
 });

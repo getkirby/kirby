@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { metaKey } from "./keyboard";
 
 describe("$helper.keyboard", () => {
 	describe("metaKey()", () => {
-		afterEach(() => {
-			vi.restoreAllMocks();
-		});
-
 		it("should return cmd on macOS", () => {
 			vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(
 				"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"

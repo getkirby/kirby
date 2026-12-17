@@ -1,24 +1,9 @@
 import { describe, expect, it, onTestFinished } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ImageFrame from "@/components/Layout/Frame/ImageFrame.vue";
+import Background from "../Elements/BlockBackgroundDropdown.vue";
+import Caption from "../Elements/BlockFigureCaption.vue";
 import Gallery from "./Gallery.vue";
-
-const Background = {
-	name: "k-block-background-dropdown",
-	props: ["value"],
-	emits: ["input"],
-	template: "<li />"
-};
-const Caption = {
-	name: "k-block-figure-caption",
-	props: ["disabled", "marks", "value"],
-	emits: ["input"],
-	template: "<figcaption />"
-};
-const ImageFrame = {
-	name: "k-image-frame",
-	props: ["cover", "file", "ratio"],
-	template: "<div />"
-};
 
 const images = ["file://a", "file://b"];
 const storage = "kirby.galleryBlock.pages/a/fields/blocks.b1";
@@ -32,13 +17,7 @@ function mount(props = {}, attrs = {}) {
 			...props
 		},
 		attrs,
-		global: {
-			stubs: {
-				"k-block-background-dropdown": Background,
-				"k-block-figure-caption": Caption,
-				"k-image-frame": ImageFrame
-			}
-		}
+		global: { stubs: { "k-image-frame": true } }
 	});
 }
 
@@ -65,7 +44,7 @@ describe("k-block-type-gallery", () => {
 		it("shows the images in squares", () => {
 			const wrapper = mount();
 			expect(wrapper.attributes("data-empty")).toBe("false");
-			expect(frames(wrapper).map((frame) => frame.props())).toStrictEqual([
+			expect(frames(wrapper).map((frame) => frame.props())).toMatchObject([
 				{ cover: undefined, file: images[0], ratio: "1/1" },
 				{ cover: undefined, file: images[1], ratio: "1/1" }
 			]);
@@ -108,7 +87,7 @@ describe("k-block-type-gallery", () => {
 					tabs: { content: { fields: { caption: { marks: ["bold"] } } } }
 				}
 			});
-			expect(wrapper.findComponent(Caption).props()).toStrictEqual({
+			expect(wrapper.findComponent(Caption).props()).toMatchObject({
 				disabled: true,
 				marks: ["bold"],
 				value: "Hello"
@@ -144,13 +123,15 @@ describe("k-block-type-gallery", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("open event", () => {
 		it("emits open on double click of the images", async () => {
 			const wrapper = mount();
 			await wrapper.find("ul").trigger("dblclick");
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
+	});
 
+	describe("update event", () => {
 		it("updates the caption", () => {
 			const wrapper = mount({ content: { caption: "Hello", images } });
 			wrapper.findComponent(Caption).vm.$emit("input", "Hi");

@@ -114,6 +114,18 @@
 <script>
 import ModelView from "@/components/Views/ModelView.vue";
 
+/**
+ * Returns the URL of a preview without the preview
+ * params, which the view adds again itself
+ */
+function page(src) {
+	const url = new URL(src, window.location.origin);
+	url.searchParams.delete("_preview");
+	url.searchParams.delete("_token");
+	url.searchParams.delete("_version");
+	return url.toString();
+}
+
 export const Preview = {
 	inheritAttrs: false,
 	props: {
@@ -206,13 +218,11 @@ export const Preview = {
 		 * Opens a new preview view
 		 */
 		async onViewNavigate(url) {
-			// when the view changes via a link in the preview form (e.g. a field),
-			// store the current browser src and scroll position, open the view
-			// then offer the browser to restore src and scroll position
-			// (which the browser will decide based on whether it's pinned or not)
-			const browser = this.$refs.browser?.store();
-			await this.$panel.view.open(url);
-			this.$refs.browser?.restore(browser);
+			// a pinned form browser stays on its page,
+			// also when the new view reloads it later
+			const isPinned = this.mode === "form" && this.isPinned === true;
+			const browser = isPinned === true ? page(this.src.changes) : null;
+			await this.$panel.view.open(url, { query: { browser } });
 		},
 		/**
 		 * Reloads the preview view for the current ID
@@ -408,7 +418,7 @@ export default {
 	--preview-width: calc(var(--size) + 2px);
 }
 
-@media screen and (max-width: 60rem) {
+@media screen and (width < 60rem) {
 	.k-preview-view-grid:where(
 		[data-mode="compare"],
 		[data-mode="form"]:has(.k-preview-browser)

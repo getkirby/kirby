@@ -1,8 +1,7 @@
 import { describe, expect, it } from "@test/unit";
-import { mount } from "@vue/test-utils";
+import { mount as vueMount } from "@vue/test-utils";
+import Tabs from "@/components/Layout/Tabs.vue";
 import ModelTabs from "./ModelTabs.vue";
-
-const Tabs = { name: "k-tabs", props: ["tab", "tabs"], template: "<nav />" };
 
 const tabs = [
 	{
@@ -17,26 +16,30 @@ const tabs = [
 
 type Badge = { text: number } | undefined;
 
+function mount(props = {}, attrs = {}) {
+	return vueMount(ModelTabs, {
+		props: { tab: "main", tabs, ...props },
+		attrs
+	});
+}
+
 /**
  * Returns the badges of the tabs that reach k-tabs
  */
 function badges(diff = {}): Badge[] {
-	const wrapper = mount(ModelTabs, {
-		props: { tab: "main", tabs, diff },
-		global: { stubs: { "k-tabs": Tabs } }
-	});
-	const received: { badge: Badge }[] = wrapper
-		.findComponent(Tabs)
-		.props("tabs");
+	const wrapper = mount({ diff });
+	const received = wrapper.findComponent(Tabs).props("tabs") as {
+		badge: Badge;
+	}[];
 	return received.map((tab) => tab.badge);
 }
 
 describe("k-model-tabs", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(ModelTabs, "K-TABS", "k-model-tabs");
-		it.acceptsClass(ModelTabs);
-		it.acceptsStyle(ModelTabs);
+		it.rendersAs(mount, Tabs, "k-model-tabs");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// computed

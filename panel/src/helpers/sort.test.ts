@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sort from "./sort";
 
 describe("$helper.sort()", () => {
@@ -179,10 +179,6 @@ describe("$helper.sort()", () => {
 	});
 
 	describe("preparing values", () => {
-		afterEach(() => {
-			vi.restoreAllMocks();
-		});
-
 		it("prepares each value only once", () => {
 			// 37 and 100 are coprime, so this shuffles 0–99
 			const items = Array.from(

@@ -1,5 +1,7 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Empty from "@/components/Collection/Empty.vue";
+import Stat from "./Stat.vue";
 import Stats from "./Stats.vue";
 
 const reports = [
@@ -26,16 +28,13 @@ describe("k-stats", () => {
 	describe("reports prop", () => {
 		it("renders a k-stat for each report", () => {
 			const wrapper = mount();
-			const stats = wrapper.findAll("k-stat").map((stat) => ({
-				label: stat.attributes("label"),
-				value: stat.attributes("value")
-			}));
-			expect(stats).toStrictEqual(reports);
+			const stats = wrapper.findAllComponents(Stat).map((stat) => stat.props());
+			expect(stats).toMatchObject(reports);
 		});
 
 		it("renders k-empty when no reports passed", () => {
 			const wrapper = mount({ reports: [] });
-			expect(wrapper.find("k-empty").exists()).toBe(true);
+			expect(wrapper.findComponent(Empty).exists()).toBe(true);
 			expect(wrapper.find(".k-stats").exists()).toBe(false);
 		});
 	});

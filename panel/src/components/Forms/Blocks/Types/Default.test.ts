@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import preserveListeners from "@/mixins/preserveListeners";
 import BlockTitle from "../Elements/BlockTitle.vue";
 import Default from "./Default.vue";
 
@@ -15,18 +14,14 @@ const fieldset = {
 function mount(props = {}, attrs = {}) {
 	return vueMount(Default, {
 		props: { content: { text: "Hello" }, fieldset, ...props },
-		attrs,
-		global: {
-			components: { "k-block-title": BlockTitle },
-			mixins: [preserveListeners]
-		}
+		attrs
 	});
 }
 
 describe("k-block-type-default", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "DIV", "k-block-title");
+		it.rendersAs(mount, BlockTitle, "k-block-title");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -81,18 +76,20 @@ describe("k-block-type-default", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits open on double click", async () => {
-			const wrapper = mount();
-			await wrapper.trigger("dblclick");
-			expect(wrapper.emitted("open")).toHaveLength(1);
-		});
-
+	describe("copy event", () => {
 		it("keeps native events apart from block events", async () => {
 			const onCopy = vi.fn();
 			const wrapper = mount({}, { onCopy });
 			await wrapper.trigger("copy");
 			expect(onCopy).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("open event", () => {
+		it("emits open on double click", async () => {
+			const wrapper = mount();
+			await wrapper.trigger("dblclick");
+			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
 	});
 });

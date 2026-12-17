@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Collection from "@/components/Collection/Collection.vue";
+import Field from "../Field.vue";
 import UserPickerField from "./UserPickerField.vue";
-
-// registered globally in the Panel
-const Collection = { props: ["empty"], template: "<div />" };
-
-const api = { get: vi.fn() };
-const events = { off: vi.fn(), on: vi.fn() };
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(UserPickerField, {
@@ -18,20 +14,19 @@ function mount(props = {}, attrs = {}) {
 		},
 		attrs,
 		global: {
-			components: { "k-collection": Collection },
-			mocks: { $events: events, $panel: { api } }
+			stubs: { "k-collection": true }
 		}
 	});
 }
 
 describe("k-userpicker-field", () => {
 	beforeEach(() => {
-		api.get.mockResolvedValue([]);
+		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
 	});
 
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-userpicker-field");
+		it.rendersAs(mount, Field, "k-userpicker-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -71,11 +66,13 @@ describe("k-userpicker-field", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("listens to deleted users until unmounted", () => {
+			const on = vi.spyOn(window.panel.events, "on");
+			const off = vi.spyOn(window.panel.events, "off");
 			const wrapper = mount();
 			const handler = wrapper.vm.onDelete;
-			expect(events.on).toHaveBeenCalledWith("user.delete", handler);
+			expect(on).toHaveBeenCalledWith("user.delete", handler);
 			wrapper.unmount();
-			expect(events.off).toHaveBeenCalledWith("user.delete", handler);
+			expect(off).toHaveBeenCalledWith("user.delete", handler);
 		});
 	});
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { read, write } from "./clipboard";
 
 class MockDataTransfer {
@@ -89,10 +89,6 @@ describe("clipboard.read()", () => {
 describe("clipboard.write()", () => {
 	beforeEach(() => {
 		document.execCommand = vi.fn().mockReturnValue(true);
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
 	});
 
 	it("should use clipboardData.setData when a ClipboardEvent is provided", () => {

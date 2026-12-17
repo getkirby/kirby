@@ -30,7 +30,6 @@ describe("panel.listeners", () => {
 			expect(warn).toHaveBeenCalledWith(
 				'Listener for "submit" already exists and will be overwritten'
 			);
-			warn.mockRestore();
 		});
 
 		it("should not warn when re-registering the same listener", () => {
@@ -42,7 +41,6 @@ describe("panel.listeners", () => {
 			listeners.emit("submit");
 			expect(submit).toHaveBeenCalledOnce();
 			expect(warn).not.toHaveBeenCalled();
-			warn.mockRestore();
 		});
 	});
 

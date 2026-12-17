@@ -1,67 +1,31 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Dropdown from "@/components/Dropdowns/Dropdown.vue";
+import Button from "@/components/Navigation/Button.vue";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import Blocks from "../Blocks/Blocks.vue";
+import Field from "../Field.vue";
 import BlocksField from "./BlocksField.vue";
-
-const Blocks = {
-	name: "k-blocks",
-	props: ["fieldsets", "value"],
-	emits: ["input"],
-	methods: {
-		choose: vi.fn(),
-		collapseAll: vi.fn(),
-		copyAll: vi.fn(),
-		expandAll: vi.fn(),
-		focus: vi.fn(),
-		isCollapsible: vi.fn(() => true),
-		isExpandable: vi.fn(() => true),
-		isFullyCollapsed: vi.fn(() => false),
-		isFullyExpanded: vi.fn(() => false),
-		pasteboard: vi.fn(),
-		removeAll: vi.fn()
-	},
-	template: "<div />"
-};
-const Button = {
-	name: "k-button",
-	props: ["disabled", "icon", "text", "title"],
-	emits: ["click"],
-	template: `<button @click="$emit('click', $event)" />`
-};
-const Dropdown = {
-	name: "k-dropdown",
-	props: ["options"],
-	methods: { toggle: vi.fn() },
-	template: "<div />"
-};
-const Field = {
-	name: "k-field",
-	template: `<div><div class="options"><slot name="options" /></div><slot /></div>`
-};
 
 const fieldsets = { text: { name: "Text", type: "text" } };
 const blocks = [{ content: {}, id: "a", type: "text" }];
 
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(BlocksField, {
 		props: { fieldsets, value: blocks, ...props },
 		attrs,
 		global: {
-			stubs: {
-				"k-blocks": Blocks,
-				"k-button": Button,
-				"k-dropdown": Dropdown,
-				...stubs
-			}
+			stubs: { "k-blocks": true, "k-dropdown": true }
 		}
 	});
 }
 
-// a literal <k-field> tag only renders the default slot
-function field(props = {}) {
-	return mount(props, {}, { "k-field": Field });
-}
-
-function options(wrapper: ReturnType<typeof mount>) {
+function options(wrapper: ReturnType<typeof mount>, collapsible = true) {
+	const vm = wrapper.findComponent(Blocks).vm;
+	vi.spyOn(vm, "isCollapsible").mockReturnValue(collapsible);
+	vi.spyOn(vm, "isExpandable").mockReturnValue(collapsible);
+	vi.spyOn(vm, "isFullyCollapsed").mockReturnValue(false);
+	vi.spyOn(vm, "isFullyExpanded").mockReturnValue(false);
 	const ready = vi.fn((options) => options);
 	return wrapper.vm.options(ready);
 }
@@ -75,7 +39,7 @@ function icons(list: (string | { icon: string })[]) {
 describe("k-blocks-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-blocks-field");
+		it.rendersAs(mount, Field, "k-blocks-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -84,31 +48,33 @@ describe("k-blocks-field", () => {
 	// props
 	describe("disabled prop", () => {
 		it("hides the add buttons and options", () => {
-			const wrapper = field({ disabled: true });
+			const wrapper = mount({ disabled: true });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
 
 	describe("fieldsets prop", () => {
 		it("offers to add blocks with fieldsets", () => {
-			const wrapper = field();
-			expect(wrapper.find(".options").findAllComponents(Button)).toHaveLength(
-				2
-			);
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(ButtonGroup).findAllComponents(Button)
+			).toHaveLength(2);
 			expect(wrapper.find("footer").exists()).toBe(true);
 		});
 
 		it("offers nothing without fieldsets", () => {
-			const wrapper = field({ fieldsets: {} });
+			const wrapper = mount({ fieldsets: {} });
 			expect(wrapper.findAllComponents(Button)).toHaveLength(0);
 		});
 	});
 
 	describe("max prop", () => {
 		it("disables adding at the maximum", () => {
-			const wrapper = field({ max: 1 });
-			const [add] = wrapper.find(".options").findAllComponents(Button);
-			expect(add.props("disabled")).toBe(true);
+			const wrapper = mount({ max: 1 });
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
+			expect(add.props()).toMatchObject({ disabled: true });
 			expect(wrapper.find("footer").exists()).toBe(false);
 		});
 
@@ -126,9 +92,9 @@ describe("k-blocks-field", () => {
 	describe("value prop", () => {
 		it("passes the blocks to the k-blocks", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Blocks).props("value")).toStrictEqual(
-				blocks
-			);
+			expect(wrapper.findComponent(Blocks).props()).toMatchObject({
+				value: blocks
+			});
 		});
 
 		it("shows no footer without blocks", () => {
@@ -154,8 +120,9 @@ describe("k-blocks-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-blocks", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Blocks).vm, "focus");
 			wrapper.vm.focus();
-			expect(Blocks.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 
@@ -174,12 +141,8 @@ describe("k-blocks-field", () => {
 		});
 
 		it("leaves out collapsing and expanding when not possible", () => {
-			Blocks.methods.isCollapsible.mockReturnValueOnce(false);
-			Blocks.methods.isCollapsible.mockReturnValueOnce(false);
-			Blocks.methods.isExpandable.mockReturnValueOnce(false);
-			Blocks.methods.isExpandable.mockReturnValueOnce(false);
 			const wrapper = mount();
-			expect(icons(options(wrapper))).toStrictEqual([
+			expect(icons(options(wrapper, false))).toStrictEqual([
 				"template",
 				"download",
 				"-",
@@ -204,17 +167,19 @@ describe("k-blocks-field", () => {
 
 		it("runs the option on the k-blocks", () => {
 			const wrapper = mount();
+			const vm = wrapper.findComponent(Blocks).vm;
+			const spies = [
+				vi.spyOn(vm, "copyAll"),
+				vi.spyOn(vm, "pasteboard"),
+				vi.spyOn(vm, "collapseAll"),
+				vi.spyOn(vm, "expandAll"),
+				vi.spyOn(vm, "removeAll")
+			];
 			for (const option of options(wrapper)) {
 				option.click?.();
 			}
-			for (const method of [
-				"copyAll",
-				"pasteboard",
-				"collapseAll",
-				"expandAll",
-				"removeAll"
-			] as const) {
-				expect(Blocks.methods[method]).toHaveBeenCalledOnce();
+			for (const spy of spies) {
+				expect(spy).toHaveBeenCalledOnce();
 			}
 		});
 	});
@@ -222,19 +187,25 @@ describe("k-blocks-field", () => {
 	// events
 	describe("click event", () => {
 		it("adds a block at the end with the add buttons", async () => {
-			const wrapper = field();
-			const [add] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const choose = vi.spyOn(wrapper.findComponent(Blocks).vm, "choose");
+			const [add] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await add.trigger("click");
 			await wrapper.find("footer").findComponent(Button).trigger("click");
-			expect(Blocks.methods.choose).toHaveBeenNthCalledWith(1, 1);
-			expect(Blocks.methods.choose).toHaveBeenNthCalledWith(2, 1);
+			expect(choose).toHaveBeenNthCalledWith(1, 1);
+			expect(choose).toHaveBeenNthCalledWith(2, 1);
 		});
 
 		it("toggles the options", async () => {
-			const wrapper = field();
-			const [, dots] = wrapper.find(".options").findAllComponents(Button);
+			const wrapper = mount();
+			const toggle = vi.spyOn(wrapper.findComponent(Dropdown).vm, "toggle");
+			const [, dots] = wrapper
+				.findComponent(ButtonGroup)
+				.findAllComponents(Button);
 			await dots.trigger("click");
-			expect(Dropdown.methods.toggle).toHaveBeenCalledOnce();
+			expect(toggle).toHaveBeenCalledOnce();
 		});
 	});
 

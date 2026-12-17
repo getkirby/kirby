@@ -1,15 +1,11 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import Text from "@/components/Text/Text.vue";
 import WriterFieldPreview from "./WriterFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
 	return vueMount(WriterFieldPreview, {
 		props,
-		attrs,
-		global: {
-			components: { "k-text": Text }
-		}
+		attrs
 	});
 }
 

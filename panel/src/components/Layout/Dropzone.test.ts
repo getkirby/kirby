@@ -2,17 +2,8 @@ import { describe, it, expect, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Dropzone from "./Dropzone.vue";
 
-const events = { emit: vi.fn() };
-
 function mount(props = {}, attrs = {}, slots = {}) {
-	return vueMount(Dropzone, {
-		props,
-		attrs,
-		slots,
-		global: {
-			mocks: { $events: events }
-		}
-	});
+	return vueMount(Dropzone, { props, attrs, slots });
 }
 
 /**
@@ -112,28 +103,31 @@ describe("k-dropzone", () => {
 
 	describe("drop event", () => {
 		it("emits drop with the dropped files", async () => {
+			const emit = vi.spyOn(window.panel.events, "emit");
 			const list = [new File([""], "test.txt")];
 			const wrapper = mount();
 			await wrapper.trigger("drop", files(list));
 
 			expect(wrapper.emitted("drop")).toStrictEqual([[list]]);
-			expect(events.emit).toHaveBeenCalledWith("dropzone.drop");
+			expect(emit).toHaveBeenCalledWith("dropzone.drop");
 		});
 
 		it("does not emit drop when disabled", async () => {
+			const emit = vi.spyOn(window.panel.events, "emit");
 			const wrapper = mount({ disabled: true });
 			await wrapper.trigger("drop", files());
 
 			expect(wrapper.emitted("drop")).toBeUndefined();
-			expect(events.emit).not.toHaveBeenCalled();
+			expect(emit).not.toHaveBeenCalled();
 		});
 
 		it("does not emit drop without files", async () => {
+			const emit = vi.spyOn(window.panel.events, "emit");
 			const wrapper = mount();
 			await wrapper.trigger("drop", text());
 
 			expect(wrapper.emitted("drop")).toBeUndefined();
-			expect(events.emit).not.toHaveBeenCalled();
+			expect(emit).not.toHaveBeenCalled();
 		});
 
 		it("resets dragging and over state after drop", async () => {

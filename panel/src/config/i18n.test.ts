@@ -1,26 +1,18 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
-import Panel from "@/panel/panel";
-import i18n from "./i18n";
 
 const TestComponent = {
 	props: { disabled: { type: Boolean, default: false } },
 	template: `<div v-direction></div>`
 };
 
+// the setup installs the plugin with `v-direction` like the app does
 function mountWithDirective(disabled = false) {
-	return mount(TestComponent, {
-		props: { disabled },
-		global: { plugins: [i18n] }
-	});
+	return mount(TestComponent, { props: { disabled } });
 }
 
 describe("config.i18n", () => {
 	describe("v-direction directive", () => {
-		beforeEach(() => {
-			window.panel = Panel.create(app);
-		});
-
 		it("sets el.dir from Panel language when component is not disabled", () => {
 			const wrapper = mountWithDirective(false);
 			expect(wrapper.element.dir).toBe("ltr");

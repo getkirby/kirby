@@ -353,7 +353,7 @@ class Query
 	 *
 	 * @param $where You can pass a where clause here or set it with ->where() before
 	 */
-	public function delete($where = null): bool
+	public function delete($where = null): bool|array
 	{
 		return $this->execute(
 			$this->where($where)->build('delete')
@@ -824,9 +824,8 @@ class Query
 	 * Automatically adds pagination to a query
 	 *
 	 * @param $limit The number of rows, which should be returned for each page
-	 * @return object Collection iterator with attached pagination object
 	 */
-	public function page(int $page, int $limit): object
+	public function page(int $page, int $limit): object|array
 	{
 		// clone this to create a counter query
 		$counter = clone $this;
@@ -1001,7 +1000,7 @@ class Query
 	 * @param $values You can pass values here or set them with ->values() before
 	 * @param $where You can pass a where clause here or set it with ->where() before
 	 */
-	public function update($values = null, $where = null): bool
+	public function update($values = null, $where = null): bool|array
 	{
 		return $this->execute(
 			$this->values($values)->where($where)->build('update')

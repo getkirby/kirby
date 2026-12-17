@@ -204,8 +204,20 @@ class Validations
 			// of backslashes), which would otherwise end the regex early
 			$pattern = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\/', $pattern);
 
-			// match by characters, not bytes, like the browser does
-			if (V::match($value, '/' . $pattern . '/iu') === false) {
+			// unlike `\d`/`\w`, the browser's `\s` matches Unicode spaces,
+			// which `(*UTF)` alone doesn't
+			$pattern = preg_replace(
+				['/(?<!\\\\)((?:\\\\\\\\)*)\\\\s/', '/(?<!\\\\)((?:\\\\\\\\)*)\\\\S/'],
+				['$1\p{Xsp}', '$1\P{Xsp}'],
+				$pattern
+			);
+
+			// match by characters, not bytes, like the browser does;
+			// `(*UTF)` over `u` keeps `\d`/`\w` ASCII, but skips the UTF-8 check
+			if (
+				mb_check_encoding((string)$value, 'UTF-8') === false ||
+				V::match($value, '/(*UTF)' . $pattern . '/i') === false
+			) {
 				throw new InvalidArgumentException(
 					message: V::message('match')
 				);

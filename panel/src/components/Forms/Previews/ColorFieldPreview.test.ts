@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ColorFrame from "@/components/Layout/Frame/ColorFrame.vue";
 import ColorFieldPreview from "./ColorFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -24,7 +25,9 @@ describe("k-color-field-preview", () => {
 
 		it("shows the color", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-color-frame").attributes("color")).toBe("#ff0000");
+			expect(wrapper.findComponent(ColorFrame).props()).toMatchObject({
+				color: "#ff0000"
+			});
 		});
 	});
 

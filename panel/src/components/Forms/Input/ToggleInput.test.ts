@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import ChoiceInput from "./ChoiceInput.vue";
 import ToggleInput from "./ToggleInput.vue";
@@ -8,11 +8,7 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		// clicks only check connected inputs
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-choice-input": ChoiceInput }
-		}
+		attachTo: document.body
 	});
 }
 
@@ -23,7 +19,7 @@ function label(wrapper: ReturnType<typeof mount>) {
 describe("k-toggle-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "LABEL", "k-toggle-input");
+		it.rendersAs(mount, ChoiceInput, "k-toggle-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
@@ -38,7 +34,9 @@ describe("k-toggle-input", () => {
 
 		it("renders no icon", () => {
 			const wrapper = mount({ icon: "heart" });
-			expect(wrapper.find("k-icon").exists()).toBe(false);
+			expect(wrapper.findComponent(ChoiceInput).props()).toMatchObject({
+				icon: undefined
+			});
 		});
 	});
 
@@ -84,7 +82,6 @@ describe("k-toggle-input", () => {
 	describe("mounted hook", () => {
 		it("focuses the toggle with autofocus", () => {
 			const focus = vi.spyOn(HTMLLabelElement.prototype, "focus");
-			onTestFinished(() => focus.mockRestore());
 			mount({ autofocus: true });
 			expect(focus).toHaveBeenCalledOnce();
 		});

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Link from "@/components/Navigation/Link.vue";
 import EmailFieldPreview from "./EmailFieldPreview.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -26,8 +27,10 @@ describe("k-email-field-preview", () => {
 	describe("value prop", () => {
 		it("links to the email address", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-link").attributes("to")).toBe("mail@getkirby.com");
-			expect(wrapper.find("k-link span").text()).toBe("mail@getkirby.com");
+			expect(wrapper.findComponent(Link).props()).toMatchObject({
+				to: "mail@getkirby.com"
+			});
+			expect(wrapper.findComponent(Link).text()).toBe("mail@getkirby.com");
 		});
 	});
 });

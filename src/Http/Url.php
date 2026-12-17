@@ -289,13 +289,15 @@ class Url
 		$uri->setScheme(null);
 		$uri->setUsername(null);
 
+		// remove the `www.` prefix from the host
+		$uri->setHost(Str::afterStart($uri->host() ?? '', 'www.'));
+
 		// remove the trailing slash from the path
 		$uri->setSlash(false);
 
 		$url = $base === true ? $uri->base() : $uri->toString();
-		$url = str_replace('www.', '', $url ?? '');
 
-		return Str::short($url, $length, $rep);
+		return Str::short($url ?? '', $length, $rep);
 	}
 
 	/**

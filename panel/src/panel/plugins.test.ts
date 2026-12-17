@@ -52,8 +52,6 @@ describe("panel.plugins", () => {
 			expect(error.mock.calls[1][0]).toBe(
 				`Plugin could not be loaded: ${syntax}`
 			);
-
-			error.mockRestore();
 		});
 	});
 
@@ -81,8 +79,6 @@ describe("panel.plugins", () => {
 			expect(warn).toHaveBeenCalledWith(
 				expect.stringContaining("k-unregistered-xyz")
 			);
-
-			warn.mockRestore();
 		});
 
 		it("resolves extends to a Vue constructor when the referenced component exists", () => {
@@ -130,7 +126,6 @@ describe("panel.plugins", () => {
 			const result = resolveComponentMixins(component);
 			expect(result.mixins).not.toContain("unknown");
 			expect(warn).toHaveBeenCalled();
-			warn.mockRestore();
 		});
 
 		it("leaves object mixins unchanged", () => {
@@ -245,8 +240,6 @@ describe("panel.plugins", () => {
 					`Plugin component "k-invalid" is not providing any template, render or setup method`
 				)
 			);
-
-			warn.mockRestore();
 		});
 
 		it("warns when replacing a registered core component", () => {
@@ -263,7 +256,11 @@ describe("panel.plugins", () => {
 				expect.stringContaining(`Plugin is replacing "k-plugins-core"`)
 			);
 
-			warn.mockRestore();
+			// Vue warns about the replaced registration as well
+			expect(warn).toHaveBeenCalledWith(
+				'[Vue warn]: Component "k-plugins-core" has already been registered in target app.'
+			);
+			warn.mockClear();
 		});
 
 		it("installs use plugins", () => {
@@ -278,8 +275,6 @@ describe("panel.plugins", () => {
 			expect(use).toHaveBeenCalledWith(pluginA);
 			expect(use).toHaveBeenCalledWith(pluginB);
 			expect(plugins.use).toStrictEqual([pluginA, pluginB]);
-
-			use.mockRestore();
 		});
 
 		it("keeps installing after a broken use plugin", () => {
@@ -301,8 +296,6 @@ describe("panel.plugins", () => {
 				"Plugin could not be installed",
 				expect.objectContaining({ message: "broken" })
 			);
-
-			error.mockRestore();
 		});
 
 		it("merges created callbacks", () => {

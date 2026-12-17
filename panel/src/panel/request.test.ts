@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AuthError from "@/errors/AuthError";
 import ExternalRequestError from "@/errors/ExternalRequestError";
 import JsonRequestError from "@/errors/JsonRequestError";
@@ -65,10 +65,6 @@ describe("panel.request", () => {
 	});
 
 	describe("external()", () => {
-		afterEach(() => {
-			vi.restoreAllMocks();
-		});
-
 		it("should not send any Panel options", async () => {
 			const mock = stubFetch(jsonResponse({}));
 

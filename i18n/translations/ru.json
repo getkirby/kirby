@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "Используется стандартное значение content salt",
 	"system.issues.cookie.key": "Используется стандартный ключ подписи cookie",
 	"system.issues.eol.kirby": "Версия Kirby устарела и больше не получает обновления безопасности",
-	"system.issues.eol.plugin": "Версия плагина { plugin } устарела и больше не получает обновления безопасности",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "Версия PHP { release } устарела и больше не получает обновления безопасности",
 	"system.issues.debug": "Включен режим отладки (debugging). Используйте его только при разработке.",
 	"system.issues.git": "Папка .git доступна публично",

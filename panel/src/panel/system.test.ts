@@ -23,6 +23,14 @@ describe("panel.system", () => {
 			expect(system.title).toStrictEqual("Kirby");
 			expect(system.isLocal).toStrictEqual(false);
 		});
+
+		it("applies the slug rules", () => {
+			const system = System();
+
+			system.set({ slugs: { ä: "ae" } });
+
+			expect(system.slugs).toStrictEqual({ ä: "ae" });
+		});
 	});
 
 	describe("state()", () => {
@@ -34,7 +42,7 @@ describe("panel.system", () => {
 				csrf: "",
 				isLocal: false,
 				locales: {},
-				slugs: [],
+				slugs: {},
 				title: ""
 			});
 		});

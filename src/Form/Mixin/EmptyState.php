@@ -20,6 +20,7 @@ trait EmptyState
 
 	public function empty(): string|null
 	{
-		return $this->stringTemplateI18n($this->empty);
+		// the Panel already escapes the plain text
+		return $this->stringTemplateI18n(string: $this->empty, safe: false);
 	}
 }

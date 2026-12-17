@@ -1,22 +1,10 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Button from "@/components/Navigation/Button.vue";
 import DropdownItem from "./DropdownItem.vue";
 
-const Button = {
-	name: "k-button",
-	props: ["current", "dialog", "disabled", "drawer", "icon", "link", "text"],
-	emits: ["click"],
-	methods: { focus: vi.fn() },
-	template: `<button @click="$emit('click', $event)"><slot /></button>`
-};
-
 function mount(props = {}, attrs = {}, slots = {}) {
-	return vueMount(DropdownItem, {
-		props,
-		attrs,
-		slots,
-		global: { stubs: { "k-button": Button } }
-	});
+	return vueMount(DropdownItem, { props, attrs, slots });
 }
 
 function button(wrapper: ReturnType<typeof mount>) {
@@ -26,14 +14,11 @@ function button(wrapper: ReturnType<typeof mount>) {
 describe("k-dropdown-item", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "BUTTON", "k-dropdown-item");
+		it.rendersAs(mount, Button, "k-dropdown-item");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
-	});
 
-	// props
-	describe("button props", () => {
 		it("passes them on to the button", () => {
 			const wrapper = mount({
 				current: true,
@@ -43,7 +28,7 @@ describe("k-dropdown-item", () => {
 				link: "/pages/a",
 				text: "Rename"
 			});
-			expect(button(wrapper).props()).toStrictEqual({
+			expect(button(wrapper).props()).toMatchObject({
 				current: true,
 				dialog: "pages/a/changeTitle",
 				disabled: true,
@@ -66,7 +51,7 @@ describe("k-dropdown-item", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("click event", () => {
 		it("emits click", async () => {
 			const wrapper = mount();
 			await button(wrapper).trigger("click");

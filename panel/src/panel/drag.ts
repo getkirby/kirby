@@ -3,7 +3,7 @@ import State from "./state";
 
 export type DragState = {
 	type?: string | null;
-	data: Record<string, unknown>;
+	data: unknown;
 };
 
 export function defaults(): DragState {
@@ -36,7 +36,7 @@ export default function Drag() {
 		/**
 		 * Starts a drag operation with a type and optional payload
 		 */
-		start(type: string, data: Record<string, unknown>): void {
+		start(type: string, data: unknown): void {
 			this.set({ type, data });
 		},
 

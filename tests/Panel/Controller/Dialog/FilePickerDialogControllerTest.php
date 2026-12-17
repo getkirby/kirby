@@ -392,6 +392,24 @@ class FilePickerDialogControllerTest extends TestCase
 		$this->assertSame([], $props['value']);
 	}
 
+	public function testPropsWithPermalinkValue(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'value' => '/@/file/a,file://b,test.jpg',
+				],
+			],
+		]);
+
+		$controller = new FilePickerDialogController(
+			model: $this->app->site()
+		);
+
+		$props = $controller->props();
+		$this->assertSame(['file://a', 'file://b', 'test.jpg'], $props['value']);
+	}
+
 	public function testPropsWithValue(): void
 	{
 		$this->app = $this->app->clone([

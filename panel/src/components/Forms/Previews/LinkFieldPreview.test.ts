@@ -1,18 +1,8 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import FilesPreview from "./FilesFieldPreview.vue";
 import LinkFieldPreview from "./LinkFieldPreview.vue";
-
-function preview(name: string) {
-	return {
-		name,
-		props: ["removable", "value"],
-		emits: ["remove"],
-		template: "<ul />"
-	};
-}
-
-const FilesPreview = preview("k-files-field-preview");
-const PagesPreview = preview("k-pages-field-preview");
+import PagesPreview from "./PagesFieldPreview.vue";
 
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(LinkFieldPreview, {
@@ -20,9 +10,10 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		attrs,
 		slots,
 		global: {
-			components: {
-				"k-files-field-preview": FilesPreview,
-				"k-pages-field-preview": PagesPreview
+			// the model previews load their items
+			stubs: {
+				"k-files-field-preview": true,
+				"k-pages-field-preview": true
 			}
 		}
 	});
@@ -35,15 +26,15 @@ describe("k-link-field-preview", () => {
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
-	});
 
-	describe("element of a page", () => {
-		// the model preview is rendered in a fragment
-		const page = (attrs = {}) =>
-			mount({ value: "page://a" }, attrs).findComponent(PagesPreview);
-		it.acceptsClass(page);
-		it.acceptsStyle(page);
-		it.inheritsNoAttrs(page);
+		describe("of a page", () => {
+			// the model preview is rendered in a fragment
+			const component = (attrs = {}) =>
+				mount({ value: "page://a" }, attrs).findComponent(PagesPreview);
+			it.acceptsClass(component);
+			it.acceptsStyle(component);
+			it.inheritsNoAttrs(component);
+		});
 	});
 
 	// props
@@ -104,7 +95,7 @@ describe("k-link-field-preview", () => {
 
 		it("previews a page", () => {
 			const wrapper = mount({ value: "page://a" });
-			expect(wrapper.findComponent(PagesPreview).props()).toStrictEqual({
+			expect(wrapper.findComponent(PagesPreview).props()).toMatchObject({
 				removable: false,
 				value: ["page://a"]
 			});
@@ -112,7 +103,7 @@ describe("k-link-field-preview", () => {
 
 		it("previews a file", () => {
 			const wrapper = mount({ value: "file://a" });
-			expect(wrapper.findComponent(FilesPreview).props()).toStrictEqual({
+			expect(wrapper.findComponent(FilesPreview).props()).toMatchObject({
 				removable: false,
 				value: ["file://a"]
 			});
@@ -141,19 +132,21 @@ describe("k-link-field-preview", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits remove from the model preview", () => {
-			const wrapper = mount({ removable: true, value: "file://a" });
-			wrapper.findComponent(FilesPreview).vm.$emit("remove", 0);
-			expect(wrapper.emitted("remove")).toStrictEqual([[0]]);
-		});
-
+	describe("click event", () => {
 		it("keeps clicks on the link from the row", async () => {
 			const wrapper = mount();
 			const click = vi.fn();
 			wrapper.element.addEventListener("click", click);
 			await wrapper.find("a").trigger("click");
 			expect(click).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("remove event", () => {
+		it("emits remove from the model preview", () => {
+			const wrapper = mount({ removable: true, value: "file://a" });
+			wrapper.findComponent(FilesPreview).vm.$emit("remove", 0);
+			expect(wrapper.emitted("remove")).toStrictEqual([[0]]);
 		});
 	});
 });

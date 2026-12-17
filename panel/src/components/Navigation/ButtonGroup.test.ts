@@ -1,122 +1,126 @@
 import { describe, it, expect } from "@test/unit";
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
+import Button from "./Button.vue";
 import ButtonGroup from "./ButtonGroup.vue";
 
 const buttons = [{ text: "Edit" }, { text: "Delete" }];
 
 /**
- * Returns the given attribute of each rendered k-button
+ * Returns the props of each rendered k-button
  */
-function attributes(wrapper: VueWrapper, name: string) {
-	return wrapper.findAll("k-button").map((button) => button.attributes(name));
+function props(wrapper: VueWrapper) {
+	return wrapper.findAllComponents(Button).map((button) => button.props());
+}
+
+function mount(props = {}, attrs = {}, slots = {}) {
+	return vueMount(ButtonGroup, { props, attrs, slots });
 }
 
 describe("k-button-group", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(ButtonGroup, "DIV", "k-button-group");
-		it.acceptsClass(ButtonGroup);
-		it.acceptsStyle(ButtonGroup);
+		it.rendersAs(mount, "DIV", "k-button-group");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
 	describe("buttons prop", () => {
 		it("renders a k-button for each item", () => {
-			const wrapper = mount(ButtonGroup, { props: { buttons } });
-			expect(wrapper.findAll("k-button")).toHaveLength(2);
+			const wrapper = mount({ buttons });
+			expect(wrapper.findAllComponents(Button)).toHaveLength(2);
 		});
 
 		it("passes button object data to each k-button", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: { buttons: [{ text: "Edit", icon: "edit" }] }
+			const wrapper = mount({ buttons: [{ text: "Edit", icon: "edit" }] });
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				text: "Edit",
+				icon: "edit"
 			});
-			const button = wrapper.find("k-button");
-			expect(button.attributes("text")).toBe("Edit");
-			expect(button.attributes("icon")).toBe("edit");
 		});
 	});
 
 	describe("layout prop", () => {
 		it("renders as data-layout attribute", () => {
-			const wrapper = mount(ButtonGroup, { props: { layout: "collapsed" } });
+			const wrapper = mount({ layout: "collapsed" });
 			expect(wrapper.attributes("data-layout")).toBe("collapsed");
 		});
 	});
 
 	describe("responsive prop", () => {
 		it("passes to each k-button", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: { buttons, responsive: true }
-			});
-			expect(attributes(wrapper, "responsive")).toStrictEqual(["true", "true"]);
+			const wrapper = mount({ buttons, responsive: true });
+			expect(props(wrapper)).toMatchObject([
+				{ responsive: true },
+				{ responsive: true }
+			]);
 		});
 
 		it("is overridden by individual button config", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: {
-					responsive: true,
-					buttons: [{ text: "Edit", responsive: false }]
-				}
+			const wrapper = mount({
+				responsive: true,
+				buttons: [{ text: "Edit", responsive: false }]
 			});
-			expect(wrapper.find("k-button").attributes("responsive")).toBe("false");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				responsive: false
+			});
 		});
 	});
 
 	describe("size prop", () => {
 		it("passes to each k-button", () => {
-			const wrapper = mount(ButtonGroup, { props: { buttons, size: "sm" } });
-			expect(attributes(wrapper, "size")).toStrictEqual(["sm", "sm"]);
+			const wrapper = mount({ buttons, size: "sm" });
+			expect(props(wrapper)).toMatchObject([{ size: "sm" }, { size: "sm" }]);
 		});
 
 		it("is overridden by individual button config", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: { size: "sm", buttons: [{ text: "Edit", size: "xs" }] }
+			const wrapper = mount({
+				size: "sm",
+				buttons: [{ text: "Edit", size: "xs" }]
 			});
-			expect(wrapper.find("k-button").attributes("size")).toBe("xs");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				size: "xs"
+			});
 		});
 	});
 
 	describe("theme prop", () => {
 		it("passes to each k-button", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: { buttons, theme: "positive" }
-			});
-			expect(attributes(wrapper, "theme")).toStrictEqual([
-				"positive",
-				"positive"
+			const wrapper = mount({ buttons, theme: "positive" });
+			expect(props(wrapper)).toMatchObject([
+				{ theme: "positive" },
+				{ theme: "positive" }
 			]);
 		});
 
 		it("is overridden by individual button config", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: {
-					theme: "positive",
-					buttons: [{ text: "Edit", theme: "negative" }]
-				}
+			const wrapper = mount({
+				theme: "positive",
+				buttons: [{ text: "Edit", theme: "negative" }]
 			});
-			expect(wrapper.find("k-button").attributes("theme")).toBe("negative");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				theme: "negative"
+			});
 		});
 	});
 
 	describe("variant prop", () => {
 		it("passes to each k-button", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: { buttons, variant: "filled" }
-			});
-			expect(attributes(wrapper, "variant")).toStrictEqual([
-				"filled",
-				"filled"
+			const wrapper = mount({ buttons, variant: "filled" });
+			expect(props(wrapper)).toMatchObject([
+				{ variant: "filled" },
+				{ variant: "filled" }
 			]);
 		});
 
 		it("is overridden by individual button config", () => {
-			const wrapper = mount(ButtonGroup, {
-				props: {
-					variant: "filled",
-					buttons: [{ text: "Edit", variant: "dimmed" }]
-				}
+			const wrapper = mount({
+				variant: "filled",
+				buttons: [{ text: "Edit", variant: "dimmed" }]
 			});
-			expect(wrapper.find("k-button").attributes("variant")).toBe("dimmed");
+			expect(wrapper.findComponent(Button).props()).toMatchObject({
+				variant: "dimmed"
+			});
 		});
 	});
 
@@ -124,10 +128,7 @@ describe("k-button-group", () => {
 	describe("default slot", () => {
 		it("renders slotted content instead of buttons", () => {
 			const slot = "<button>Custom</button>";
-			const wrapper = mount(ButtonGroup, {
-				props: { buttons },
-				slots: { default: slot }
-			});
+			const wrapper = mount({ buttons }, {}, { default: slot });
 			expect(wrapper.element.innerHTML).toBe(slot);
 		});
 	});

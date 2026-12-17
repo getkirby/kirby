@@ -1,13 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { input, mounter } from "@test/unit/validator";
 import Validator from "./Validator";
 
 const TAG = "k-validator-test";
 const mount = mounter<Validator>(TAG, Validator);
-
-afterEach(() => {
-	vi.restoreAllMocks();
-});
 
 describe("Validator", () => {
 	// Vue assigns bound values as DOM properties and never as

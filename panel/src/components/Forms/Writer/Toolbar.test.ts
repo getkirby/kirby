@@ -3,6 +3,7 @@ import { mount as vueMount } from "@vue/test-utils";
 import type { NodeSpec } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { nextTick } from "vue";
+import Toolbar from "@/components/Forms/Toolbar/Toolbar.vue";
 import Editor from "./Editor";
 import type Extension from "./Extension";
 import { Bold, Clear, Italic, Link } from "./Marks";
@@ -23,12 +24,6 @@ type Button = {
 	disabled?: boolean;
 	dropdown?: Button[];
 	icon: string;
-};
-
-// receives the buttons like the globally registered k-toolbar
-const Toolbar = {
-	props: ["buttons", "theme"],
-	template: "<nav />"
 };
 
 // block node of a plugin with its own command
@@ -118,16 +113,18 @@ function createEditor(
 	return editor;
 }
 
-function mount(props: Record<string, unknown> = {}) {
+function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(WriterToolbar, {
 		props: { editor: createEditor(), inline: false, ...props },
-		global: { components: { "k-toolbar": Toolbar } }
+		attrs
 	});
 }
 
 // the buttons k-toolbar receives
 function buttons(wrapper: ReturnType<typeof mount>): (Button | "|")[] {
-	return wrapper.findComponent(Toolbar).props("buttons");
+	return (
+		wrapper.findComponent(Toolbar).props() as { buttons: (Button | "|")[] }
+	).buttons;
 }
 
 function dropdown(wrapper: ReturnType<typeof mount>): (Button | "-")[] {
@@ -146,10 +143,9 @@ function menu(width: number) {
 	element.className = "k-panel-menu";
 	document.body.appendChild(element);
 
-	const rect = vi
-		.spyOn(element, "getBoundingClientRect")
-		.mockReturnValue({ width } as DOMRect);
-	onTestFinished(() => rect.mockRestore());
+	vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
+		width
+	} as DOMRect);
 }
 
 // stubs the rectangles of the toolbar, the editor and the selection
@@ -163,37 +159,25 @@ function rects(
 	}
 ) {
 	const { left, right, top, bottom } = sizes.selection;
-	const spies = [
-		vi
-			.spyOn(wrapper.element, "getBoundingClientRect")
-			.mockReturnValue(sizes.toolbar as DOMRect),
-		vi
-			.spyOn(editor.element!, "getBoundingClientRect")
-			.mockReturnValue(sizes.editor as DOMRect),
-		vi
-			.spyOn(editor.view!, "coordsAtPos")
-			.mockImplementation((pos) =>
-				pos === editor.selection.from
-					? { left, right: left, top, bottom: top }
-					: { left: right, right, top: bottom, bottom }
-			)
-	];
-
-	onTestFinished(() => spies.forEach((spy) => spy.mockRestore()));
+	vi.spyOn(wrapper.element, "getBoundingClientRect").mockReturnValue(
+		sizes.toolbar as DOMRect
+	);
+	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
+		sizes.editor as DOMRect
+	);
+	vi.spyOn(editor.view!, "coordsAtPos").mockImplementation((pos) =>
+		pos === editor.selection.from
+			? { left, right: left, top, bottom: top }
+			: { left: right, right, top: bottom, bottom }
+	);
 }
 
 describe("k-writer-toolbar", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) =>
-			vueMount(WriterToolbar, {
-				props: { editor: createEditor(), inline: false },
-				attrs
-			});
-
-		it.rendersAs(component, "K-TOOLBAR", "k-writer-toolbar");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
+		it.rendersAs(mount, Toolbar, "k-writer-toolbar");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
 	});
 
 	// props
@@ -467,12 +451,16 @@ describe("k-writer-toolbar", () => {
 			const wrapper = mount({ inline: true });
 			await wrapper.setData({ isOpen: true });
 
-			expect(wrapper.findComponent(Toolbar).props("theme")).toBe("dark");
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				theme: "dark"
+			});
 		});
 
 		it("is light for the fixed toolbar", () => {
 			const wrapper = mount({ inline: false });
-			expect(wrapper.findComponent(Toolbar).props("theme")).toBe("light");
+			expect(wrapper.findComponent(Toolbar).props()).toMatchObject({
+				theme: "light"
+			});
 		});
 	});
 

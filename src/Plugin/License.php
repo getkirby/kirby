@@ -45,7 +45,12 @@ class License implements Stringable
 			return $license($plugin);
 		}
 
-		if (is_array($license)) {
+		if (is_array($license) === true) {
+			// composer.json allows a list of license identifiers
+			if (array_is_list($license) === true) {
+				$license = ['name' => implode(', ', $license)];
+			}
+
 			return new static(
 				plugin: $plugin,
 				name: $license['name'] ?? '',

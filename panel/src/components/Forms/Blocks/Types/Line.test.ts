@@ -2,8 +2,8 @@ import { describe, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Line from "./Line.vue";
 
-function mount(attrs = {}) {
-	return vueMount(Line, { attrs });
+function mount(props = {}, attrs = {}) {
+	return vueMount(Line, { props, attrs });
 }
 
 describe("k-block-type-line", () => {

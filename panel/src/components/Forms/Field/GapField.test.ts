@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
 import GapField from "./GapField.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -9,14 +10,14 @@ function mount(props = {}, attrs = {}) {
 describe("k-gap-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-gap-field");
+		it.rendersAs(mount, Field, "k-gap-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders no content", () => {
 			const wrapper = mount();
-			expect(wrapper.element.childNodes).toHaveLength(0);
+			expect(wrapper.findComponent(Field).vm.$slots).toStrictEqual({});
 		});
 	});
 
@@ -24,14 +25,18 @@ describe("k-gap-field", () => {
 	describe("name prop", () => {
 		it("passes the name to the k-field", () => {
 			const wrapper = mount({ name: "spacer" });
-			expect(wrapper.attributes("name")).toBe("spacer");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				name: "spacer"
+			});
 		});
 	});
 
 	describe("type prop", () => {
 		it("passes the type to the k-field", () => {
 			const wrapper = mount({ type: "gap" });
-			expect(wrapper.attributes("type")).toBe("gap");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				type: "gap"
+			});
 		});
 	});
 });

@@ -1,12 +1,7 @@
 import { describe, it, expect, onTestFinished, vi } from "@test/unit";
 import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
 import { h, ref } from "vue";
-import preserveListeners from "@/mixins/preserveListeners";
 import Collapsible from "./Collapsible.vue";
-
-function createObservers() {
-	return { resize: { observe: vi.fn(), unobserve: vi.fn() } };
-}
 
 /**
  * calculate() awaits several renders. Wait for it to finish.
@@ -31,7 +26,7 @@ function layout(wrapper: VueWrapper, gap = "0px") {
 		measure(el: Element): number;
 	};
 
-	const measure = vi.spyOn(vm, "measure").mockImplementation((el: Element) => {
+	vi.spyOn(vm, "measure").mockImplementation((el: Element) => {
 		if (el.classList.contains("w")) {
 			return 50;
 		}
@@ -44,18 +39,11 @@ function layout(wrapper: VueWrapper, gap = "0px") {
 	});
 
 	const realGCS = window.getComputedStyle.bind(window);
-	const gcs = vi
-		.spyOn(window, "getComputedStyle")
-		.mockImplementation((el) =>
-			el === wrapper.element
-				? ({ columnGap: gap } as CSSStyleDeclaration)
-				: realGCS(el)
-		);
-
-	onTestFinished(() => {
-		measure.mockRestore();
-		gcs.mockRestore();
-	});
+	vi.spyOn(window, "getComputedStyle").mockImplementation((el) =>
+		el === wrapper.element
+			? ({ columnGap: gap } as CSSStyleDeclaration)
+			: realGCS(el)
+	);
 }
 
 /**
@@ -68,6 +56,20 @@ async function resize(wrapper: VueWrapper, width: number) {
 	await flush(wrapper.vm as unknown as Parameters<typeof flush>[0]);
 }
 
+function mount(
+	props: Record<string, unknown> = {},
+	attrs: Record<string, unknown> = {},
+	slots = {}
+) {
+	return vueMount(Collapsible, {
+		props,
+		attrs,
+		slots,
+		// only rendered elements get measured
+		attachTo: document.body
+	});
+}
+
 /**
  * Mounts items with the given classes, of which it renders
  * the `offset` ones like a consumer, and a fallback
@@ -77,10 +79,10 @@ function collapse(
 	props: Record<string, unknown> = {},
 	items = ["w", "i", "i"]
 ) {
-	return vueMount(Collapsible, {
+	return mount(
 		props,
-		global: { mocks: { $panel: { observers: createObservers() } } },
-		slots: {
+		{},
+		{
 			default: ({ offset }: { offset: number }) =>
 				visible(items, offset, props.direction).map((item) =>
 					h("span", { class: item })
@@ -88,22 +90,7 @@ function collapse(
 			fallback: ({ offset, total }: { offset: number; total: number }) =>
 				h("span", { class: "f" }, `${offset}/${total}`)
 		}
-	});
-}
-
-function mount(
-	props: Record<string, unknown> = {},
-	attrs: Record<string, unknown> = {}
-) {
-	return vueMount(Collapsible, {
-		props,
-		attrs,
-		global: {
-			mocks: {
-				$panel: { observers: createObservers() }
-			}
-		}
-	});
+	);
 }
 
 /**
@@ -130,10 +117,7 @@ describe("k-collapsible", () => {
 		};
 
 		it("places fallback after items by default (end)", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots
-			});
+			const wrapper = mount({}, {}, slots);
 			wrapper.vm.isCollapsed = true;
 			await wrapper.vm.$nextTick();
 			const children = [...wrapper.element.children];
@@ -160,11 +144,7 @@ describe("k-collapsible", () => {
 		});
 
 		it("places fallback before items when direction=start", async () => {
-			const wrapper = vueMount(Collapsible, {
-				props: { direction: "start" },
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots
-			});
+			const wrapper = mount({ direction: "start" }, {}, slots);
 			wrapper.vm.isCollapsed = true;
 			await wrapper.vm.$nextTick();
 			const children = [...wrapper.element.children];
@@ -183,25 +163,19 @@ describe("k-collapsible", () => {
 	// lifecycle
 	describe("updated hook", () => {
 		it("recalculates when the slot content changes", async () => {
-			// drive the slot reactively from a parent so we can add items at runtime
+			// the slot reads the items, so adding one re-renders
 			const items = ref(["A", "B"]);
-			const wrapper = vueMount(
+			const collapsible = mount(
+				{},
+				{},
 				{
-					render: () =>
-						h(Collapsible, null, {
-							default: ({ offset }: { offset: number }) =>
-								visible(items.value, offset).map((t) =>
-									h("span", { class: "i", key: t }, t)
-								),
-							fallback: () => h("span", { class: "f" }, "F")
-						})
-				},
-				{
-					global: { mocks: { $panel: { observers: createObservers() } } }
+					default: ({ offset }: { offset: number }) =>
+						visible(items.value, offset).map((t) =>
+							h("span", { class: "i", key: t }, t)
+						),
+					fallback: () => h("span", { class: "f" }, "F")
 				}
 			);
-
-			const collapsible = wrapper.findComponent(Collapsible);
 			layout(collapsible);
 
 			// 2 × 30 = 60 ≤ 80 → fits
@@ -222,6 +196,7 @@ describe("k-collapsible", () => {
 	// methods
 	describe("calculate()", () => {
 		it("collapses once a fallback slot gets added", async () => {
+			// only a parent's render can add a slot
 			const fallback = ref(false);
 			const wrapper = vueMount(
 				{
@@ -236,9 +211,7 @@ describe("k-collapsible", () => {
 							})
 						})
 				},
-				{
-					global: { mocks: { $panel: { observers: createObservers() } } }
-				}
+				{ attachTo: document.body }
 			);
 
 			const collapsible = wrapper.findComponent(Collapsible);
@@ -260,6 +233,23 @@ describe("k-collapsible", () => {
 			await wrapper.vm.calculate();
 			expect(wrapper.vm.isCollapsed).toBe(false);
 			expect(wrapper.vm.offset).toBe(Infinity);
+		});
+
+		it("waits while the element is hidden", async () => {
+			const wrapper = collapse();
+			const parent = wrapper.element.parentElement as HTMLElement;
+			layout(wrapper);
+			await resize(wrapper, 110);
+
+			// e.g. a drawer below a nested one
+			parent.style.display = "none";
+			await resize(wrapper, 0);
+			expect(wrapper.vm.isCollapsed).toBe(false);
+			expect(wrapper.vm.offset).toBe(3);
+
+			parent.style.display = "";
+			await resize(wrapper, 60);
+			expect(wrapper.vm.isCollapsed).toBe(true);
 		});
 
 		it("does nothing while measuring", async () => {
@@ -289,12 +279,11 @@ describe("k-collapsible", () => {
 		});
 
 		it("stays expanded when overflowing but no fallback exists", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
-					default: '<span class="i">A</span><span class="i">B</span>'
-				}
-			});
+			const wrapper = mount(
+				{},
+				{},
+				{ default: '<span class="i">A</span><span class="i">B</span>' }
+			);
 			layout(wrapper);
 			await resize(wrapper, 40);
 
@@ -332,9 +321,10 @@ describe("k-collapsible", () => {
 		});
 
 		it("hides more items when the fallback grows", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
+			const wrapper = mount(
+				{},
+				{},
+				{
 					default: ({ offset }: { offset: number }) =>
 						visible(["i", "i", "i", "i"], offset).map((i) =>
 							h("span", { class: i })
@@ -343,7 +333,7 @@ describe("k-collapsible", () => {
 					fallback: ({ offset, total }: { offset: number; total: number }) =>
 						h("span", { class: offset > 2 ? "f" : "f w" }, `${offset}/${total}`)
 				}
-			});
+			);
 			layout(wrapper);
 			await resize(wrapper, 90);
 
@@ -378,6 +368,30 @@ describe("k-collapsible", () => {
 			await resize(wrapper, 200);
 			expect(wrapper.vm.isCollapsed).toBe(false);
 			expect(wrapper.vm.offset).toBe(3);
+		});
+
+		it("exposes the width of all items once measured", async () => {
+			const wrapper = collapse();
+			const width = () =>
+				wrapper.element.style.getPropertyValue("--collapsible-width");
+
+			layout(wrapper, "5px");
+			expect(width()).toBe("");
+
+			// 50 + 30 + 30 and two gaps
+			await resize(wrapper, 200);
+			expect(width()).toBe("120px");
+		});
+
+		it("keeps the width of all items while collapsed", async () => {
+			const wrapper = collapse();
+			layout(wrapper);
+			await resize(wrapper, 60);
+
+			expect(wrapper.vm.isCollapsed).toBe(true);
+			expect(
+				wrapper.element.style.getPropertyValue("--collapsible-width")
+			).toBe("110px");
 		});
 	});
 
@@ -429,11 +443,9 @@ describe("k-collapsible", () => {
 
 	describe("observe()", () => {
 		it("registers with $panel.observers.resize on mount", () => {
-			const observers = createObservers();
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers } } }
-			});
-			expect(observers.resize.observe).toHaveBeenCalledWith(wrapper.element);
+			const observe = vi.spyOn(window.panel.observers.resize, "observe");
+			const wrapper = mount();
+			expect(observe).toHaveBeenCalledWith(wrapper.element);
 		});
 	});
 
@@ -457,13 +469,11 @@ describe("k-collapsible", () => {
 
 	describe("unobserve()", () => {
 		it("unregisters on unmount", () => {
-			const observers = createObservers();
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers } } }
-			});
+			const unobserve = vi.spyOn(window.panel.observers.resize, "unobserve");
+			const wrapper = mount();
 			const el = wrapper.element;
 			wrapper.unmount();
-			expect(observers.resize.unobserve).toHaveBeenCalledWith(el);
+			expect(unobserve).toHaveBeenCalledWith(el);
 		});
 
 		it("removes the resize listener on unmount", () => {
@@ -508,13 +518,7 @@ describe("k-collapsible", () => {
 	describe("click event", () => {
 		it("calls the listener once", async () => {
 			const handler = vi.fn();
-			const wrapper = vueMount(Collapsible, {
-				attrs: { onClick: handler },
-				global: {
-					mixins: [preserveListeners],
-					mocks: { $panel: { observers: createObservers() } }
-				}
-			});
+			const wrapper = mount({}, { onClick: handler });
 			await wrapper.trigger("click");
 			expect(handler).toHaveBeenCalledOnce();
 		});
@@ -523,25 +527,27 @@ describe("k-collapsible", () => {
 	// slots
 	describe("default slot", () => {
 		it("renders the default slot children", () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
+			const wrapper = mount(
+				{},
+				{},
+				{
 					default: '<span class="item">a</span><span class="item">b</span>'
 				}
-			});
+			);
 			expect(wrapper.findAll(".item")).toHaveLength(2);
 		});
 
 		it("exposes offset and total to the slot", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
+			const wrapper = mount(
+				{},
+				{},
+				{
 					default: ({ offset, total }: { offset: number; total: number }) =>
 						["A", "B", "C"].map((key) =>
 							h("span", { class: "info", key }, `${offset}/${total}`)
 						)
 				}
-			});
+			);
 			layout(wrapper);
 			await resize(wrapper, 70);
 
@@ -552,13 +558,14 @@ describe("k-collapsible", () => {
 
 	describe("fallback slot", () => {
 		it("does not render fallback when not collapsed", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
+			const wrapper = mount(
+				{},
+				{},
+				{
 					default: '<span class="a">A</span>',
 					fallback: '<span class="f">F</span>'
 				}
-			});
+			);
 			layout(wrapper);
 			await resize(wrapper, 200);
 
@@ -567,13 +574,14 @@ describe("k-collapsible", () => {
 		});
 
 		it("renders fallback when collapsed", async () => {
-			const wrapper = vueMount(Collapsible, {
-				global: { mocks: { $panel: { observers: createObservers() } } },
-				slots: {
+			const wrapper = mount(
+				{},
+				{},
+				{
 					default: '<span class="a">A</span>',
 					fallback: '<span class="f">F</span>'
 				}
-			});
+			);
 			wrapper.vm.isCollapsed = true;
 			await wrapper.vm.$nextTick();
 			expect(wrapper.find(".f").exists()).toBe(true);

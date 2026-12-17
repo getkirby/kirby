@@ -8,19 +8,14 @@ function mount(props = {}, attrs = {}) {
 		props,
 		attrs,
 		// focus and selection only work on connected elements
-		attachTo: document.body,
-		global: {
-			// registered globally in the Panel
-			components: { "k-string-input": StringInput },
-			directives: { direction: {} }
-		}
+		attachTo: document.body
 	});
 }
 
 describe("k-password-input", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "INPUT", "k-password-input");
+		it.rendersAs(mount, StringInput, "k-password-input");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);

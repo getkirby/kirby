@@ -1,15 +1,23 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { h, nextTick, ref } from "vue";
+import { h, nextTick, ref, type Ref } from "vue";
 import Highlight from "./Highlight.vue";
 
-function mount(attrs = {}, text = ref("const a = 1;")) {
+/**
+ * A slot with a JavaScript code block of the given text
+ */
+function code(text: Ref<string>) {
+	return {
+		default: () => h("pre", { class: "language-js" }, [h("code", text.value)])
+	};
+}
+
+function mount(props = {}, attrs = {}, slots = code(ref("const a = 1;"))) {
 	return vueMount(Highlight, {
+		props,
 		attrs,
-		attachTo: document.body,
-		slots: {
-			default: () => h("pre", { class: "language-js" }, [h("code", text.value)])
-		}
+		slots,
+		attachTo: document.body
 	});
 }
 
@@ -43,7 +51,7 @@ describe("k-highlight", () => {
 	describe("updated hook", () => {
 		it("highlights the changed code in its slot", async () => {
 			const text = ref("const a = 1;");
-			const wrapper = mount({}, text);
+			const wrapper = mount({}, {}, code(text));
 
 			text.value = "let b = 2;";
 			await nextTick();

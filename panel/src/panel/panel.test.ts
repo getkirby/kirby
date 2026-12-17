@@ -1,12 +1,4 @@
-import {
-	afterEach,
-	beforeEach,
-	describe,
-	expect,
-	it,
-	onTestFinished,
-	vi
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toRaw, watch } from "vue";
 import { failed } from "@test/unit/request";
 import AuthError from "@/errors/AuthError";
@@ -175,7 +167,6 @@ describe("panel", () => {
 		it("should warn about deprecations", async () => {
 			const panel = Panel.create(app);
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			onTestFinished(() => warn.mockRestore());
 
 			panel.deprecated("Use something else");
 
@@ -232,7 +223,6 @@ describe("panel", () => {
 			const panel = Panel.create(app);
 			const log = vi.spyOn(console, "error").mockImplementation(() => {});
 			const error = new Error("Something went wrong");
-			onTestFinished(() => log.mockRestore());
 
 			panel.config.debug = true;
 			panel.error(error, false);
@@ -453,15 +443,8 @@ describe("panel", () => {
 
 		it("should open the view", async () => {
 			const panel = Panel.create(app);
-			const push = vi
-				.spyOn(window.history, "pushState")
-				.mockImplementation(() => {});
-			const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-
-			onTestFinished(() => {
-				push.mockRestore();
-				scroll.mockRestore();
-			});
+			vi.spyOn(window.history, "pushState").mockImplementation(() => {});
+			vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
 			panel.set({ view: { component: "k-page-view", title: "Test" } });
 
@@ -491,7 +474,6 @@ describe("panel", () => {
 		it("should clear the title", async () => {
 			const panel = Panel.create(app);
 			const title = vi.spyOn(document, "title", "set");
-			onTestFinished(() => title.mockRestore());
 
 			panel.title = null;
 

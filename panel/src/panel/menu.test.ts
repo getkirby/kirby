@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import Menu from "./menu";
 import Panel from "./panel";
 
@@ -15,10 +15,6 @@ const createMenu = (isMobile = false) => {
 describe("panel.menu", () => {
 	beforeEach(() => {
 		localStorage.clear();
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
 	});
 
 	it("registers escape and click handlers on panel events", () => {

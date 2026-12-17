@@ -79,34 +79,9 @@ export function applyInputRule(
 		schema.node("paragraph", null, combined ? [schema.text(combined)] : [])
 	]);
 
-	const initial = EditorState.create({ doc });
-	let result = initial;
+	const result = type(doc, 1 + docText.length, [rule], trigger);
 
-	// Drive the rule through the `inputRules` plugin's
-	// `handleTextInput` prop, exactly the path ProseMirror
-	// takes when the trigger character is typed at the end
-	// of the text before the cursor
-	const view = {
-		composing: false,
-		state: initial,
-		dispatch: (tr: Transaction) => {
-			result = initial.apply(tr);
-		}
-	};
-
-	const end = 1 + docText.length;
-	const handled = (
-		inputRules({ rules: [rule] }).props as {
-			handleTextInput: (
-				view: unknown,
-				from: number,
-				to: number,
-				text: string
-			) => boolean;
-		}
-	).handleTextInput(view, end, end, trigger);
-
-	if (handled !== true) {
+	if (result === null) {
 		return null;
 	}
 
@@ -260,4 +235,81 @@ export function toHTML(schema: Schema, doc: Node): string {
 		DOMSerializer.fromSchema(schema).serializeFragment(doc.content)
 	);
 	return div.innerHTML;
+}
+
+/**
+ * Types `text` at `pos` through the input rules and returns
+ * the state they dispatched, or null if no rule applied
+ */
+function type(
+	doc: Node,
+	pos: number,
+	rules: InputRule[],
+	text: string
+): EditorState | null {
+	const plugin = inputRules({ rules });
+	const state = EditorState.create({
+		doc,
+		plugins: [plugin],
+		selection: TextSelection.create(doc, pos)
+	});
+
+	let result: EditorState | null = null;
+
+	// Drive the rules through the `inputRules` plugin's
+	// `handleTextInput` prop, exactly the path ProseMirror
+	// takes when the text is typed at the cursor
+	const view = {
+		composing: false,
+		state,
+		dispatch: (tr: Transaction) => {
+			result = state.apply(tr);
+		}
+	};
+
+	(
+		plugin.props as {
+			handleTextInput: (
+				view: unknown,
+				from: number,
+				to: number,
+				text: string
+			) => boolean;
+		}
+	).handleTextInput(view, pos, pos, text);
+
+	return result;
+}
+
+/**
+ * Types `text` at the `|` in the HTML through the input rules
+ * and returns the state they dispatched, or null if no rule applied
+ */
+export function typeAt(
+	schema: Schema,
+	rules: InputRule[],
+	html: string,
+	text: string = " "
+): EditorState | null {
+	const div = document.createElement("div");
+	div.innerHTML = html;
+	const doc = DOMParser.fromSchema(schema).parse(div);
+	let cursor = -1;
+
+	doc.descendants((node, pos) => {
+		if (node.text?.includes("|") === true) {
+			cursor = pos + node.text.indexOf("|");
+		}
+	});
+
+	if (cursor === -1) {
+		throw new Error(`No cursor "|" found in HTML: "${html}"`);
+	}
+
+	return type(
+		doc.replace(cursor, cursor + 1, Slice.empty),
+		cursor,
+		rules,
+		text
+	);
 }

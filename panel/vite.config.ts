@@ -191,8 +191,10 @@ function createTest() {
 		isolate: false,
 		pool: "threads",
 		setupFiles: ["tests/unit/setup.ts"],
-		// restore stubbed globals before each test, as files share one scope
+		// restore stubbed globals and spied methods before each test,
+		// as files share one scope
 		unstubGlobals: true,
+		restoreMocks: true,
 		coverage: {
 			provider: "v8",
 			include: ["src/**/*.{js,ts,vue}"],

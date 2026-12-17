@@ -1,40 +1,22 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import type { DialogState } from "@/panel/dialog";
 import type Editor from "../Writer/Editor";
+import Toolbar from "../Writer/Toolbar.vue";
 import WriterInput from "./WriterInput.vue";
 
-const Toolbar = {
-	name: "k-writer-toolbar",
-	props: ["editor", "inline", "marks"],
-	emits: ["command"],
-	methods: { close: vi.fn() },
-	template: "<nav />"
-};
-
-function panel() {
-	return {
-		dialog: { close: vi.fn(), open: vi.fn() },
-		events: { off: vi.fn(), on: vi.fn() }
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(WriterInput, {
 		props,
 		attrs,
 		// the editor needs a connected element
-		attachTo: document.body,
-		global: {
-			directives: { direction: {} },
-			mocks: { $panel },
-			stubs: { "k-writer-toolbar": Toolbar }
-		}
+		attachTo: document.body
 	});
 }
 
 // the editor is created on mount, its state renders a tick later
-async function ready(props = {}, attrs = {}, $panel = panel()) {
-	const wrapper = mount(props, attrs, $panel);
+async function ready(props = {}, attrs = {}) {
+	const wrapper = mount(props, attrs);
 	await wrapper.vm.$nextTick();
 	return wrapper;
 }
@@ -217,7 +199,8 @@ describe("k-writer-input", () => {
 			const toolbar = wrapper.findComponent(Toolbar);
 			expect(toolbar.props("editor")).toBe(editor(wrapper));
 			expect(toolbar.props("inline")).toBe(true);
-			expect(toolbar.props("marks")).toBeUndefined();
+			// leaves the toolbar its default marks
+			expect(wrapper.vm.toolbarOptions.marks).toBeUndefined();
 		});
 
 		it("offers the custom set of marks in the toolbar", async () => {
@@ -263,10 +246,10 @@ describe("k-writer-input", () => {
 	// lifecycle
 	describe("mounted hook", () => {
 		it("closes the toolbar on clicks and focus elsewhere", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
-			expect($panel.events.on).toHaveBeenCalledWith("click", wrapper.vm.onBlur);
-			expect($panel.events.on).toHaveBeenCalledWith("focus", wrapper.vm.onBlur);
+			const on = vi.spyOn(window.panel.events, "on");
+			const wrapper = mount();
+			expect(on).toHaveBeenCalledWith("click", wrapper.vm.onBlur);
+			expect(on).toHaveBeenCalledWith("focus", wrapper.vm.onBlur);
 		});
 
 		it("marks a value that is too long as invalid", async () => {
@@ -280,14 +263,14 @@ describe("k-writer-input", () => {
 
 	describe("beforeUnmount hook", () => {
 		it("destroys the editor and stops listening", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const off = vi.spyOn(window.panel.events, "off");
+			const wrapper = mount();
 			const destroy = vi.spyOn(editor(wrapper), "destroy");
 			const onBlur = wrapper.vm.onBlur;
 			wrapper.unmount();
 			expect(destroy).toHaveBeenCalledOnce();
-			expect($panel.events.off).toHaveBeenCalledWith("click", onBlur);
-			expect($panel.events.off).toHaveBeenCalledWith("focus", onBlur);
+			expect(off).toHaveBeenCalledWith("click", onBlur);
+			expect(off).toHaveBeenCalledWith("focus", onBlur);
 		});
 	});
 
@@ -331,14 +314,16 @@ describe("k-writer-input", () => {
 	describe("onBlur()", () => {
 		it("closes the toolbar for a click outside", async () => {
 			const wrapper = await ready();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.onBlur({ target: document.body });
-			expect(Toolbar.methods.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 		});
 
 		it("keeps the toolbar open for a click inside", async () => {
 			const wrapper = await ready();
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.onBlur({ target: editable(wrapper).element });
-			expect(Toolbar.methods.close).not.toHaveBeenCalled();
+			expect(close).not.toHaveBeenCalled();
 		});
 	});
 
@@ -380,14 +365,17 @@ describe("k-writer-input", () => {
 
 	describe("email event", () => {
 		it("opens the email dialog and adds the email", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as DialogState);
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			const command = vi.spyOn(editor(wrapper), "command");
 			editor(wrapper).emit("email", editor(wrapper));
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-email-dialog");
 			dialog.on.submit({ href: "mail@getkirby.com" });
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 			expect(command).toHaveBeenCalledWith("toggleEmail", {
 				href: "mail@getkirby.com"
 			});
@@ -410,14 +398,17 @@ describe("k-writer-input", () => {
 
 	describe("link event", () => {
 		it("opens the link dialog and adds the link", () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
+			const open = vi
+				.spyOn(window.panel.dialog, "open")
+				.mockResolvedValue({} as DialogState);
+			const close = vi.spyOn(window.panel.dialog, "close");
+			const wrapper = mount();
 			const command = vi.spyOn(editor(wrapper), "command");
 			editor(wrapper).emit("link", editor(wrapper));
-			const [dialog] = $panel.dialog.open.mock.calls[0];
+			const dialog = open.mock.calls[0][0] as DialogState;
 			expect(dialog.component).toBe("k-link-dialog");
 			dialog.on.submit({ href: "a.de" });
-			expect($panel.dialog.close).toHaveBeenCalledOnce();
+			expect(close).toHaveBeenCalledOnce();
 			expect(command).toHaveBeenCalledWith("toggleLink", { href: "a.de" });
 		});
 	});

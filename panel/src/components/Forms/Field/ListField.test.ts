@@ -1,50 +1,37 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Field from "../Field.vue";
+import Input from "../Input.vue";
+import ListInput from "../Input/ListInput.vue";
 import ListField from "./ListField.vue";
 
-const Field = {
-	name: "k-field",
-	props: ["counter", "input"],
-	template: "<div><slot /></div>"
-};
-const Input = {
-	name: "k-input",
-	props: ["id", "marks", "nodes", "type", "value"],
-	emits: ["input"],
-	methods: { focus: vi.fn() },
-	template: "<div />"
-};
-
-function mount(props = {}, attrs = {}, stubs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(ListField, {
 		props,
-		attrs,
-		global: {
-			stubs: { "k-input": Input, ...stubs }
-		}
+		attrs
 	});
 }
 
 describe("k-list-field", () => {
 	// $el
 	describe("element", () => {
-		it.rendersAs(mount, "K-FIELD", "k-list-field");
+		it.rendersAs(mount, Field, "k-list-field");
 		it.acceptsClass(mount);
 		it.acceptsStyle(mount);
 		it.inheritsNoAttrs(mount);
 
 		it("renders a list k-input", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("type")).toBe("list");
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				type: "list"
+			});
 		});
 
 		it("shows no counter", () => {
-			const wrapper = mount(
-				{ value: "<ul><li>A</li></ul>" },
-				{},
-				{ "k-field": Field }
-			);
-			expect(wrapper.findComponent(Field).props("counter")).toBe(false);
+			const wrapper = mount({ value: "<ul><li>A</li></ul>" });
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				counter: false
+			});
 		});
 	});
 
@@ -52,34 +39,38 @@ describe("k-list-field", () => {
 	describe("id prop", () => {
 		it("links the k-field label to the k-input", () => {
 			const wrapper = mount({ id: "list" });
-			expect(wrapper.attributes("input")).toBe("list");
-			expect(wrapper.findComponent(Input).props("id")).toBe("list");
+			expect(wrapper.findComponent(Field).props()).toMatchObject({
+				input: "list"
+			});
+			expect(wrapper.findComponent(ListInput).props()).toMatchObject({
+				id: "list"
+			});
 		});
 	});
 
 	describe("nodes prop", () => {
 		it("offers both lists by default", () => {
 			const wrapper = mount();
-			expect(wrapper.findComponent(Input).props("nodes")).toStrictEqual([
-				"bulletList",
-				"orderedList"
-			]);
+			expect(wrapper.findComponent(ListInput).props()).toMatchObject({
+				nodes: ["bulletList", "orderedList"]
+			});
 		});
 
 		it("passes the marks and nodes to the k-input", () => {
 			const wrapper = mount({ marks: ["bold"], nodes: ["orderedList"] });
-			const input = wrapper.findComponent(Input);
-			expect(input.props("marks")).toStrictEqual(["bold"]);
-			expect(input.props("nodes")).toStrictEqual(["orderedList"]);
+			expect(wrapper.findComponent(ListInput).props()).toMatchObject({
+				marks: ["bold"],
+				nodes: ["orderedList"]
+			});
 		});
 	});
 
 	describe("value prop", () => {
 		it("passes the value to the k-input", () => {
 			const wrapper = mount({ value: "<ul><li>A</li></ul>" });
-			expect(wrapper.findComponent(Input).props("value")).toBe(
-				"<ul><li>A</li></ul>"
-			);
+			expect(wrapper.findComponent(Input).props()).toMatchObject({
+				value: "<ul><li>A</li></ul>"
+			});
 		});
 	});
 
@@ -87,8 +78,9 @@ describe("k-list-field", () => {
 	describe("focus()", () => {
 		it("focuses the k-input", () => {
 			const wrapper = mount();
+			const focus = vi.spyOn(wrapper.findComponent(Input).vm, "focus");
 			wrapper.vm.focus();
-			expect(Input.methods.focus).toHaveBeenCalledOnce();
+			expect(focus).toHaveBeenCalledOnce();
 		});
 	});
 

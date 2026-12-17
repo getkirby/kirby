@@ -174,6 +174,52 @@ class DatabaseTest extends TestCase
 		]));
 	}
 
+	public function testCreateTableWithUnloadedTables(): void
+	{
+		$database = new Database([
+			'database' => ':memory:',
+			'type'     => 'sqlite'
+		]);
+
+		$database->execute('CREATE TABLE "users" ("id" INTEGER PRIMARY KEY)');
+
+		$this->assertTrue($database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			]
+		]));
+
+		$this->assertTrue($database->validateTable('users'));
+		$this->assertTrue($database->validateTable('posts'));
+	}
+
+	public function testDropAndRecreateTable(): void
+	{
+		$this->assertTrue($this->database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			],
+			'title' => [
+				'type' => 'varchar'
+			]
+		]));
+		$this->assertTrue($this->database->validateColumn('posts', 'title'));
+
+		$this->assertTrue($this->database->dropTable('posts'));
+		$this->assertFalse($this->database->validateColumn('posts', 'title'));
+
+		$this->assertTrue($this->database->createTable('posts', [
+			'id' => [
+				'type' => 'int'
+			],
+			'headline' => [
+				'type' => 'varchar'
+			]
+		]));
+		$this->assertTrue($this->database->validateColumn('posts', 'headline'));
+		$this->assertFalse($this->database->validateColumn('posts', 'title'));
+	}
+
 	public function testDropTable(): void
 	{
 		$this->assertTrue($this->database->dropTable('users'));

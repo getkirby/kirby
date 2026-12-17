@@ -5,7 +5,7 @@ export type SystemState = {
 	csrf: string;
 	isLocal: boolean;
 	locales: Record<string, string>;
-	slugs: string[];
+	slugs: Record<string, string>;
 	title: string;
 };
 
@@ -15,7 +15,7 @@ export function defaults(): SystemState {
 		csrf: "",
 		isLocal: false,
 		locales: {},
-		slugs: [],
+		slugs: {},
 		title: ""
 	};
 }

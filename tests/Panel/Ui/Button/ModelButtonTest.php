@@ -94,4 +94,21 @@ class ModelButtonTest extends TestCase
 		$this->assertSame('theme-test', $props['theme']);
 		$this->assertSame('Title test', $props['title']);
 	}
+
+	public function testTextAndTitleAreNotEscaped(): void
+	{
+		$button = new ModelButton(
+			model: new Page([
+				'slug'    => 'test',
+				'content' => [
+					'title' => 'Tom & Jerry'
+				]
+			]),
+			text: 'About {{ page.title }}',
+			title: 'About {{ page.title }}'
+		);
+
+		$this->assertSame('About Tom & Jerry', $button->text());
+		$this->assertSame('About Tom & Jerry', $button->title());
+	}
 }

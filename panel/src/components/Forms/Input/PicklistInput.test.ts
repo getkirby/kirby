@@ -1,39 +1,30 @@
 import { describe, it, expect } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import PicklistInput from "./PicklistInput.vue";
+import Navigate from "@/components/Navigation/Navigate.vue";
+import CheckboxesInput from "./CheckboxesInput.vue";
+import PicklistInput, {
+	props as PicklistInputProps
+} from "./PicklistInput.vue";
+import RadioInput from "./RadioInput.vue";
+import SearchInput from "./SearchInput.vue";
 import html, { HtmlString } from "@/panel/html";
 
-// registered globally in the Panel
-const ChoicesInput = {
-	props: ["options"],
-	template: "<div />"
-};
-
-const SearchInput = {
-	props: ["value"],
-	emits: ["input"],
-	template: `<input :value="value" @input="$emit('input', $event.target.value)" />`
-};
-
-const stubs = {
-	"k-checkboxes-input": ChoicesInput,
-	"k-search-input": SearchInput
-};
-
-function mount(props = {}, attrs = {}, components = {}) {
-	return vueMount(PicklistInput, { props, attrs, global: { components } });
+function mount(props = {}, attrs = {}) {
+	return vueMount(PicklistInput, { props, attrs });
 }
 
 // the options the checkbox input receives
 function choices(wrapper: ReturnType<typeof mount>) {
-	return wrapper.findComponent(ChoicesInput).props("options") as {
-		disabled: boolean;
-		value: string;
-	}[];
+	const props = wrapper.findComponent(CheckboxesInput).props() as {
+		options: { disabled: boolean; value: string }[];
+	};
+
+	return props.options;
 }
 
 async function search(wrapper: ReturnType<typeof mount>, query: string) {
-	await wrapper.find(".k-picklist-input-search input").setValue(query);
+	wrapper.findComponent(SearchInput).vm.$emit("input", query);
+	await wrapper.vm.$nextTick();
 }
 
 const options = [
@@ -44,12 +35,10 @@ const options = [
 describe("k-picklist-input", () => {
 	// $el
 	describe("element", () => {
-		const component = (attrs = {}) => mount({}, attrs);
-
-		it.rendersAs(component, "K-NAVIGATE", "k-picklist-input");
-		it.acceptsClass(component);
-		it.acceptsStyle(component);
-		it.inheritsNoAttrs(component);
+		it.rendersAs(mount, Navigate, "k-picklist-input");
+		it.acceptsClass(mount);
+		it.acceptsStyle(mount);
+		it.inheritsNoAttrs(mount);
 	});
 
 	// props
@@ -69,7 +58,7 @@ describe("k-picklist-input", () => {
 
 	describe("max prop", () => {
 		it("disables the unselected options once reached", () => {
-			const wrapper = mount({ max: 1, options, value: ["design"] }, {}, stubs);
+			const wrapper = mount({ max: 1, options, value: ["design"] });
 			expect(choices(wrapper).map((option) => option.disabled)).toEqual([
 				false,
 				true
@@ -77,8 +66,25 @@ describe("k-picklist-input", () => {
 		});
 
 		it("keeps all options enabled below the maximum", () => {
-			const wrapper = mount({ max: 2, options, value: ["design"] }, {}, stubs);
+			const wrapper = mount({ max: 2, options, value: ["design"] });
 			expect(choices(wrapper).map((option) => option.disabled)).toEqual([
+				false,
+				false
+			]);
+		});
+
+		it("keeps all options enabled for a single choice", () => {
+			const wrapper = mount({
+				max: 1,
+				multiple: false,
+				options,
+				value: "design"
+			});
+			const props = wrapper.findComponent(RadioInput).props() as {
+				options: { disabled: boolean }[];
+			};
+
+			expect(props.options.map((option) => option.disabled)).toEqual([
 				false,
 				false
 			]);
@@ -88,12 +94,12 @@ describe("k-picklist-input", () => {
 	describe("multiple prop", () => {
 		it("renders checkboxes by default", () => {
 			const wrapper = mount({ options });
-			expect(wrapper.find("k-checkboxes-input").exists()).toBe(true);
+			expect(wrapper.findComponent(CheckboxesInput).exists()).toBe(true);
 		});
 
 		it("renders radios when false", () => {
 			const wrapper = mount({ options, multiple: false });
-			expect(wrapper.find("k-radio-input").exists()).toBe(true);
+			expect(wrapper.findComponent(RadioInput).exists()).toBe(true);
 		});
 	});
 
@@ -123,10 +129,27 @@ describe("k-picklist-input", () => {
 		});
 	});
 
+	describe("value prop", () => {
+		it("selects no radio by default", () => {
+			const wrapper = mount({ multiple: false, options });
+			expect(wrapper.findComponent(RadioInput).props()).toMatchObject({
+				value: undefined
+			});
+		});
+
+		it("accepts no array for a single choice", () => {
+			const { validator } = PicklistInputProps.props.value;
+
+			expect(validator([], { multiple: false })).toBe(false);
+			expect(validator("design", { multiple: false })).toBe(true);
+			expect(validator(["design"], { multiple: true })).toBe(true);
+		});
+	});
+
 	// computed
 	describe("filteredOptions computed", () => {
 		it("filters the options by the query", async () => {
-			const wrapper = mount({ options }, {}, stubs);
+			const wrapper = mount({ options });
 			await search(wrapper, "velop");
 
 			expect(choices(wrapper).map((option) => option.value)).toEqual([
@@ -139,7 +162,7 @@ describe("k-picklist-input", () => {
 				{ text: "Design", value: "design", info: "Pixels" },
 				{ text: "Development", value: "development", info: "Code" }
 			];
-			const wrapper = mount({ options, search: { info: true } }, {}, stubs);
+			const wrapper = mount({ options, search: { info: true } });
 			await search(wrapper, "code");
 
 			expect(choices(wrapper).map((option) => option.value)).toEqual([
@@ -148,7 +171,7 @@ describe("k-picklist-input", () => {
 		});
 
 		it("keeps all options for a query shorter than `search.min`", async () => {
-			const wrapper = mount({ options, search: { min: 3 } }, {}, stubs);
+			const wrapper = mount({ options, search: { min: 3 } });
 
 			await search(wrapper, "ve");
 			expect(choices(wrapper).map((option) => option.value)).toEqual([
@@ -165,7 +188,7 @@ describe("k-picklist-input", () => {
 
 	describe("showCreate computed", () => {
 		it("hides the create button for an existing option", async () => {
-			const wrapper = mount({ create: true, options }, {}, stubs);
+			const wrapper = mount({ create: true, options });
 			const button = () => wrapper.find(".k-picklist-input-create");
 
 			await search(wrapper, "Marketing");
@@ -180,14 +203,10 @@ describe("k-picklist-input", () => {
 		});
 
 		it("hides the create button for an existing option with HTML text", async () => {
-			const wrapper = mount(
-				{
-					create: true,
-					options: [{ text: html("Design"), value: "design" }]
-				},
-				{},
-				stubs
-			);
+			const wrapper = mount({
+				create: true,
+				options: [{ text: html("Design"), value: "design" }]
+			});
 			const button = () => wrapper.find(".k-picklist-input-create");
 
 			await search(wrapper, "Marketing");
@@ -198,19 +217,15 @@ describe("k-picklist-input", () => {
 		});
 
 		it("compares HTML text by the plain text it displays", async () => {
-			const wrapper = mount(
-				{
-					create: true,
-					options: [
-						{ text: html("Q&amp;A"), value: "qa" },
-						{ text: html("<b>K</b>irby"), value: "kirby" },
-						{ text: html("A&lt;b&gt;ppl&lt;/b&gt;e"), value: "apple" },
-						{ text: "Rock <b>n</b> Roll", value: "rock" }
-					]
-				},
-				{},
-				stubs
-			);
+			const wrapper = mount({
+				create: true,
+				options: [
+					{ text: html("Q&amp;A"), value: "qa" },
+					{ text: html("<b>K</b>irby"), value: "kirby" },
+					{ text: html("A&lt;b&gt;ppl&lt;/b&gt;e"), value: "apple" },
+					{ text: "Rock <b>n</b> Roll", value: "rock" }
+				]
+			});
 			const button = () => wrapper.find(".k-picklist-input-create");
 
 			// escaped characters
@@ -240,11 +255,7 @@ describe("k-picklist-input", () => {
 		});
 
 		it("hides the create button for an ignored query", async () => {
-			const wrapper = mount(
-				{ create: true, ignore: ["Marketing"], options },
-				{},
-				stubs
-			);
+			const wrapper = mount({ create: true, ignore: ["Marketing"], options });
 			const button = () => wrapper.find(".k-picklist-input-create");
 
 			await search(wrapper, "Sales");
@@ -255,11 +266,7 @@ describe("k-picklist-input", () => {
 		});
 
 		it("hides the create button for a query ignored by `create`", async () => {
-			const wrapper = mount(
-				{ create: { ignore: ["Marketing"] }, options },
-				{},
-				stubs
-			);
+			const wrapper = mount({ create: { ignore: ["Marketing"] }, options });
 			const button = () => wrapper.find(".k-picklist-input-create");
 
 			await search(wrapper, "Sales");
@@ -273,17 +280,17 @@ describe("k-picklist-input", () => {
 	// methods
 	describe("add()", () => {
 		it("emits `create` with the query on Enter", async () => {
-			const wrapper = mount({ create: true, options }, {}, stubs);
+			const wrapper = mount({ create: true, options });
 			await search(wrapper, "Marketing");
 
-			const input = wrapper.find(".k-picklist-input-search input");
+			const input = wrapper.findComponent(SearchInput);
 			await input.trigger("keydown", { key: "Enter" });
 
 			expect(wrapper.emitted("create")).toStrictEqual([["Marketing"]]);
 		});
 
 		it("emits `create` with the query on click", async () => {
-			const wrapper = mount({ create: true, options }, {}, stubs);
+			const wrapper = mount({ create: true, options });
 			await search(wrapper, "Marketing");
 			await wrapper.find(".k-picklist-input-create").trigger("click");
 
@@ -291,27 +298,23 @@ describe("k-picklist-input", () => {
 		});
 
 		it("does not emit `create` on Enter for an existing option", async () => {
-			const wrapper = mount({ create: true, options }, {}, stubs);
+			const wrapper = mount({ create: true, options });
 			await search(wrapper, "Design");
 
-			const input = wrapper.find(".k-picklist-input-search input");
+			const input = wrapper.findComponent(SearchInput);
 			await input.trigger("keydown", { key: "Enter" });
 
 			expect(wrapper.emitted("create")).toBeUndefined();
 		});
 
 		it("does not emit `create` on Enter for an existing option with HTML text", async () => {
-			const wrapper = mount(
-				{
-					create: true,
-					options: [{ text: html("Design"), value: "design" }]
-				},
-				{},
-				stubs
-			);
+			const wrapper = mount({
+				create: true,
+				options: [{ text: html("Design"), value: "design" }]
+			});
 			await search(wrapper, "Design");
 
-			const input = wrapper.find(".k-picklist-input-search input");
+			const input = wrapper.findComponent(SearchInput);
 			await input.trigger("keydown", { key: "Enter" });
 
 			expect(wrapper.emitted("create")).toBeUndefined();
@@ -320,12 +323,12 @@ describe("k-picklist-input", () => {
 
 	describe("escape()", () => {
 		it("clears the query before emitting `escape`", async () => {
-			const wrapper = mount({ options }, {}, stubs);
-			const input = wrapper.find(".k-picklist-input-search input");
+			const wrapper = mount({ options });
+			const input = wrapper.findComponent(SearchInput);
 			await search(wrapper, "velop");
 
 			await input.trigger("keydown", { key: "Escape" });
-			expect((input.element as HTMLInputElement).value).toBe("");
+			expect(input.props()).toMatchObject({ value: "" });
 			expect(choices(wrapper)).toHaveLength(2);
 			expect(wrapper.emitted("escape")).toBeUndefined();
 
@@ -341,17 +344,14 @@ describe("k-picklist-input", () => {
 			query = "",
 			multiple = true
 		): Promise<HtmlString> {
-			const wrapper = mount(
-				{ multiple, options: [{ text, value: "a" }] },
-				{},
-				{
-					"k-checkboxes-input": ChoicesInput,
-					"k-radio-input": ChoicesInput
-				}
-			);
+			const wrapper = mount({ multiple, options: [{ text, value: "a" }] });
 
 			await wrapper.setData({ query });
-			return wrapper.findComponent(ChoicesInput).props("options")[0].text;
+			const input = multiple === true ? CheckboxesInput : RadioInput;
+			const props = wrapper.findComponent(input).props() as {
+				options: { text: HtmlString }[];
+			};
+			return props.options[0].text;
 		}
 
 		it("wraps the match in bold", async () => {

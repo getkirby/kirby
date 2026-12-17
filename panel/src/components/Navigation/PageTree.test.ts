@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import PageTree from "./PageTree.vue";
 
@@ -37,30 +37,8 @@ const parents: Record<string, string[]> = {
 	"page://article": ["site://", "page://blog"]
 };
 
-function panel() {
-	return {
-		get: vi.fn(
-			async (path: string, { query }: { query: Record<string, string> }) => {
-				if (path === "site/tree/parents") {
-					return { data: parents[query.page] ?? [] };
-				}
-
-				return branches[query.parent ?? ""]();
-			}
-		)
-	};
-}
-
-function mount(props = {}, attrs = {}, $panel = panel()) {
-	return vueMount(PageTree, {
-		props,
-		attrs,
-		global: {
-			// the tree renders itself for the children
-			components: { "k-page-tree": PageTree },
-			mocks: { $panel }
-		}
-	});
+function mount(props = {}, attrs = {}) {
+	return vueMount(PageTree, { props, attrs });
 }
 
 function labels(wrapper: ReturnType<typeof mount>) {
@@ -68,6 +46,19 @@ function labels(wrapper: ReturnType<typeof mount>) {
 }
 
 describe("k-page-tree", () => {
+	beforeEach(() => {
+		vi.spyOn(window.panel, "get").mockImplementation((async (
+			path: string,
+			{ query }: { query: Record<string, string> }
+		) => {
+			if (path === "site/tree/parents") {
+				return { data: parents[query.page] ?? [] };
+			}
+
+			return branches[query.parent ?? ""]();
+		}) as never);
+	});
+
 	// $el
 	describe("element", () => {
 		const component = (attrs = {}) => mount({ items: [page("blog")] }, attrs);
@@ -83,71 +74,21 @@ describe("k-page-tree", () => {
 	});
 
 	// props
-	describe("items prop", () => {
-		it("shows the items without loading", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ items: [page("blog"), page("about")] },
-				{},
-				$panel
-			);
-			await flushPromises();
-			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
-			expect($panel.get).not.toHaveBeenCalled();
-		});
-	});
-
-	describe("move prop", () => {
-		it("passes the page to move to the tree route", async () => {
-			const $panel = panel();
-			mount({ move: "page://about" }, {}, $panel);
-			await flushPromises();
-			expect($panel.get).toHaveBeenCalledWith("site/tree", {
-				query: { move: "page://about", parent: null }
-			});
-		});
-	});
-
-	describe("root prop", () => {
-		it("loads the site with its first level", async () => {
-			const $panel = panel();
-			const wrapper = mount({}, {}, $panel);
-			expect(wrapper.vm.state).toStrictEqual([{ icon: "loader" }]);
-			await flushPromises();
-			expect($panel.get).toHaveBeenCalledWith("site/tree", {
-				query: { move: null, parent: "/site" }
-			});
-			expect(labels(wrapper)).toStrictEqual(["site", "blog", "about"]);
-		});
-
-		it("shows the first level without the site", async () => {
-			const wrapper = mount({ root: false });
-			await flushPromises();
-			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
-		});
-	});
-
 	describe("current prop", () => {
 		it("selects a loaded page right away", async () => {
-			const $panel = panel();
-			const wrapper = mount(
-				{ current: "page://about", root: false },
-				{},
-				$panel
-			);
+			const wrapper = mount({ current: "page://about", root: false });
 			await flushPromises();
 			expect(wrapper.emitted("select")?.[0][0]).toMatchObject({ id: "about" });
-			expect($panel.get).not.toHaveBeenCalledWith(
+			expect(window.panel.get).not.toHaveBeenCalledWith(
 				"site/tree/parents",
 				expect.anything()
 			);
 		});
 
 		it("opens the parents of a deeper page", async () => {
-			const $panel = panel();
-			const wrapper = mount({ current: "page://article" }, {}, $panel);
+			const wrapper = mount({ current: "page://article" });
 			await flushPromises();
-			expect($panel.get).toHaveBeenCalledWith("site/tree/parents", {
+			expect(window.panel.get).toHaveBeenCalledWith("site/tree/parents", {
 				query: { page: "page://article", root: true }
 			});
 			expect(labels(wrapper)).toStrictEqual([
@@ -169,6 +110,43 @@ describe("k-page-tree", () => {
 		});
 	});
 
+	describe("items prop", () => {
+		it("shows the items without loading", async () => {
+			const wrapper = mount({ items: [page("blog"), page("about")] });
+			await flushPromises();
+			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
+			expect(window.panel.get).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("move prop", () => {
+		it("passes the page to move to the tree route", async () => {
+			mount({ move: "page://about" });
+			await flushPromises();
+			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
+				query: { move: "page://about", parent: null }
+			});
+		});
+	});
+
+	describe("root prop", () => {
+		it("loads the site with its first level", async () => {
+			const wrapper = mount();
+			expect(wrapper.vm.state).toStrictEqual([{ icon: "loader" }]);
+			await flushPromises();
+			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
+				query: { move: null, parent: "/site" }
+			});
+			expect(labels(wrapper)).toStrictEqual(["site", "blog", "about"]);
+		});
+
+		it("shows the first level without the site", async () => {
+			const wrapper = mount({ root: false });
+			await flushPromises();
+			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
+		});
+	});
+
 	// methods
 	describe("isItem()", () => {
 		it("matches the value, UUID or id", () => {
@@ -183,8 +161,7 @@ describe("k-page-tree", () => {
 
 	describe("open()", () => {
 		it("loads the children once", async () => {
-			const $panel = panel();
-			const wrapper = mount({ items: [] }, {}, $panel);
+			const wrapper = mount({ items: [] });
 			const item = page("blog", "/pages/blog");
 			await wrapper.vm.open(item);
 			expect(item).toMatchObject({ loading: false, open: true });
@@ -192,7 +169,7 @@ describe("k-page-tree", () => {
 				"article"
 			]);
 			await wrapper.vm.open(item);
-			expect($panel.get).toHaveBeenCalledOnce();
+			expect(window.panel.get).toHaveBeenCalledOnce();
 		});
 
 		it("doesn't open an item without children", async () => {
@@ -209,7 +186,16 @@ describe("k-page-tree", () => {
 	});
 
 	// events
-	describe("events", () => {
+	describe("select event", () => {
+		it("selects a page on click", async () => {
+			const wrapper = mount({ root: false });
+			await flushPromises();
+			await wrapper.findAll(".k-tree-folder")[1].trigger("click");
+			expect(wrapper.emitted("select")?.[0][0]).toMatchObject({ id: "about" });
+		});
+	});
+
+	describe("toggle event", () => {
 		it("opens a branch with the arrow", async () => {
 			const wrapper = mount({ root: false });
 			await flushPromises();
@@ -217,13 +203,6 @@ describe("k-page-tree", () => {
 			await flushPromises();
 			expect(labels(wrapper)).toStrictEqual(["blog", "article", "about"]);
 			expect(wrapper.emitted("toggle")).toHaveLength(1);
-		});
-
-		it("selects a page on click", async () => {
-			const wrapper = mount({ root: false });
-			await flushPromises();
-			await wrapper.findAll(".k-tree-folder")[1].trigger("click");
-			expect(wrapper.emitted("select")?.[0][0]).toMatchObject({ id: "about" });
 		});
 	});
 });

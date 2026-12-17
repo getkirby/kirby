@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Navigate from "./Navigate.vue";
 
@@ -120,7 +120,6 @@ describe("k-navigate", () => {
 		it("stops listening to the keys", () => {
 			const wrapper = mount();
 			const remove = vi.spyOn(wrapper.element, "removeEventListener");
-			onTestFinished(() => remove.mockRestore());
 			const keydown = wrapper.vm.keydown;
 			wrapper.unmount();
 			expect(remove).toHaveBeenCalledWith("keydown", keydown);
@@ -151,6 +150,26 @@ describe("k-navigate", () => {
 	});
 
 	describe("move()", () => {
+		it("moves from an element it doesn't count to the elements around it", async () => {
+			const wrapper = mount();
+			const input = wrapper.find("input").element as HTMLInputElement;
+
+			input.focus();
+			await press(wrapper, "ArrowDown");
+			expect(focused(wrapper)).toBe("E");
+
+			input.focus();
+			await press(wrapper, "ArrowUp");
+			expect(focused(wrapper)).toBe("C");
+		});
+
+		it("moves to the first element from an element it doesn't count before it", async () => {
+			const wrapper = mount({ select: "a, label" });
+			(wrapper.find("button").element as HTMLButtonElement).focus();
+			await press(wrapper, "ArrowDown");
+			expect(focused(wrapper)).toBe("C");
+		});
+
 		it("counts an element with focus inside", async () => {
 			const wrapper = mount({
 				select: ":where(button, a, label):not(:disabled)"
@@ -162,21 +181,23 @@ describe("k-navigate", () => {
 	});
 
 	// events
-	describe("events", () => {
-		it("emits prev before the first element", async () => {
-			const wrapper = mount();
-			wrapper.vm.focus(0);
-			await press(wrapper, "ArrowUp");
-			expect(wrapper.emitted("prev")).toHaveLength(1);
-			expect(focused(wrapper)).toBe("A");
-		});
-
+	describe("next event", () => {
 		it("emits next after the last element", async () => {
 			const wrapper = mount();
 			wrapper.vm.focus("last");
 			await press(wrapper, "ArrowDown");
 			expect(wrapper.emitted("next")).toHaveLength(1);
 			expect(focused(wrapper)).toBe("E");
+		});
+	});
+
+	describe("prev event", () => {
+		it("emits prev before the first element", async () => {
+			const wrapper = mount();
+			wrapper.vm.focus(0);
+			await press(wrapper, "ArrowUp");
+			expect(wrapper.emitted("prev")).toHaveLength(1);
+			expect(focused(wrapper)).toBe("A");
 		});
 	});
 });

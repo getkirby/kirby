@@ -4,6 +4,7 @@
  */
 
 import type { Dayjs, PluginFunc } from "dayjs";
+import { same } from "@/helpers/object";
 import type { DatetimeType } from "./dayjs";
 
 type ISOFormat = { regex: RegExp; pattern: string };
@@ -63,7 +64,7 @@ const plugin: PluginFunc = (option, Dayjs, dayjs) => {
 			const types = type ? [type] : (Object.keys(formats) as DatetimeType[]);
 
 			for (const dttype of types) {
-				const { regex, pattern } = format(dttype);
+				const { regex } = format(dttype);
 				const match = regex.exec(string);
 
 				if (match === null) {
@@ -76,13 +77,25 @@ const plugin: PluginFunc = (option, Dayjs, dayjs) => {
 				const [year, month, day, hour = 0, minute = 0, second = 0] =
 					dttype === "time" ? [1970, 1, 1, ...values] : values;
 
-				const dt = dayjs(new Date(year, month - 1, day, hour, minute, second));
+				// out-of-range values roll over into another unit,
+				// which reading them back gives away: `2020-02-30`
+				// returns as `2020-03-01`. UTC has no daylight saving
+				// gaps that would shift valid times as well
+				const utc = new Date(
+					Date.UTC(year, month - 1, day, hour, minute, second)
+				);
 
-				// out-of-range values rolled over into another unit,
-				// which writing them back out gives away:
-				// `2020-02-30` returns as `2020-03-01`
-				if (dt.format(pattern) === string) {
-					return dt;
+				const units = [
+					utc.getUTCFullYear(),
+					utc.getUTCMonth() + 1,
+					utc.getUTCDate(),
+					utc.getUTCHours(),
+					utc.getUTCMinutes(),
+					utc.getUTCSeconds()
+				];
+
+				if (same(units, [year, month, day, hour, minute, second]) === true) {
+					return dayjs(new Date(year, month - 1, day, hour, minute, second));
 				}
 			}
 

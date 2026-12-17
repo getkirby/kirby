@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Icon from "@/components/Misc/Icon.vue";
 import html from "@/panel/html";
 import ChoiceInput from "./ChoiceInput.vue";
 
@@ -54,12 +55,14 @@ describe("k-choice-input", () => {
 	describe("icon prop", () => {
 		it("renders no icon by default", () => {
 			const wrapper = mount();
-			expect(wrapper.find("k-icon").exists()).toBe(false);
+			expect(wrapper.findComponent(Icon).exists()).toBe(false);
 		});
 
 		it("renders the icon", () => {
 			const wrapper = mount({ icon: "heart" });
-			expect(wrapper.find("k-icon").attributes("type")).toBe("heart");
+			expect(wrapper.findComponent(Icon).props()).toMatchObject({
+				type: "heart"
+			});
 		});
 	});
 
@@ -120,7 +123,9 @@ describe("k-choice-input", () => {
 	describe("theme prop", () => {
 		it("colors the icon", () => {
 			const wrapper = mount({ icon: "heart", theme: "positive" });
-			expect(wrapper.find("k-icon").attributes("data-theme")).toBe("positive");
+			expect(wrapper.findComponent(Icon).attributes("data-theme")).toBe(
+				"positive"
+			);
 		});
 	});
 

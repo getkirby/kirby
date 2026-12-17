@@ -1,20 +1,10 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import Draggable from "@/components/Misc/Draggable.vue";
+import Navigate from "./Navigate.vue";
 import Tag from "./Tag.vue";
 import Tags from "./Tags.vue";
 
-const Draggable = {
-	name: "k-draggable",
-	props: ["element", "list", "options"],
-	emits: ["end"],
-	template: `<div><slot /><slot name="footer" /></div>`
-};
-const Navigate = {
-	name: "k-navigate",
-	props: ["axis", "select"],
-	methods: { move: vi.fn() },
-	template: "<div><slot /></div>"
-};
 const options = [
 	{ text: "Alpha", value: "a" },
 	{ text: "Beta", value: "b" }
@@ -24,11 +14,7 @@ function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Tags, {
 		props,
 		attrs,
-		slots,
-		global: {
-			components: { "k-tag": Tag },
-			stubs: { "k-draggable": Draggable, "k-navigate": Navigate }
-		}
+		slots
 	});
 }
 
@@ -39,6 +25,9 @@ function texts(wrapper: ReturnType<typeof mount>) {
 describe("k-tags", () => {
 	// $el
 	describe("element", () => {
+		it.rendersAs(mount, Navigate);
+		it.inheritsNoAttrs(mount);
+
 		it("renders the k-draggable tags in a k-navigate", () => {
 			const wrapper = mount();
 			expect(wrapper.findComponent(Navigate).exists()).toBe(true);
@@ -104,6 +93,18 @@ describe("k-tags", () => {
 		});
 	});
 
+	describe("sort prop", () => {
+		it("keeps the order of the value by default", () => {
+			const wrapper = mount({ options, value: ["x", "b", "a"] });
+			expect(texts(wrapper)).toStrictEqual(["x", "Beta", "Alpha"]);
+		});
+
+		it("sorts the tags by the options, custom tags last", () => {
+			const wrapper = mount({ options, sort: true, value: ["x", "b", "a"] });
+			expect(texts(wrapper)).toStrictEqual(["Alpha", "Beta", "x"]);
+		});
+	});
+
 	describe("theme prop", () => {
 		it("passes the theme to the tags", () => {
 			const wrapper = mount({ theme: "positive", value: ["a"] });
@@ -129,18 +130,6 @@ describe("k-tags", () => {
 			const tag = wrapper.findComponent(Tag);
 			expect(tag.props("icon")).toBe("heart");
 			expect(tag.props("link")).toBe("/a");
-		});
-	});
-
-	describe("sort prop", () => {
-		it("keeps the order of the value by default", () => {
-			const wrapper = mount({ options, value: ["x", "b", "a"] });
-			expect(texts(wrapper)).toStrictEqual(["x", "Beta", "Alpha"]);
-		});
-
-		it("sorts the tags by the options, custom tags last", () => {
-			const wrapper = mount({ options, sort: true, value: ["x", "b", "a"] });
-			expect(texts(wrapper)).toStrictEqual(["Alpha", "Beta", "x"]);
 		});
 	});
 
@@ -211,14 +200,16 @@ describe("k-tags", () => {
 	describe("focus()", () => {
 		it("moves to the last tag by default", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.focus();
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
+			expect(move).toHaveBeenCalledWith("last");
 		});
 
 		it("moves to the given tag", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.focus("first");
-			expect(Navigate.methods.move).toHaveBeenCalledWith("first");
+			expect(move).toHaveBeenCalledWith("first");
 		});
 	});
 
@@ -227,26 +218,6 @@ describe("k-tags", () => {
 			const wrapper = mount({ options, value: ["b", "a"] });
 			wrapper.vm.input();
 			expect(wrapper.emitted("input")).toStrictEqual([[["b", "a"]]]);
-		});
-	});
-
-	describe("remove()", () => {
-		it("emits the values without the removed tag", () => {
-			const wrapper = mount({ value: ["a", "b"] });
-			wrapper.vm.remove(0);
-			expect(wrapper.emitted("input")).toStrictEqual([[["b"]]]);
-		});
-
-		it("moves to the previous tag", () => {
-			const wrapper = mount({ value: ["a", "b"] });
-			wrapper.vm.remove(1);
-			expect(Navigate.methods.move).toHaveBeenCalledWith("prev");
-		});
-
-		it("moves to the end when removing the last tag", () => {
-			const wrapper = mount({ value: ["a"] });
-			wrapper.vm.remove(0);
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
 		});
 	});
 
@@ -262,11 +233,34 @@ describe("k-tags", () => {
 		});
 	});
 
+	describe("remove()", () => {
+		it("emits the values without the removed tag", () => {
+			const wrapper = mount({ value: ["a", "b"] });
+			wrapper.vm.remove(0);
+			expect(wrapper.emitted("input")).toStrictEqual([[["b"]]]);
+		});
+
+		it("moves to the previous tag", () => {
+			const wrapper = mount({ value: ["a", "b"] });
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
+			wrapper.vm.remove(1);
+			expect(move).toHaveBeenCalledWith("prev");
+		});
+
+		it("moves to the end when removing the last tag", () => {
+			const wrapper = mount({ value: ["a"] });
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
+			wrapper.vm.remove(0);
+			expect(move).toHaveBeenCalledWith("last");
+		});
+	});
+
 	describe("select()", () => {
 		it("moves to the last tag", () => {
 			const wrapper = mount();
+			const move = vi.spyOn(wrapper.findComponent(Navigate).vm, "move");
 			wrapper.vm.select();
-			expect(Navigate.methods.move).toHaveBeenCalledWith("last");
+			expect(move).toHaveBeenCalledWith("last");
 		});
 	});
 

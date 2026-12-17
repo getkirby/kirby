@@ -395,7 +395,10 @@ class Page extends ModelWithContent
 			return $this->diruri;
 		}
 
-		$dirname = match ($this->isDraft()) {
+		// use the property instead of `::isDraft()`, as custom page models
+		// might access the content in their own `::isDraft()` method,
+		// which needs the directory path and would cause an infinite loop
+		$dirname = match ($this->isDraft) {
 			true  => '_drafts/' . $this->dirname(),
 			false => $this->dirname()
 		};

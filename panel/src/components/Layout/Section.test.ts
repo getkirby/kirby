@@ -1,26 +1,14 @@
 import { describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
+import Label from "@/components/Text/Label.vue";
 import Section from "./Section.vue";
-
-const ButtonGroup = {
-	name: "k-button-group",
-	props: ["buttons", "size", "variant"],
-	template: "<nav />"
-};
-const Label = {
-	name: "k-label",
-	props: ["invalid", "link", "required", "title", "type"],
-	template: "<h2><slot /></h2>"
-};
 
 function mount(props = {}, attrs = {}, slots = {}) {
 	return vueMount(Section, {
 		props: { label: "Pages", ...props },
 		attrs,
-		slots: { default: "<p>Content</p>", ...slots },
-		global: {
-			stubs: { "k-button-group": ButtonGroup, "k-label": Label }
-		}
+		slots: { default: "<p>Content</p>", ...slots }
 	});
 }
 
@@ -38,12 +26,12 @@ describe("k-section", () => {
 		it("renders a header with a section label", () => {
 			const wrapper = mount();
 			expect(wrapper.find("header.k-section-header").exists()).toBe(true);
-			expect(label(wrapper).text()).toBe("Pages");
-			expect(label(wrapper).props()).toStrictEqual({
+			expect(label(wrapper).text()).toContain("Pages");
+			expect(label(wrapper).attributes("title")).toBe("Pages");
+			expect(label(wrapper).props()).toMatchObject({
 				invalid: false,
 				link: undefined,
 				required: false,
-				title: "Pages",
 				type: "section"
 			});
 		});
@@ -62,7 +50,7 @@ describe("k-section", () => {
 			const wrapper = mount({ buttons });
 			const group = wrapper.findComponent(ButtonGroup);
 			expect(group.classes()).toContain("k-section-buttons");
-			expect(group.props()).toStrictEqual({
+			expect(group.props()).toMatchObject({
 				buttons,
 				size: "xs",
 				variant: "filled"
@@ -82,13 +70,13 @@ describe("k-section", () => {
 	describe("headline prop", () => {
 		it("is the label without label", () => {
 			const wrapper = mount({ headline: "Drafts", label: undefined });
-			expect(label(wrapper).text()).toBe("Drafts");
-			expect(label(wrapper).props("title")).toBe("Drafts");
+			expect(label(wrapper).text()).toContain("Drafts");
+			expect(label(wrapper).attributes("title")).toBe("Drafts");
 		});
 
 		it("gives way to the label", () => {
 			const wrapper = mount({ headline: "Drafts" });
-			expect(label(wrapper).text()).toBe("Pages");
+			expect(label(wrapper).text()).toContain("Pages");
 		});
 	});
 

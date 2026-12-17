@@ -1,19 +1,12 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import * as inputs from "@/components/Forms/Input";
 import Editor from "@/components/Forms/Writer/Editor";
 import Text from "./Text.vue";
 
-function mount(attrs = {}) {
+function mount(props = {}, attrs = {}) {
 	return vueMount(Text, {
-		attrs,
-		global: {
-			// the input as registered by the Panel
-			// https://github.com/getkirby/kirby/issues/8762
-			components: { "k-writer-input": inputs["k-writer-input"] },
-			directives: { direction: {} },
-			mocks: { $panel: { events: { off: vi.fn(), on: vi.fn() } } }
-		}
+		props,
+		attrs
 	});
 }
 
@@ -32,8 +25,6 @@ describe("Text.vue", () => {
 			const wrapper = mount();
 			wrapper.vm.focus();
 			expect(focus).toHaveBeenCalledOnce();
-
-			focus.mockRestore();
 		});
 	});
 });
