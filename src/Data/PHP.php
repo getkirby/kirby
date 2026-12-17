@@ -34,8 +34,7 @@ class PHP extends Handler
 		return match (gettype($data)) {
 			'array'   => static::encodeArray($data, $indent),
 			'boolean' => $data ? 'true' : 'false',
-			'integer',
-			'double'  => (string)$data,
+			'integer' => (string)$data,
 			default   => var_export($data, true)
 		};
 	}
