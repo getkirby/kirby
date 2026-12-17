@@ -1395,6 +1395,61 @@ class FieldsTest extends TestCase
 		$this->assertTrue($fields->toProps()['a']['disabled']);
 	}
 
+	public function testToPropsWithWhen(): void
+	{
+		$this->setUpSingleLanguage();
+		$this->app->impersonate('kirby');
+
+		$fields = new Fields(
+			fields: [
+				'text' => ['type' => 'text'],
+				'info' => ['type' => 'info'],
+				'a'    => ['type' => 'text', 'when' => ['Text' => 'A']],
+				'b'    => ['type' => 'text', 'when' => ['text' => 'A', 'info' => '']],
+				'c'    => ['type' => 'text', 'when' => ['text' => 'A', 'info' => 'A']],
+				'd'    => ['type' => 'text', 'when' => ['missing' => '']],
+				'e'    => ['type' => 'text', 'when' => ['missing' => 'A']],
+				'f'    => ['type' => 'info', 'when' => ['info' => 'A']]
+			],
+			model: $this->model
+		);
+
+		$props = $fields->toProps();
+
+		$this->assertSame(['Text' => 'A'], $props['a']['when']);
+		$this->assertFalse($props['a']['hidden']);
+
+		$this->assertSame(['text' => 'A'], $props['b']['when']);
+		$this->assertFalse($props['b']['hidden']);
+
+		$this->assertTrue($props['c']['hidden']);
+
+		$this->assertSame([], $props['d']['when']);
+		$this->assertFalse($props['d']['hidden']);
+
+		$this->assertTrue($props['e']['hidden']);
+		$this->assertTrue($props['f']['hidden']);
+	}
+
+	public function testToPropsWithWhenInFilteredCollection(): void
+	{
+		$this->setUpSingleLanguage();
+		$this->app->impersonate('kirby');
+
+		$fields = new Fields(
+			fields: [
+				'a' => ['type' => 'text'],
+				'b' => ['type' => 'text', 'when' => ['a' => 'A']]
+			],
+			model: $this->model
+		);
+
+		$props = $fields->filter(fn ($field) => $field->name() === 'b')->toProps();
+
+		$this->assertSame(['a' => 'A'], $props['b']['when']);
+		$this->assertFalse($props['b']['hidden']);
+	}
+
 	public function testToStoredValues(): void
 	{
 		$field = new class () extends InputField {
