@@ -661,8 +661,8 @@ class Html extends Xml
 			false => 'https://www.youtube.com/embed'
 		};
 
-		$isYoutubeId = static function (string|null $id = null): bool {
-			if (empty($id) === true) {
+		$isYoutubeId = static function (string|array|null $id = null): bool {
+			if (empty($id) === true || is_array($id) === true) {
 				return false;
 			}
 
