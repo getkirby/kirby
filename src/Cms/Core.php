@@ -445,8 +445,8 @@ class Core
 	public function templates(): array
 	{
 		return [
-			'emails/auth/login'          => $this->root . '/templates/emails/auth/login.php',
-			'emails/auth/password-reset' => $this->root . '/templates/emails/auth/password-reset.php'
+			'emails/auth/login.text'          => $this->root . '/templates/emails/auth/login.text.php',
+			'emails/auth/password-reset.text' => $this->root . '/templates/emails/auth/password-reset.text.php'
 		];
 	}
 
