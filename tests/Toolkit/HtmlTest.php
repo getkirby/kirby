@@ -754,6 +754,14 @@ class HtmlTest extends TestCase
 				false
 			],
 			[
+				'https://www.youtube.com/watch?v[]=d9NF2edxy-M',
+				false
+			],
+			[
+				'https://www.youtube.com/playlist?list[]=PLj8e95eaxiB9goOAvINIy4Vt3mlWQJxys',
+				false
+			],
+			[
 				'https://vimeo.com',
 				false
 			],
