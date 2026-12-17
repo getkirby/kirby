@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Ui\Item;
 
 use Kirby\Cms\File;
+use Kirby\Filesystem\Mime;
 
 /**
  * @copyright Bastian Allgeier
@@ -52,7 +53,7 @@ class FileItem extends ModelItem
 			'dragText'  => $this->dragText(),
 			'extension' => $this->model->extension(),
 			'filename'  => $this->model->filename(),
-			'mime'      => $this->model->mime(),
+			'mime'      => Mime::fromExtension($this->model->extension()),
 			'parent'    => $this->model->parent()->panel()->path(),
 			'template'  => $this->model->template(),
 			'url'       => $this->model->url(),

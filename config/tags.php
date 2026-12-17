@@ -2,6 +2,7 @@
 
 use Kirby\Cms\Html;
 use Kirby\Cms\Url;
+use Kirby\Filesystem\Mime;
 use Kirby\Text\KirbyTag;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Escape;
@@ -357,7 +358,7 @@ return [
 				if ($tag->file = $tag->file($tag->value)) {
 					$source = Html::tag('source', '', [
 						'src'  => $tag->file->url(),
-						'type' => $tag->file->mime()
+						'type' => Mime::fromExtension($tag->file->extension())
 					]);
 					$video = Html::tag('video', [$source], $attrs);
 				}
