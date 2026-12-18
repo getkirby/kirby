@@ -6,6 +6,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ZipArchive;
 
 #[CoversClass(Zip::class)]
@@ -55,12 +56,21 @@ class ZipTest extends TestCase
 		$zip->addContent('folder/x.txt', 'other x');
 	}
 
-	public function testAddContentInvalidEntry(): void
+	public static function invalidEntryProvider(): array
+	{
+		return [
+			['../a.txt'],
+			["a.txt\0x"],
+		];
+	}
+
+	#[DataProvider('invalidEntryProvider')]
+	public function testAddContentInvalidEntry(string $entry): void
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('The archive entry "../a.txt" is invalid or used twice');
+		$this->expectExceptionMessage('The archive entry "' . $entry . '" is invalid or used twice');
 
-		(new Zip(static::tmp() . '/a.zip'))->addContent('../a.txt', 'a');
+		(new Zip(static::tmp() . '/a.zip'))->addContent($entry, 'a');
 	}
 
 	public function testAddDuplicateContent(): void
@@ -143,14 +153,15 @@ class ZipTest extends TestCase
 		$this->assertSame(['a.txt' => 'a'], $this->unzipped($to));
 	}
 
-	public function testAddInvalidEntry(): void
+	#[DataProvider('invalidEntryProvider')]
+	public function testAddInvalidEntry(string $entry): void
 	{
 		F::write($file = static::tmp() . '/a.txt', 'a');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('The archive entry "../a.txt" is invalid or used twice');
+		$this->expectExceptionMessage('The archive entry "' . $entry . '" is invalid or used twice');
 
-		(new Zip(static::tmp() . '/a.zip'))->add($file, '../a.txt');
+		(new Zip(static::tmp() . '/a.zip'))->add($file, $entry);
 	}
 
 	public function testAddMissingPath(): void
