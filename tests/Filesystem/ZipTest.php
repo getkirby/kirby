@@ -29,6 +29,52 @@ class ZipTest extends TestCase
 		], $this->unzipped($to));
 	}
 
+	public function testAddContent(): void
+	{
+		$zip = new Zip($to = static::tmp() . '/a.zip');
+
+		$this->assertSame($zip, $zip->addContent('a.txt', 'a'));
+		$this->assertSame($zip, $zip->addContent('/docs/b.txt', 'b'));
+		$this->assertTrue($zip->save());
+
+		$this->assertSame([
+			'a.txt'      => 'a',
+			'docs/b.txt' => 'b'
+		], $this->unzipped($to));
+	}
+
+	public function testAddContentDuplicateEntry(): void
+	{
+		F::write(static::tmp() . '/folder/x.txt', 'x');
+
+		$zip = (new Zip(static::tmp() . '/x.zip'))->add(static::tmp() . '/folder');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The archive entry "folder/x.txt" is invalid or used twice');
+
+		$zip->addContent('folder/x.txt', 'other x');
+	}
+
+	public function testAddContentInvalidEntry(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The archive entry "../a.txt" is invalid or used twice');
+
+		(new Zip(static::tmp() . '/a.zip'))->addContent('../a.txt', 'a');
+	}
+
+	public function testAddDuplicateContent(): void
+	{
+		F::write($file = static::tmp() . '/x.txt', 'x');
+
+		$zip = (new Zip(static::tmp() . '/x.zip'))->addContent('x.txt', 'other x');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The archive entry "x.txt" is invalid or used twice');
+
+		$zip->add($file);
+	}
+
 	public function testAddDuplicateEntry(): void
 	{
 		F::write($a = static::tmp() . '/a/x.txt', 'a');
@@ -212,11 +258,13 @@ class ZipTest extends TestCase
 	{
 		F::write($file = static::tmp() . '/a.txt', str_repeat('a', 1000));
 
-		(new Zip($a = static::tmp() . '/a.zip'))->add($file)->save();
-		(new Zip($b = static::tmp() . '/b.zip'))->add($file)->save(compress: false);
+		$content = str_repeat('b', 1000);
+
+		(new Zip($a = static::tmp() . '/a.zip'))->add($file)->addContent('b.txt', $content)->save();
+		(new Zip($b = static::tmp() . '/b.zip'))->add($file)->addContent('b.txt', $content)->save(compress: false);
 
 		$this->assertLessThan(1000, filesize($a));
-		$this->assertGreaterThan(1000, filesize($b));
+		$this->assertGreaterThan(2000, filesize($b));
 		$this->assertSame($this->unzipped($a), $this->unzipped($b));
 	}
 
