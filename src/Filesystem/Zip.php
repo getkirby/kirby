@@ -21,6 +21,11 @@ use ZipArchive;
 class Zip
 {
 	/**
+	 * Entry name => content of the files added with `::addContent()`
+	 */
+	protected array $contents = [];
+
+	/**
 	 * Entry name => absolute path of everything to archive
 	 */
 	protected array $entries = [];
@@ -72,21 +77,29 @@ class Zip
 				continue;
 			}
 
-			if (
-				$entry === '' ||
-				isset($this->entries[$entry]) === true ||
-				in_array('..', explode('/', $entry), true) === true
-			) {
-				throw new InvalidArgumentException(
-					message: 'The archive entry "' . $entry . '" is invalid or used twice'
-				);
-			}
+			$this->validate($entry);
 
 			$entries[$entry] = $path;
 		}
 
 		// only add once all entries are valid
 		$this->entries += $entries;
+
+		return $this;
+	}
+
+	/**
+	 * Adds a file with the given content,
+	 * e.g. one that only exists in memory
+	 *
+	 * @throws InvalidArgumentException If the entry name is invalid or used twice
+	 */
+	public function addContent(string $name, string $content): static
+	{
+		$name = trim($name, '/');
+
+		$this->validate($name);
+		$this->contents[$name] = $content;
 
 		return $this;
 	}
@@ -156,7 +169,7 @@ class Zip
 	 */
 	public function save(bool $overwrite = false, bool $compress = true): bool
 	{
-		if ($this->entries === []) {
+		if ($this->entries === [] && $this->contents === []) {
 			return false;
 		}
 
@@ -184,7 +197,39 @@ class Zip
 			}
 		}
 
+		foreach ($this->contents as $entry => $content) {
+			$entry = (string)$entry;
+
+			$zip->addFromString($entry, $content);
+
+			if ($compress === false) {
+				$zip->setCompressionName($entry, ZipArchive::CM_STORE);
+			}
+		}
+
 		// the files are only read now, so writing can still fail
 		return @$zip->close();
+	}
+
+	/**
+	 * @throws InvalidArgumentException If the entry name is invalid or used twice
+	 */
+	protected function validate(string $entry): void
+	{
+		// some unzip tools treat `\` as a separator too
+		$parts = explode('/', str_replace('\\', '/', $entry));
+
+		if (
+			// ZipArchive cuts names off at a NUL byte
+			str_contains($entry, "\0") === true ||
+			isset($this->contents[$entry]) === true ||
+			isset($this->entries[$entry]) === true ||
+			// `a//b` and `a/./b` would overwrite `a/b` on extraction
+			array_intersect($parts, ['', '.', '..']) !== []
+		) {
+			throw new InvalidArgumentException(
+				message: 'The archive entry "' . $entry . '" is invalid or used twice'
+			);
+		}
 	}
 }
