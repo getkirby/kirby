@@ -19,6 +19,9 @@ export default {};
 
 <style>
 .k-notification.k-drawer-notification {
-	padding: 0.625rem 1.5rem;
+	--button-height: calc(var(--drawer-header-height) - var(--spacing-1));
+	--button-width: var(--button-height);
+	padding: 0.5rem 1.5rem;
+	padding-inline-end: 0.75rem;
 }
 </style>
