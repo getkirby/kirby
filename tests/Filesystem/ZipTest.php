@@ -60,6 +60,7 @@ class ZipTest extends TestCase
 	{
 		return [
 			['../a.txt'],
+			['..\\a.txt'],
 			["a.txt\0x"],
 		];
 	}
