@@ -62,6 +62,9 @@ class ZipTest extends TestCase
 			['../a.txt'],
 			['..\\a.txt'],
 			["a.txt\0x"],
+			['a/./b.txt'],
+			['a//b.txt'],
+			['.'],
 		];
 	}
 
