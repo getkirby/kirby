@@ -220,12 +220,12 @@ class Zip
 		$parts = explode('/', str_replace('\\', '/', $entry));
 
 		if (
-			$entry === '' ||
 			// ZipArchive cuts names off at a NUL byte
 			str_contains($entry, "\0") === true ||
 			isset($this->contents[$entry]) === true ||
 			isset($this->entries[$entry]) === true ||
-			in_array('..', $parts, true) === true
+			// `a//b` and `a/./b` would overwrite `a/b` on extraction
+			array_intersect($parts, ['', '.', '..']) !== []
 		) {
 			throw new InvalidArgumentException(
 				message: 'The archive entry "' . $entry . '" is invalid or used twice'
