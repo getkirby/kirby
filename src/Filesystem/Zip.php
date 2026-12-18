@@ -218,6 +218,8 @@ class Zip
 	{
 		if (
 			$entry === '' ||
+			// ZipArchive cuts names off at a NUL byte
+			str_contains($entry, "\0") === true ||
 			isset($this->contents[$entry]) === true ||
 			isset($this->entries[$entry]) === true ||
 			in_array('..', explode('/', $entry), true) === true
