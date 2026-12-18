@@ -661,7 +661,7 @@ export default class Panel {
 			(part) => isEmpty(part) === false
 		);
 
-		document.title = parts.join(" | ");
+		document.title = [...new Set(parts)].join(" | ");
 	}
 
 	/**
