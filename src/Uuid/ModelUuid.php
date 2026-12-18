@@ -2,7 +2,10 @@
 
 namespace Kirby\Uuid;
 
+use Kirby\Cms\File;
 use Kirby\Cms\ModelWithContent;
+use Kirby\Content\PlainTextStorage;
+use Kirby\Exception\NotFoundException;
 
 /**
  * Base for UUIDs for models where id string
@@ -83,6 +86,8 @@ abstract class ModelUuid extends Uuid
 	/**
 	 * Stores the UUID for the model and makes sure
 	 * to update the content file and content object cache
+	 *
+	 * @throws NotFoundException If the model has been moved or deleted in the meantime
 	 */
 	protected function storeId(string $id): void
 	{
@@ -99,6 +104,26 @@ abstract class ModelUuid extends Uuid
 		// add the UUID to the content array
 		if (empty($data['uuid']) === true) {
 			$data['uuid'] = $id;
+		}
+
+		// don't recreate the old directory with a new UUID if a
+		// parallel request has moved or deleted the model
+		$storage = $this->model->storage();
+
+		if (
+			$storage instanceof PlainTextStorage &&
+			$storage->hasLostRoot() === true
+		) {
+			throw match (true) {
+				$this->model instanceof File => new NotFoundException(
+					key: 'file.notFound',
+					data: ['filename' => $this->model->filename()]
+				),
+				default => new NotFoundException(
+					key: 'page.notFound',
+					data: ['slug' => $this->model->id()]
+				)
+			};
 		}
 
 		// overwrite the content in the file;
