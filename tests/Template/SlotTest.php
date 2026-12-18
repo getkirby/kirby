@@ -19,6 +19,52 @@ class SlotTest extends TestCase
 		$slot->close();
 	}
 
+	public function testCloseWithClosedBuffer(): void
+	{
+		ob_start();
+		echo 'outside';
+
+		$slot = new Slot('test');
+		$slot->open();
+		echo 'inside';
+
+		// closes the buffer of the slot
+		ob_end_clean();
+
+		try {
+			$this->expectException(LogicException::class);
+			$this->expectExceptionMessage('The "test" slot cannot be closed: its output was already ended inside of it, e.g. with `ob_end_clean()`');
+
+			$slot->close();
+		} finally {
+			// the slot must not capture the surrounding output
+			$this->assertSame('outside', ob_get_clean());
+			$this->assertNull($slot->content);
+		}
+	}
+
+	public function testCloseWithOpenBuffer(): void
+	{
+		$slot = new Slot('test');
+		$slot->open();
+		echo 'inside';
+
+		// starts a buffer that is never closed
+		ob_start();
+		echo 'nested';
+
+		try {
+			$this->expectException(LogicException::class);
+			$this->expectExceptionMessage('The "test" slot cannot be closed: an output buffer started inside of it, e.g. with `ob_start()` or `push()`, is still open');
+
+			$slot->close();
+		} finally {
+			// clean up both buffers
+			ob_end_clean();
+			ob_end_clean();
+		}
+	}
+
 	public function testConstruct(): void
 	{
 		$slot = new Slot('test');
