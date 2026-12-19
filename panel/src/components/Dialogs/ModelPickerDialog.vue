@@ -114,6 +114,7 @@ export default {
 	emits: ["cancel", "drop", "submit"],
 	data() {
 		return {
+			models: {},
 			selected: this.value
 		};
 	},
@@ -157,6 +158,14 @@ export default {
 		}
 	},
 	watch: {
+		items: {
+			handler(items) {
+				for (const item of items) {
+					this.models[item.uuid || item.id] = item;
+				}
+			},
+			immediate: true
+		},
 		value(value) {
 			this.selected = value;
 		}
@@ -206,13 +215,7 @@ export default {
 		submit() {
 			this.$emit("submit", {
 				ids: this.selected,
-				items: this.selected
-					.map((id) =>
-						this.items.find((item) =>
-							item.uuid ? item.uuid === id : item.id === id
-						)
-					)
-					.filter(Boolean)
+				items: this.selected.map((id) => this.models[id]).filter(Boolean)
 			});
 		}
 	}
