@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Data\Data;
 use Kirby\Exception\LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,6 +25,27 @@ class PageUpdateTest extends ModelTestCase
 
 		$this->assertSame($modified, $drafts->find('test'));
 		$this->assertSame($modified, $childrenAndDrafts->find('test'));
+	}
+
+	public function testUpdateFailsForOutdatedPage(): void
+	{
+		Data::write($file = static::TMP . '/content/test/default.txt', [
+			'title' => 'Old'
+		]);
+
+		$page = $this->app->page('test');
+		$page->update(['title' => 'New']);
+
+		$this->expectException(LogicException::class);
+		$this->expectExceptionMessage('Storage for the page is immutable and cannot be updated.');
+
+		try {
+			$page->update(['title' => 'Newer']);
+		} finally {
+			// the failed update must not remove the content from disk
+			$this->assertFileExists($file);
+			$this->assertSame('New', Data::read($file)['title']);
+		}
 	}
 
 	public function testUpdateFailsForStalePageAfterConcurrentMove(): void
