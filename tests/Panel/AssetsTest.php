@@ -168,9 +168,6 @@ class AssetsTest extends TestCase
 		// a plugin with only a stylesheet
 		F::write(static::tmp() . '/site/plugins/a/index.css', 'a');
 
-		// app must be created again to load the new plugin
-		$this->app->clone();
-
 		$css = new Assets()->css();
 
 		$this->assertSame([
@@ -520,9 +517,6 @@ class AssetsTest extends TestCase
 	{
 		F::write(static::tmp() . '/site/plugins/a/index.php', '<?php Kirby::plugin("test/a", []);');
 		F::write(static::tmp() . '/site/plugins/a/index.js', 'a');
-
-		// app must be created again to load the new plugin
-		$this->app->clone();
 
 		$js = new Assets()->js();
 
