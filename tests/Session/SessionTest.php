@@ -28,6 +28,7 @@ class SessionTest extends TestCase
 
 	protected function tearDown(): void
 	{
+		MockTime::$time = 1337000000;
 		unset($this->sessions, $this->store);
 	}
 
@@ -1043,5 +1044,20 @@ class SessionTest extends TestCase
 		$timeToTimestamp = $reflector->getMethod('timeToTimestamp');
 
 		$timeToTimestamp->invoke(null, 'not a real date');
+	}
+
+	public function testTouchWhenWriting(): void
+	{
+		$token   = '9999999999.timeoutActivity1.' . $this->store->validKey;
+		$session = new Session($this->sessions, $token, []);
+		$this->assertWriteMode(false, $session);
+
+		// a long-running request writes to the session much later
+		MockTime::$time = 1337001000;
+		$session->set('someKey', 'someValue');
+		$session->commit();
+
+		$data = $this->store->sessions['9999999999.timeoutActivity1'];
+		$this->assertSame(1337001000, $data['lastActivity']);
 	}
 }
