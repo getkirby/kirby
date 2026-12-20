@@ -52,6 +52,7 @@
 </template>
 
 <script>
+import { computed } from "vue";
 import { props as BlockProps } from "./Types/Default.vue";
 import { props as BlockOptionsProps } from "./BlockOptions.vue";
 
@@ -333,7 +334,7 @@ export default {
 					submit: this.submit
 				},
 				props: {
-					hidden: this.isHidden,
+					hidden: computed(() => this.isHidden),
 					icon: this.fieldset.icon ?? "box",
 					next: Boolean(this.next),
 					prev: Boolean(this.prev),
