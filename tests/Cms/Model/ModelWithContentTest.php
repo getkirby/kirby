@@ -120,9 +120,9 @@ class BlueprintsModelWithContent extends ExtendedModelWithContent
 #[CoversClass(ModelWithContent::class)]
 class ModelWithContentTest extends TestCase
 {
-	public static function modelsProvider(): array
+	protected function createApp(): App
 	{
-		$app = new App([
+		return new App([
 			'site' => [
 				'children' => [
 					[
@@ -143,18 +143,22 @@ class ModelWithContentTest extends TestCase
 				]
 			]
 		]);
+	}
 
+	public static function modelsProvider(): array
+	{
 		return [
-			[$app->site()],
-			[$app->page('foo')],
-			[$app->site()->files()->first()],
-			[$app->user('test@getkirby.com')]
+			[fn (App $app) => $app->site()],
+			[fn (App $app) => $app->page('foo')],
+			[fn (App $app) => $app->site()->files()->first()],
+			[fn (App $app) => $app->user('test@getkirby.com')]
 		];
 	}
 
 	#[DataProvider('modelsProvider')]
-	public function testBlueprints(ModelWithContent $model): void
+	public function testBlueprints(Closure $model): void
 	{
+		$model = $model($this->createApp());
 		$model = new BlueprintsModelWithContent($model);
 
 		$expected = [
@@ -577,16 +581,18 @@ class ModelWithContentTest extends TestCase
 	}
 
 	#[DataProvider('modelsProvider')]
-	public function testIsValid(ModelWithContent $model): void
+	public function testIsValid(Closure $model): void
 	{
+		$model = $model($this->createApp());
+
 		$this->assertTrue($model->isValid());
 	}
 
 	#[DataProvider('modelsProvider')]
-	public function testIsValidWithErrors(ModelWithContent $model): void
+	public function testIsValidWithErrors(Closure $model): void
 	{
 		// we can only test this with a real model
-		$model = $model->clone([
+		$model = $model($this->createApp())->clone([
 			'blueprint' => [
 				'fields' => [
 					'test' => [
@@ -622,8 +628,9 @@ class ModelWithContentTest extends TestCase
 	}
 
 	#[DataProvider('modelsProvider')]
-	public function testPurge(ModelWithContent $model): void
+	public function testPurge(Closure $model): void
 	{
+		$model = $model($this->createApp());
 		$model = new BlueprintsModelWithContent($model);
 
 		$this->assertNull($model->blueprintsCache());
