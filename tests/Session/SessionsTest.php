@@ -102,8 +102,8 @@ class SessionsTest extends TestCase
 			'cookieName'   => 'my_cookie_name'
 		]);
 
-		$this->assertSame('getkirby.com', $sessions->cookieDomain());
-		$this->assertSame('my_cookie_name', $sessions->cookieName());
+		$this->assertSame('getkirby.com', $sessions->cookie()->domain());
+		$this->assertSame('my_cookie_name', $sessions->cookie()->name());
 
 		$reflector = new ReflectionClass(Sessions::class);
 		$modeProperty = $reflector->getProperty('mode');
@@ -185,34 +185,6 @@ class SessionsTest extends TestCase
 		$this->assertSame('9999999999.valid2.' . $this->store->validKey, $session->token());
 	}
 
-	public function testCurrentDetected(): void
-	{
-		Cookie::set('kirby_session', '9999999999.valid.' . $this->store->validKey);
-		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->validKey);
-
-		$session = $this->sessions->currentDetected();
-		$this->assertSame('header', $session->mode());
-		$this->assertSame('9999999999.valid2.' . $this->store->validKey, $session->token());
-
-		$this->setAuthorization('');
-		$session = $this->sessions->currentDetected();
-		$this->assertSame('cookie', $session->mode());
-		$this->assertSame('9999999999.valid.' . $this->store->validKey, $session->token());
-
-		Cookie::remove('kirby_session');
-		$this->assertNull($this->sessions->currentDetected());
-
-		Cookie::set('kirby_session', '9999999999.valid.' . $this->store->validKey);
-		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->invalidKey);
-		$this->assertNull($this->sessions->currentDetected());
-
-		// test self-check: should work again
-		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->validKey);
-		$session = $this->sessions->currentDetected();
-		$this->assertSame('header', $session->mode());
-		$this->assertSame('9999999999.valid2.' . $this->store->validKey, $session->token());
-	}
-
 	public function testCurrentManualMode(): void
 	{
 		$this->expectException(LogicException::class);
@@ -220,6 +192,34 @@ class SessionsTest extends TestCase
 
 		$sessions = Sessions::factory($this->store, ['mode' => 'manual']);
 		$sessions->current();
+	}
+
+	public function testDetect(): void
+	{
+		Cookie::set('kirby_session', '9999999999.valid.' . $this->store->validKey);
+		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->validKey);
+
+		$session = $this->sessions->detect();
+		$this->assertSame('header', $session->mode());
+		$this->assertSame('9999999999.valid2.' . $this->store->validKey, $session->token());
+
+		$this->setAuthorization('');
+		$session = $this->sessions->detect();
+		$this->assertSame('cookie', $session->mode());
+		$this->assertSame('9999999999.valid.' . $this->store->validKey, $session->token());
+
+		Cookie::remove('kirby_session');
+		$this->assertNull($this->sessions->detect());
+
+		Cookie::set('kirby_session', '9999999999.valid.' . $this->store->validKey);
+		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->invalidKey);
+		$this->assertNull($this->sessions->detect());
+
+		// test self-check: should work again
+		$this->setAuthorization('Session 9999999999.valid2.' . $this->store->validKey);
+		$session = $this->sessions->detect();
+		$this->assertSame('header', $session->mode());
+		$this->assertSame('9999999999.valid2.' . $this->store->validKey, $session->token());
 	}
 
 	public function testFind(): void
