@@ -263,7 +263,7 @@ class Router
 			// the header carries the language of the requesting Panel tab,
 			// the session is only the fallback for the first request of a tab
 			$language =
-				$request->string('language') ??
+				$request->query()->string('language') ??
 				$request->header('x-language') ??
 				$sessionLanguage;
 

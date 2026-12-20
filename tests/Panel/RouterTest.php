@@ -274,6 +274,37 @@ class RouterTest extends TestCase
 		$this->assertSame('de', $this->app->session()->get('panel.language'));
 	}
 
+	public function testSetLanguageIgnoresBody(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'languages' => true,
+			],
+			'languages' => [
+				[
+					'code' => 'en',
+					'name' => 'English',
+					'default' => true
+				],
+				[
+					'code' => 'de',
+					'name' => 'Deutsch',
+				]
+			],
+			'request' => [
+				// e.g. a submitted field named `language`
+				'body' => [
+					'language' => 'de'
+				]
+			]
+		]);
+
+		$language = $this->app->panel()->router()->setLanguage();
+
+		$this->assertSame('en', $language);
+		$this->assertSame('en', $this->app->language()->code());
+	}
+
 	public function testSetLanguageInSingleLanguageSite(): void
 	{
 		$language = $this->app->panel()->router()->setLanguage();
