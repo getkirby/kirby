@@ -698,7 +698,11 @@ class App
 			if ($id === $parent->id()) {
 				return $parent->file($filename);
 			}
-		} elseif ($page = $this->page($id, $parent, $drafts)) {
+
+			$parent = null;
+		}
+
+		if ($page = $this->page($id, $parent, $drafts)) {
 			return $page->file($filename);
 		}
 
