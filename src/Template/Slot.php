@@ -22,6 +22,11 @@ class Slot implements Stringable
 	public string|null $content;
 
 	/**
+	 * Output buffer level of the opened slot
+	 */
+	protected int $level = 0;
+
+	/**
 	 * The name that was declared during
 	 * the definition of the slot
 	 */
@@ -70,6 +75,19 @@ class Slot implements Stringable
 			throw new LogicException(message: 'The slot has not been opened');
 		}
 
+		// otherwise the slot would capture or close the wrong buffer
+		if (ob_get_level() > $this->level) {
+			throw new LogicException(
+				message: 'The "' . $this->name . '" slot cannot be closed: an output buffer started inside of it, e.g. with `ob_start()` or `push()`, is still open'
+			);
+		}
+
+		if (ob_get_level() < $this->level) {
+			throw new LogicException(
+				message: 'The "' . $this->name . '" slot cannot be closed: its output was already ended inside of it, e.g. with `ob_end_clean()`'
+			);
+		}
+
 		$this->content = ob_get_clean();
 		$this->open    = false;
 	}
@@ -114,6 +132,8 @@ class Slot implements Stringable
 		$this->open = true;
 
 		ob_start();
+
+		$this->level = ob_get_level();
 	}
 
 	/**

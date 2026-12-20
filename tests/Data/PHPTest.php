@@ -33,6 +33,9 @@ class PHPTest extends TestCase
 		// scalar values
 		$this->assertSame("'test'", PHP::encode('test'));
 		$this->assertSame('123', PHP::encode(123));
+		$this->assertSame('1.0', PHP::encode(1.0));
+		$this->assertSame('1.1', PHP::encode(1.1));
+		$this->assertSame('0.30000000000000004', PHP::encode(0.1 + 0.2));
 	}
 
 	public function testRead(): void

@@ -84,6 +84,41 @@ class UsersTest extends TestCase
 		$users->add($site);
 	}
 
+	public function testAddLazyCollection(): void
+	{
+		$root = static::tmp() . '/accounts';
+
+		F::write($root . '/bar/index.php', '<?php return ["email" => "b@getkirby.com"];');
+		F::write($root . '/foo/index.php', '<?php return ["email" => "c@getkirby.com"];');
+		F::write($root . '/invalid id/index.php', '<?php return ["email" => "d@getkirby.com"];');
+
+		$users = Users::factory([
+			['email' => 'a@getkirby.com']
+		]);
+
+		$users->add(Users::load($root));
+
+		$this->assertSame(
+			['a@getkirby.com', 'b@getkirby.com', 'c@getkirby.com'],
+			$users->values(fn (User $user) => $user->email())
+		);
+	}
+
+	public function testAddLazyCollectionWithKeysOnly(): void
+	{
+		$root = static::tmp() . '/accounts';
+
+		F::write($root . '/foo/index.php', '<?php return ["email" => "a@getkirby.com"];');
+
+		$lazy = Users::load($root);
+		$this->assertSame(['foo'], $lazy->keys());
+
+		$users = new Users();
+		$users->add($lazy);
+
+		$this->assertSame('a@getkirby.com', $users->first()->email());
+	}
+
 	public function testAddNull(): void
 	{
 		$users = new Users();

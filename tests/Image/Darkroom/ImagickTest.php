@@ -3,6 +3,7 @@
 namespace Kirby\Image\Darkroom;
 
 use Imagick as Image;
+use ImagickException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
@@ -420,6 +421,33 @@ class ImagickTest extends TestCase
 		$this->assertSame(['x..', '.x.', '..x'], $squares);
 	}
 
+	public function testProcessAvifQuality(): void
+	{
+		$sizes = [];
+
+		foreach ([10, 90] as $quality) {
+			copy(
+				static::FIXTURES . '/image/cat.jpg',
+				$file = static::tmp() . '/cat-' . $quality . '.jpg'
+			);
+
+			$imagick = new Imagick([
+				'format'  => 'avif',
+				'quality' => $quality
+			]);
+
+			try {
+				$imagick->process($file);
+			} catch (ImagickException) {
+				$this->markTestSkipped('ImageMagick cannot write AVIF');
+			}
+
+			$sizes[] = filesize($file);
+		}
+
+		$this->assertLessThan($sizes[1], $sizes[0]);
+	}
+
 	public function testProcessGrayscaleAnimatedGif(): void
 	{
 		// a red and a blue frame with palette colors
@@ -445,6 +473,26 @@ class ImagickTest extends TestCase
 
 		// the luminance of the colors, not their red channel
 		$this->assertEqualsWithDelta([0.35, 0.38], $gray, 0.08);
+	}
+
+	public function testProcessPngQuality(): void
+	{
+		$sizes = [];
+
+		foreach ([10, 82, 90] as $quality) {
+			copy(
+				static::FIXTURES . '/image/png-srgb-gps.png',
+				$file = static::tmp() . '/png-' . $quality . '.png'
+			);
+
+			$imagick = new Imagick(['quality' => $quality]);
+			$imagick->process($file);
+
+			$sizes[] = filesize($file);
+		}
+
+		// PNG is lossless, quality must not change the compression
+		$this->assertCount(1, array_unique($sizes));
 	}
 
 	public function testQuality(): void
@@ -543,12 +591,17 @@ class ImagickTest extends TestCase
 		$image   = $this->createMock(Image::class);
 
 		$image->expects($this->once())
+			->method('setCompressionQuality')
+			->with(90);
+
+		$image->expects($this->once())
 			->method('writeImages')
 			->with('webp:' . static::tmp() . '/cat.jpg', true)
 			->willReturn(true);
 
 		$result = $this->call($imagick, 'save', $image, static::tmp() . '/cat.jpg', [
-			'format' => 'webp'
+			'format'  => 'webp',
+			'quality' => 90
 		]);
 
 		$this->assertTrue($result);
