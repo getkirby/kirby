@@ -18,7 +18,6 @@ class Session
 	protected bool $destroyed = false;
 	protected string $mode;
 	protected bool $needsRetransmission = false;
-	protected array|null $newSession = null;
 	protected ActiveState $state;
 	protected Token|null $token = null;
 	protected bool $updatingLastActivity = false;
@@ -164,40 +163,10 @@ class Session
 			return;
 		}
 
-		$token = $this->token;
-
 		// collect all data
-		if ($this->newSession !== null) {
-			// the token has changed
-			// we are writing to the old session:
-			// it only gets the reference to the new session
-			// and a shortened expiry time (30 second grace period)
-			$state = new MovedState(
-				start:  $this->startTime(),
-				expiry: time() + 30,
-				next:   $this->newSession[0]
-			);
+		$this->state->data = $this->data->get();
 
-			// include the token key for the new session if we
-			// have access to the PHP `sodium` extension;
-			// otherwise (if no encryption is possible), the token key
-			// is omitted, which makes the new session read-only
-			// when accessed through the old session
-			if ($crypto = $token->crypto()) {
-				// encrypt the new token key with the old token key
-				// so that attackers with read access to the session file
-				// (e.g. via directory traversal) cannot impersonate the new session
-				$state->key = $crypto->encrypt($this->newSession[1]);
-			}
-		} else {
-			$state       = $this->state;
-			$state->data = $this->data->get();
-		}
-
-		// encode and store the data
-		$data = $this->encode($state->toArray(), $token);
-		$this->sessions->store()->set($token->expiry, $token->id, $data);
-		$this->sessions->store()->unlock($token->expiry, $token->id);
+		$this->write($this->token, $this->state);
 		$this->writeMode = false;
 	}
 
@@ -621,11 +590,23 @@ class Session
 
 		// mark the old session as moved if there is one
 		if ($this->token !== null) {
-			$this->newSession = [$token->toString(key: false), $token->key];
-			$this->commit();
+			// it only gets the reference to the new session
+			// and a shortened expiry time (30 second grace period)
+			$state = new MovedState(
+				start:  $this->startTime(),
+				expiry: time() + 30,
+				next:   $token->toString(key: false),
 
-			// we are now in the context of the new session
-			$this->newSession = null;
+				// encrypt the new token key with the old token key
+				// so that attackers with read access to the session file
+				// (e.g. via directory traversal) cannot impersonate the new session;
+				// without the PHP `sodium` extension, the token key is omitted,
+				// which makes the new session read-only when accessed
+				// through the old session
+				key: $this->token->crypto()?->encrypt($token->key)
+			);
+
+			$this->write($this->token, $state);
 		}
 
 		// set the new token
@@ -794,5 +775,17 @@ class Session
 	public function token(): string|null
 	{
 		return $this->token?->toString();
+	}
+
+	/**
+	 * Encodes the state and writes it to the session store
+	 * @since 7.0.0
+	 */
+	protected function write(Token $token, State $state): void
+	{
+		// encode and store the data
+		$data = $this->encode($state->toArray(), $token);
+		$this->sessions->store()->set($token->expiry, $token->id, $data);
+		$this->sessions->store()->unlock($token->expiry, $token->id);
 	}
 }
