@@ -675,6 +675,52 @@ class VersionTest extends TestCase
 		$this->assertFalse($a->isIdentical(VersionId::changes(), 'de'));
 	}
 
+	public function testIsIdenticalMultiLanguageWithFallback(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title'    => 'Home',
+			'text'     => 'Hello',
+			'category' => 'News'
+		], 'en');
+
+		// no German content file: default-language values are no change
+		$changes->save(['title' => 'Home', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		// clearing a field is a change
+		$changes->save(['title' => 'Home', 'text' => ''], 'de');
+		$this->assertFalse($changes->isIdentical('latest', 'de'));
+
+		// unpublished default-language changes are no change of the translation
+		$changes->save([
+			'title'    => 'Home',
+			'text'     => 'Hi',
+			'category' => 'Sports'
+		], 'en');
+		$changes->save(['title' => 'Home', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		// partial German content file
+		$latest->save(['title' => 'Startseite'], 'de');
+		$changes->save(['title' => 'Startseite', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		$changes->save(['title' => 'Startseite', 'text' => 'Hallo'], 'de');
+		$this->assertFalse($changes->isIdentical('latest', 'de'));
+	}
+
 	public function testIsIdenticalSingleLanguage(): void
 	{
 		$this->setUpSingleLanguage();
