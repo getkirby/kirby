@@ -40,7 +40,7 @@ permissions:
 jobs:
   backend:
     name: CI
-    uses: getkirby/actions/.github/workflows/php.yml@277c7a811c85b1dabba7a8e0463e2604c6de65b6 # 0.3.2
+    uses: getkirby/actions/.github/workflows/php.yml@f8ba3038cd72cec9b7023de06435540fd2181e05 # 0.3.3
     with:
       apt: locales-all imagemagick
       codecov-flags: backend
