@@ -350,6 +350,59 @@ class ChangesTest extends TestCase
 		], Data::read($de));
 	}
 
+	public function testSaveWithLockOnlyChanges(): void
+	{
+		$this->app->impersonate('kirby');
+
+		Data::write($this->page->root() . '/article.txt', [
+			'title' => 'Test',
+			'text'  => 'Published text',
+			'uuid'  => 'test'
+		]);
+
+		// a changes version that only holds the lock has no content
+		Data::write($file = $this->page->root() . '/_changes/article.txt', [
+			'lock' => 'kirby'
+		]);
+
+		Changes::save($this->page, [
+			'text' => 'New text'
+		]);
+
+		$this->assertSame([
+			'title' => 'Test',
+			'lock'  => 'kirby',
+			'text'  => 'New text',
+			'uuid'  => 'test'
+		], Data::read($file));
+	}
+
+	public function testSaveWithNoDiff(): void
+	{
+		$this->app->impersonate('kirby');
+
+		Data::write($this->page->root() . '/article.txt', [
+			// title and uuid should be passed through
+			'title' => 'Test',
+			'text'  => 'Test',
+			'uuid'  => 'test'
+		]);
+
+		$response = Changes::save($this->page, [
+			'text' => 'Foo'
+		]);
+
+		$this->assertSame(['status' => 'ok'], $response);
+		$this->assertFileExists($this->page->root() . '/_changes/article.txt');
+
+		$response = Changes::save($this->page, [
+			'text' => 'Test'
+		]);
+
+		$this->assertSame(['status' => 'ok'], $response);
+		$this->assertFileDoesNotExist($this->page->root() . '/_changes/article.txt');
+	}
+
 	public function testSaveWithNoDiffWithoutTranslation(): void
 	{
 		$this->setUpMultiLanguage(site: [
@@ -439,59 +492,6 @@ class ChangesTest extends TestCase
 		]);
 
 		$this->assertFileDoesNotExist($file);
-	}
-
-	public function testSaveWithLockOnlyChanges(): void
-	{
-		$this->app->impersonate('kirby');
-
-		Data::write($this->page->root() . '/article.txt', [
-			'title' => 'Test',
-			'text'  => 'Published text',
-			'uuid'  => 'test'
-		]);
-
-		// a changes version that only holds the lock has no content
-		Data::write($file = $this->page->root() . '/_changes/article.txt', [
-			'lock' => 'kirby'
-		]);
-
-		Changes::save($this->page, [
-			'text' => 'New text'
-		]);
-
-		$this->assertSame([
-			'title' => 'Test',
-			'lock'  => 'kirby',
-			'text'  => 'New text',
-			'uuid'  => 'test'
-		], Data::read($file));
-	}
-
-	public function testSaveWithNoDiff(): void
-	{
-		$this->app->impersonate('kirby');
-
-		Data::write($this->page->root() . '/article.txt', [
-			// title and uuid should be passed through
-			'title' => 'Test',
-			'text'  => 'Test',
-			'uuid'  => 'test'
-		]);
-
-		$response = Changes::save($this->page, [
-			'text' => 'Foo'
-		]);
-
-		$this->assertSame(['status' => 'ok'], $response);
-		$this->assertFileExists($this->page->root() . '/_changes/article.txt');
-
-		$response = Changes::save($this->page, [
-			'text' => 'Test'
-		]);
-
-		$this->assertSame(['status' => 'ok'], $response);
-		$this->assertFileDoesNotExist($this->page->root() . '/_changes/article.txt');
 	}
 
 	public function testSaveWithoutPermissions(): void
