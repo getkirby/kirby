@@ -1,4 +1,4 @@
-import { reactive } from "vue";
+import { reactive, watchEffect } from "vue";
 import State from "./state";
 import type Panel from "./panel";
 
@@ -58,6 +58,12 @@ export default function Theme(panel: Panel) {
 	// and update the system state
 	media?.addEventListener("change", (event) => {
 		theme.system = event.matches ? "dark" : "light";
+	});
+
+	// keep the theme on the <html> element in sync,
+	// views/panel.php sets it before the first paint
+	watchEffect(() => {
+		document.documentElement.dataset.theme = theme.current;
 	});
 
 	return theme;

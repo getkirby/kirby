@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import Theme, { defaults } from "./theme";
 import Panel from "./panel";
 
@@ -53,6 +54,20 @@ describe("panel.theme", () => {
 			const theme = Theme(panel);
 			theme.system = "light";
 			expect(theme.current).toStrictEqual("light");
+		});
+	});
+
+	describe("data-theme attribute", () => {
+		it("follows the current theme on the html element", async () => {
+			const panel = Panel.create(app);
+			const theme = Theme(panel);
+			theme.system = "light";
+			await nextTick();
+			expect(document.documentElement.dataset.theme).toStrictEqual("light");
+
+			theme.set("dark");
+			await nextTick();
+			expect(document.documentElement.dataset.theme).toStrictEqual("dark");
 		});
 	});
 

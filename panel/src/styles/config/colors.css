@@ -425,7 +425,7 @@
 	--color-white: hsl(0, 0%, 100%);
 }
 
-:root:has(.k-panel[data-theme="dark"]) {
+:root[data-theme="dark"] {
 	color-scheme: dark only;
 
 	--color-l-100: 95%;

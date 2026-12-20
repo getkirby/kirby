@@ -47,7 +47,7 @@ export default {
 	--highlight-scope: var(--color-yellow-500);
 }
 
-.k-panel[data-theme="dark"] {
+:root[data-theme="dark"] {
 	--highlight-punctuation: var(--color-gray-400);
 	--highlight-variable: var(--color-red-400);
 	--highlight-constant: var(--color-orange-400);
