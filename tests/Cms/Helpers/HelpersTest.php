@@ -10,22 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Helpers::class)]
 class HelpersTest extends TestCase
 {
-	protected string $locale;
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		$this->locale = setlocale(LC_MESSAGES, 0);
-	}
-
-	protected function tearDown(): void
-	{
-		parent::tearDown();
-
-		setlocale(LC_MESSAGES, $this->locale);
-	}
-
 	public function testDeprecated(): void
 	{
 		$this->assertError(
