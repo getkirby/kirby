@@ -16,15 +16,10 @@ class Session
 {
 	protected Data $data;
 	protected bool $destroyed = false;
-	protected int $duration;
-	protected int $expiryTime;
-	protected int|null $lastActivity = null;
 	protected string $mode;
 	protected bool $needsRetransmission = false;
 	protected array|null $newSession = null;
-	protected bool $renewable;
-	protected int $startTime;
-	protected int|false $timeout = false;
+	protected ActiveState $state;
 	protected Token|null $token = null;
 	protected bool $updatingLastActivity = false;
 	protected bool $writeMode = false;
@@ -72,15 +67,22 @@ class Session
 		$now = time();
 
 		// set data based on options
-		$this->startTime  = static::timeToTimestamp($options['startTime'] ?? $now);
-		$this->expiryTime = static::timeToTimestamp($options['expiryTime'] ?? '+ 2 hours', $this->startTime);
-		$this->duration   = $this->expiryTime - $this->startTime;
-		$this->timeout    = $options['timeout'] ?? 1800;
-		$this->renewable  = $options['renewable'] ?? true;
-		$this->data       = new Data($this, []);
+		$start  = static::timeToTimestamp($options['startTime'] ?? $now);
+		$expiry = static::timeToTimestamp($options['expiryTime'] ?? '+ 2 hours', $start);
+
+		$this->state = new ActiveState(
+			start:     $start,
+			expiry:    $expiry,
+			duration:  $expiry - $start,
+			timeout:   $options['timeout'] ?? 1800,
+			activity:  null,
+			renewable: $options['renewable'] ?? true,
+			data:      []
+		);
+		$this->data = new Data($this, []);
 
 		// validate persistent data
-		if ($now > $this->expiryTime) {
+		if ($now > $this->state->expiry) {
 			// session must not already be expired, but the start time may be in the future
 			throw new InvalidArgumentException(
 				data: [
@@ -91,7 +93,7 @@ class Session
 			);
 		}
 
-		if ($this->duration < 0) {
+		if ($this->state->duration < 0) {
 			// expiry time must be after start time
 			throw new InvalidArgumentException(
 				data: [
@@ -103,8 +105,8 @@ class Session
 		}
 
 		// set activity time if a timeout was requested
-		if (is_int($this->timeout) === true) {
-			$this->lastActivity = $now;
+		if (is_int($this->state->timeout) === true) {
+			$this->state->activity = $now;
 		}
 	}
 
@@ -170,11 +172,11 @@ class Session
 			// we are writing to the old session:
 			// it only gets the reference to the new session
 			// and a shortened expiry time (30 second grace period)
-			$data = [
-				'startTime'  => $this->startTime(),
-				'expiryTime' => time() + 30,
-				'newSession' => $this->newSession[0]
-			];
+			$state = new MovedState(
+				start:  $this->startTime(),
+				expiry: time() + 30,
+				next:   $this->newSession[0]
+			);
 
 			// include the token key for the new session if we
 			// have access to the PHP `sodium` extension;
@@ -185,22 +187,15 @@ class Session
 				// encrypt the new token key with the old token key
 				// so that attackers with read access to the session file
 				// (e.g. via directory traversal) cannot impersonate the new session
-				$data['newSessionKey'] = $crypto->encrypt($this->newSession[1]);
+				$state->key = $crypto->encrypt($this->newSession[1]);
 			}
 		} else {
-			$data = [
-				'startTime'    => $this->startTime(),
-				'expiryTime'   => $this->expiryTime(),
-				'duration'     => $this->duration(),
-				'timeout'      => $this->timeout(),
-				'lastActivity' => $this->lastActivity,
-				'renewable'    => $this->renewable(),
-				'data'         => $this->data->get()
-			];
+			$state       = $this->state;
+			$state->data = $this->data->get();
 		}
 
 		// encode and store the data
-		$data = $this->encode($data, $token);
+		$data = $this->encode($state->toArray(), $token);
 		$this->sessions->store()->set($token->expiry, $token->id, $data);
 		$this->sessions->store()->unlock($token->expiry, $token->id);
 		$this->writeMode = false;
@@ -301,12 +296,12 @@ class Session
 			}
 
 			$this->prepareForWriting();
-			$this->duration   = $duration;
-			$this->expiryTime = time() + $duration;
+			$this->state->duration = $duration;
+			$this->state->expiry   = time() + $duration;
 			$this->regenerateTokenIfNotNew();
 		}
 
-		return $this->duration;
+		return $this->state->duration;
 	}
 
 	/**
@@ -358,35 +353,35 @@ class Session
 			}
 
 			$this->prepareForWriting();
-			$this->expiryTime = $expiryTime;
-			$this->duration   = $expiryTime - $now;
+			$this->state->expiry   = $expiryTime;
+			$this->state->duration = $expiryTime - $now;
 			$this->regenerateTokenIfNotNew();
 		}
 
-		return $this->expiryTime;
+		return $this->state->expiry;
 	}
 
 	/**
 	 * Loads the new session a moved session points to
 	 * @since 6.1.0
 	 */
-	protected function follow(array $data): void
+	protected function follow(MovedState $state): void
 	{
 		// decrypt the token key if provided and we have access to
 		// the PHP `sodium` extension for decryption
 		if (
-			isset($data['newSessionKey']) === true &&
+			$state->key !== null &&
 			$crypto = $this->token->crypto()
 		) {
-			$tokenKey = $crypto->decrypt($data['newSessionKey']);
+			$tokenKey = $crypto->decrypt($state->key);
 
-			$this->token = Token::parse($data['newSession'] . '.' . $tokenKey);
+			$this->token = Token::parse($state->next . '.' . $tokenKey);
 			$this->init();
 			return;
 		}
 
 		// otherwise initialize without the token key (read-only mode)
-		$this->token = Token::parse($data['newSession'], key: false);
+		$this->token = Token::parse($state->next, key: false);
 		$this->init();
 	}
 
@@ -413,21 +408,16 @@ class Session
 	 * Sets the instance variables from the stored session data
 	 * @since 6.1.0
 	 */
-	protected function hydrate(array $data): void
+	protected function hydrate(ActiveState $state): void
 	{
 		// (re)initialize all instance variables
-		$this->startTime    = $data['startTime'];
-		$this->expiryTime   = $data['expiryTime'];
-		$this->duration     = $data['duration'];
-		$this->timeout      = $data['timeout'];
-		$this->lastActivity = $data['lastActivity'];
-		$this->renewable    = $data['renewable'];
+		$this->state = $state;
 
 		// reload data into existing object to avoid breaking memory references
 		if (isset($this->data) === true) {
-			$this->data->reload($data['data']);
+			$this->data->reload($state->data);
 		} else {
-			$this->data = new Data($this, $data['data']);
+			$this->data = new Data($this, $state->data);
 		}
 	}
 
@@ -476,51 +466,42 @@ class Session
 			$token->expiry,
 			$token->id
 		);
-		$data = $this->decode($data, $token);
+		$state = State::from($this->decode($data, $token));
 
-		// verify start and expiry time
+		// verify start, expiry and activity time
 		$now = time();
 
-		if (
-			$now < $data['startTime'] ||
-			$now > $data['expiryTime']
-		) {
+		if ($state->isValid($now) === false) {
 			$this->throwInvalid();
 		}
 
 		// follow to the new session if there is one
-		if (isset($data['newSession']) === true) {
-			$this->follow($data);
+		if ($state instanceof MovedState) {
+			$this->follow($state);
 			return;
 		}
 
-		// verify timeout
-		if (is_int($data['timeout']) === true) {
-			if ($now - $data['lastActivity'] > $data['timeout']) {
-				$this->throwInvalid();
-			}
+		// set a new activity timestamp, but only every few minutes for
+		// better performance; don't do this if another call to init()
+		// is already doing it to prevent endless loops;
+		// also don't do this for read-only sessions
+		if (
+			is_int($state->timeout) === true &&
+			$this->updatingLastActivity === false &&
+			$token->key !== null &&
+			$now - $state->activity > $state->timeout / 15
+		) {
+			$this->updatingLastActivity = true;
+			$this->prepareForWriting();
 
-			// set a new activity timestamp, but only every few minutes for
-			// better performance; don't do this if another call to init()
-			// is already doing it to prevent endless loops;
-			// also don't do this for read-only sessions
-			if (
-				$this->updatingLastActivity === false &&
-				$token->key !== null &&
-				$now - $data['lastActivity'] > $data['timeout'] / 15
-			) {
-				$this->updatingLastActivity = true;
-				$this->prepareForWriting();
-
-				// the remaining init steps have been done
-				// by prepareForWriting()
-				$this->lastActivity         = $now;
-				$this->updatingLastActivity = false;
-				return;
-			}
+			// the remaining init steps have been done
+			// by prepareForWriting()
+			$this->state->activity      = $now;
+			$this->updatingLastActivity = false;
+			return;
 		}
 
-		$this->hydrate($data);
+		$this->hydrate($state);
 	}
 
 	/**
@@ -636,7 +617,7 @@ class Session
 		$this->prepareForWriting();
 
 		// generate a new token
-		$token = Token::generate($this->sessions->store(), $this->expiryTime);
+		$token = Token::generate($this->sessions->store(), $this->state->expiry);
 
 		// mark the old session as moved if there is one
 		if ($this->token !== null) {
@@ -698,7 +679,7 @@ class Session
 		}
 
 		$this->prepareForWriting();
-		$this->expiryTime = time() + $this->duration();
+		$this->state->expiry = time() + $this->duration();
 		$this->regenerateTokenIfNotNew();
 	}
 
@@ -710,11 +691,11 @@ class Session
 	{
 		if ($renewable !== null) {
 			$this->prepareForWriting();
-			$this->renewable = $renewable;
+			$this->state->renewable = $renewable;
 			$this->autoRenew();
 		}
 
-		return $this->renewable;
+		return $this->state->renewable;
 	}
 
 	/**
@@ -731,7 +712,7 @@ class Session
 	 */
 	public function startTime(): int
 	{
-		return $this->startTime;
+		return $this->state->start;
 	}
 
 	/**
@@ -770,11 +751,11 @@ class Session
 			}
 
 			$this->prepareForWriting();
-			$this->timeout      = $timeout;
-			$this->lastActivity = is_int($timeout) ? time() : null;
+			$this->state->timeout  = $timeout;
+			$this->state->activity = is_int($timeout) ? time() : null;
 		}
 
-		return $this->timeout;
+		return $this->state->timeout;
 	}
 
 	/**

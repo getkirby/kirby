@@ -126,7 +126,7 @@ class SessionTest extends TestCase
 	public function testCreate(): void
 	{
 		$reflector = new ReflectionClass(Session::class);
-		$activityProperty = $reflector->getProperty('lastActivity');
+		$stateProperty = $reflector->getProperty('state');
 
 		// defaults
 		$session = new Session($this->sessions, null, []);
@@ -134,7 +134,7 @@ class SessionTest extends TestCase
 		$this->assertSame(1337000000 + 7200, $session->expiryTime()); // timestamp is from mock
 		$this->assertSame(7200, $session->duration());
 		$this->assertSame(1800, $session->timeout());
-		$this->assertSame(1337000000, $activityProperty->getValue($session)); // timestamp is from mock
+		$this->assertSame(1337000000, $stateProperty->getValue($session)->activity); // timestamp is from mock
 		$this->assertTrue($session->renewable());
 		$this->assertSame([], $session->get());
 		$this->assertNull($session->token());
@@ -151,7 +151,7 @@ class SessionTest extends TestCase
 		$this->assertSame(1337000000 + 3660, $session->expiryTime()); // timestamp is from mock
 		$this->assertSame(3600, $session->duration());
 		$this->assertFalse($session->timeout());
-		$this->assertNull($activityProperty->getValue($session));
+		$this->assertNull($stateProperty->getValue($session)->activity);
 		$this->assertFalse($session->renewable());
 		$this->assertSame([], $session->get());
 		$this->assertNull($session->token());
@@ -443,8 +443,8 @@ class SessionTest extends TestCase
 		$this->assertSame('timeoutActivity1', $session->get('id'));
 
 		$reflector = new ReflectionClass(Session::class);
-		$activityProperty = $reflector->getProperty('lastActivity');
-		$this->assertSame($session->get('expectedActivity'), $activityProperty->getValue($session));
+		$stateProperty = $reflector->getProperty('state');
+		$this->assertSame($session->get('expectedActivity'), $stateProperty->getValue($session)->activity);
 	}
 
 	public function testInitAutoActivity2(): void
@@ -461,8 +461,8 @@ class SessionTest extends TestCase
 		$this->assertSame('timeoutActivity2', $session->get('id'));
 
 		$reflector = new ReflectionClass(Session::class);
-		$activityProperty = $reflector->getProperty('lastActivity');
-		$newActivity = $activityProperty->getValue($session);
+		$stateProperty = $reflector->getProperty('state');
+		$newActivity = $stateProperty->getValue($session)->activity;
 		$this->assertGreaterThan($session->get('expectedActivity') - 5, $newActivity);
 		$this->assertLessThan($session->get('expectedActivity') + 5, $newActivity);
 	}
@@ -962,7 +962,7 @@ class SessionTest extends TestCase
 	public function testTimeout(): void
 	{
 		$reflector = new ReflectionClass(Session::class);
-		$activityProperty = $reflector->getProperty('lastActivity');
+		$stateProperty = $reflector->getProperty('state');
 
 		$session = new Session($this->sessions, null, [
 			'timeout' => 1234
@@ -974,11 +974,11 @@ class SessionTest extends TestCase
 		$this->assertWriteMode(false, $session);
 		$this->assertSame(4321, $session->timeout(4321));
 		$this->assertSame(4321, $session->timeout());
-		$this->assertSame(time(), $activityProperty->getValue($session));
+		$this->assertSame(time(), $stateProperty->getValue($session)->activity);
 		$this->assertWriteMode(true, $session);
 		$this->assertFalse($session->timeout(false));
 		$this->assertFalse($session->timeout());
-		$this->assertNull($activityProperty->getValue($session));
+		$this->assertNull($stateProperty->getValue($session)->activity);
 		$this->assertWriteMode(true, $session);
 	}
 
