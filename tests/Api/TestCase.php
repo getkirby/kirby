@@ -2,9 +2,9 @@
 
 namespace Kirby\Api;
 
-use Kirby\Cms\TestCase;
+use Kirby\Cms\TestCase as BaseTestCase;
 
-class ModelTestCase extends TestCase
+abstract class TestCase extends BaseTestCase
 {
 	protected Api $api;
 

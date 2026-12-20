@@ -4,7 +4,7 @@ namespace Kirby\Api;
 
 use Kirby\Cms\App;
 
-class UsersCollectionTest extends CollectionTestCase
+class UsersCollectionTest extends TestCase
 {
 	protected function setUp(): void
 	{

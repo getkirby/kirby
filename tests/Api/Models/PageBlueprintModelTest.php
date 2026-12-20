@@ -5,7 +5,7 @@ namespace Kirby\Api;
 use Kirby\Blueprint\PageBlueprint;
 use Kirby\Cms\Page;
 
-class PageBlueprintModelTest extends ModelTestCase
+class PageBlueprintModelTest extends TestCase
 {
 	protected function setUp(): void
 	{

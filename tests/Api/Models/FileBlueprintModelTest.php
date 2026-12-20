@@ -8,7 +8,7 @@ use Kirby\Cms\Page;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/FileBlueprint.php')]
-class FileBlueprintModelTest extends ModelTestCase
+class FileBlueprintModelTest extends TestCase
 {
 	protected File $file;
 

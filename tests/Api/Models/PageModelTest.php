@@ -5,7 +5,7 @@ namespace Kirby\Api;
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
 
-class PageModelTest extends ModelTestCase
+class PageModelTest extends TestCase
 {
 	public function testChildren(): void
 	{

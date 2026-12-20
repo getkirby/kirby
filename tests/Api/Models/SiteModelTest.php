@@ -7,7 +7,7 @@ use Kirby\Cms\Site;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/Site.php')]
-class SiteModelTest extends ModelTestCase
+class SiteModelTest extends TestCase
 {
 	public function testBlueprint(): void
 	{

@@ -6,7 +6,7 @@ use Kirby\Cms\Site;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
-class ChildrenCollectionTest extends CollectionTestCase
+class ChildrenCollectionTest extends TestCase
 {
 	public function testCollection(): void
 	{

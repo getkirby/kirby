@@ -6,7 +6,7 @@ use Kirby\Cms\File;
 use Kirby\Cms\Files;
 use Kirby\Cms\Page;
 
-class FilesCollectionTest extends CollectionTestCase
+class FilesCollectionTest extends TestCase
 {
 	public function testCollection(): void
 	{

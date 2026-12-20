@@ -7,7 +7,7 @@ use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/System.php')]
-class SystemModelTest extends ModelTestCase
+class SystemModelTest extends TestCase
 {
 	public function testTranslationWithInaccessibleUser(): void
 	{
