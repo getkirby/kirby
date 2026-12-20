@@ -6,6 +6,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use Kirby\Exception\NotFoundException;
+use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
 
 /**
@@ -14,7 +15,6 @@ use Kirby\Toolkit\Str;
  */
 class Session
 {
-	protected Data $data;
 	protected bool $destroyed = false;
 	protected bool $needsRetransmission = false;
 	protected ActiveState $state;
@@ -47,6 +47,70 @@ class Session
 	}
 
 	/**
+	 * Alters one or multiple numeric session values by a specified amount
+	 *
+	 * @param $key The key to adjust or an array with multiple keys
+	 * @param $by Adjustment amount
+	 * @param $bound Maximum (when incrementing) or minimum (when decrementing); skipped if null
+	 * @since 7.0.0
+	 */
+	protected function adjust(
+		string|array $key,
+		int $by = 1,
+		int|null $bound = null
+	): void {
+		// if array passed, call method recursively
+		if (is_array($key) === true) {
+			foreach ($key as $k) {
+				$this->adjust($k, $by, $bound);
+			}
+
+			return;
+		}
+
+		// make sure we have the correct values before getting
+		$this->prepareForWriting();
+
+		$value = $this->get($key, 0);
+
+		if (is_int($value) === false) {
+			$kind = $by > 0 ? 'increment' : 'decrement';
+
+			throw new LogicException(
+				key: 'session.data.' . $kind . '.nonInt',
+				data: ['key' => $key],
+				fallback: 'Session value "' . $key . '" is not an integer and cannot be ' . $kind . 'ed',
+				translate: false
+			);
+		}
+
+		// adjust the value, but ensure the $bound constraint;
+		// don't change a value that's already beyond the bound
+		$value = match (true) {
+			$bound === null => $value + $by,
+			$by > 0         => max($value, min($value + $by, $bound)),
+			default         => min($value, max($value + $by, $bound))
+		};
+
+		$this->set($key, $value);
+	}
+
+	/**
+	 * Ensures that the caller-facing amount for
+	 * increment/decrement is not negative
+	 * @since 7.0.0
+	 */
+	protected function assertNotNegative(int $by, string $method): void
+	{
+		if ($by < 0) {
+			throw new InvalidArgumentException(
+				data: ['method' => $method, 'argument' => '$by'],
+				translate: false
+			);
+		}
+	}
+
+	/**
 	 * Automatically renews the session if possible and necessary
 	 */
 	protected function autoRenew(): void
@@ -66,12 +130,13 @@ class Session
 	}
 
 	/**
-	 * @see Data::clear()
+	 * Clears all session data
 	 * @since 6.0.0
 	 */
 	public function clear(): void
 	{
-		$this->data->clear();
+		$this->prepareForWriting();
+		$this->state->data = [];
 	}
 
 	/**
@@ -88,9 +153,6 @@ class Session
 		) {
 			return;
 		}
-
-		// collect all data
-		$this->state->data = $this->data->get();
 
 		$this->write($this->token, $this->state);
 		$this->writeMode = false;
@@ -155,7 +217,6 @@ class Session
 		}
 
 		$session = new static($sessions, $mode);
-		$session->data  = new Data($session, []);
 		$session->state = new ActiveState(
 			start:     $start,
 			expiry:    $expiry,
@@ -168,15 +229,6 @@ class Session
 		);
 
 		return $session;
-	}
-
-	/**
-	 * Returns the session data object
-	 * @deprecated 6.1.0 Use `::get()`, `::set()` etc. instead
-	 */
-	public function data(): Data
-	{
-		return $this->data;
 	}
 
 	/**
@@ -210,7 +262,11 @@ class Session
 	}
 
 	/**
-	 * @see Data::decrement()
+	 * Decrements one or multiple session values by a specified amount
+	 *
+	 * @param $key The key to decrement or an array with multiple keys
+	 * @param $by Amount to decrement by
+	 * @param $min Minimum amount (value is not decremented further)
 	 * @since 6.0.0
 	 */
 	public function decrement(
@@ -218,7 +274,8 @@ class Session
 		int $by = 1,
 		int|null $min = null
 	): void {
-		$this->data->decrement($key, $by, $min);
+		$this->assertNotNegative($by, 'Session::decrement');
+		$this->adjust($key, $by * -1, $min);
 	}
 
 	/**
@@ -287,9 +344,8 @@ class Session
 
 	/**
 	 * Initially generates the token for new sessions
-	 * @internal
 	 */
-	public function ensureToken(): void
+	protected function ensureToken(): void
 	{
 		if ($this->token === null) {
 			$this->regenerateToken();
@@ -355,12 +411,19 @@ class Session
 	}
 
 	/**
-	 * @see Data::get()
+	 * Returns one or all session values by key
+	 *
+	 * @param $key The key to get or null for the entire data array
+	 * @param $default Optional default value to return if the key is not defined
 	 * @since 6.0.0
 	 */
 	public function get(string|null $key = null, mixed $default = null): mixed
 	{
-		return $this->data->get($key, $default);
+		if ($key === null) {
+			return $this->state->data;
+		}
+
+		return $this->state->data[$key] ?? $default;
 	}
 
 	/**
@@ -374,24 +437,11 @@ class Session
 	}
 
 	/**
-	 * Sets the instance variables from the stored session data
-	 * @since 6.1.0
-	 */
-	protected function hydrate(ActiveState $state): void
-	{
-		// (re)initialize all instance variables
-		$this->state = $state;
-
-		// reload data into existing object to avoid breaking memory references
-		if (isset($this->data) === true) {
-			$this->data->reload($state->data);
-		} else {
-			$this->data = new Data($this, $state->data);
-		}
-	}
-
-	/**
-	 * @see Data::increment()
+	 * Increments one or multiple session values by a specified amount
+	 *
+	 * @param $key The key to increment or an array with multiple keys
+	 * @param $by Amount to increment by
+	 * @param $max Maximum amount (value is not incremented further)
 	 * @since 6.0.0
 	 */
 	public function increment(
@@ -399,7 +449,8 @@ class Session
 		int $by = 1,
 		int|null $max = null
 	): void {
-		$this->data->increment($key, $by, $max);
+		$this->assertNotNegative($by, 'Session::increment');
+		$this->adjust($key, $by, $max);
 	}
 
 	/**
@@ -450,7 +501,8 @@ class Session
 			return;
 		}
 
-		$this->hydrate($state);
+		// (re)initialize all instance variables
+		$this->state = $state;
 	}
 
 	/**
@@ -530,9 +582,8 @@ class Session
 	/**
 	 * Puts the session into write mode by acquiring a lock
 	 * and reloading the data
-	 * @unstable
 	 */
-	public function prepareForWriting(): void
+	protected function prepareForWriting(): void
 	{
 		// verify that we need to get into write mode:
 		// - new sessions are only written to if the token has explicitly been ensured
@@ -578,12 +629,22 @@ class Session
 	}
 
 	/**
-	 * @see Data::pull()
+	 * Retrieves a value and removes it afterwards
+	 *
+	 * @param $key The key to get
+	 * @param $default Optional default value to return if the key is not defined
 	 * @since 6.0.0
 	 */
 	public function pull(string $key, mixed $default = null): mixed
 	{
-		return $this->data->pull($key, $default);
+		// make sure we have the correct value before getting
+		// we do this here (but not in get) as we need to write anyway
+		$this->prepareForWriting();
+
+		$value = $this->get($key, $default);
+		$this->remove($key);
+
+		return $value;
 	}
 
 	/**
@@ -651,12 +712,18 @@ class Session
 	}
 
 	/**
-	 * @see Data::remove()
+	 * Removes one or multiple session values by key
+	 *
+	 * @param $key The key to remove or an array with multiple keys
 	 * @since 6.0.0
 	 */
 	public function remove(string|array $key): void
 	{
-		$this->data->remove($key);
+		$this->prepareForWriting();
+
+		foreach (A::wrap($key) as $k) {
+			unset($this->state->data[$k]);
+		}
 	}
 
 	/**
@@ -694,12 +761,22 @@ class Session
 	}
 
 	/**
-	 * @see Data::set()
+	 * Sets one or multiple session values by key
+	 *
+	 * @param $key The key to define or a key-value array with multiple values
+	 * @param $value The value for the passed key (only if one $key is passed)
 	 * @since 6.0.0
 	 */
 	public function set(string|array $key, mixed $value = null): void
 	{
-		$this->data->set($key, $value);
+		$this->ensureToken();
+		$this->prepareForWriting();
+
+		if (is_string($key) === true) {
+			$this->state->data[$key] = $value;
+		} else {
+			$this->state->data = array_replace($this->state->data, $key);
+		}
 	}
 
 	/**

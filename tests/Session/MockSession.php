@@ -7,17 +7,25 @@ class MockSession extends Session
 	public bool $ensuredToken       = false;
 	public bool $preparedForWriting = false;
 
-	public function __construct()
+	public function __construct(array $data = [])
 	{
-		// do nothing here
+		$this->state = new ActiveState(
+			start:     0,
+			expiry:    9999999999,
+			duration:  9999999999,
+			timeout:   false,
+			activity:  null,
+			renewable: false,
+			data:      $data
+		);
 	}
 
-	public function ensureToken(): void
+	protected function ensureToken(): void
 	{
 		$this->ensuredToken = true;
 	}
 
-	public function prepareForWriting(): void
+	protected function prepareForWriting(): void
 	{
 		$this->preparedForWriting = true;
 	}

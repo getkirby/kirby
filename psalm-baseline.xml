@@ -206,11 +206,6 @@
       <code><![CDATA[$this->i18n($this->label ?? $this->id)]]></code>
     </NullableReturnStatement>
   </file>
-  <file src="src/Session/Session.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->data) === true]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
   <file src="src/Toolkit/Collection.php">
     <InvalidArgument>
       <code><![CDATA[$item]]></code>

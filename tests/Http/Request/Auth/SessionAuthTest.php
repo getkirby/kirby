@@ -19,7 +19,7 @@ class SessionAuthTest extends TestCase
 	public function testInstance(): void
 	{
 		$session = $this->app->session();
-		$session->ensureToken();
+		$session->regenerateToken();
 
 		$auth = new SessionAuth($session->token());
 

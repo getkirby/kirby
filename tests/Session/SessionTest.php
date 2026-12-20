@@ -231,7 +231,7 @@ class SessionTest extends TestCase
 	public function testDataMethods(): void
 	{
 		$session = $this->sessions->create();
-		$session->data()->reload(['someString' => 'someValue', 'someInt' => 123]);
+		$session->set(['someString' => 'someValue', 'someInt' => 123]);
 
 		// get
 		$this->assertSame('someValue', $session->get('someString', 'some default'));
@@ -258,7 +258,7 @@ class SessionTest extends TestCase
 		$this->assertNull($session->get('someInt'));
 
 		// clear
-		$session->data()->reload(['someString' => 'someValue']);
+		$session->set('someString', 'someValue');
 		$this->assertSame(['someString' => 'someValue'], $session->get());
 		$session->clear();
 		$this->assertSame([], $session->get());
@@ -792,7 +792,7 @@ class SessionTest extends TestCase
 		$name = $expiry . '.' . $id;
 
 		// the lock follows the session to its new token
-		$session->data()->set('someKey', 'someValue');
+		$session->set('someKey', 'someValue');
 		$this->assertSame($other->token(), $session->token());
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid2']));
 		$this->assertTrue(isset($this->store->isLocked[$name]));

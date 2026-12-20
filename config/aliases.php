@@ -97,7 +97,6 @@ return [
 	'kirby\form\optionsapi'    => 'Kirby\Option\OptionsApi',
 	'kirby\form\optionsquery'  => 'Kirby\Option\OptionsQuery',
 	'kirby\session\filesessionstore' => 'Kirby\Session\FileStore',
-	'kirby\session\sessiondata'      => 'Kirby\Session\Data',
 	'kirby\session\sessionstore'     => 'Kirby\Session\Store',
 	'kirby\toolkit\dir'        => 'Kirby\Filesystem\Dir',
 	'kirby\toolkit\f'          => 'Kirby\Filesystem\F',
