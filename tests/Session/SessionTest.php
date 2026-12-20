@@ -53,8 +53,8 @@ class SessionTest extends TestCase
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
 		$session->renewable(true);
 		$session->timeout(3600);
-		$session->data()->set('id', 'someOtherId');
-		$session->data()->set('someKey', 'someValue');
+		$session->set('id', 'someOtherId');
+		$session->set('someKey', 'someValue');
 		$this->assertWriteMode(true, $session);
 		$this->assertTrue(isset($this->store->isLocked['9999999999.valid']));
 
@@ -96,7 +96,7 @@ class SessionTest extends TestCase
 		$this->assertTrue(isset($this->store->isLocked['9999999999.valid']));
 		$this->assertSame(1234, $session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('aDifferentValue', $session->data()->get('someKey'));
+		$this->assertSame('aDifferentValue', $session->get('someKey'));
 
 		$session->commit();
 		$this->assertWriteMode(false, $session);
@@ -136,7 +136,7 @@ class SessionTest extends TestCase
 		$this->assertSame(1800, $session->timeout());
 		$this->assertSame(1337000000, $activityProperty->getValue($session)); // timestamp is from mock
 		$this->assertTrue($session->renewable());
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 		$this->assertNull($session->token());
 		$this->assertWriteMode(false, $session);
 
@@ -153,7 +153,7 @@ class SessionTest extends TestCase
 		$this->assertFalse($session->timeout());
 		$this->assertNull($activityProperty->getValue($session));
 		$this->assertFalse($session->renewable());
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 		$this->assertNull($session->token());
 		$this->assertWriteMode(false, $session);
 
@@ -164,9 +164,9 @@ class SessionTest extends TestCase
 		$session->renewable(true);
 		$this->assertNull($session->token());
 		$this->assertWriteMode(false, $session);
-		$session->data()->get('someKey');
-		$session->data()->pull('someKey');
-		$session->data()->remove('someKey');
+		$session->get('someKey');
+		$session->pull('someKey');
+		$session->remove('someKey');
 		$session->clear();
 		$this->assertNull($session->token());
 		$this->assertWriteMode(false, $session);
@@ -178,7 +178,7 @@ class SessionTest extends TestCase
 		$this->assertWriteMode(false, $session);
 
 		// but setting a new value should
-		$session->data()->set('someKey', 'someValue');
+		$session->set('someKey', 'someValue');
 		$this->assertNotNull($session->token());
 		$this->assertIsString($session->token());
 		$this->assertWriteMode(true, $session);
@@ -236,23 +236,23 @@ class SessionTest extends TestCase
 
 		// set
 		$session->set('someString', 'someOtherValue');
-		$this->assertSame('someOtherValue', $session->data()->get('someString'));
+		$this->assertSame('someOtherValue', $session->get('someString'));
 
 		// increment
 		$session->increment('someInt', 10);
-		$this->assertSame(133, $session->data()->get('someInt'));
+		$this->assertSame(133, $session->get('someInt'));
 
 		// decrement
 		$session->decrement('someInt', 20);
-		$this->assertSame(113, $session->data()->get('someInt'));
+		$this->assertSame(113, $session->get('someInt'));
 
 		// pull
 		$this->assertSame('someOtherValue', $session->pull('someString', 'some default'));
-		$this->assertSame('some default', $session->data()->get('someString', 'some default'));
+		$this->assertSame('some default', $session->get('someString', 'some default'));
 
 		// remove
 		$session->remove('someInt');
-		$this->assertNull($session->data()->get('someInt'));
+		$this->assertNull($session->get('someInt'));
 
 		// clear
 		$session->data()->reload(['someString' => 'someValue']);
@@ -274,7 +274,7 @@ class SessionTest extends TestCase
 		$this->assertFalse(Cookie::exists('kirby_session'));
 
 		// the instance should now be inactive
-		$session->data()->set('someKey', 'someValue');
+		$session->set('someKey', 'someValue');
 		$session->regenerateToken();
 		$session->expiryTime('tomorrow');
 		$session->renew();
@@ -296,7 +296,7 @@ class SessionTest extends TestCase
 		$session = new Session($this->sessions, $token, []);
 
 		$this->assertWriteMode(false, $session);
-		$session->data()->set('someId', 1);
+		$session->set('someId', 1);
 		$this->assertWriteMode(true, $session);
 
 		$this->assertFalse(isset($this->store->sessions['9999999999.valid']['data']['someId']));
@@ -426,7 +426,7 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('valid', $session->data()->get('id'));
+		$this->assertSame('valid', $session->get('id'));
 	}
 
 	public function testInitAutoActivity1(): void
@@ -440,11 +440,11 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertSame(3600, $session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity1', $session->data()->get('id'));
+		$this->assertSame('timeoutActivity1', $session->get('id'));
 
 		$reflector = new ReflectionClass(Session::class);
 		$activityProperty = $reflector->getProperty('lastActivity');
-		$this->assertSame($session->data()->get('expectedActivity'), $activityProperty->getValue($session));
+		$this->assertSame($session->get('expectedActivity'), $activityProperty->getValue($session));
 	}
 
 	public function testInitAutoActivity2(): void
@@ -458,13 +458,13 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertSame(3600, $session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->data()->get('id'));
+		$this->assertSame('timeoutActivity2', $session->get('id'));
 
 		$reflector = new ReflectionClass(Session::class);
 		$activityProperty = $reflector->getProperty('lastActivity');
 		$newActivity = $activityProperty->getValue($session);
-		$this->assertGreaterThan($session->data()->get('expectedActivity') - 5, $newActivity);
-		$this->assertLessThan($session->data()->get('expectedActivity') + 5, $newActivity);
+		$this->assertGreaterThan($session->get('expectedActivity') - 5, $newActivity);
+		$this->assertLessThan($session->get('expectedActivity') + 5, $newActivity);
 	}
 
 	public function testInitAutoRenew(): void
@@ -481,7 +481,7 @@ class SessionTest extends TestCase
 		$this->assertSame(2000000000, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->data()->get('id'));
+		$this->assertSame('renewal', $session->get('id'));
 	}
 
 	public function testInitExpired(): void
@@ -541,7 +541,7 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('valid', $session->data()->get('id'));
+		$this->assertSame('valid', $session->get('id'));
 	}
 
 	public function testInitMovedExpired(): void
@@ -585,7 +585,7 @@ class SessionTest extends TestCase
 		$this->assertSame(2000000000, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->data()->get('id'));
+		$this->assertSame('renewal', $session->get('id'));
 
 		// new session should *not* be renewed because the new session is read-only
 		$this->assertWriteMode(false, $session);
@@ -606,7 +606,7 @@ class SessionTest extends TestCase
 		$this->assertSame(2000000000, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->data()->get('id'));
+		$this->assertSame('renewal', $session->get('id'));
 
 		// new session should be renewed because the new session has its key
 		$this->assertWriteMode(true, $session);
@@ -641,7 +641,7 @@ class SessionTest extends TestCase
 		$this->assertSame(2000000000, $session->duration());
 		$this->assertFalse($session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('nonRenewable', $session->data()->get('id'));
+		$this->assertSame('nonRenewable', $session->get('id'));
 	}
 
 	public function testInitNotStarted(): void
@@ -665,7 +665,7 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertSame(3600, $session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->data()->get('id'));
+		$this->assertSame('timeoutActivity2', $session->get('id'));
 
 		// new session should *not* be refreshed because the new session is read-only
 		$this->assertWriteMode(false, $session);
@@ -686,7 +686,7 @@ class SessionTest extends TestCase
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertSame(3600, $session->timeout());
 		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->data()->get('id'));
+		$this->assertSame('timeoutActivity2', $session->get('id'));
 
 		// new session should be refreshed because the new session has its key
 		$this->assertWriteMode(true, $session);
@@ -719,7 +719,7 @@ class SessionTest extends TestCase
 		$session = new Session($this->sessions, null, [
 			'mode' => 'manual'
 		]);
-		$session->data()->set('someKey', 'someValue');
+		$session->set('someKey', 'someValue');
 
 		$this->assertSame('manual', $session->mode());
 		$session->mode('cookie');
@@ -748,19 +748,19 @@ class SessionTest extends TestCase
 
 		$this->assertWriteMode(false, $session);
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertNull($session->data()->get('someId'));
+		$this->assertNull($session->get('someId'));
 
 		// manually overwrite some data like another thread would do
 		$this->store->sessions['9999999999.valid']['data']['someId'] = 123;
 		$this->assertWriteMode(false, $session);
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertNull($session->data()->get('someId'));
+		$this->assertNull($session->get('someId'));
 
 		// now trigger a reload of the session by setting a value
-		$session->data()->increment('someId', 1);
+		$session->increment('someId', 1);
 		$this->assertWriteMode(true, $session);
 		$this->assertTrue(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertSame(124, $session->data()->get('someId'));
+		$this->assertSame(124, $session->get('someId'));
 	}
 
 	public function testPrepareForWritingMoved(): void
@@ -800,7 +800,7 @@ class SessionTest extends TestCase
 		$token = '9999999999.moved.' . $this->store->validKey;
 		$session = new Session($this->sessions, $token, []);
 
-		$session->data()->set('someId', 1);
+		$session->set('someId', 1);
 	}
 
 	public function testRegenerateToken(): void

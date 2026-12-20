@@ -294,7 +294,7 @@ class AuthChallengeTest extends TestCase
 			$this->auth->verifyChallenge('12345678')
 		);
 
-		$data = $session->data()->get();
+		$data = $session->get();
 		$this->assertSame('marge', $data['kirby.userId'] ?? null);
 	}
 
@@ -406,7 +406,7 @@ class AuthChallengeTest extends TestCase
 		// a password-reset challenge flags the session so the user
 		// may set a new password without knowing the previous one;
 		// the flag is bound to the user the challenge was issued for
-		$data = $session->data()->get();
+		$data = $session->get();
 		$this->assertSame('marge', $data['kirby.resetPassword'] ?? false);
 	}
 

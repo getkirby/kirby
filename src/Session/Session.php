@@ -144,7 +144,7 @@ class Session
 	 */
 	public function clear(): void
 	{
-		$this->data()->clear();
+		$this->data->clear();
 	}
 
 	/**
@@ -195,7 +195,7 @@ class Session
 				'timeout'      => $this->timeout(),
 				'lastActivity' => $this->lastActivity,
 				'renewable'    => $this->renewable(),
-				'data'         => $this->data()->get()
+				'data'         => $this->data->get()
 			];
 		}
 
@@ -208,6 +208,7 @@ class Session
 
 	/**
 	 * Returns the session data object
+	 * @deprecated 6.1.0 Use `::get()`, `::set()` etc. instead
 	 */
 	public function data(): Data
 	{
@@ -253,7 +254,7 @@ class Session
 		int $by = 1,
 		int|null $min = null
 	): void {
-		$this->data()->decrement($key, $by, $min);
+		$this->data->decrement($key, $by, $min);
 	}
 
 	/**
@@ -395,7 +396,7 @@ class Session
 	 */
 	public function get(string|null $key = null, mixed $default = null): mixed
 	{
-		return $this->data()->get($key, $default);
+		return $this->data->get($key, $default);
 	}
 
 	/**
@@ -424,7 +425,7 @@ class Session
 
 		// reload data into existing object to avoid breaking memory references
 		if (isset($this->data) === true) {
-			$this->data()->reload($data['data']);
+			$this->data->reload($data['data']);
 		} else {
 			$this->data = new Data($this, $data['data']);
 		}
@@ -439,7 +440,7 @@ class Session
 		int $by = 1,
 		int|null $max = null
 	): void {
-		$this->data()->increment($key, $by, $max);
+		$this->data->increment($key, $by, $max);
 	}
 
 	/**
@@ -618,7 +619,7 @@ class Session
 	 */
 	public function pull(string $key, mixed $default = null): mixed
 	{
-		return $this->data()->pull($key, $default);
+		return $this->data->pull($key, $default);
 	}
 
 	/**
@@ -679,7 +680,7 @@ class Session
 	 */
 	public function remove(string|array $key): void
 	{
-		$this->data()->remove($key);
+		$this->data->remove($key);
 	}
 
 	/**
@@ -722,7 +723,7 @@ class Session
 	 */
 	public function set(string|array $key, mixed $value = null): void
 	{
-		$this->data()->set($key, $value);
+		$this->data->set($key, $value);
 	}
 
 	/**
