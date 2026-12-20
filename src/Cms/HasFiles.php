@@ -80,7 +80,11 @@ trait HasFiles
 			$path     = dirname($filename);
 			$filename = basename($filename);
 
-			if ($page = $this->find($path)) {
+			// users don't have child pages
+			if (
+				method_exists($this, 'find') === true &&
+				$page = $this->find($path)
+			) {
 				return $page->$in()->find($filename);
 			}
 
