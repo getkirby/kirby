@@ -418,297 +418,73 @@ class SessionTest extends TestCase
 		$session->expiryTime(false);
 	}
 
-	public function testInit(): void
-	{
-		$token = '9999999999.valid.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame($token, $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->expiryTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('valid', $session->get('id'));
-	}
-
-	public function testInitAutoActivity1(): void
-	{
-		$token = '9999999999.timeoutActivity1.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame($token, $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->expiryTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertSame(3600, $session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity1', $session->get('id'));
-
-		$reflector = new ReflectionClass(Session::class);
-		$stateProperty = $reflector->getProperty('state');
-		$this->assertSame($session->get('expectedActivity'), $stateProperty->getValue($session)->activity);
-	}
-
-	public function testInitAutoActivity2(): void
-	{
-		$token = '9999999999.timeoutActivity2.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame($token, $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->expiryTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertSame(3600, $session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->get('id'));
-
-		$reflector = new ReflectionClass(Session::class);
-		$stateProperty = $reflector->getProperty('state');
-		$newActivity = $stateProperty->getValue($session)->activity;
-		$this->assertGreaterThan($session->get('expectedActivity') - 5, $newActivity);
-		$this->assertLessThan($session->get('expectedActivity') + 5, $newActivity);
-	}
-
-	public function testInitAutoRenew(): void
-	{
-		$token = '.renewal.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, '2000000000' . $token, 'cookie');
-		$newToken = $session->token();
-		$newTokenExpiry = (int)Str::before($newToken, '.');
-
-		$this->assertSame(1337000000 + 2000000000, $newTokenExpiry); // timestamp is from mock
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame($newTokenExpiry, $session->expiryTime());
-		$this->assertSame(2000000000, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->get('id'));
-	}
-
-	public function testInitExpired(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '1000000000.expired.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitExpiredTimeout(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.timeout.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitInvalidSerialization(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.invalidSerialization.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitInvalidStructure(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.invalidStructure.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitMissingKey(): void
-	{
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('Invalid argument "$token" in method "Token::parse"');
-
-		$token = '9999999999.valid';
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitMoved(): void
-	{
-		// moved session: data should be identical to the actual one
-		$token = '9999999999.moved.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame('9999999999.valid', $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->expiryTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('valid', $session->get('id'));
-	}
-
-	public function testInitMovedExpired(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '1000000000.movedExpired.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitMovedInvalid(): void
-	{
-		$this->expectException(NotFoundException::class);
-		$this->expectExceptionCode('error.session.notFound');
-
-		$token = '9999999999.movedInvalid.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitMovedManualRenewal(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.readonly');
-
-		$token = '9999999999.movedRenewal.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$session->renew();
-	}
-
-	public function testInitMovedRenewal(): void
-	{
-		// moved session: data should be identical to the actual one
-		$token = '9999999999.movedRenewal.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame('2000000000.renewal', $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(2000000000, $session->expiryTime());
-		$this->assertSame(2000000000, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->get('id'));
-
-		// new session should *not* be renewed because the new session is read-only
-		$this->assertWriteMode(false, $session);
-	}
-
-	public function testInitMovedRenewalWithKey(): void
-	{
-		if (SymmetricCrypto::isAvailable() !== true) {
-			$this->markTestSkipped('PHP sodium extension is not available');
-			return;
-		}
-
-		// moved session: data should be identical to the actual one
-		$token = '9999999999.movedRenewalWithKey.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(2000000000, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertTrue($session->renewable());
-		$this->assertSame('renewal', $session->get('id'));
-
-		// new session should be renewed because the new session has its key
-		$this->assertWriteMode(true, $session);
-	}
-
-	public function testInitMovedWrongKey(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.moved.' . $this->store->invalidKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitNonExisting(): void
-	{
-		$this->expectException(NotFoundException::class);
-		$this->expectExceptionCode('error.session.notFound');
-
-		$token = '9999999999.nonExisting.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitNonRenewable(): void
-	{
-		$token = '2000000000.nonRenewable.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame($token, $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(2000000000, $session->expiryTime());
-		$this->assertSame(2000000000, $session->duration());
-		$this->assertFalse($session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('nonRenewable', $session->get('id'));
-	}
-
-	public function testInitNotStarted(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.notStarted.' . $this->store->validKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
-	public function testInitTimeoutActivity(): void
-	{
-		// moved session: data should be identical to the actual one
-		$token = '9999999999.movedTimeoutActivity.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame('9999999999.timeoutActivity2', $session->token());
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->expiryTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertSame(3600, $session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->get('id'));
-
-		// new session should *not* be refreshed because the new session is read-only
-		$this->assertWriteMode(false, $session);
-	}
-
-	public function testInitTimeoutActivityWithKey(): void
-	{
-		if (SymmetricCrypto::isAvailable() !== true) {
-			$this->markTestSkipped('PHP sodium extension is not available');
-			return;
-		}
-
-		// moved session: data should be identical to the actual one
-		$token = '9999999999.movedTimeoutActivityWithKey.' . $this->store->validKey;
-
-		$session = Session::load($this->sessions, $token, 'cookie');
-		$this->assertSame(0, $session->startTime());
-		$this->assertSame(9999999999, $session->duration());
-		$this->assertSame(3600, $session->timeout());
-		$this->assertFalse($session->renewable());
-		$this->assertSame('timeoutActivity2', $session->get('id'));
-
-		// new session should be refreshed because the new session has its key
-		$this->assertWriteMode(true, $session);
-	}
-
-	public function testInitWrongKey(): void
-	{
-		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.invalid');
-
-		$token = '9999999999.valid.' . $this->store->invalidKey;
-		Session::load($this->sessions, $token, 'cookie');
-	}
-
 	public function testLoadInvalidToken(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
 
 		Session::load($this->sessions, 123, 'cookie');
+	}
+
+	public function testLock(): void
+	{
+		$token = '9999999999.valid.' . $this->store->validKey;
+		$session = Session::load($this->sessions, $token, 'cookie');
+
+		$this->assertWriteMode(false, $session);
+		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
+		$this->assertNull($session->get('someId'));
+
+		// manually overwrite some data like another thread would do
+		$this->store->sessions['9999999999.valid']['data']['someId'] = 123;
+		$this->assertWriteMode(false, $session);
+		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
+		$this->assertNull($session->get('someId'));
+
+		// now trigger a reload of the session by setting a value
+		$session->increment('someId', 1);
+		$this->assertWriteMode(true, $session);
+		$this->assertTrue(isset($this->store->isLocked['9999999999.valid']));
+		$this->assertSame(124, $session->get('someId'));
+	}
+
+	public function testLockMoved(): void
+	{
+		if (SymmetricCrypto::isAvailable() !== true) {
+			$this->markTestSkipped('PHP sodium extension is not available');
+			return;
+		}
+
+		$token   = '9999999999.valid2.' . $this->store->validKey;
+		$session = Session::load($this->sessions, $token, 'cookie');
+
+		// another request moves the session before this one gets the lock
+		$other = Session::load(Sessions::factory($this->store), $token, 'cookie');
+		$other->regenerateToken();
+		$other->commit();
+
+		[$expiry, $id] = explode('.', $other->token());
+		$name = $expiry . '.' . $id;
+
+		// the lock follows the session to its new token
+		$session->set('someKey', 'someValue');
+		$this->assertSame($other->token(), $session->token());
+		$this->assertFalse(isset($this->store->isLocked['9999999999.valid2']));
+		$this->assertTrue(isset($this->store->isLocked[$name]));
+
+		$session->commit();
+		$this->assertFalse(isset($this->store->isLocked[$name]));
+		$this->assertSame('someValue', $this->store->sessions[$name]['data']['someKey']);
+	}
+
+	public function testLockReadonly(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.readonly');
+
+		$token = '9999999999.moved.' . $this->store->validKey;
+		$session = Session::load($this->sessions, $token, 'cookie');
+
+		$session->set('someId', 1);
 	}
 
 	public function testMode(): void
@@ -751,66 +527,290 @@ class SessionTest extends TestCase
 		$session = Session::load($this->sessions, $token, 'cookie');
 	}
 
-	public function testPrepareForWriting(): void
+	public function testRead(): void
 	{
 		$token = '9999999999.valid.' . $this->store->validKey;
+
 		$session = Session::load($this->sessions, $token, 'cookie');
-
-		$this->assertWriteMode(false, $session);
-		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertNull($session->get('someId'));
-
-		// manually overwrite some data like another thread would do
-		$this->store->sessions['9999999999.valid']['data']['someId'] = 123;
-		$this->assertWriteMode(false, $session);
-		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertNull($session->get('someId'));
-
-		// now trigger a reload of the session by setting a value
-		$session->increment('someId', 1);
-		$this->assertWriteMode(true, $session);
-		$this->assertTrue(isset($this->store->isLocked['9999999999.valid']));
-		$this->assertSame(124, $session->get('someId'));
+		$this->assertSame($token, $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->expiryTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('valid', $session->get('id'));
 	}
 
-	public function testPrepareForWritingMoved(): void
+	public function testReadAutoActivity1(): void
+	{
+		$token = '9999999999.timeoutActivity1.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame($token, $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->expiryTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertSame(3600, $session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('timeoutActivity1', $session->get('id'));
+
+		$reflector = new ReflectionClass(Session::class);
+		$stateProperty = $reflector->getProperty('state');
+		$this->assertSame($session->get('expectedActivity'), $stateProperty->getValue($session)->activity);
+	}
+
+	public function testReadAutoActivity2(): void
+	{
+		$token = '9999999999.timeoutActivity2.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame($token, $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->expiryTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertSame(3600, $session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('timeoutActivity2', $session->get('id'));
+
+		$reflector = new ReflectionClass(Session::class);
+		$stateProperty = $reflector->getProperty('state');
+		$newActivity = $stateProperty->getValue($session)->activity;
+		$this->assertGreaterThan($session->get('expectedActivity') - 5, $newActivity);
+		$this->assertLessThan($session->get('expectedActivity') + 5, $newActivity);
+	}
+
+	public function testReadAutoRenew(): void
+	{
+		$token = '.renewal.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, '2000000000' . $token, 'cookie');
+		$newToken = $session->token();
+		$newTokenExpiry = (int)Str::before($newToken, '.');
+
+		$this->assertSame(1337000000 + 2000000000, $newTokenExpiry); // timestamp is from mock
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame($newTokenExpiry, $session->expiryTime());
+		$this->assertSame(2000000000, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertTrue($session->renewable());
+		$this->assertSame('renewal', $session->get('id'));
+	}
+
+	public function testReadExpired(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '1000000000.expired.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadExpiredTimeout(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '9999999999.timeout.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadInvalidSerialization(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '9999999999.invalidSerialization.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadInvalidStructure(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '9999999999.invalidStructure.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadMissingKey(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageIs('Invalid argument "$token" in method "Token::parse"');
+
+		$token = '9999999999.valid';
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadMoved(): void
+	{
+		// moved session: data should be identical to the actual one
+		$token = '9999999999.moved.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame('9999999999.valid', $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->expiryTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('valid', $session->get('id'));
+	}
+
+	public function testReadMovedExpired(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '1000000000.movedExpired.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadMovedInvalid(): void
+	{
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionCode('error.session.notFound');
+
+		$token = '9999999999.movedInvalid.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadMovedManualRenewal(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.readonly');
+
+		$token = '9999999999.movedRenewal.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$session->renew();
+	}
+
+	public function testReadMovedRenewal(): void
+	{
+		// moved session: data should be identical to the actual one
+		$token = '9999999999.movedRenewal.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame('2000000000.renewal', $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(2000000000, $session->expiryTime());
+		$this->assertSame(2000000000, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertTrue($session->renewable());
+		$this->assertSame('renewal', $session->get('id'));
+
+		// new session should *not* be renewed because the new session is read-only
+		$this->assertWriteMode(false, $session);
+	}
+
+	public function testReadMovedRenewalWithKey(): void
 	{
 		if (SymmetricCrypto::isAvailable() !== true) {
 			$this->markTestSkipped('PHP sodium extension is not available');
 			return;
 		}
 
-		$token   = '9999999999.valid2.' . $this->store->validKey;
+		// moved session: data should be identical to the actual one
+		$token = '9999999999.movedRenewalWithKey.' . $this->store->validKey;
+
 		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(2000000000, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertTrue($session->renewable());
+		$this->assertSame('renewal', $session->get('id'));
 
-		// another request moves the session before this one gets the lock
-		$other = Session::load(Sessions::factory($this->store), $token, 'cookie');
-		$other->regenerateToken();
-		$other->commit();
-
-		[$expiry, $id] = explode('.', $other->token());
-		$name = $expiry . '.' . $id;
-
-		// the lock follows the session to its new token
-		$session->set('someKey', 'someValue');
-		$this->assertSame($other->token(), $session->token());
-		$this->assertFalse(isset($this->store->isLocked['9999999999.valid2']));
-		$this->assertTrue(isset($this->store->isLocked[$name]));
-
-		$session->commit();
-		$this->assertFalse(isset($this->store->isLocked[$name]));
-		$this->assertSame('someValue', $this->store->sessions[$name]['data']['someKey']);
+		// new session should be renewed because the new session has its key
+		$this->assertWriteMode(true, $session);
 	}
 
-	public function testPrepareForWritingReadonly(): void
+	public function testReadMovedWrongKey(): void
 	{
 		$this->expectException(LogicException::class);
-		$this->expectExceptionCode('error.session.readonly');
+		$this->expectExceptionCode('error.session.invalid');
 
-		$token = '9999999999.moved.' . $this->store->validKey;
+		$token = '9999999999.moved.' . $this->store->invalidKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadNonExisting(): void
+	{
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionCode('error.session.notFound');
+
+		$token = '9999999999.nonExisting.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadNonRenewable(): void
+	{
+		$token = '2000000000.nonRenewable.' . $this->store->validKey;
+
 		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame($token, $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(2000000000, $session->expiryTime());
+		$this->assertSame(2000000000, $session->duration());
+		$this->assertFalse($session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('nonRenewable', $session->get('id'));
+	}
 
-		$session->set('someId', 1);
+	public function testReadNotStarted(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '9999999999.notStarted.' . $this->store->validKey;
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testReadTimeoutActivity(): void
+	{
+		// moved session: data should be identical to the actual one
+		$token = '9999999999.movedTimeoutActivity.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame('9999999999.timeoutActivity2', $session->token());
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->expiryTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertSame(3600, $session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('timeoutActivity2', $session->get('id'));
+
+		// new session should *not* be refreshed because the new session is read-only
+		$this->assertWriteMode(false, $session);
+	}
+
+	public function testReadTimeoutActivityWithKey(): void
+	{
+		if (SymmetricCrypto::isAvailable() !== true) {
+			$this->markTestSkipped('PHP sodium extension is not available');
+			return;
+		}
+
+		// moved session: data should be identical to the actual one
+		$token = '9999999999.movedTimeoutActivityWithKey.' . $this->store->validKey;
+
+		$session = Session::load($this->sessions, $token, 'cookie');
+		$this->assertSame(0, $session->startTime());
+		$this->assertSame(9999999999, $session->duration());
+		$this->assertSame(3600, $session->timeout());
+		$this->assertFalse($session->renewable());
+		$this->assertSame('timeoutActivity2', $session->get('id'));
+
+		// new session should be refreshed because the new session has its key
+		$this->assertWriteMode(true, $session);
+	}
+
+	public function testReadWrongKey(): void
+	{
+		$this->expectException(LogicException::class);
+		$this->expectExceptionCode('error.session.invalid');
+
+		$token = '9999999999.valid.' . $this->store->invalidKey;
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testRegenerateToken(): void
@@ -1022,37 +1022,37 @@ class SessionTest extends TestCase
 		$session->timeout('after an hour');
 	}
 
-	public function testTimeToTimestamp(): void
+	public function testTimestamp(): void
 	{
 		$reflector = new ReflectionClass(Session::class);
-		$timeToTimestamp = $reflector->getMethod('timeToTimestamp');
+		$timestamp = $reflector->getMethod('timestamp');
 
-		$this->assertSame(1234567890, $timeToTimestamp->invoke(null, 1234567890));
-		$this->assertSame(1234567890, $timeToTimestamp->invoke(null, 1234567890, 1357924680));
-		$this->assertSame(1514764800, $timeToTimestamp->invoke(null, '2018-01-01T00:00:00+00:00', 1357924680));
-		$this->assertSame(strtotime('tomorrow', 1337000000), $timeToTimestamp->invoke(null, 'tomorrow')); // timestamp is from mock
-		$this->assertSame(strtotime('tomorrow', 1357924680), $timeToTimestamp->invoke(null, 'tomorrow', 1357924680));
+		$this->assertSame(1234567890, $timestamp->invoke(null, 1234567890));
+		$this->assertSame(1234567890, $timestamp->invoke(null, 1234567890, 1357924680));
+		$this->assertSame(1514764800, $timestamp->invoke(null, '2018-01-01T00:00:00+00:00', 1357924680));
+		$this->assertSame(strtotime('tomorrow', 1337000000), $timestamp->invoke(null, 'tomorrow')); // timestamp is from mock
+		$this->assertSame(strtotime('tomorrow', 1357924680), $timestamp->invoke(null, 'tomorrow', 1357924680));
 	}
 
-	public function testTimeToTimestampInvalidParam(): void
+	public function testTimestampInvalidParam(): void
 	{
 		$this->expectException(TypeError::class);
 
 		$reflector = new ReflectionClass(Session::class);
-		$timeToTimestamp = $reflector->getMethod('timeToTimestamp');
+		$timestamp = $reflector->getMethod('timestamp');
 
-		$timeToTimestamp->invoke(null, ['tomorrow']);
+		$timestamp->invoke(null, ['tomorrow']);
 	}
 
-	public function testTimeToTimestampInvalidTimeString(): void
+	public function testTimestampInvalidTimeString(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('Invalid time string: not a real date');
 
 		$reflector = new ReflectionClass(Session::class);
-		$timeToTimestamp = $reflector->getMethod('timeToTimestamp');
+		$timestamp = $reflector->getMethod('timestamp');
 
-		$timeToTimestamp->invoke(null, 'not a real date');
+		$timestamp->invoke(null, 'not a real date');
 	}
 
 	public function testTouchWhenWriting(): void

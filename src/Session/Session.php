@@ -69,7 +69,7 @@ class Session
 		}
 
 		// make sure we have the correct values before getting
-		$this->prepareForWriting();
+		$this->lock();
 
 		$value = $this->get($key, 0);
 
@@ -122,7 +122,7 @@ class Session
 
 		// re-load the session and check again to make sure that no other thread
 		// already renewed the session in the meantime
-		$this->prepareForWriting();
+		$this->lock();
 
 		if ($this->needsRenewal() === true) {
 			$this->renew();
@@ -135,7 +135,7 @@ class Session
 	 */
 	public function clear(): void
 	{
-		$this->prepareForWriting();
+		$this->lock();
 		$this->state->data = [];
 	}
 
@@ -179,8 +179,8 @@ class Session
 		bool $renewable
 	): static {
 		$now    = time();
-		$start  = static::timeToTimestamp($start, $now);
-		$expiry = static::timeToTimestamp($expiry, $start);
+		$start  = static::timestamp($start, $now);
+		$expiry = static::timestamp($expiry, $start);
 
 		// validate persistent data
 		if ($now > $expiry) {
@@ -321,7 +321,7 @@ class Session
 				);
 			}
 
-			$this->prepareForWriting();
+			$this->lock();
 			$this->state->duration = $duration;
 			$this->state->expiry   = time() + $duration;
 			$this->regenerateTokenIfNotNew();
@@ -343,16 +343,6 @@ class Session
 	}
 
 	/**
-	 * Initially generates the token for new sessions
-	 */
-	protected function ensureToken(): void
-	{
-		if ($this->token === null) {
-			$this->regenerateToken();
-		}
-	}
-
-	/**
 	 * Gets or sets the session expiry timestamp.
 	 * Setting the expiry time also updates the duration and
 	 * regenerates the session token.
@@ -363,7 +353,7 @@ class Session
 	{
 		if ($expiryTime !== null) {
 			// convert to a timestamp
-			$expiryTime = static::timeToTimestamp($expiryTime);
+			$expiryTime = static::timestamp($expiryTime);
 			$now        = time();
 
 			// verify that the expiry time is not in the past
@@ -377,7 +367,7 @@ class Session
 				);
 			}
 
-			$this->prepareForWriting();
+			$this->lock();
 			$this->state->expiry   = $expiryTime;
 			$this->state->duration = $expiryTime - $now;
 			$this->regenerateTokenIfNotNew();
@@ -401,13 +391,13 @@ class Session
 			$tokenKey = $crypto->decrypt($state->key);
 
 			$this->token = Token::parse($state->next . '.' . $tokenKey);
-			$this->init();
+			$this->read();
 			return;
 		}
 
 		// otherwise initialize without the token key (read-only mode)
 		$this->token = Token::parse($state->next, key: false);
-		$this->init();
+		$this->read();
 	}
 
 	/**
@@ -454,9 +444,155 @@ class Session
 	}
 
 	/**
-	 * Loads the session data from the session store
+	 * Loads an existing session
+	 *
+	 * @param $sessions Parent sessions object
+	 * @param $token Session token
+	 * @param $mode Token transmission mode (cookie or manual)
+	 * @since 7.0.0
+	 * @internal Use `Sessions::find()` instead
 	 */
-	protected function init(): void
+	public static function load(
+		Sessions $sessions,
+		string $token,
+		string $mode
+	): static {
+		$session = new static($sessions, $mode);
+
+		// set the token
+		$session->token = Token::parse($token);
+
+		// initialize, but only try to write to the session if not read-only
+		// (only the case for moved sessions)
+		$session->read();
+
+		if ($session->token->isReadonly() === false) {
+			$session->touch();
+			$session->autoRenew();
+		}
+
+		return $session;
+	}
+
+	/**
+	 * Puts the session into write mode by acquiring a lock
+	 * and reloading the data
+	 *
+	 * @since 7.0.0
+	 */
+	protected function lock(): void
+	{
+		// verify that we need to get into write mode:
+		// - new sessions are only written to if the token has explicitly been ensured
+		//   by `set()` or `regenerateToken()` -> lazy session creation
+		// - destroyed sessions are never written to
+		// - no need to lock and re-init if we are already in write mode
+		if (
+			$this->token === null ||
+			$this->destroyed === true ||
+			$this->writeMode === true
+		) {
+			return;
+		}
+
+		$token = $this->token;
+
+		// don't allow writing for read-only sessions
+		// (only the case for moved sessions when the PHP `sodium` extension is not available)
+		if ($token->key === null) {
+			throw new LogicException(
+				key: 'session.readonly',
+				data: ['token' => $this->token()],
+				fallback: 'Session "' . $this->token() . '" is currently read-only because it was accessed via an old session token',
+				translate: false
+			);
+		}
+
+		$this->sessions->store()->lock($token->expiry, $token->id);
+		$this->read();
+
+		// another request moved the session while we waited for the lock;
+		// read() followed it, so the lock needs to follow as well
+		if ($this->token !== $token) {
+			$this->sessions->store()->unlock($token->expiry, $token->id);
+			$this->lock();
+			return;
+		}
+
+		$this->writeMode = true;
+
+		// writing counts as activity as well
+		$this->touch();
+	}
+
+	/**
+	 * Gets or sets the transmission mode.
+	 * Setting only works for new sessions
+	 * that haven't been transmitted yet.
+	 */
+	public function mode(string|null $mode = null): string
+	{
+		if ($mode === null) {
+			return $this->mode;
+		}
+
+		// only allow this if this is a new session, otherwise the change
+		// might not be applied correctly to the current request
+		if ($this->token() !== null) {
+			throw new InvalidArgumentException(
+				data: ['method' => 'Session::mode', 'argument' => '$mode'],
+				translate: false
+			);
+		}
+
+		return $this->mode = $mode;
+	}
+
+	/**
+	 * Checks if the session can be renewed and if the last renewal
+	 * was more than half a session duration ago
+	 */
+	protected function needsRenewal(): bool
+	{
+		return
+			$this->renewable() === true &&
+			$this->expiryTime() - time() < $this->duration() / 2;
+	}
+
+	/**
+	 * Returns whether the session token needs to be retransmitted
+	 * to the client. Only relevant in header and manual modes.
+	 */
+	public function needsRetransmission(): bool
+	{
+		return $this->needsRetransmission;
+	}
+
+	/**
+	 * Retrieves a value and removes it afterwards
+	 *
+	 * @param $key The key to get
+	 * @param $default Optional default value to return if the key is not defined
+	 * @since 6.0.0
+	 */
+	public function pull(string $key, mixed $default = null): mixed
+	{
+		// make sure we have the correct value before getting
+		// we do this here (but not in get) as we need to write anyway
+		$this->lock();
+
+		$value = $this->get($key, $default);
+		$this->remove($key);
+
+		return $value;
+	}
+
+	/**
+	 * Loads the session data from the session store
+	 *
+	 * @since 7.0.0
+	 */
+	protected function read(): void
 	{
 		// sessions that are new, written to or that have been destroyed should never be initialized
 		if (
@@ -506,148 +642,6 @@ class Session
 	}
 
 	/**
-	 * Loads an existing session
-	 *
-	 * @param $sessions Parent sessions object
-	 * @param $token Session token
-	 * @param $mode Token transmission mode (cookie or manual)
-	 * @since 7.0.0
-	 * @internal Use `Sessions::find()` instead
-	 */
-	public static function load(
-		Sessions $sessions,
-		string $token,
-		string $mode
-	): static {
-		$session = new static($sessions, $mode);
-
-		// set the token
-		$session->token = Token::parse($token);
-
-		// initialize, but only try to write to the session if not read-only
-		// (only the case for moved sessions)
-		$session->init();
-
-		if ($session->token->isReadonly() === false) {
-			$session->touch();
-			$session->autoRenew();
-		}
-
-		return $session;
-	}
-
-	/**
-	 * Gets or sets the transmission mode.
-	 * Setting only works for new sessions
-	 * that haven't been transmitted yet.
-	 */
-	public function mode(string|null $mode = null): string
-	{
-		if ($mode === null) {
-			return $this->mode;
-		}
-
-		// only allow this if this is a new session, otherwise the change
-		// might not be applied correctly to the current request
-		if ($this->token() !== null) {
-			throw new InvalidArgumentException(
-				data: ['method' => 'Session::mode', 'argument' => '$mode'],
-				translate: false
-			);
-		}
-
-		return $this->mode = $mode;
-	}
-
-	/**
-	 * Checks if the session can be renewed and if the last renewal
-	 * was more than half a session duration ago
-	 */
-	protected function needsRenewal(): bool
-	{
-		return
-			$this->renewable() === true &&
-			$this->expiryTime() - time() < $this->duration() / 2;
-	}
-
-	/**
-	 * Returns whether the session token needs to be retransmitted
-	 * to the client. Only relevant in header and manual modes.
-	 */
-	public function needsRetransmission(): bool
-	{
-		return $this->needsRetransmission;
-	}
-
-	/**
-	 * Puts the session into write mode by acquiring a lock
-	 * and reloading the data
-	 */
-	protected function prepareForWriting(): void
-	{
-		// verify that we need to get into write mode:
-		// - new sessions are only written to if the token has explicitly been ensured
-		//   using $session->ensureToken() -> lazy session creation
-		// - destroyed sessions are never written to
-		// - no need to lock and re-init if we are already in write mode
-		if (
-			$this->token === null ||
-			$this->destroyed === true ||
-			$this->writeMode === true
-		) {
-			return;
-		}
-
-		$token = $this->token;
-
-		// don't allow writing for read-only sessions
-		// (only the case for moved sessions when the PHP `sodium` extension is not available)
-		if ($token->key === null) {
-			throw new LogicException(
-				key: 'session.readonly',
-				data: ['token' => $this->token()],
-				fallback: 'Session "' . $this->token() . '" is currently read-only because it was accessed via an old session token',
-				translate: false
-			);
-		}
-
-		$this->sessions->store()->lock($token->expiry, $token->id);
-		$this->init();
-
-		// another request moved the session while we waited for the lock;
-		// init() followed it, so the lock needs to follow as well
-		if ($this->token !== $token) {
-			$this->sessions->store()->unlock($token->expiry, $token->id);
-			$this->prepareForWriting();
-			return;
-		}
-
-		$this->writeMode = true;
-
-		// writing counts as activity as well
-		$this->touch();
-	}
-
-	/**
-	 * Retrieves a value and removes it afterwards
-	 *
-	 * @param $key The key to get
-	 * @param $default Optional default value to return if the key is not defined
-	 * @since 6.0.0
-	 */
-	public function pull(string $key, mixed $default = null): mixed
-	{
-		// make sure we have the correct value before getting
-		// we do this here (but not in get) as we need to write anyway
-		$this->prepareForWriting();
-
-		$value = $this->get($key, $default);
-		$this->remove($key);
-
-		return $value;
-	}
-
-	/**
 	 * Regenerates the session token.
 	 * The old token will keep its validity for a 30 second grace period.
 	 */
@@ -658,7 +652,7 @@ class Session
 			return;
 		}
 
-		$this->prepareForWriting();
+		$this->lock();
 
 		// generate a new token
 		$token = Token::generate($this->sessions->store(), $this->state->expiry);
@@ -719,7 +713,7 @@ class Session
 	 */
 	public function remove(string|array $key): void
 	{
-		$this->prepareForWriting();
+		$this->lock();
 
 		foreach (A::wrap($key) as $k) {
 			unset($this->state->data[$k]);
@@ -740,7 +734,7 @@ class Session
 			);
 		}
 
-		$this->prepareForWriting();
+		$this->lock();
 		$this->state->expiry = time() + $this->duration();
 		$this->regenerateTokenIfNotNew();
 	}
@@ -752,7 +746,7 @@ class Session
 	public function renewable(bool|null $renewable = null): bool
 	{
 		if ($renewable !== null) {
-			$this->prepareForWriting();
+			$this->lock();
 			$this->state->renewable = $renewable;
 			$this->autoRenew();
 		}
@@ -769,8 +763,12 @@ class Session
 	 */
 	public function set(string|array $key, mixed $value = null): void
 	{
-		$this->ensureToken();
-		$this->prepareForWriting();
+		// generate the token for new sessions
+		if ($this->token === null) {
+			$this->regenerateToken();
+		}
+
+		$this->lock();
 
 		if (is_string($key) === true) {
 			$this->state->data[$key] = $value;
@@ -822,7 +820,7 @@ class Session
 				);
 			}
 
-			$this->prepareForWriting();
+			$this->lock();
 			$this->state->timeout  = $timeout;
 			$this->state->activity = is_int($timeout) ? time() : null;
 		}
@@ -835,8 +833,9 @@ class Session
 	 *
 	 * @param $time Timestamp or date string (must be supported by `strtotime()`)
 	 * @param $now Timestamp to use as a base for the calculation of relative dates
+	 * @since 7.0.0
 	 */
-	protected static function timeToTimestamp(
+	protected static function timestamp(
 		string|int $time,
 		int|null $now = null
 	): int {
@@ -882,7 +881,7 @@ class Session
 			is_int($timeout) === true &&
 			$now - $this->state->activity > $timeout / 15
 		) {
-			$this->prepareForWriting();
+			$this->lock();
 			$this->state->activity = $now;
 		}
 	}

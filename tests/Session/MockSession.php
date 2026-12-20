@@ -4,8 +4,8 @@ namespace Kirby\Session;
 
 class MockSession extends Session
 {
-	public bool $ensuredToken       = false;
-	public bool $preparedForWriting = false;
+	public bool $locked           = false;
+	public bool $regeneratedToken = false;
 
 	public function __construct(array $data = [])
 	{
@@ -20,13 +20,13 @@ class MockSession extends Session
 		);
 	}
 
-	protected function ensureToken(): void
+	protected function lock(): void
 	{
-		$this->ensuredToken = true;
+		$this->locked = true;
 	}
 
-	protected function prepareForWriting(): void
+	public function regenerateToken(): void
 	{
-		$this->preparedForWriting = true;
+		$this->regeneratedToken = true;
 	}
 }

@@ -27,23 +27,23 @@ class SessionDataTest extends TestCase
 
 	public function testClear(): void
 	{
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->session->clear();
-		$this->assertFalse($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertFalse($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame([], $this->session->get());
 	}
 
 	public function testDecrement(): void
 	{
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->assertSame(123, $this->session->get('someInt'));
 
 		$this->session->decrement('someInt', 10);
-		$this->assertTrue($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertTrue($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame(113, $this->session->get('someInt'));
 
 		$this->session->decrement('someInt', 10, 150);
@@ -93,13 +93,13 @@ class SessionDataTest extends TestCase
 
 	public function testIncrement(): void
 	{
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->assertSame(123, $this->session->get('someInt'));
 
 		$this->session->increment('someInt', 10);
-		$this->assertTrue($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertTrue($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame(133, $this->session->get('someInt'));
 
 		$this->session->increment('someInt', 10, 120);
@@ -134,11 +134,11 @@ class SessionDataTest extends TestCase
 
 	public function testPull(): void
 	{
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->assertSame('someValue', $this->session->pull('someString'));
-		$this->assertFalse($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertFalse($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertNull($this->session->get('someString'));
 
 		$this->assertNull($this->session->pull('someOtherString'));
@@ -148,30 +148,30 @@ class SessionDataTest extends TestCase
 	public function testRemove(): void
 	{
 		// string as key
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->session->remove('someString');
-		$this->assertFalse($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertFalse($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertNull($this->session->get('someString'));
 
 		// key-value array
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->session->remove(['someString', 'someInt', 'someOtherString']);
-		$this->assertFalse($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertFalse($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame([], $this->session->get());
 	}
 
 	public function testSet(): void
 	{
 		// string as key
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->session->set('someKey', 'someValue');
-		$this->assertTrue($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertTrue($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame('someValue', $this->session->get('someKey'));
 
 		// int as key
@@ -182,14 +182,14 @@ class SessionDataTest extends TestCase
 		$this->assertSame(45, $this->session->get(123));
 
 		// key-value array
-		$this->session->ensuredToken = false;
-		$this->session->preparedForWriting = false;
+		$this->session->regeneratedToken = false;
+		$this->session->locked = false;
 		$this->session->set([
 			'someKey1' => 'someValue1',
 			'someKey2' => 'someValue2'
 		]);
-		$this->assertTrue($this->session->ensuredToken);
-		$this->assertTrue($this->session->preparedForWriting);
+		$this->assertTrue($this->session->regeneratedToken);
+		$this->assertTrue($this->session->locked);
 		$this->assertSame('someValue1', $this->session->get('someKey1'));
 		$this->assertSame('someValue2', $this->session->get('someKey2'));
 	}
