@@ -129,6 +129,25 @@ namespace Kirby\Content {
 	}
 }
 
+namespace Kirby\Data {
+	/**
+	 * Mock for the PHP json_decode() function to cache the result,
+	 * so that each test's app doesn't decode the translations again
+	 */
+	function json_decode(string $json, bool|null $associative = null): mixed
+	{
+		\Kirby\Tests\ensureTesting('json_decode');
+
+		// objects would be shared between the callers
+		if ($associative !== true) {
+			return \json_decode($json, $associative);
+		}
+
+		static $cache = [];
+		return $cache[$json] ??= \json_decode($json, true);
+	}
+}
+
 namespace Kirby\Filesystem {
 	class Functions
 	{
