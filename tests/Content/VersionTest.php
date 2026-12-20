@@ -17,14 +17,8 @@ class VersionTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Content.Version';
 
-	/**
-	 * Page blueprint with one untranslatable field, used by the
-	 * secondary-language changes fallback tests.
-	 */
-	private function setUpChangesLanguageFallback(): void
+	protected function setArticleBlueprint(): void
 	{
-		$this->setUpMultiLanguage();
-
 		$this->app = $this->app->clone([
 			'blueprints' => [
 				'pages/article' => [
@@ -44,7 +38,8 @@ class VersionTest extends TestCase
 
 	public function testContentChangesSecondaryLanguagePrefersDefaultChanges(): void
 	{
-		$this->setUpChangesLanguageFallback();
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
 
 		$latest = new Version(
 			model: $this->model,
@@ -82,7 +77,8 @@ class VersionTest extends TestCase
 
 	public function testContentChangesSecondaryLanguageWithoutTranslation(): void
 	{
-		$this->setUpChangesLanguageFallback();
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
 
 		$latest = new Version(
 			model: $this->model,
@@ -125,7 +121,8 @@ class VersionTest extends TestCase
 
 	public function testContentChangesSecondaryLanguageWithTranslation(): void
 	{
-		$this->setUpChangesLanguageFallback();
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
 
 		$latest = new Version(
 			model: $this->model,
