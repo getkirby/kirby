@@ -20,7 +20,7 @@ return [
 		'action'  => function (string $path) {
 			return Changes::publish(
 				model: Find::parent($path),
-				input: $this->request()->get()
+				input: $this->request()->body()->toArray()
 			);
 		}
 	],
@@ -30,7 +30,7 @@ return [
 		'action'  => function (string $path) {
 			return Changes::save(
 				model: Find::parent($path),
-				input: $this->request()->get()
+				input: $this->request()->body()->toArray()
 			);
 		}
 	],
