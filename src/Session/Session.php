@@ -61,7 +61,7 @@ class Session
 			// (only the case for moved sessions)
 			$this->init();
 
-			if ($this->token?->isReadonly() === false) {
+			if ($this->token->isReadonly() === false) {
 				$this->autoRenew();
 			}
 
@@ -366,6 +366,30 @@ class Session
 	}
 
 	/**
+	 * Loads the new session a moved session points to
+	 * @since 6.1.0
+	 */
+	protected function follow(array $data): void
+	{
+		// decrypt the token key if provided and we have access to
+		// the PHP `sodium` extension for decryption
+		if (
+			isset($data['newSessionKey']) === true &&
+			$crypto = $this->token->crypto()
+		) {
+			$tokenKey = $crypto->decrypt($data['newSessionKey']);
+
+			$this->token = Token::parse($data['newSession'] . '.' . $tokenKey);
+			$this->init();
+			return;
+		}
+
+		// otherwise initialize without the token key (read-only mode)
+		$this->token = Token::parse($data['newSession'], key: false);
+		$this->init();
+	}
+
+	/**
 	 * @see Data::get()
 	 * @since 6.0.0
 	 */
@@ -443,22 +467,7 @@ class Session
 
 		// follow to the new session if there is one
 		if (isset($data['newSession']) === true) {
-			// decrypt the token key if provided and we have access to
-			// the PHP `sodium` extension for decryption
-			if (
-				isset($data['newSessionKey']) === true &&
-				$crypto = $token->crypto()
-			) {
-				$tokenKey = $crypto->decrypt($data['newSessionKey']);
-
-				$this->token = Token::parse($data['newSession'] . '.' . $tokenKey);
-				$this->init();
-				return;
-			}
-
-			// otherwise initialize without the token key (read-only mode)
-			$this->token = Token::parse($data['newSession'], key: false);
-			$this->init();
+			$this->follow($data);
 			return;
 		}
 
