@@ -12,9 +12,6 @@ abstract class TestCase extends BaseTestCase
 {
 	protected function setUp(): void
 	{
-		// start with a fresh set of fields
-		Field::$types = [];
-
 		$this->app = new App([
 			'urls' => [
 				'index' => 'https://getkirby.com/subfolder'

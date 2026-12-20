@@ -80,13 +80,6 @@ class FileListTemplateChangeTest extends TestCase
 
 	}
 
-	protected function tearDown(): void
-	{
-		if (is_dir(static::tmp())) {
-			rmdir(static::tmp());
-		}
-	}
-
 	public function testFileCanChangeTemplateWithMultipleBlueprintsAvailable(): void
 	{
 		$this->app->impersonate('admin');

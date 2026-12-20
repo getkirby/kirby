@@ -75,11 +75,6 @@ class ApiTest extends TestCase
 		$this->api = $this->app->api();
 	}
 
-	protected function tearDown(): void
-	{
-		setlocale(LC_ALL, 'C');
-	}
-
 	public function test__call(): void
 	{
 		$api = new Api([
