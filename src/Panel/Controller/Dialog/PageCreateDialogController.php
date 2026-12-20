@@ -175,6 +175,8 @@ class PageCreateDialogController extends ModelCreateDialogController
 
 	public static function factory(): static
 	{
+		// the dialog gets its values from the query when it loads
+		// and from the body when it is submitted
 		$request = App::instance()->request();
 		$parent  = $request->string('parent', '');
 		$parent  = $parent !== '' ? Find::parent($parent) : Find::site();

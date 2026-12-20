@@ -94,7 +94,7 @@ class BlocksField extends InputField implements ProvidesAcceptedFileBlueprints
 				'action'  => function () use ($field): array {
 					/** @var Api $api */
 					$api    = $this;
-					$value  = BlocksCollection::parse($api->request()->string('html'));
+					$value  = BlocksCollection::parse($api->request()->body()->string('html'));
 					$blocks = BlocksCollection::factory($value);
 
 					return $field->pasteBlocks($blocks->toArray());

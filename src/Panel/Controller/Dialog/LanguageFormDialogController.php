@@ -115,12 +115,13 @@ class LanguageFormDialogController extends DialogController
 
 	public function submit(): array
 	{
+		$body = $this->request->body();
 		$data = [
-			'code'      => $this->request->string('code'),
-			'direction' => $this->request->string('direction'),
+			'code'      => $body->string('code'),
+			'direction' => $body->string('direction'),
 			// a string or an array of locales
-			'locale'    => $this->request->get('locale'),
-			'name'      => $this->request->string('name')
+			'locale'    => $body->get('locale'),
+			'name'      => $body->string('name')
 		];
 
 		if ($this->language === null) {

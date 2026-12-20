@@ -40,11 +40,12 @@ abstract class ModelPickerDialogController extends DialogController
 	) {
 		parent::__construct();
 
-		$page = $this->request->int('page', 1);
+		$query = $this->request->query();
+		$page  = $query->int('page', 1);
 
 		// values below 1 fall back to the first page
 		$this->page   = $page > 0 ? $page : 1;
-		$this->search = $this->request->string('search');
+		$this->search = $query->string('search');
 	}
 
 	/**
@@ -109,7 +110,7 @@ abstract class ModelPickerDialogController extends DialogController
 	 */
 	protected function value(): array
 	{
-		$ids = Str::split($this->request->string('value', ''));
+		$ids = Str::split($this->request->query()->string('value', ''));
 		return A::map($ids, Permalink::toUuid(...));
 	}
 }

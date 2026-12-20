@@ -116,8 +116,9 @@ class State
 
 		// requested data ids
 		$request  = $this->kirby->request();
+		$query    = $request->query();
 		$filter   = $request->header('X-Panel-Only');
-		$filter ??= $request->string('_only', '');
+		$filter ??= $query->string('_only', '');
 
 		if ($filter !== '') {
 			// split include string into an array of fields
@@ -147,7 +148,7 @@ class State
 
 		$keys = Str::split(
 			$request->header('X-Panel-Globals') ??
-			$request->string('_globals')
+			$query->string('_globals')
 		);
 
 		// the Panel holds on to its translation when the user

@@ -98,9 +98,10 @@ class PageChangeStatusDialogController extends PageDialogController
 
 	public function submit(): array|true
 	{
+		$body       = $this->request->body();
 		$this->page = $this->page->changeStatus(
-			$this->request->string('status', ''),
-			$this->request->int('position')
+			$body->string('status', ''),
+			$body->int('position')
 		);
 
 		return [

@@ -119,7 +119,7 @@ class PageChangeTemplateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'body' => [
 					'template' => 'b'
 				]
 			]

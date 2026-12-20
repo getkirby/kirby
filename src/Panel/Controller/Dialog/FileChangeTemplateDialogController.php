@@ -44,7 +44,7 @@ class FileChangeTemplateDialogController extends FileDialogController
 
 	public function submit(): array
 	{
-		$template   = $this->request->string('template');
+		$template   = $this->request->body()->string('template');
 		$this->file = $this->file->changeTemplate($template);
 
 		return [

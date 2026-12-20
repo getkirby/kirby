@@ -104,10 +104,12 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf'     => 'test-csrf',
+				'body'  => [
 					'email'    => 'test@example.com',
 					'password' => 'secret123',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -134,10 +136,12 @@ class LoginRequestControllerTest extends TestCase
 				'auth.methods' => ['password' => ['2fa' => true]],
 			],
 			'request' => [
-				'query' => [
-					'csrf'     => 'test-csrf',
+				'body'  => [
 					'email'    => 'test@example.com',
 					'password' => 'secret123',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -311,9 +315,11 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf' => 'test-csrf',
+				'body'  => [
 					'code' => '123456',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -337,9 +343,11 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf' => 'test-csrf',
+				'body'  => [
 					'code' => '123456',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -361,9 +369,11 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf' => 'test-csrf',
+				'body'  => [
 					'code' => '654321',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -394,9 +404,11 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf' => 'test-csrf',
+				'body'  => [
 					'code' => 'wrong-code',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);
@@ -417,9 +429,11 @@ class LoginRequestControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
-					'csrf' => 'test-csrf',
+				'body'  => [
 					'code' => '123456',
+				],
+				'query' => [
+					'csrf' => 'test-csrf'
 				]
 			]
 		]);

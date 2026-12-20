@@ -24,10 +24,13 @@ class PageSettingsDropdownController extends ModelSettingsDropdownController
 		protected ModelWithContent $model
 	) {
 		parent::__construct();
+
+		$query = $this->request->query();
+
 		$this->context     = [
-			'delete' => $this->request->bool('delete', true),
-			'sort'   => $this->request->bool('sort', true),
-			'view'   => $this->request->string('view')
+			'delete' => $query->bool('delete', true),
+			'sort'   => $query->bool('sort', true),
+			'view'   => $query->string('view')
 		];
 		$this->permissions = $this->model->panel()->options(['preview']);
 	}

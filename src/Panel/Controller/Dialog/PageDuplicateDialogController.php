@@ -93,10 +93,11 @@ class PageDuplicateDialogController extends PageDialogController
 
 	public function submit(): array
 	{
-		$newPage = $this->page->duplicate($this->request->string('slug'), [
-			'children' => $this->request->bool('children', false),
-			'files'    => $this->request->bool('files', false),
-			'title'    => $this->request->string('title', ''),
+		$body    = $this->request->body();
+		$newPage = $this->page->duplicate($body->string('slug'), [
+			'children' => $body->bool('children', false),
+			'files'    => $body->bool('files', false),
+			'title'    => $body->string('title', ''),
 		]);
 
 		return [

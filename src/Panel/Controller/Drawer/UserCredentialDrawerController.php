@@ -75,7 +75,7 @@ abstract class UserCredentialDrawerController extends UserDrawerController
 	protected function authorizeAdmin(): void
 	{
 		$admin    = $this->kirby->user();
-		$password = $this->request->string('password');
+		$password = $this->request->body()->string('password');
 
 		try {
 			$this->kirby->auth()->ensurePassword($admin, $password);
@@ -109,7 +109,7 @@ abstract class UserCredentialDrawerController extends UserDrawerController
 
 		$challenge = $this->challenge();
 		$stored    = $session->get($key) ?? [];
-		$input     = $this->request->get('authorization');
+		$input     = $this->request->body()->get('authorization');
 
 		// a stored code is only valid for the challenge's lifetime
 		$expires = $stored['expires'] ?? null;

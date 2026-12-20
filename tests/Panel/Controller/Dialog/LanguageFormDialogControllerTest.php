@@ -144,7 +144,7 @@ class LanguageFormDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query'  => [
+				'body' => [
 					'code' => 'de',
 					'name' => 'Deutsch'
 				]
@@ -166,7 +166,7 @@ class LanguageFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'code' => ['de'],
 					'name' => 'Deutsch'
 				]
@@ -187,7 +187,7 @@ class LanguageFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'name'   => 'British English',
 					'locale' => 'en_GB'
 				]

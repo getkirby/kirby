@@ -110,12 +110,13 @@ class LanguageVariableFormDialogController extends DialogController
 
 	public function submit(): bool
 	{
-		$key      = $this->request->string('key', '');
-		$multiple = $this->request->bool('multiple', false);
+		$body     = $this->request->body();
+		$key      = $body->string('key', '');
+		$multiple = $body->bool('multiple', false);
 
 		$value = match ($multiple) {
-			true    => $this->request->array('entries', []),
-			default => $this->request->get('value', '')
+			true    => $body->array('entries', []),
+			default => $body->get('value', '')
 		};
 
 		if ($this->variable === null) {

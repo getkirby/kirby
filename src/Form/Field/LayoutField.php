@@ -74,14 +74,14 @@ class LayoutField extends BlocksField
 			'method'  => 'POST',
 			'action'  => function () use ($field): array {
 				/** @var Api $api */
-				$api     = $this;
-				$request = $api->request();
+				$api  = $this;
+				$body = $api->request()->body();
 
-				$columns = $request->array('columns', ['1/1']);
+				$columns = $body->array('columns', ['1/1']);
 				$form    = $field->attrsForm();
 
 				$form->fill(defaults: true);
-				$form->submit(input: $request->array('attrs', []));
+				$form->submit(input: $body->array('attrs', []));
 
 				return Layout::factory([
 					'attrs'   => $form->toFormValues(),
@@ -100,7 +100,7 @@ class LayoutField extends BlocksField
 			'action'  => function () use ($field): array {
 				/** @var Api $api */
 				$api     = $this;
-				$value   = Layouts::parse($api->request()->string('json'));
+				$value   = Layouts::parse($api->request()->body()->string('json'));
 				$layouts = Layouts::factory($value);
 
 				return $field->pasteLayouts($layouts->toArray());

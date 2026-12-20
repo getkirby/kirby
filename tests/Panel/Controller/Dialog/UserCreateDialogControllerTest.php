@@ -104,7 +104,7 @@ class UserCreateDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'name'  => 'Peter',
 					'email' => 'test2@getkirby.com',
 					'role'  => 'admin'

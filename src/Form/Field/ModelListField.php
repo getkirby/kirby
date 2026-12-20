@@ -472,7 +472,7 @@ abstract class ModelListField extends DisplayField
 	 */
 	public function page(): int|string|null
 	{
-		$page = $this->kirby()->request()->int('page', 0);
+		$page = $this->kirby()->request()->query()->int('page', 0);
 
 		// values below 1 fall back to the prop as well
 		return $page > 0 ? $page : $this->page;
@@ -586,7 +586,7 @@ abstract class ModelListField extends DisplayField
 			return null;
 		}
 
-		return $this->kirby()->request()->string('searchterm');
+		return $this->kirby()->request()->query()->string('searchterm');
 	}
 
 	public function sortable(): bool

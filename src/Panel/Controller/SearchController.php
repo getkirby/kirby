@@ -24,14 +24,14 @@ abstract class SearchController extends Controller
 	public static function factory(): static
 	{
 		$kirby   = App::instance();
-		$request = $kirby->request();
+		$query   = $kirby->request()->query();
 		$default = $kirby->option('panel.search.limit', 10);
-		$limit   = $request->int('limit', $default);
-		$page    = $request->int('page', 1);
+		$limit   = $query->int('limit', $default);
+		$page    = $query->int('page', 1);
 
 		// values below 1 fall back to the defaults as well
 		return new static(
-			query: $request->string('query', ''),
+			query: $query->string('query', ''),
 			limit: $limit > 0 ? $limit : $default,
 			page:  $page > 0 ? $page : 1
 		);

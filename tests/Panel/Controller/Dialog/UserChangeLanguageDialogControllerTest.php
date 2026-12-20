@@ -54,7 +54,7 @@ class UserChangeLanguageDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'translation' => 'de'
 				]
 			]

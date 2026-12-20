@@ -52,7 +52,7 @@ class UserChangeNameDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'name' => 'Peter'
 				]
 			]

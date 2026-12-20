@@ -22,8 +22,10 @@ class PageTreeParentsRequestController extends RequestController
 	public function __construct()
 	{
 		parent::__construct();
-		$this->page = $this->kirby->page($this->request->string('page'));
-		$this->root = $this->request->bool('root', false);
+
+		$query      = $this->request->query();
+		$this->page = $this->kirby->page($query->string('page'));
+		$this->root = $query->bool('root', false);
 	}
 
 	public function load(): array

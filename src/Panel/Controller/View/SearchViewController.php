@@ -18,7 +18,7 @@ class SearchViewController extends ViewController
 	{
 		return new View(
 			component: 'k-search-view',
-			type: $this->request->string('type')
+			type: $this->request->query()->string('type')
 		);
 	}
 }

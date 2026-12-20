@@ -33,7 +33,7 @@ class UserChangeLanguageDialogController extends UserDialogController
 	public function submit(): array
 	{
 		$this->user = $this->user->changeLanguage(
-			language: $this->request->string('translation', '')
+			language: $this->request->body()->string('translation', '')
 		);
 
 		return [

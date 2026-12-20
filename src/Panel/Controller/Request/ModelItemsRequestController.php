@@ -23,7 +23,7 @@ abstract class ModelItemsRequestController extends RequestController
 	 */
 	protected function image(): array
 	{
-		$settings = json_decode($this->request->string('image', '{}'), true);
+		$settings = json_decode($this->request->query()->string('image', '{}'), true);
 
 		if (is_array($settings) === false) {
 			return [];
@@ -57,13 +57,13 @@ abstract class ModelItemsRequestController extends RequestController
 		return new $class(
 			$model,
 			image:  $this->image(),
-			layout: $this->request->string('layout'),
+			layout: $this->request->query()->string('layout'),
 		);
 	}
 
 	public function load(): array
 	{
-		$ids    = $this->request->string('items', '');
+		$ids    = $this->request->query()->string('items', '');
 		$ids    = A::map(Str::split($ids), Permalink::toUuid(...));
 		$models = A::map($ids, fn ($id) => $id ? $this->model($id) : null);
 		$items  = A::map($models, fn ($model) => $model?->isListable() === true ? $this->item($model)->props() : null);

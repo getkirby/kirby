@@ -69,7 +69,7 @@ class SiteChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'My Other Site',
 				]
 			]

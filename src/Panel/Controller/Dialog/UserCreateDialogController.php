@@ -23,7 +23,7 @@ class UserCreateDialogController extends DialogController
 		$roles = $this->kirby->roles()->canBeCreated();
 
 		// get default value for role
-		$role = $this->request->string('role');
+		$role = $this->request->query()->string('role');
 		$role = $role !== null ? $roles->find($role)?->id() : null;
 
 		// fall back to the first role that can be created,
@@ -68,12 +68,14 @@ class UserCreateDialogController extends DialogController
 
 	public function submit(): array
 	{
+		$body = $this->request->body();
+
 		$this->kirby->users()->create([
-			'name'     => $this->request->string('name'),
-			'email'    => $this->request->string('email'),
-			'password' => $this->request->string('password'),
-			'language' => $this->request->string('translation'),
-			'role'     => $this->request->string('role')
+			'name'     => $body->string('name'),
+			'email'    => $body->string('email'),
+			'password' => $body->string('password'),
+			'language' => $body->string('translation'),
+			'role'     => $body->string('role')
 		]);
 
 		return [

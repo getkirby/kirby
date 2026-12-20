@@ -131,7 +131,7 @@ class Panel
 
 		if ($request->method() === 'GET') {
 			return
-				$request->bool('_json') ??
+				$request->query()->bool('_json') ??
 				(bool)$request->header('X-Panel');
 		}
 
@@ -146,7 +146,7 @@ class Panel
 	{
 		$request = App::instance()->request();
 
-		return Response::json(HtmlString::resolve($data), $code, $request->bool('_pretty', false), [
+		return Response::json(HtmlString::resolve($data), $code, $request->query()->bool('_pretty', false), [
 			'X-Panel'       => 'true',
 			'Cache-Control' => 'no-store, private'
 		]);
@@ -201,7 +201,7 @@ class Panel
 		$request = $this->kirby->request();
 
 		$referrer = $request->header('X-Panel-Referrer')
-				 ?? $request->string('_referrer')
+				 ?? $request->query()->string('_referrer')
 				 ?? '';
 
 		return '/' . trim($referrer, '/');

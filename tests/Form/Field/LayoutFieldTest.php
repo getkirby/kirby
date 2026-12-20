@@ -160,7 +160,7 @@ class LayoutFieldTest extends TestCase
 		$field    = $this->field('layout');
 		$api      = $field->api()[5];
 		$response = $api['action']->call(new Api(['requestData' => [
-			'query' => [
+			'body' => [
 				'json' => json_encode($value)
 			]
 		]]));

@@ -7,11 +7,12 @@ use Kirby\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-	public function setRequest(array $data = []): App
+	public function setRequest(array $query = [], array $body = []): App
 	{
 		return $this->app = $this->app->clone([
 			'request' => [
-				'query' => $data
+				'body'  => $body,
+				'query' => $query
 			]
 		]);
 	}

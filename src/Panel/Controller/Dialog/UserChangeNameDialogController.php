@@ -34,7 +34,7 @@ class UserChangeNameDialogController extends UserDialogController
 
 	public function submit(): array
 	{
-		$this->user = $this->user->changeName($this->request->string('name', ''));
+		$this->user = $this->user->changeName($this->request->body()->string('name', ''));
 
 		return [
 			'event' => 'user.changeName'

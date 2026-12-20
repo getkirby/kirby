@@ -157,7 +157,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'key'   => 'foo',
 					'value' => 'bar'
 				]
@@ -183,7 +183,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'key'   => 'fö',
 					'value' => 'bär'
 				]
@@ -210,7 +210,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'value' => 'new'
 				]
 			]
@@ -231,7 +231,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'entries'  => ['four', 'five'],
 					'multiple' => 'true'
 				]

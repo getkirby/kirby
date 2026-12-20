@@ -40,7 +40,7 @@ class FileChangeSortDialogControllerTest extends FileDialogControllerTestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'position' => 2
 				]
 			]
