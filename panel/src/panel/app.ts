@@ -1,4 +1,5 @@
 import { defineComponent, h, resolveComponent } from "vue";
+import { isCurrent } from "./view";
 
 /**
  * @copyright Bastian Allgeier
@@ -34,9 +35,14 @@ export default defineComponent({
 		}
 
 		/**
-		 * Hook up the back button
+		 * Hook up the back button;
+		 * anchors don't leave the view
 		 */
 		this.$panel.events.on("popstate", () => {
+			if (isCurrent(this.$panel.view.url()) === true) {
+				return;
+			}
+
 			this.$panel.open(window.location.href);
 		});
 

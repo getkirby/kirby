@@ -74,6 +74,7 @@ describe("panel.app", () => {
 			expect(error).toHaveBeenCalledWith(broken);
 
 			// the rest of created() still runs
+			panel.view.path = "/site";
 			panel.events.emit("popstate");
 			expect(open).toHaveBeenCalledOnce();
 		});
@@ -83,9 +84,22 @@ describe("panel.app", () => {
 			const open = vi.spyOn(panel, "open").mockResolvedValue(undefined);
 
 			render(panel);
+			panel.view.path = "/site";
 			panel.events.emit("popstate");
 
 			expect(open).toHaveBeenCalledWith(window.location.href);
+		});
+
+		it("should stay in the view when popstate only changes the anchor", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const panel = Panel.create(app);
+			const open = vi.spyOn(panel, "open").mockResolvedValue(undefined);
+
+			render(panel);
+			panel.view.path = "/site";
+			panel.events.emit("popstate");
+
+			expect(open).not.toHaveBeenCalled();
 		});
 
 		it("should stop dragging on drop", () => {

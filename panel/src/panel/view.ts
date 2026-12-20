@@ -33,6 +33,16 @@ export function defaults(): ViewState {
 }
 
 /**
+ * Checks if the browser location points to the given URL;
+ * its hash only marks an anchor within the view
+ */
+export function isCurrent(url: URL): boolean {
+	const location = new URL(window.location.href);
+	location.hash = "";
+	return location.toString() === url.toString();
+}
+
+/**
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0
@@ -73,12 +83,12 @@ export default function View(panel: Panel) {
 			panel.title = this.title;
 
 			// get the current url
-			const url = this.url().toString();
+			const url = this.url();
 
 			// change the browser location and reset the scroll
 			// position if the path changed
-			if (window.location.toString() !== url) {
-				window.history.pushState(null, "", url);
+			if (isCurrent(url) === false) {
+				window.history.pushState(null, "", url.toString());
 				window.scrollTo(0, 0);
 			}
 
