@@ -221,6 +221,8 @@ class Zip
 			str_contains($entry, "\0") === true ||
 			// zip only allows `/`, but some tools also split at `\`
 			str_contains($entry, '\\') === true ||
+			// some tools drop a drive letter: `C:/a.txt` → `a.txt`
+			preg_match('/^[a-z]:/i', $entry) === 1 ||
 			isset($this->contents[$entry]) === true ||
 			isset($this->entries[$entry]) === true ||
 			// `a//b` and `a/./b` would overwrite `a/b` on extraction
