@@ -409,6 +409,28 @@ class Session
 	}
 
 	/**
+	 * Sets the instance variables from the stored session data
+	 * @since 6.1.0
+	 */
+	protected function hydrate(array $data): void
+	{
+		// (re)initialize all instance variables
+		$this->startTime    = $data['startTime'];
+		$this->expiryTime   = $data['expiryTime'];
+		$this->duration     = $data['duration'];
+		$this->timeout      = $data['timeout'];
+		$this->lastActivity = $data['lastActivity'];
+		$this->renewable    = $data['renewable'];
+
+		// reload data into existing object to avoid breaking memory references
+		if (isset($this->data) === true) {
+			$this->data()->reload($data['data']);
+		} else {
+			$this->data = new Data($this, $data['data']);
+		}
+	}
+
+	/**
 	 * @see Data::increment()
 	 * @since 6.0.0
 	 */
@@ -497,20 +519,7 @@ class Session
 			}
 		}
 
-		// (re)initialize all instance variables
-		$this->startTime    = $data['startTime'];
-		$this->expiryTime   = $data['expiryTime'];
-		$this->duration     = $data['duration'];
-		$this->timeout      = $data['timeout'];
-		$this->lastActivity = $data['lastActivity'];
-		$this->renewable    = $data['renewable'];
-
-		// reload data into existing object to avoid breaking memory references
-		if (isset($this->data) === true) {
-			$this->data()->reload($data['data']);
-		} else {
-			$this->data = new Data($this, $data['data']);
-		}
+		$this->hydrate($data);
 	}
 
 	/**
