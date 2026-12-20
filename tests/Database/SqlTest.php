@@ -138,7 +138,7 @@ class SqlTest extends TestCase
 		$this->assertSame('`test` varchar(255) NULL  UNIQUE', $column['query']);
 		$this->assertSame([], $column['bindings']);
 		$this->assertNull($column['key']);
-		$this->assertFALSE($column['unique']);
+		$this->assertFalse($column['unique']);
 
 		// unique with key
 		$column = $this->sql->createColumn('test', [

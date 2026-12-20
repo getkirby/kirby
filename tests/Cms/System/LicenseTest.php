@@ -58,7 +58,7 @@ class LicenseTest extends TestCase
 			code: $code = LicenseType::Free->prefix()
 		);
 
-		$this->assertNUll($license->code());
+		$this->assertNull($license->code());
 	}
 
 	public function testContent(): void
@@ -411,7 +411,7 @@ class LicenseTest extends TestCase
 		$this->assertSame('mail@getkirby.com', $license->email());
 	}
 
-	public static function providerForLicenseUrls(): array
+	public static function licenseUrlsProvider(): array
 	{
 		return [
 			['example.com', 'example.com'],
@@ -428,7 +428,7 @@ class LicenseTest extends TestCase
 		];
 	}
 
-	#[DataProvider('providerForLicenseUrls')]
+	#[DataProvider('licenseUrlsProvider')]
 	public function testNormalizeDomain(string $domain, string $expected): void
 	{
 		$reflector = new ReflectionClass(License::class);

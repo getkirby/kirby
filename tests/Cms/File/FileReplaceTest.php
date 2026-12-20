@@ -48,7 +48,7 @@ class FileReplaceTest extends ModelTestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'file.replace:before' => function (File $file, FilesystemFile $upload) use ($phpunit, &$calls) {
-					$phpunit->assertIsFile($file);
+					$phpunit->assertInstanceOf(File::class, $file);
 					$phpunit->assertInstanceOf(FilesystemFile::class, $upload);
 					$phpunit->assertSame('site.csv', $file->filename());
 					$phpunit->assertSame('replace.csv', $upload->filename());
@@ -56,8 +56,8 @@ class FileReplaceTest extends ModelTestCase
 					$calls++;
 				},
 				'file.replace:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
-					$phpunit->assertIsFile($newFile);
-					$phpunit->assertIsFile($oldFile);
+					$phpunit->assertInstanceOf(File::class, $newFile);
+					$phpunit->assertInstanceOf(File::class, $oldFile);
 					$phpunit->assertSame('site.csv', $newFile->filename());
 					$phpunit->assertSame('Replace', F::read($newFile->root()));
 					$phpunit->assertSame('site.csv', $oldFile->filename());

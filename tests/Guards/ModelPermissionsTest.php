@@ -2,7 +2,6 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use Kirby\Exception\PermissionException;
@@ -18,7 +17,7 @@ class ExtendedModelPermissions extends ModelPermissions
 }
 
 #[CoversClass(ModelPermissions::class)]
-class ModelPermissionsTest extends ModelTestCase
+class ModelPermissionsTest extends TestCase
 {
 	protected function pageWithOptions(array $options = []): Page
 	{

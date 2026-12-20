@@ -7,7 +7,7 @@ use Kirby\Cms\User;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/User.php')]
-class UserModelTest extends ModelTestCase
+class UserModelTest extends TestCase
 {
 	protected User $user;
 

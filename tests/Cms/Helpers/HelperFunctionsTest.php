@@ -8,6 +8,7 @@ use Kirby\Filesystem\Dir;
 use Kirby\Image\QrCode;
 use Kirby\Toolkit\Collection;
 use Kirby\Toolkit\Obj;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 class HelperFunctionsTest extends TestCase
 {
@@ -176,13 +177,12 @@ class HelperFunctionsTest extends TestCase
 		$this->assertSame($expected, $result);
 	}
 
+	#[IgnoreDeprecations]
 	public function testDeprecated(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'The xyz method is deprecated.',
-			fn () => deprecated('The xyz method is deprecated.')
-		);
+		$this->expectUserDeprecationMessage('The xyz method is deprecated.');
+
+		deprecated('The xyz method is deprecated.');
 	}
 
 	public function testDumpOnCli(): void
@@ -283,18 +283,18 @@ class HelperFunctionsTest extends TestCase
 		]);
 
 		$image = image('test/pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('/sitefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		// get the first image of the current page
 		$app->site()->visit('test');
 		$image = image();
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = image('does-not-exist.jpg');
 		$this->assertNull($image);

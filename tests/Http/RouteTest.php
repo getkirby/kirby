@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Route::class)]
 class RouteTest extends TestCase
 {
-	public function _route()
+	public function createRoute()
 	{
 		return new Route(
 			'a',
@@ -53,7 +53,7 @@ class RouteTest extends TestCase
 
 	public function testMethod(): void
 	{
-		$route = $this->_route();
+		$route = $this->createRoute();
 		$this->assertSame('GET', $route->method());
 	}
 
@@ -102,7 +102,7 @@ class RouteTest extends TestCase
 	#[DataProvider('patternProvider')]
 	public function testParse($pattern, $input, $match): void
 	{
-		$route = $this->_route();
+		$route = $this->createRoute();
 
 		if ($match === true) {
 			// required
@@ -119,13 +119,13 @@ class RouteTest extends TestCase
 
 	public function testPattern(): void
 	{
-		$route = $this->_route();
+		$route = $this->createRoute();
 		$this->assertSame('a', $route->pattern());
 	}
 
 	public function testRegex(): void
 	{
-		$route = $this->_route();
+		$route = $this->createRoute();
 		$this->assertSame('a/(-?[0-9]+)/b', $route->regex('a/(:num)/b'));
 		$this->assertSame('a/([a-zA-Z]+)/b', $route->regex('a/(:alpha)/b'));
 		$this->assertSame('a/([a-zA-Z0-9]+)/b', $route->regex('a/(:alphanum)/b'));

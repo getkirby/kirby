@@ -10,14 +10,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Email::class)]
 class EmailTest extends TestCase
 {
-	protected function _email($props = [], $mailer = Email::class)
+	protected function createEmail($props = [], $mailer = Email::class)
 	{
-		return parent::_email($props, $mailer);
+		return parent::createEmail($props, $mailer);
 	}
 
 	public function testAttachments(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'attachments' => $attachments = [
 				'file.txt',
 				'image.png'
@@ -48,7 +48,7 @@ class EmailTest extends TestCase
 		];
 
 		// valid with return $mailer instance
-		$mail = $this->_email([
+		$mail = $this->createEmail([
 			'transport'  => $transport,
 			'beforeSend' => $beforeSend = function ($mailer) use ($phpunit, $smtpOptions) {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
@@ -72,7 +72,7 @@ class EmailTest extends TestCase
 		$this->assertTrue($mail->send(true));
 
 		// valid without return $mailer instance
-		$mail = $this->_email([
+		$mail = $this->createEmail([
 			'transport'  => $transport,
 			'beforeSend' => $beforeSend = function ($mailer) use ($phpunit, $smtpOptions) {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
@@ -94,7 +94,7 @@ class EmailTest extends TestCase
 		$this->assertTrue($mail->send(true));
 
 		// invalid
-		$mail = $this->_email([
+		$mail = $this->createEmail([
 			'transport'  => $transport,
 			'beforeSend' => $beforeSend = fn ($mailer) => 'string'
 		], PHPMailer::class);
@@ -109,7 +109,7 @@ class EmailTest extends TestCase
 
 	public function testBody(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'body' => $body = [
 				'text' => 'Plain text, yeah!',
 				'html' => 'HTML is even <b>better</b>'
@@ -125,7 +125,7 @@ class EmailTest extends TestCase
 
 	public function testBodyHtmlOnly(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'body' => $body = [
 				'html' => 'HTML is even <b>better</b>'
 			]
@@ -143,7 +143,7 @@ class EmailTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('"not-valid" is not a valid email address');
 
-		$this->_email([
+		$this->createEmail([
 			'to' => [
 				'valid@company.com',
 				'not-valid'
@@ -153,7 +153,7 @@ class EmailTest extends TestCase
 
 	public function testIsSent(): void
 	{
-		$email = $this->_email([]);
+		$email = $this->createEmail([]);
 		$this->assertFalse($email->isSent());
 		$email->send();
 		$this->assertTrue($email->isSent());
@@ -161,7 +161,7 @@ class EmailTest extends TestCase
 
 	public function testOptionalAddresses(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'replyTo' => null,
 			'cc' => null,
 			'bcc' => null,
@@ -174,7 +174,7 @@ class EmailTest extends TestCase
 
 	public function testProperties(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'from' => $from = 'no-reply@supercompany.com',
 			'fromName' => $fromName = 'Super Company NoReply',
 			'to' => $to = 'someone@gmail.com',
@@ -216,6 +216,6 @@ class EmailTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageIs('The property "from" is required');
 
-		$this->_email(['from' => null]);
+		$this->createEmail(['from' => null]);
 	}
 }

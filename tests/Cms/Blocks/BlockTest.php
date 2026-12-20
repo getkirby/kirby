@@ -256,7 +256,7 @@ class BlockTest extends TestCase
 			'type'   => 'heading'
 		]);
 
-		$this->assertIsPage($page, $block->content()->parent());
+		$this->assertSame($page, $block->content()->parent());
 	}
 
 	public function testPrevNextHidden(): void

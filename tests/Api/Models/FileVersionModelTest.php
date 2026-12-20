@@ -10,7 +10,7 @@ use Kirby\Cms\User;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/models/FileVersion.php')]
-class FileVersionModelTest extends ModelTestCase
+class FileVersionModelTest extends TestCase
 {
 	protected File $file;
 	protected Site|Page|User $parent;

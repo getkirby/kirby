@@ -2,14 +2,13 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(PagePermissions::class)]
-class PagePermissionsTest extends ModelTestCase
+class PagePermissionsTest extends TestCase
 {
 	protected function permissions(array|bool $permissions = []): PagePermissions
 	{

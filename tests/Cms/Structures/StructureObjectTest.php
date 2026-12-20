@@ -109,7 +109,7 @@ class StructureObjectTest extends TestCase
 			'id'     => 'test',
 		]);
 
-		$this->assertIsSite($object->parent());
+		$this->assertInstanceOf(Site::class, $object->parent());
 	}
 
 	public function testToArray(): void

@@ -543,11 +543,11 @@ class InputFieldTest extends BaseTestCase
 	{
 		$field = new TestField();
 		$site  = site();
-		$this->assertIsSite($site, $field->model());
+		$this->assertSame($site, $field->model());
 
 		$page  = new Page(['slug' => 'test']);
 		$field = new TestField(model: $page);
-		$this->assertIsPage($page, $field->model());
+		$this->assertSame($page, $field->model());
 	}
 
 	public function testName(): void

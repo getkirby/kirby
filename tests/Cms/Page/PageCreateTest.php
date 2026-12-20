@@ -202,7 +202,7 @@ class PageCreateTest extends ModelTestCase
 		]);
 
 		$this->assertTrue($page->exists());
-		$this->assertIsPage($page);
+		$this->assertInstanceOf(Page::class, $page);
 		$this->assertTrue($page->isDraft());
 		$this->assertTrue($page->parentModel()->drafts()->has($page));
 		$this->assertTrue($site->drafts()->has($page));
@@ -347,7 +347,7 @@ class PageCreateTest extends ModelTestCase
 		$app = $this->app->clone([
 			'hooks' => [
 				'page.create:before' => function (Page $page, $input) use ($phpunit, &$calls) {
-					$phpunit->assertIsPage($page);
+					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertSame('test', $input['slug']);
 					$phpunit->assertSame('default', $input['model']);
 					$phpunit->assertSame('default', $input['template']);
@@ -356,7 +356,7 @@ class PageCreateTest extends ModelTestCase
 					$calls++;
 				},
 				'page.create:after' => function (Page $page) use ($phpunit, &$calls) {
-					$phpunit->assertIsPage($page);
+					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertSame('test', $page->slug());
 					$calls++;
 				}
@@ -381,7 +381,7 @@ class PageCreateTest extends ModelTestCase
 		]);
 
 		$this->assertTrue($page->exists());
-		$this->assertIsPage($page);
+		$this->assertInstanceOf(Page::class, $page);
 		$this->assertFalse($page->isDraft());
 		$this->assertTrue($page->parentModel()->children()->has($page));
 		$this->assertTrue($site->children()->has($page));
@@ -550,7 +550,7 @@ class PageCreateTest extends ModelTestCase
 		]);
 
 		$this->assertTrue($page->exists());
-		$this->assertIsPage($page);
+		$this->assertInstanceOf(Page::class, $page);
 		$this->assertFalse($page->isDraft());
 		$this->assertFalse($page->isListed());
 		$this->assertTrue($page->parentModel()->children()->has($page));
@@ -567,7 +567,7 @@ class PageCreateTest extends ModelTestCase
 		]);
 
 		$this->assertTrue($page->exists());
-		$this->assertIsPage($page);
+		$this->assertInstanceOf(Page::class, $page);
 		$this->assertFalse($page->isDraft());
 		$this->assertFalse($page->isListed());
 		$this->assertTrue($page->parentModel()->children()->has($page));

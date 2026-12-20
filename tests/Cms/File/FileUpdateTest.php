@@ -38,15 +38,15 @@ class FileUpdateTest extends ModelTestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'file.update:before' => function (File $file, $values, $strings) use ($phpunit, $input, &$calls) {
-					$phpunit->assertIsFile($file);
+					$phpunit->assertInstanceOf(File::class, $file);
 					$phpunit->assertNull($file->title()->value());
 					$phpunit->assertSame($input, $values);
 					$phpunit->assertSame($input, $strings);
 					$calls++;
 				},
 				'file.update:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
-					$phpunit->assertIsFile($newFile);
-					$phpunit->assertIsFile($oldFile);
+					$phpunit->assertInstanceOf(File::class, $newFile);
+					$phpunit->assertInstanceOf(File::class, $oldFile);
 					$phpunit->assertSame('Test', $newFile->title()->value());
 					$phpunit->assertNull($oldFile->title()->value());
 					$calls++;

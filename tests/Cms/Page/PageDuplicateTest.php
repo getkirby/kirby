@@ -27,8 +27,8 @@ class PageDuplicateTest extends ModelTestCase
 
 		$copy = $page->duplicate('test-copy');
 
-		$this->assertIsPage($page, $drafts->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 
 		// check UUID got updated
 		$newUuid = $copy->content()->get('uuid')->value();
@@ -261,8 +261,8 @@ class PageDuplicateTest extends ModelTestCase
 		$this->assertFileExists($copy->version('latest')->contentFile('en'));
 		$this->assertFileDoesNotExist($copy->version('latest')->contentFile('de'));
 
-		$this->assertIsPage($page, $drafts->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 	}
 
 	public function testDuplicateMultiLangSlug(): void

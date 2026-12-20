@@ -3,7 +3,6 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\File;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
 use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
@@ -13,7 +12,7 @@ use Kirby\Filesystem\File as FilesystemFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(FileGuards::class)]
-class FileGuardsTest extends ModelTestCase
+class FileGuardsTest extends TestCase
 {
 	public const FIXTURES = __DIR__ . '/../Cms/File/fixtures/files';
 

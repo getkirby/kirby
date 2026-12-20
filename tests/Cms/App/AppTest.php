@@ -486,7 +486,7 @@ class AppTest extends TestCase
 		$page = $app->page('test');
 		$file = $page->file('test-a.jpg');
 
-		$this->assertIsFile($file, $app->file('file://my-file'));
+		$this->assertSame($file, $app->file('file://my-file'));
 	}
 
 	public function testFindPageFile(): void
@@ -570,18 +570,38 @@ class AppTest extends TestCase
 						['filename' => 'test-b.jpg']
 					]
 				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'test',
+						'files' => [
+							['filename' => 'test-b.jpg']
+						]
+					]
+				],
+				'files' => [
+					['filename' => 'test-c.jpg']
+				]
 			]
 		]);
 
-		$user  = $app->user('test@getkirby.com');
-		$fileA = $user->file('test-a.jpg');
-		$fileB = $user->file('test-b.jpg');
+		$user     = $app->user('test@getkirby.com');
+		$fileA    = $user->file('test-a.jpg');
+		$fileB    = $user->file('test-b.jpg');
+		$pageFile = $app->page('test')->file('test-b.jpg');
+		$siteFile = $app->site()->file('test-c.jpg');
 
 		// with user parent
 		$this->assertSame($fileA, $app->file('test-a.jpg', $user));
+		$this->assertSame($fileA, $app->file($fileA->id(), $user));
+		$this->assertSame($pageFile, $app->file('test/test-b.jpg', $user));
+		$this->assertSame($siteFile, $app->file('test-c.jpg', $user));
 
 		// with file parent
 		$this->assertSame($fileB, $app->file('test-b.jpg', $fileA));
+		$this->assertSame($fileB, $app->file($fileB->id(), $fileA));
+		$this->assertSame($pageFile, $app->file('test/test-b.jpg', $fileA));
 	}
 
 	public function testImage(): void
@@ -603,18 +623,18 @@ class AppTest extends TestCase
 		]);
 
 		$image = $app->image('test/pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = $app->image('/sitefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		// get the first image of the current page
 		$app->site()->visit('test');
 		$image = $app->image();
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = $app->image('pagefile.jpg');
-		$this->assertIsFile($image);
+		$this->assertInstanceOf(File::class, $image);
 
 		$image = $app->image('does-not-exist.jpg');
 		$this->assertNull($image);
@@ -672,7 +692,7 @@ class AppTest extends TestCase
 		$this->assertSame('sitefile.jpg', $models->current()->filename());
 		$models->next();
 		$this->assertSame('', $models->key());
-		$this->assertIsSite($models->current());
+		$this->assertInstanceOf(Site::class, $models->current());
 		$models->next();
 		$this->assertSame('test/pagefile.jpg', $models->key());
 		$this->assertSame('pagefile.jpg', $models->current()->filename());
@@ -913,7 +933,7 @@ class AppTest extends TestCase
 		]);
 
 		$page = $app->page('test');
-		$this->assertIsPage($page, $app->page('page://my-page'));
+		$this->assertSame($page, $app->page('page://my-page'));
 	}
 
 	public function testPath(): void
@@ -1032,7 +1052,7 @@ class AppTest extends TestCase
 		$response = $app->call('projects');
 		$route    = $app->route();
 
-		$this->assertIsPage($response);
+		$this->assertInstanceOf(Page::class, $response);
 		$this->assertInstanceOf(Route::class, $route);
 	}
 

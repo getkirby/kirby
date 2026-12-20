@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(A::class)]
 class ATest extends TestCase
 {
-	protected function _array(): array
+	protected function createArray(): array
 	{
 		return [
 			'cat'  => 'miao',
@@ -81,7 +81,7 @@ class ATest extends TestCase
 
 	public function testCount(): void
 	{
-		$this->assertSame(3, A::count($this->_array()));
+		$this->assertSame(3, A::count($this->createArray()));
 		$this->assertSame(2, A::count(['cat', 'dog']));
 		$this->assertSame(0, A::count([]));
 	}
@@ -148,7 +148,7 @@ class ATest extends TestCase
 	public function testExtend(): void
 	{
 		// simple
-		$a = $this->_array();
+		$a = $this->createArray();
 		$b = [
 			'elephant' => 'toot',
 			'snake'    => 'zzz',
@@ -232,7 +232,7 @@ class ATest extends TestCase
 
 	public function testFilter(): void
 	{
-		$associativeArray = $this->_array();
+		$associativeArray = $this->createArray();
 		$indexedArray = array_keys($associativeArray);
 
 		$result = A::filter(
@@ -259,7 +259,7 @@ class ATest extends TestCase
 
 	public function testFind(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		// The value should be passed to the callback
 		$this->assertSame(
@@ -326,7 +326,7 @@ class ATest extends TestCase
 
 	public function testFirst(): void
 	{
-		$this->assertSame('miao', A::first($this->_array()));
+		$this->assertSame('miao', A::first($this->createArray()));
 	}
 
 	public function testFlip(): void
@@ -363,7 +363,7 @@ class ATest extends TestCase
 
 	public function testGet(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		// single key
 		$this->assertSame('miao', A::get($array, 'cat'));
@@ -459,7 +459,7 @@ class ATest extends TestCase
 
 	public function testHas(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		$this->assertTrue(A::has($array, 'miao'));
 		$this->assertFalse(A::has($array, 'cat'));
@@ -494,7 +494,7 @@ class ATest extends TestCase
 
 	public function testIsAssociative(): void
 	{
-		$yes = $this->_array();
+		$yes = $this->createArray();
 		$no = ['cat', 'dog', 'bird'];
 
 		$this->assertTrue(A::isAssociative($yes));
@@ -583,7 +583,7 @@ class ATest extends TestCase
 
 	public function testLast(): void
 	{
-		$this->assertSame('tweet', A::last($this->_array()));
+		$this->assertSame('tweet', A::last($this->createArray()));
 	}
 
 	public function testMap(): void
@@ -770,8 +770,8 @@ class ATest extends TestCase
 	{
 		$required = ['cat', 'elephant'];
 
-		$this->assertSame(['elephant'], A::missing($this->_array(), $required));
-		$this->assertSame([], A::missing($this->_array(), ['cat']));
+		$this->assertSame(['elephant'], A::missing($this->createArray(), $required));
+		$this->assertSame([], A::missing($this->createArray(), ['cat']));
 	}
 
 	public function testMove(): void
@@ -1027,7 +1027,7 @@ class ATest extends TestCase
 
 	public function testRandom(): void
 	{
-		$array       = $this->_array();
+		$array       = $this->createArray();
 		$arrayKeys   = array_flip(array_keys($array));
 		$arrayValues = array_flip(array_values($array));
 
@@ -1071,7 +1071,7 @@ class ATest extends TestCase
 
 	public function testReduce(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		$reduced = A::reduce($array, fn ($carry, $item) => $carry . $item, '');
 		$this->assertSame('miaowufftweet', $reduced);
@@ -1089,7 +1089,7 @@ class ATest extends TestCase
 
 	public function testShuffle(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 		$shuffled = A::shuffle($array);
 
 		$this->assertSame($array['cat'], $shuffled['cat']);
@@ -1099,7 +1099,7 @@ class ATest extends TestCase
 
 	public function testSlice(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		$this->assertSame(['cat' => 'miao'], A::slice($array, 0, 1));
 		$this->assertSame(['dog' => 'wuff', 'bird' => 'tweet'], A::slice($array, 1));
@@ -1216,7 +1216,7 @@ class ATest extends TestCase
 
 	public function testSum(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 
 		$this->assertSame(0, A::sum([]));
 		$this->assertSame(6, A::sum([1, 2, 3]));
@@ -1226,7 +1226,7 @@ class ATest extends TestCase
 
 	public function testUpdate(): void
 	{
-		$array = $this->_array();
+		$array = $this->createArray();
 		$updated = [
 			'cat'  => 'meow',
 			'dog'  => 'wuff',
@@ -1245,7 +1245,7 @@ class ATest extends TestCase
 
 	public function testWithout(): void
 	{
-		$associativeArray = $this->_array();
+		$associativeArray = $this->createArray();
 		$indexedArray = [...array_keys($associativeArray), ...array_keys($associativeArray)];
 
 		$this->assertSame(['dog' => 'wuff', 'bird' => 'tweet'], A::without($associativeArray, 'cat'));

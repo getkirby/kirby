@@ -186,8 +186,8 @@ class PageUpdateTest extends ModelTestCase
 		$this->assertSame('A (de)', $page->content('de')->a()->value());
 		$this->assertSame('B (de)', $page->content('de')->b()->value());
 
-		$this->assertIsPage($page, $drafts->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 
 		// update a single field in the primary language
 		$page = $page->update([
@@ -197,8 +197,8 @@ class PageUpdateTest extends ModelTestCase
 		$this->assertSame('A (en)', $page->content('en')->a()->value());
 		$this->assertSame('B modified (en)', $page->content('en')->b()->value());
 
-		$this->assertIsPage($page, $drafts->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 
 		// update a single field in the secondary language
 		$page = $page->update([
@@ -208,8 +208,8 @@ class PageUpdateTest extends ModelTestCase
 		$this->assertSame('A (de)', $page->content('de')->a()->value());
 		$this->assertSame('B modified (de)', $page->content('de')->b()->value());
 
-		$this->assertIsPage($page, $drafts->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 	}
 
 	public function testUpdateInMultiLanguageModeWithSectionOfSameName(): void

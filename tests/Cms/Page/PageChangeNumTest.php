@@ -74,8 +74,8 @@ class PageChangeNumTest extends ModelTestCase
 		$this->assertNotSame($page, $updatedPage);
 		$this->assertSame(2, $updatedPage->num());
 
-		$this->assertIsPage($updatedPage, $children->find('test'));
-		$this->assertIsPage($updatedPage, $childrenAndDrafts->find('test'));
+		$this->assertSame($updatedPage, $children->find('test'));
+		$this->assertSame($updatedPage, $childrenAndDrafts->find('test'));
 	}
 
 	public function testChangeNumWhenNumStaysTheSame(): void
@@ -99,9 +99,9 @@ class PageChangeNumTest extends ModelTestCase
 		$childrenAndDrafts = $this->app->site()->childrenAndDrafts();
 
 		// the result page should stay the same
-		$this->assertIsPage($page->changeNum(1), $page);
+		$this->assertSame($page->changeNum(1), $page);
 
-		$this->assertIsPage($page, $children->find('test'));
-		$this->assertIsPage($page, $childrenAndDrafts->find('test'));
+		$this->assertSame($page, $children->find('test'));
+		$this->assertSame($page, $childrenAndDrafts->find('test'));
 	}
 }

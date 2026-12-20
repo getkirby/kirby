@@ -5,7 +5,10 @@ namespace Kirby\Api;
 use Exception;
 use Kirby\Auth\Auth;
 use Kirby\Cms\App;
+use Kirby\Cms\File;
+use Kirby\Cms\Page;
 use Kirby\Cms\Response;
+use Kirby\Cms\Site;
 use Kirby\Cms\User;
 use Kirby\Exception\AuthException;
 use Kirby\Exception\InvalidArgumentException;
@@ -73,11 +76,6 @@ class ApiTest extends TestCase
 
 		$this->app->impersonate('kirby');
 		$this->api = $this->app->api();
-	}
-
-	protected function tearDown(): void
-	{
-		setlocale(LC_ALL, 'C');
 	}
 
 	public function test__call(): void
@@ -946,13 +944,13 @@ class ApiTest extends TestCase
 
 		$api = $app->api();
 
-		$this->assertIsUser($api->parent('account'));
-		$this->assertIsUser($api->parent('users/test@getkirby.com'));
-		$this->assertIsSite($api->parent('site'));
-		$this->assertIsPage($api->parent('pages/a+aa'));
-		$this->assertIsFile($api->parent('site/files/sitefile.jpg'));
-		$this->assertIsFile($api->parent('pages/a/files/a-regular-file.jpg'));
-		$this->assertIsFile($api->parent('users/test@getkirby.com/files/userfile.jpg'));
+		$this->assertInstanceOf(User::class, $api->parent('account'));
+		$this->assertInstanceOf(User::class, $api->parent('users/test@getkirby.com'));
+		$this->assertInstanceOf(Site::class, $api->parent('site'));
+		$this->assertInstanceOf(Page::class, $api->parent('pages/a+aa'));
+		$this->assertInstanceOf(File::class, $api->parent('site/files/sitefile.jpg'));
+		$this->assertInstanceOf(File::class, $api->parent('pages/a/files/a-regular-file.jpg'));
+		$this->assertInstanceOf(File::class, $api->parent('users/test@getkirby.com/files/userfile.jpg'));
 
 		// model type is not recognized
 		$this->expectException(InvalidArgumentException::class);

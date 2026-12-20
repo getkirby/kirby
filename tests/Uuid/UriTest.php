@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Uri::class)]
 class UriTest extends TestCase
 {
-	public static function provider(): array
+	public static function uriProvider(): array
 	{
 		// Provider entries:
 		// - UUID input / toString output
@@ -35,7 +35,7 @@ class UriTest extends TestCase
 		];
 	}
 
-	#[DataProvider('provider')]
+	#[DataProvider('uriProvider')]
 	public function testDomain(
 		string $input,
 		string $scheme,
@@ -46,7 +46,7 @@ class UriTest extends TestCase
 		$this->assertSame($domain, $uri->domain());
 	}
 
-	#[DataProvider('provider')]
+	#[DataProvider('uriProvider')]
 	public function testHost(
 		string $input,
 		string $scheme,
@@ -66,7 +66,7 @@ class UriTest extends TestCase
 		$this->assertSame('page://my-other-id', $uri->toString());
 	}
 
-	#[DataProvider('provider')]
+	#[DataProvider('uriProvider')]
 	public function testPath(
 		string $input,
 		string $scheme,
@@ -77,7 +77,7 @@ class UriTest extends TestCase
 		$this->assertSame($path ?? '', $uri->path()->toString());
 	}
 
-	#[DataProvider('provider')]
+	#[DataProvider('uriProvider')]
 	public function testToString(
 		string $input,
 		string $scheme,
@@ -88,7 +88,7 @@ class UriTest extends TestCase
 		$this->assertSame($input, $uri->toString());
 	}
 
-	#[DataProvider('provider')]
+	#[DataProvider('uriProvider')]
 	public function testType(
 		string $input,
 		string $scheme,

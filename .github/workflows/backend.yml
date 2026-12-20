@@ -40,11 +40,12 @@ permissions:
 jobs:
   backend:
     name: CI
-    uses: getkirby/actions/.github/workflows/php.yml@277c7a811c85b1dabba7a8e0463e2604c6de65b6 # 0.3.2
+    uses: getkirby/actions/.github/workflows/php.yml@f09d05e7238ffd049a5f1d891b40b9c3b433564a # 0.3.4
     with:
       apt: locales-all imagemagick
       codecov-flags: backend
       composer-normalize: true
+      coverage-shards: 2
       extensions: mbstring, ctype, curl, gd, apcu, memcached, redis
       ini: 'apc.enabled=1, apc.enable_cli=1, opcache.jit=disable, pcov.directory=., pcov.exclude="~(vendor|tests)~"'
       phpunit-args: --configuration phpunit.ci.xml --processes 4

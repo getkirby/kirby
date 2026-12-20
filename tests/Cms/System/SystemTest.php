@@ -191,7 +191,7 @@ class SystemTest extends TestCase
 		$this->assertNull($system->exposedFileUrl('unknown'));
 	}
 
-	public static function providerForIndexUrls(): array
+	public static function indexUrlsProvider(): array
 	{
 		return [
 			['http://getkirby.com', 'getkirby.com'],
@@ -202,7 +202,7 @@ class SystemTest extends TestCase
 		];
 	}
 
-	#[DataProvider('providerForIndexUrls')]
+	#[DataProvider('indexUrlsProvider')]
 	public function testIndexUrl($indexUrl, $expected): void
 	{
 		$system = new System($this->app->clone([
@@ -230,7 +230,7 @@ class SystemTest extends TestCase
 		$this->assertSame(['en', 'de'], $info['languages']);
 	}
 
-	public static function providerForRoots(): array
+	public static function rootsProvider(): array
 	{
 		return [
 			['accounts'],
@@ -243,7 +243,7 @@ class SystemTest extends TestCase
 	/**
 	 * @throws PermissionException
 	 */
-	#[DataProvider('providerForRoots')]
+	#[DataProvider('rootsProvider')]
 	public function testInitPermission($root): void
 	{
 		$this->subTmp = static::tmp() . '/' . ucfirst($root) . 'Test';
@@ -478,7 +478,7 @@ class SystemTest extends TestCase
 		$this->assertSame(['password' => []], $this->app->system()->loginMethods());
 	}
 
-	public static function providerForLoginMethods(): array
+	public static function loginMethodsProvider(): array
 	{
 		return [
 			[
@@ -532,7 +532,7 @@ class SystemTest extends TestCase
 		];
 	}
 
-	#[DataProvider('providerForLoginMethods')]
+	#[DataProvider('loginMethodsProvider')]
 	public function testLoginMethodsCustom($option, $expected): void
 	{
 		$app = $this->app->clone([

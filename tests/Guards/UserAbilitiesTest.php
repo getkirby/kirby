@@ -3,14 +3,13 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\App;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(UserAbilities::class)]
-class UserAbilitiesTest extends ModelTestCase
+class UserAbilitiesTest extends TestCase
 {
 	public const FIXTURES = __DIR__ . '/../Api/Routes/fixtures';
 

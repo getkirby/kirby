@@ -4,6 +4,7 @@ namespace Kirby\Uuid;
 
 use Generator;
 use Kirby\Cms\App;
+use Kirby\Cms\Page;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -56,7 +57,7 @@ class PageUuidTest extends TestCase
 
 		// retrieve from cache
 		$this->assertTrue($uuid->isCached());
-		$this->assertIsPage($page, $uuid->model(true));
+		$this->assertSame($page, $uuid->model(true));
 	}
 
 	public function testFindByCacheRejectsForeignPage(): void
@@ -72,7 +73,7 @@ class PageUuidTest extends TestCase
 		$this->assertNull($uuid->model(true));
 
 		// the stale entry gets corrected from the index
-		$this->assertIsPage($page, $uuid->model());
+		$this->assertSame($page, $uuid->model());
 		$this->assertSame('page-a', Uuids::cache()->get($uuid->key()));
 	}
 
@@ -88,7 +89,7 @@ class PageUuidTest extends TestCase
 		$this->assertNull($uuid->model(true));
 
 		// the stale entry gets corrected from the index
-		$this->assertIsPage($page, $uuid->model());
+		$this->assertSame($page, $uuid->model());
 		$this->assertSame('page-a', Uuids::cache()->get($uuid->key()));
 	}
 
@@ -115,7 +116,7 @@ class PageUuidTest extends TestCase
 		$uuid  = new PageUuid('page://my-page');
 		$this->assertFalse($uuid->isCached());
 		$this->assertNull($uuid->model(true));
-		$this->assertIsPage($page, $uuid->model());
+		$this->assertSame($page, $uuid->model());
 		$this->assertTrue($uuid->isCached());
 
 		// not found
@@ -164,7 +165,7 @@ class PageUuidTest extends TestCase
 	{
 		$index = PageUuid::index();
 		$this->assertInstanceOf(Generator::class, $index);
-		$this->assertIsPage($index->current());
+		$this->assertInstanceOf(Page::class, $index->current());
 		$this->assertSame(3, iterator_count($index));
 	}
 

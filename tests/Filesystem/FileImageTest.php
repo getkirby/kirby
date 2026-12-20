@@ -14,7 +14,7 @@ class FileImageTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/../Image/fixtures';
 
-	protected function _image($file = 'cat.jpg')
+	protected function createImage($file = 'cat.jpg')
 	{
 		return new File(
 			root: static::FIXTURES . '/image/' . $file,
@@ -25,33 +25,33 @@ class FileImageTest extends TestCase
 	public function testDimensions(): void
 	{
 		// jpg
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertInstanceOf(Dimensions::class, $file->dimensions());
 
 		// svg with width and height
-		$file = $this->_image('square.svg');
+		$file = $this->createImage('square.svg');
 		$this->assertSame(100, $file->dimensions()->width());
 		$this->assertSame(100, $file->dimensions()->height());
 
 		// svg with viewBox
-		$file = $this->_image('circle.svg');
+		$file = $this->createImage('circle.svg');
 		$this->assertSame(50, $file->dimensions()->width());
 		$this->assertSame(50, $file->dimensions()->height());
 
 		// webp
-		$file = $this->_image('valley.webp');
+		$file = $this->createImage('valley.webp');
 		$this->assertSame(550, $file->dimensions()->width());
 		$this->assertSame(368, $file->dimensions()->height());
 
 		// non-image file
-		$file = $this->_image('blank.pdf');
+		$file = $this->createImage('blank.pdf');
 		$this->assertNull($file->dimensions());
 		$this->assertNull($file->width());
 		$this->assertNull($file->height());
 		$this->assertFalse($file->isSquare());
 
 		// cached object
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame($file->dimensions(), $file->dimensions());
 	}
 
@@ -102,7 +102,7 @@ class FileImageTest extends TestCase
 
 	public function testDimensionsWithInvalidGif(): void
 	{
-		$file = $this->_image('invalid.gif');
+		$file = $this->createImage('invalid.gif');
 
 		$this->assertNull($file->dimensions());
 		$this->assertFalse($file->isResizable());
@@ -110,7 +110,7 @@ class FileImageTest extends TestCase
 
 	public function testDimensionsWithInvalidPngChunk(): void
 	{
-		$file = $this->_image('invalid-chunk.png');
+		$file = $this->createImage('invalid-chunk.png');
 
 		$this->assertNull($file->dimensions());
 		$this->assertFalse($file->isResizable());
@@ -118,7 +118,7 @@ class FileImageTest extends TestCase
 
 	public function testDimensionsWithMissingFile(): void
 	{
-		$file = $this->_image('does-not-exist.jpg');
+		$file = $this->createImage('does-not-exist.jpg');
 
 		$this->assertSame(0, $file->dimensions()->width());
 		$this->assertSame(0, $file->dimensions()->height());
@@ -127,7 +127,7 @@ class FileImageTest extends TestCase
 
 	public function testExif(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertInstanceOf(Exif::class, $file->exif());
 		// cached object
 		$this->assertInstanceOf(Exif::class, $file->exif());
@@ -135,13 +135,13 @@ class FileImageTest extends TestCase
 
 	public function testHeight(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame(500, $file->height());
 	}
 
 	public function testHtml(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame('<img alt="" src="https://foo.bar/cat.jpg">', $file->html());
 	}
 
@@ -155,56 +155,56 @@ class FileImageTest extends TestCase
 
 	public function testImagesize(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertIsArray($file->imagesize());
 		$this->assertSame(500, $file->imagesize()[0]);
 	}
 
 	public function testImagesizeWithInvalidImage(): void
 	{
-		$file = $this->_image('invalid.jpg');
+		$file = $this->createImage('invalid.jpg');
 		$this->assertFalse($file->imagesize());
 	}
 
 	public function testIsLandscape(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertFalse($file->isLandscape());
 	}
 
 	public function testIsPortrait(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertFalse($file->isPortrait());
 	}
 
 	public function testIsResizable(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertTrue($file->isResizable());
 
-		$file = $this->_image('test.heic');
+		$file = $this->createImage('test.heic');
 		$this->assertFalse($file->isResizable());
 	}
 
 	public function testIsResizableWithInvalidImage(): void
 	{
-		$file = $this->_image('invalid.jpg');
+		$file = $this->createImage('invalid.jpg');
 		$this->assertFalse($file->isResizable());
 	}
 
 	public function testIsSquare(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertTrue($file->isSquare());
 	}
 
 	public function testIsViewable(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertTrue($file->isResizable());
 
-		$file = $this->_image('test.heic');
+		$file = $this->createImage('test.heic');
 		$this->assertFalse($file->isResizable());
 	}
 
@@ -223,7 +223,7 @@ class FileImageTest extends TestCase
 			'oriEntation' => 'square'
 		];
 
-		$this->assertTrue($this->_image()->match($rules));
+		$this->assertTrue($this->createImage()->match($rules));
 	}
 
 	public function testMatchOrientationException(): void
@@ -235,24 +235,24 @@ class FileImageTest extends TestCase
 		$this->expectExceptionCode('error.file.orientation');
 		$this->expectExceptionMessageIs('The orientation of the image must be "portrait"');
 
-		$this->_image()->match(['orientation' => 'portrait']);
+		$this->createImage()->match(['orientation' => 'portrait']);
 	}
 
 	public function testOrientation(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame('square', $file->orientation());
 	}
 
 	public function testRatio(): void
 	{
-		$image  = $this->_image();
+		$image  = $this->createImage();
 		$this->assertSame(1.0, $image->ratio());
 	}
 
 	public function testToArray(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame('cat.jpg', $file->toArray()['filename']);
 		$this->assertIsArray($file->toArray()['exif']);
 		$this->assertIsArray($file->toArray()['dimensions']);
@@ -260,7 +260,7 @@ class FileImageTest extends TestCase
 
 	public function testToString(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$expected = '<img alt="" src="https://foo.bar/cat.jpg">';
 		$this->assertSame($expected, $file->__toString());
 		$this->assertSame($expected, (string)$file);
@@ -268,7 +268,7 @@ class FileImageTest extends TestCase
 
 	public function testWidth(): void
 	{
-		$file = $this->_image();
+		$file = $this->createImage();
 		$this->assertSame(500, $file->width());
 	}
 }

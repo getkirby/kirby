@@ -88,6 +88,19 @@ class NewHasFilesTest extends ModelTestCase
 		$this->assertSame('mother/child/file.jpg', $file->id());
 	}
 
+	public function testFileWithSlashForUser(): void
+	{
+		$user = new User([
+			'email' => 'test@getkirby.com',
+			'files' => [
+				['filename' => 'file.jpg']
+			]
+		]);
+
+		$this->assertNull($user->file('child/file.jpg'));
+		$this->assertNull($user->image('child/file.jpg'));
+	}
+
 	public function testFileWithUUID(): void
 	{
 		$page = new Page([

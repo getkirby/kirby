@@ -23,7 +23,9 @@ $src = new RecursiveIteratorIterator(
 );
 
 foreach ($src as $file) {
-	require_once $file->getPathname();
+	if ($file->getExtension() === 'php') {
+		require_once $file->getPathname();
+	}
 }
 
 PhpUnitExtension::init();

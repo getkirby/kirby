@@ -21,7 +21,7 @@ class PagePurgeTest extends ModelTestCase
 		$this->assertNotNull($page->drafts);
 		$this->assertNotNull($page->childrenAndDrafts);
 
-		$this->assertIsPage($page, $page->purge());
+		$this->assertSame($page, $page->purge());
 
 		$this->assertNull($page->children);
 		$this->assertNull($page->drafts);

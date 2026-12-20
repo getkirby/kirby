@@ -6,6 +6,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 #[CoversClass(Permissions::class)]
 class PermissionsTest extends TestCase
@@ -331,18 +332,15 @@ class PermissionsTest extends TestCase
 		$this->assertTrue($array['pages']['read']);
 	}
 
+	#[IgnoreDeprecations]
 	public function testUnknownActionDeprecated(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'Setting undefined permission "pages.nonexistent" is deprecated and will be ignored in a future version. Please use https://getkirby.com/docs/reference/plugins/extensions/permissions to register custom permissions.',
-			function () {
-				$p = new Permissions(['pages' => ['nonexistent' => false]]);
-				$this->assertTrue($p->for('pages', 'read'));
-				$this->assertTrue($p->for('pages', 'update'));
-				$this->assertFalse($p->for('pages', 'nonexistent'));
-			}
-		);
+		$this->expectUserDeprecationMessage('Setting undefined permission "pages.nonexistent" is deprecated and will be ignored in a future version. Please use https://getkirby.com/docs/reference/plugins/extensions/permissions to register custom permissions.');
+
+		$p = new Permissions(['pages' => ['nonexistent' => false]]);
+		$this->assertTrue($p->for('pages', 'read'));
+		$this->assertTrue($p->for('pages', 'update'));
+		$this->assertFalse($p->for('pages', 'nonexistent'));
 	}
 
 	public function testUnknownActionWithNonBoolValueStillThrows(): void
@@ -355,16 +353,13 @@ class PermissionsTest extends TestCase
 		new Permissions(['access' => ['user' => ['changeRole' => false]]]);
 	}
 
+	#[IgnoreDeprecations]
 	public function testUnknownCategoryDeprecated(): void
 	{
-		$this->assertError(
-			E_USER_DEPRECATED,
-			'Setting undefined permission category "nonexistent" is deprecated and will be ignored in a future version. Please use https://getkirby.com/docs/reference/plugins/extensions/permissions to register custom permissions.',
-			function () {
-				$p = new Permissions(['nonexistent' => false]);
-				$this->assertTrue($p->for('pages', 'read'));
-				$this->assertTrue($p->for('files', 'update'));
-			}
-		);
+		$this->expectUserDeprecationMessage('Setting undefined permission category "nonexistent" is deprecated and will be ignored in a future version. Please use https://getkirby.com/docs/reference/plugins/extensions/permissions to register custom permissions.');
+
+		$p = new Permissions(['nonexistent' => false]);
+		$this->assertTrue($p->for('pages', 'read'));
+		$this->assertTrue($p->for('files', 'update'));
 	}
 }

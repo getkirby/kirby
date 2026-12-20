@@ -368,7 +368,7 @@ class PageChangeStatusTest extends ModelTestCase
 		$drafts            = $app->site()->drafts();
 		$childrenAndDrafts = $app->site()->childrenAndDrafts();
 
-		$this->assertIsPage($page, $children->find('test'));
+		$this->assertSame($page, $children->find('test'));
 
 		$newPage = $page->changeStatus('draft');
 
@@ -438,7 +438,7 @@ class PageChangeStatusTest extends ModelTestCase
 		$drafts            = $app->site()->drafts();
 		$childrenAndDrafts = $app->site()->childrenAndDrafts();
 
-		$this->assertIsPage($pageA, $drafts->find('test-a'));
+		$this->assertSame($pageA, $drafts->find('test-a'));
 
 		$newPageA = $pageA->changeStatus('listed');
 		$newPageB = $pageB->changeStatus('listed');
@@ -476,7 +476,7 @@ class PageChangeStatusTest extends ModelTestCase
 		$drafts            = $app->site()->drafts();
 		$childrenAndDrafts = $app->site()->childrenAndDrafts();
 
-		$this->assertIsPage($page, $drafts->find('test'));
+		$this->assertSame($page, $drafts->find('test'));
 
 		$newPage = $page->changeStatus('unlisted');
 

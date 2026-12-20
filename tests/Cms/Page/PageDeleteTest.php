@@ -46,14 +46,14 @@ class PageDeleteTest extends ModelTestCase
 		$app = $this->app->clone([
 			'hooks' => [
 				'page.delete:before' => function ($page, $force) use ($phpunit, &$calls) {
-					$phpunit->assertIsPage($page);
+					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertFalse($force);
 					$phpunit->assertFileExists($page->root());
 					$calls++;
 				},
 				'page.delete:after' => function ($status, $page) use ($phpunit, &$calls) {
 					$phpunit->assertTrue($status);
-					$phpunit->assertIsPage($page);
+					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertFileDoesNotExist($page->root());
 					$calls++;
 				}

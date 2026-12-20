@@ -3,8 +3,6 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\Language;
-use Kirby\Cms\ModelTestCase;
-use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
@@ -12,7 +10,7 @@ use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(LanguageValidators::class)]
-class LanguageValidatorsTest extends ModelTestCase
+class LanguageValidatorsTest extends TestCase
 {
 	public function testCode(): void
 	{
@@ -297,16 +295,11 @@ class LanguageValidatorsTest extends ModelTestCase
 		$this->assertNull($validators->validateVariables($old));
 	}
 
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
-	}
-
 	protected function validators(Language $language): LanguageValidators
 	{
 		return new LanguageValidators(
 			model: $language,
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 }

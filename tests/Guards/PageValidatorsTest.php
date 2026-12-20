@@ -2,9 +2,7 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
-use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
@@ -13,7 +11,7 @@ use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(PageValidators::class)]
-class PageValidatorsTest extends ModelTestCase
+class PageValidatorsTest extends TestCase
 {
 	public function testContent(): void
 	{
@@ -999,16 +997,11 @@ class PageValidatorsTest extends ModelTestCase
 		$this->assertNull($validators->validateToBeCreatable());
 	}
 
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
-	}
-
 	protected function validators(Page $page): PageValidators
 	{
 		return new PageValidators(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 }

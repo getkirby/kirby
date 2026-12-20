@@ -18,11 +18,6 @@ class YamlSymfonyTest extends TestCase
 		new App(['options' => ['yaml.handler' => 'symfony']]);
 	}
 
-	protected function tearDown(): void
-	{
-		new App();
-	}
-
 	public function testDecodeInvalid1(): void
 	{
 		// pass invalid object

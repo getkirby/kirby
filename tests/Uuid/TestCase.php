@@ -12,11 +12,6 @@ abstract class TestCase extends BaseTestCase
 		$this->app = $this->app();
 	}
 
-	protected function tearDown(): void
-	{
-		Uuids::cache()->flush();
-	}
-
 	protected function app(): App
 	{
 		return new App([

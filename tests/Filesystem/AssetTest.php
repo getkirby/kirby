@@ -26,14 +26,14 @@ class AssetTest extends TestCase
 		]);
 	}
 
-	protected function _asset($file = 'images/logo.svg'): Asset
+	protected function createAsset($file = 'images/logo.svg'): Asset
 	{
 		return new Asset($file);
 	}
 
 	public function testCall(): void
 	{
-		$asset = $this->_asset($file = 'images/logo.svg');
+		$asset = $this->createAsset($file = 'images/logo.svg');
 
 		// property access
 		$this->assertSame('images', $asset->path());
@@ -52,7 +52,7 @@ class AssetTest extends TestCase
 
 	public function testConstruct(): void
 	{
-		$asset = $this->_asset($file = 'images/logo.svg');
+		$asset = $this->createAsset($file = 'images/logo.svg');
 
 		$this->assertSame('/dev/null/' . $file, $asset->root());
 		$this->assertSame('/dev/null/' . $file, $asset->id());
@@ -66,7 +66,7 @@ class AssetTest extends TestCase
 			]
 		]);
 
-		$asset = $this->_asset($file = 'images/logo.svg');
+		$asset = $this->createAsset($file = 'images/logo.svg');
 
 		$this->assertSame('/dev/null/' . $file, $asset->root());
 		$this->assertSame('/dev/null/' . $file, $asset->id());
@@ -79,7 +79,7 @@ class AssetTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('Received unexpected asset path');
 
-		$this->_asset('images/../../logo.svg');
+		$this->createAsset('images/../../logo.svg');
 	}
 
 	public function testConstructPathTraversalWindows(): void
@@ -87,12 +87,12 @@ class AssetTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageIs('Received unexpected asset path');
 
-		$this->_asset('images\..\..\logo.svg');
+		$this->createAsset('images\..\..\logo.svg');
 	}
 
 	public function testMedia(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 
 		$mediaHash = crc32('logo.svg') . '-';
 		$mediaPath = 'assets/images/' . $mediaHash . '/logo.svg';
@@ -113,7 +113,7 @@ class AssetTest extends TestCase
 
 	public function testNonExistingMethod(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->expectException(BadMethodCallException::class);
 		$this->expectExceptionMessageIs('The method: "nonexists" does not exist');
 		$asset->nonexists();
@@ -121,7 +121,7 @@ class AssetTest extends TestCase
 
 	public function testToString(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->assertSame('<img alt="" src="https://getkirby.com/images/logo.svg">', $asset->__toString());
 	}
 }

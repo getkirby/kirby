@@ -3,7 +3,6 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\App;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
@@ -12,7 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(UserValidators::class)]
-class UserValidatorsTest extends ModelTestCase
+class UserValidatorsTest extends TestCase
 {
 	public const FIXTURES = __DIR__ . '/../Api/Routes/fixtures';
 

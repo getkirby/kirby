@@ -6,7 +6,7 @@ use Kirby\Cms\App;
 use PHPUnit\Framework\Attributes\CoversFile;
 
 #[CoversFile(KIRBY_DIR . '/config/api/collections.php')]
-class RolesCollectionTest extends CollectionTestCase
+class RolesCollectionTest extends TestCase
 {
 	protected function setUp(): void
 	{

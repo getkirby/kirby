@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Camera::class)]
 class CameraTest extends TestCase
 {
-	protected function _exif(): array
+	protected function createExif(): array
 	{
 		return [
 			'Make'  => 'Kirby Kamera Inc.',
@@ -18,7 +18,7 @@ class CameraTest extends TestCase
 
 	public function testSetup(): void
 	{
-		$exif   = $this->_exif();
+		$exif   = $this->createExif();
 		$camera = new Camera($exif);
 		$this->assertSame($exif['Make'], $camera->make());
 		$this->assertSame($exif['Model'], $camera->model());
@@ -26,7 +26,7 @@ class CameraTest extends TestCase
 
 	public function testToArray(): void
 	{
-		$exif   = $this->_exif();
+		$exif   = $this->createExif();
 		$camera = new Camera($exif);
 		$this->assertSame(array_change_key_case($exif), $camera->toArray());
 		$this->assertSame(array_change_key_case($exif), $camera->__debugInfo());
@@ -34,7 +34,7 @@ class CameraTest extends TestCase
 
 	public function testToString(): void
 	{
-		$exif   = $this->_exif();
+		$exif   = $this->createExif();
 		$camera = new Camera($exif);
 		$this->assertSame('Kirby Kamera Inc. Deluxe Snap 3000', (string)$camera);
 	}

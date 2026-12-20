@@ -3,9 +3,7 @@
 namespace Kirby\Guards;
 
 use Kirby\Cms\File;
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
-use Kirby\Cms\User;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
@@ -14,7 +12,7 @@ use Kirby\Filesystem\File as FilesystemFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(FileValidators::class)]
-class FileValidatorsTest extends ModelTestCase
+class FileValidatorsTest extends TestCase
 {
 	public const FIXTURES = __DIR__ . '/../Cms/File/fixtures/files';
 
@@ -450,16 +448,11 @@ class FileValidatorsTest extends ModelTestCase
 		$validators->validateUpload($upload);
 	}
 
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
-	}
-
 	protected function validators(File $file): FileValidators
 	{
 		return new FileValidators(
 			model: $file,
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 }

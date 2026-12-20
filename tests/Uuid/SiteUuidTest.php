@@ -3,6 +3,7 @@
 namespace Kirby\Uuid;
 
 use Generator;
+use Kirby\Cms\Site;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SiteUuid::class)]
@@ -18,14 +19,14 @@ class SiteUuidTest extends TestCase
 	{
 		$index = SiteUuid::index();
 		$this->assertInstanceOf(Generator::class, $index);
-		$this->assertIsSite($index->current());
+		$this->assertInstanceOf(Site::class, $index->current());
 		$this->assertSame(1, iterator_count($index));
 	}
 
 	public function testModel(): void
 	{
 		$site = $this->app->site();
-		$this->assertIsSite($site, Uuid::from('site://')->model());
+		$this->assertSame($site, Uuid::from('site://')->model());
 	}
 
 	public function testPopulate(): void

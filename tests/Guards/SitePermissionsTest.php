@@ -2,13 +2,12 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 #[CoversClass(SitePermissions::class)]
-class SitePermissionsTest extends ModelTestCase
+class SitePermissionsTest extends TestCase
 {
 	protected function permissions(array|bool $permissions = []): SitePermissions
 	{

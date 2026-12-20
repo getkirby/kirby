@@ -15,7 +15,7 @@ class SitePagesTest extends ModelTestCase
 			]
 		]);
 
-		$this->assertIsPage('home', $site->page());
+		$this->assertSame('home', $site->page()->id());
 	}
 
 	public function testErrorPage(): void
@@ -26,7 +26,7 @@ class SitePagesTest extends ModelTestCase
 			]
 		]);
 
-		$this->assertIsPage('error', $site->errorPage());
+		$this->assertSame('error', $site->errorPage()->id());
 	}
 
 	public function testHomePage(): void
@@ -37,7 +37,7 @@ class SitePagesTest extends ModelTestCase
 			]
 		]);
 
-		$this->assertIsPage('home', $site->homePage());
+		$this->assertSame('home', $site->homePage()->id());
 	}
 
 	public function testPage(): void
@@ -46,7 +46,7 @@ class SitePagesTest extends ModelTestCase
 			'page' => $page = new Page(['slug' => 'test'])
 		]);
 
-		$this->assertIsPage($page, $site->page());
+		$this->assertSame($page, $site->page());
 	}
 
 	public function testPages(): void
@@ -71,6 +71,6 @@ class SitePagesTest extends ModelTestCase
 			]
 		]);
 
-		$this->assertIsPage('test', $site->page('test'));
+		$this->assertSame('test', $site->page('test')->id());
 	}
 }

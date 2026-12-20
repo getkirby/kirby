@@ -2,20 +2,18 @@
 
 namespace Kirby\Guards;
 
-use Kirby\Cms\ModelTestCase;
 use Kirby\Cms\Page;
-use Kirby\Cms\User;
 use Kirby\Exception\AbilityException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(PageAbilities::class)]
-class PageAbilitiesTest extends ModelTestCase
+class PageAbilitiesTest extends TestCase
 {
 	protected function abilities(string $slug): PageAbilities
 	{
 		return new PageAbilities(
 			model: new Page(['slug' => $slug]),
-			user: $this->user()
+			user: $this->createUser()
 		);
 	}
 
@@ -97,7 +95,7 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -128,7 +126,7 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertCount(2, $page->blueprints());
@@ -140,7 +138,7 @@ class PageAbilitiesTest extends ModelTestCase
 		$page      = new Page(['slug' => 'test']);
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertCount(1, $page->blueprints());
@@ -219,7 +217,7 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -237,7 +235,7 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
@@ -255,7 +253,7 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->assertNull($abilities->ensure('sort'));
@@ -267,17 +265,12 @@ class PageAbilitiesTest extends ModelTestCase
 
 		$abilities = new PageAbilities(
 			model: $page,
-			user: $this->user()
+			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
 		$this->expectExceptionCode('error.page.sort.unlisted');
 
 		$abilities->ensure('sort');
-	}
-
-	protected function user(): User
-	{
-		return new User(['id' => 'test']);
 	}
 }

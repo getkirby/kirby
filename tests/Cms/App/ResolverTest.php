@@ -4,6 +4,7 @@ namespace Kirby\Cms\App;
 
 use Kirby\Cms\App;
 use Kirby\Cms\File;
+use Kirby\Cms\Page;
 use Kirby\Cms\Responder;
 use Kirby\Cms\TestCase;
 use Kirby\Exception\LogicException;
@@ -147,7 +148,7 @@ class ResolverTest extends TestCase
 		]);
 
 		$result = $this->resolve($app, 'a-draft/test.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('a-draft/test.jpg', $result->id());
 	}
 
@@ -177,7 +178,7 @@ class ResolverTest extends TestCase
 		$app->impersonate('admin@getkirby.com');
 
 		$result = $this->resolve($app, 'a-draft/test.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('a-draft/test.jpg', $result->id());
 	}
 
@@ -241,7 +242,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, 'test/a-draft');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test/a-draft', $result->id());
 	}
 
@@ -282,7 +283,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, 'test/a-draft');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test/a-draft', $result->id());
 	}
 
@@ -308,7 +309,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, 'test/a-draft');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test/a-draft', $result->id());
 	}
 
@@ -375,7 +376,7 @@ class ResolverTest extends TestCase
 
 		// existing file (allowed)
 		$result = $this->resolve($app, 'test/test-public.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('test/test-public.jpg', $result->id());
 
 		// existing file (not allowed)
@@ -451,7 +452,7 @@ class ResolverTest extends TestCase
 
 		// existing file
 		$result = $this->resolve($app, 'test/test.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('test/test.jpg', $result->id());
 	}
 
@@ -467,7 +468,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, null);
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertTrue($result->isHomePage());
 	}
 
@@ -497,7 +498,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, 'test');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test', $result->id());
 	}
 
@@ -533,22 +534,22 @@ class ResolverTest extends TestCase
 		$app = $app->clone();
 		$app->visitor()->acceptedMimeType('text/html');
 		$result = $this->resolve($app, 'test');
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('Accept', $app->response()->header('Vary'));
 
 		// a wildcard Accept header resolves to HTML
 		$app->visitor()->acceptedMimeType('*/*');
-		$this->assertIsPage($this->resolve($app, 'test'));
+		$this->assertInstanceOf(Page::class, $this->resolve($app, 'test'));
 
 		// a preferred type without a representation falls back
 		// to the next accepted type (HTML)
 		$app->visitor()->acceptedMimeType('application/xml, text/html');
-		$this->assertIsPage($this->resolve($app, 'test'));
+		$this->assertInstanceOf(Page::class, $this->resolve($app, 'test'));
 
 		// a preferred type without a representation and without
 		// HTML acceptance still renders the page as HTML
 		$app->visitor()->acceptedMimeType('application/json');
-		$this->assertIsPage($this->resolve($app, 'test'));
+		$this->assertInstanceOf(Page::class, $this->resolve($app, 'test'));
 	}
 
 	public function testResolvePageContentNegotiationFromCache(): void
@@ -668,7 +669,7 @@ class ResolverTest extends TestCase
 		// representation templates registered by plugins
 		// are detected as well
 		$app->visitor()->acceptedMimeType('text/html');
-		$this->assertIsPage($this->resolve($app, 'test'));
+		$this->assertInstanceOf(Page::class, $this->resolve($app, 'test'));
 		$this->assertSame('Accept', $app->response()->header('Vary'));
 	}
 
@@ -703,7 +704,7 @@ class ResolverTest extends TestCase
 
 		// existing file
 		$result = $this->resolve($app, 'test/test.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('test/test.jpg', $result->id());
 	}
 
@@ -797,7 +798,7 @@ class ResolverTest extends TestCase
 		// never depends on the Accept header and must not vary by it
 		$app->visitor()->acceptedMimeType('application/json');
 		$result = $this->resolve($app, 'test');
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertNull($app->response()->header('Vary'));
 	}
 
@@ -844,7 +845,7 @@ class ResolverTest extends TestCase
 
 		// existing file
 		$result = $this->resolve($app, 'test.jpg');
-		$this->assertIsFile($result);
+		$this->assertInstanceOf(File::class, $result);
 		$this->assertSame('test.jpg', $result->id());
 	}
 
@@ -865,7 +866,7 @@ class ResolverTest extends TestCase
 
 		$result = $this->resolve($app, 'test/subpage');
 
-		$this->assertIsPage($result);
+		$this->assertInstanceOf(Page::class, $result);
 		$this->assertSame('test/subpage', $result->id());
 	}
 }

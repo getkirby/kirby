@@ -161,10 +161,10 @@ class CollectionTest extends TestCase
 		]);
 
 		$result = $collection->findBy('uuid', 'page://test');
-		$this->assertIsPage($page, $result);
+		$this->assertSame($page, $result);
 
 		$result = $collection->findBy('uuid', $page->uuid());
-		$this->assertIsPage($page, $result);
+		$this->assertSame($page, $result);
 
 		$result = $collection->findBy('uuid', 'page://foo');
 		$this->assertNull($result);
