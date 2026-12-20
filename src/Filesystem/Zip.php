@@ -216,16 +216,15 @@ class Zip
 	 */
 	protected function validate(string $entry): void
 	{
-		// some unzip tools treat `\` as a separator too
-		$parts = explode('/', str_replace('\\', '/', $entry));
-
 		if (
 			// ZipArchive cuts names off at a NUL byte
 			str_contains($entry, "\0") === true ||
+			// zip only allows `/`, but some tools also split at `\`
+			str_contains($entry, '\\') === true ||
 			isset($this->contents[$entry]) === true ||
 			isset($this->entries[$entry]) === true ||
 			// `a//b` and `a/./b` would overwrite `a/b` on extraction
-			array_intersect($parts, ['', '.', '..']) !== []
+			array_intersect(explode('/', $entry), ['', '.', '..']) !== []
 		) {
 			throw new InvalidArgumentException(
 				message: 'The archive entry "' . $entry . '" is invalid or used twice'
