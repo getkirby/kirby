@@ -19,7 +19,13 @@ use ReflectionProperty;
 abstract class TestCase extends BaseTestCase
 {
 	protected int $activeErrorHandlers = 0;
-	protected App $app;
+
+	/**
+	 * The current app, created on first use
+	 */
+	protected App $app {
+		get => $this->app ??= App::instance();
+	}
 
 	/**
 	 * Static properties and their values before the test
@@ -29,11 +35,9 @@ abstract class TestCase extends BaseTestCase
 	#[Before]
 	final protected function setUpApp(): void
 	{
-		// after the hooks with higher priority have
-		// set the defaults that the app picks up
+		// so that the first use creates the app after the hooks
+		// with higher priority have set the defaults it picks up
 		App::destroy();
-
-		$this->app = new App();
 	}
 
 	#[Before(priority: 1)]
@@ -104,9 +108,13 @@ abstract class TestCase extends BaseTestCase
 	#[After]
 	final protected function tearDownApp(): void
 	{
+		// read without the hook, which would create an app
+		$property = new ReflectionProperty(self::class, 'app');
+		$current  = $property->isInitialized($this) === true ? $property->getRawValue($this) : null;
+
 		// sessions in write mode would commit into
 		// the removed tmp folder on shutdown
-		foreach ([$this->app, App::instance(lazy: true)] as $app) {
+		foreach ([$current, App::instance(lazy: true)] as $app) {
 			if ($app === null) {
 				continue;
 			}

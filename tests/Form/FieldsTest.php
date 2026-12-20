@@ -21,11 +21,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Fields::class)]
 class FieldsTest extends TestCase
 {
-	protected App $app;
 	protected Page $model;
 
 	protected function setUp(): void
 	{
+		// ensures to register the field types
+		$this->app   = new App();
 		$this->model = new Page(['slug' => 'test']);
 	}
 
