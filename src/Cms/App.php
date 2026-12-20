@@ -681,10 +681,6 @@ class App
 		$id       = dirname($path);
 		$filename = basename($path);
 
-		if ($parent instanceof User && $id === '.') {
-			return $parent->file($filename);
-		}
-
 		if ($parent instanceof File) {
 			$parent = $parent->parent();
 		}

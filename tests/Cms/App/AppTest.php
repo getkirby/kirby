@@ -636,12 +636,13 @@ class AppTest extends TestCase
 		$fileA    = $user->file('test-a.jpg');
 		$fileB    = $user->file('test-b.jpg');
 		$pageFile = $app->page('test')->file('test-b.jpg');
+		$siteFile = $app->site()->file('test-c.jpg');
 
 		// with user parent
 		$this->assertSame($fileA, $app->file('test-a.jpg', $user));
 		$this->assertSame($fileA, $app->file($fileA->id(), $user));
 		$this->assertSame($pageFile, $app->file('test/test-b.jpg', $user));
-		$this->assertNull($app->file('test-c.jpg', $user));
+		$this->assertSame($siteFile, $app->file('test-c.jpg', $user));
 
 		// with file parent
 		$this->assertSame($fileB, $app->file('test-b.jpg', $fileA));
