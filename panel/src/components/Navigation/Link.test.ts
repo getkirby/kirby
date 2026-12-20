@@ -216,6 +216,11 @@ describe("k-link", () => {
 			const wrapper = mount({ to: "mail@getkirby.com" });
 			expect(wrapper.vm.isRoutable({})).toBe(false);
 		});
+
+		it("does not route an anchor", () => {
+			const wrapper = mount({ to: "#anchor" });
+			expect(wrapper.vm.isRoutable({})).toBe(false);
+		});
 	});
 
 	// events
@@ -258,6 +263,12 @@ describe("k-link", () => {
 
 		it("leaves a download to the browser", () => {
 			const wrapper = mount({ download: true, to: "/a/b.pdf" });
+			expect(click(wrapper)).toBe(false);
+			expect(window.panel.view.open).not.toHaveBeenCalled();
+		});
+
+		it("leaves an anchor to the browser", () => {
+			const wrapper = mount({ to: "#anchor" });
 			expect(click(wrapper)).toBe(false);
 			expect(window.panel.view.open).not.toHaveBeenCalled();
 		});

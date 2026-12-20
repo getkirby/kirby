@@ -135,12 +135,20 @@ export default {
 
 			if (typeof this.href === "string") {
 				// don't route if it's an absolute link
-				if (this.href.includes("://") || this.href.startsWith("//")) {
+				if (
+					this.href.includes("://") === true ||
+					this.href.startsWith("//") === true
+				) {
 					return false;
 				}
 
 				// don't route if it's an email
-				if (this.href.includes("mailto:")) {
+				if (this.href.includes("mailto:") === true) {
+					return false;
+				}
+
+				// don't route if it's an anchor within the view
+				if (this.href.startsWith("#") === true) {
 					return false;
 				}
 			}
