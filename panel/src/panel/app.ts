@@ -2,6 +2,35 @@ import { defineComponent, h, resolveComponent } from "vue";
 import { isCurrent } from "./view";
 
 /**
+ * Moves to a bare anchor within the view;
+ * the `<base>` element would resolve it
+ * against the Panel's root URL
+ */
+function anchor(e?: MouseEvent): void {
+	if (e?.target instanceof Element === false || e.defaultPrevented === true) {
+		return;
+	}
+
+	const link = e.target.closest<HTMLAnchorElement>("a[href^='#']");
+
+	// new tabs and editable content stay with the browser
+	if (
+		link === null ||
+		link.target !== "" ||
+		link.isContentEditable === true ||
+		e.altKey === true ||
+		e.ctrlKey === true ||
+		e.metaKey === true ||
+		e.shiftKey === true
+	) {
+		return;
+	}
+
+	e.preventDefault();
+	window.location.hash = link.hash;
+}
+
+/**
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0
@@ -45,6 +74,8 @@ export default defineComponent({
 
 			this.$panel.open(window.location.href);
 		});
+
+		this.$panel.events.on("click", anchor);
 
 		/**
 		 * Clean drag & drop info

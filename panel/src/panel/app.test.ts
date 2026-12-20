@@ -15,6 +15,30 @@ function createAnchor(id: string): HTMLElement {
 	return anchor;
 }
 
+function clickLink(
+	attrs: Record<string, string>,
+	init: MouseEventInit = {},
+	parent: HTMLElement = document.body
+): MouseEvent {
+	const link = document.createElement("a");
+
+	for (const [name, value] of Object.entries(attrs)) {
+		link.setAttribute(name, value);
+	}
+
+	parent.append(link);
+	onTestFinished(() => link.remove());
+
+	const event = new MouseEvent("click", {
+		bubbles: true,
+		cancelable: true,
+		...init
+	});
+
+	link.dispatchEvent(event);
+	return event;
+}
+
 function render(panel: Panel) {
 	return mount(App, {
 		global: { components: { "k-test-view": View }, mocks: { $panel: panel } }
@@ -109,6 +133,77 @@ describe("panel.app", () => {
 			panel.events.emit("popstate");
 
 			expect(open).not.toHaveBeenCalled();
+		});
+
+		it("should move to a bare anchor within the view", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+			render(Panel.create(app));
+
+			const event = clickLink({ href: "#anchor" });
+
+			expect(event.defaultPrevented).toStrictEqual(true);
+			expect(window.location.hash).toStrictEqual("#anchor");
+		});
+
+		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
+			"should leave a bare anchor with the %s to the browser",
+			(key) => {
+				vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+				render(Panel.create(app));
+
+				const event = clickLink({ href: "#anchor" }, { [key]: true });
+
+				expect(event.defaultPrevented).toStrictEqual(false);
+				expect(window.location.hash).toStrictEqual("");
+			}
+		);
+
+		it("should leave a bare anchor with a target to the browser", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+			render(Panel.create(app));
+
+			const event = clickLink({ href: "#anchor", target: "_blank" });
+
+			expect(event.defaultPrevented).toStrictEqual(false);
+			expect(window.location.hash).toStrictEqual("");
+		});
+
+		it("should leave a bare anchor in editable content to the browser", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+			render(Panel.create(app));
+
+			const editor = document.createElement("div");
+			editor.contentEditable = "true";
+			document.body.append(editor);
+			onTestFinished(() => editor.remove());
+
+			const event = clickLink({ href: "#anchor" }, {}, editor);
+
+			expect(event.defaultPrevented).toStrictEqual(false);
+			expect(window.location.hash).toStrictEqual("");
+		});
+
+		it("should leave a handled click on a bare anchor alone", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+			render(Panel.create(app));
+
+			const handler = (e: Event) => e.preventDefault();
+			document.body.addEventListener("click", handler);
+			onTestFinished(() => document.body.removeEventListener("click", handler));
+
+			clickLink({ href: "#anchor" });
+
+			expect(window.location.hash).toStrictEqual("");
+		});
+
+		it("should leave links to other views alone", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site"));
+			render(Panel.create(app));
+
+			const event = clickLink({ href: "pages/a" });
+
+			expect(event.defaultPrevented).toStrictEqual(false);
+			expect(window.location.hash).toStrictEqual("");
 		});
 
 		it("should stop dragging on drop", () => {
