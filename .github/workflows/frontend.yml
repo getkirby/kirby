@@ -35,7 +35,7 @@ permissions:
 jobs:
   frontend:
     name: CI
-    uses: getkirby/actions/.github/workflows/node.yml@f8ba3038cd72cec9b7023de06435540fd2181e05 # 0.3.3
+    uses: getkirby/actions/.github/workflows/node.yml@f09d05e7238ffd049a5f1d891b40b9c3b433564a # 0.3.4
     with:
       codecov-flags: frontend
       upstream: getkirby/kirby
