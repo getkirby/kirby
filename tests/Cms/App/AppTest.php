@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Exception;
 use Kirby\Data\Data;
 use Kirby\Email\PHPMailer;
 use Kirby\Exception\InvalidArgumentException;
@@ -915,6 +916,20 @@ class AppTest extends TestCase
 			'option4' => 'env',
 			'option5' => 'env'
 		], $app->options());
+	}
+
+	public function testOptionsFromFileWithException(): void
+	{
+		// the error handler must not replace the original exception
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Broken config');
+
+		new App([
+			'roots' => [
+				'index'  => '/dev/null',
+				'config' => static::FIXTURES . '/AppTest/options-exception'
+			]
+		]);
 	}
 
 	public function testOptionsOnReady(): void
