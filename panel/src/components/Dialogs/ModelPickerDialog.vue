@@ -161,7 +161,7 @@ export default {
 		items: {
 			handler(items) {
 				for (const item of items) {
-					this.models[item.uuid || item.id] = item;
+					this.models[item._id ?? item.uuid ?? item.id] = item;
 				}
 			},
 			immediate: true
