@@ -4,18 +4,10 @@ namespace Kirby\Cms;
 
 use Closure;
 use Kirby\TestCase as BaseTestCase;
-use Kirby\Toolkit\I18n;
 
 abstract class TestCase extends BaseTestCase
 {
 	protected Page|null $page = null;
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		I18n::$locale = null;
-	}
 
 	public function assertHooks(
 		array $hooks,
