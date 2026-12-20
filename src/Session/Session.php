@@ -20,7 +20,6 @@ class Session
 	protected bool $needsRetransmission = false;
 	protected ActiveState $state;
 	protected Token|null $token = null;
-	protected bool $updatingLastActivity = false;
 	protected bool $writeMode = false;
 
 	/**
@@ -56,6 +55,7 @@ class Session
 			$this->init();
 
 			if ($this->token->isReadonly() === false) {
+				$this->touch();
 				$this->autoRenew();
 			}
 
@@ -450,26 +450,6 @@ class Session
 			return;
 		}
 
-		// set a new activity timestamp, but only every few minutes for
-		// better performance; don't do this if another call to init()
-		// is already doing it to prevent endless loops;
-		// also don't do this for read-only sessions
-		if (
-			is_int($state->timeout) === true &&
-			$this->updatingLastActivity === false &&
-			$token->key !== null &&
-			$now - $state->activity > $state->timeout / 15
-		) {
-			$this->updatingLastActivity = true;
-			$this->prepareForWriting();
-
-			// the remaining init steps have been done
-			// by prepareForWriting()
-			$this->state->activity      = $now;
-			$this->updatingLastActivity = false;
-			return;
-		}
-
 		$this->hydrate($state);
 	}
 
@@ -779,6 +759,25 @@ class Session
 	public function token(): string|null
 	{
 		return $this->token?->toString();
+	}
+
+	/**
+	 * Sets a new activity timestamp, but only
+	 * every few minutes for better performance
+	 * @since 6.1.0
+	 */
+	protected function touch(): void
+	{
+		$now     = time();
+		$timeout = $this->state->timeout;
+
+		if (
+			is_int($timeout) === true &&
+			$now - $this->state->activity > $timeout / 15
+		) {
+			$this->prepareForWriting();
+			$this->state->activity = $now;
+		}
 	}
 
 	/**
