@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class VTest extends TestCase
 {
-	public static function messageInput(): array
+	public static function messageInputProvider(): array
 	{
 		return [
 			['accepted', ['test'], 'Please confirm'],
@@ -45,7 +45,7 @@ class VTest extends TestCase
 		];
 	}
 
-	#[DataProvider('messageInput')]
+	#[DataProvider('messageInputProvider')]
 	public function testMessage($validator, $args, $expected): void
 	{
 		$this->assertSame($expected, V::message($validator, ...$args));

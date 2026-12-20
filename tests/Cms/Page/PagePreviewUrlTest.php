@@ -63,7 +63,7 @@ class PagePreviewUrlTest extends ModelTestCase
 		$this->assertNull($page->previewUrl());
 	}
 
-	public static function providerForBlueprintSettings(): array
+	public static function blueprintSettingsProvider(): array
 	{
 		return [
 			[null, '/test', null, false],
@@ -81,7 +81,7 @@ class PagePreviewUrlTest extends ModelTestCase
 		];
 	}
 
-	#[DataProvider('providerForBlueprintSettings')]
+	#[DataProvider('blueprintSettingsProvider')]
 	public function testPreviewUrlWithBlueprintSettings(
 		$input,
 		$expected,

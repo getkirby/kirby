@@ -48,7 +48,7 @@ class PlainTextStorageTest extends TestCase
 		$this->assertSame(static::tmp() . '/content/_drafts/a-page/_changes/article.txt', $storage->contentFile(VersionId::changes(), Language::single()));
 	}
 
-	public static function contentFileProviderMultiLang(): array
+	public static function contentFileMultiLangProvider(): array
 	{
 		return [
 			['file', VersionId::changes(), 'en', 'content/_changes/image.jpg.en.txt'],
@@ -62,7 +62,7 @@ class PlainTextStorageTest extends TestCase
 		];
 	}
 
-	#[DataProvider('contentFileProviderMultiLang')]
+	#[DataProvider('contentFileMultiLangProvider')]
 	public function testContentFileMultiLang(string $type, VersionId $id, string $language, string $expected): void
 	{
 		$this->setUpMultiLanguage();
@@ -109,7 +109,7 @@ class PlainTextStorageTest extends TestCase
 		], $this->storage->contentFiles(VersionId::changes()));
 	}
 
-	public static function contentFileProviderSingleLang(): array
+	public static function contentFileSingleLangProvider(): array
 	{
 		return [
 			['file', VersionId::changes(), 'content/_changes/image.jpg.txt'],
@@ -123,7 +123,7 @@ class PlainTextStorageTest extends TestCase
 		];
 	}
 
-	#[DataProvider('contentFileProviderSingleLang')]
+	#[DataProvider('contentFileSingleLangProvider')]
 	public function testContentFileSingleLang(string $type, VersionId $id, string $expected): void
 	{
 		$this->setUpSingleLanguage();
