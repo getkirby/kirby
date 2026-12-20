@@ -35,7 +35,7 @@
 			</k-button-group>
 		</header>
 
-		<main :style="styles" class="k-preview-view-grid">
+		<main :style="gridStyles" class="k-preview-view-grid">
 			<k-preview-browser
 				ref="browser"
 				:is-pinned="isPinned"
