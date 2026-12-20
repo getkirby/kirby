@@ -6,7 +6,7 @@ class CollectionsTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/collections';
 
-	protected function _app()
+	protected function createApp()
 	{
 		return new App([
 			'roots' => [
@@ -17,7 +17,7 @@ class CollectionsTest extends TestCase
 
 	public function testGetAndCall(): void
 	{
-		$app        = $this->_app();
+		$app        = $this->createApp();
 		$collection = new Collection();
 
 		// get
@@ -31,7 +31,7 @@ class CollectionsTest extends TestCase
 
 	public function testGetCloned(): void
 	{
-		$app         = $this->_app();
+		$app         = $this->createApp();
 		$collections = $app->collections();
 
 		$a = $collections->get('test');
@@ -46,7 +46,7 @@ class CollectionsTest extends TestCase
 
 	public function testGetWithData(): void
 	{
-		$app    = $this->_app();
+		$app    = $this->createApp();
 		$result = $app->collections()->get('string', [
 			'a' => 'a',
 			'b' => 'b'
@@ -57,7 +57,7 @@ class CollectionsTest extends TestCase
 
 	public function testGetWithDifferentData(): void
 	{
-		$app = $this->_app();
+		$app = $this->createApp();
 
 		$result = $app->collections()->get('string', [
 			'a' => 'a',
@@ -74,7 +74,7 @@ class CollectionsTest extends TestCase
 
 	public function testGetWithRearrangedData(): void
 	{
-		$app    = $this->_app();
+		$app    = $this->createApp();
 		$result = $app->collections()->get('rearranged', [
 			'a' => 'a',
 			'b' => 'b'
@@ -85,7 +85,7 @@ class CollectionsTest extends TestCase
 
 	public function testHas(): void
 	{
-		$app = $this->_app();
+		$app = $this->createApp();
 		$this->assertTrue($app->collections()->has('test'));
 		$this->assertFalse($app->collections()->has('does-not-exist'));
 		$this->assertTrue($app->collections()->has('test'));
@@ -93,7 +93,7 @@ class CollectionsTest extends TestCase
 
 	public function testLoad(): void
 	{
-		$app = $this->_app();
+		$app = $this->createApp();
 		$result = $app->collections()->load('test');
 		$this->assertInstanceOf(Collection::class, $result());
 
@@ -103,7 +103,7 @@ class CollectionsTest extends TestCase
 
 	public function testLoadNested(): void
 	{
-		$app = $this->_app();
+		$app = $this->createApp();
 		$result = $app->collections()->load('nested/test');
 		$this->assertSame('a', $result());
 	}

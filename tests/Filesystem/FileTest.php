@@ -36,7 +36,7 @@ class FileTest extends TestCase
 		}
 	}
 
-	protected function _file($file = 'test.js')
+	protected function createFile($file = 'test.js')
 	{
 		return new File([
 			'root' => static::tmp() . '/' . $file
@@ -45,7 +45,7 @@ class FileTest extends TestCase
 
 	public function testBase64(): void
 	{
-		$file   = $this->_file('real.svg');
+		$file   = $this->createFile('real.svg');
 		$base64 = file_get_contents(static::tmp() . '/real.svg.base64');
 		$this->assertSame($base64, $file->base64());
 	}
@@ -100,7 +100,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be copied');
 
-		$file = $this->_file('a.txt');
+		$file = $this->createFile('a.txt');
 		$file->copy(static::tmp() . '/b.txt');
 	}
 
@@ -109,20 +109,20 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be copied');
 
-		$file = $this->_file();
+		$file = $this->createFile();
 		$file->copy(static::tmp() . '/folder/b.txt');
 	}
 
 	public function testDataUri(): void
 	{
-		$file = $this->_file('real.svg');
+		$file = $this->createFile('real.svg');
 		$base64 = file_get_contents(static::tmp() . '/real.svg.base64');
 		$this->assertSame('data:image/svg+xml;base64,' . $base64, $file->dataUri());
 	}
 
 	public function testDataUriRaw(): void
 	{
-		$file = $this->_file('real.svg');
+		$file = $this->createFile('real.svg');
 		$encoded = rawurlencode($file->read());
 		$this->assertSame('data:image/svg+xml,' . $encoded, $file->dataUri(false));
 	}
@@ -144,7 +144,7 @@ class FileTest extends TestCase
 		$this->expectExceptionMessage('could not be deleted');
 
 		Functions::$mocks['unlink'] = fn () => false;
-		$file = $this->_file();
+		$file = $this->createFile();
 		$file->delete();
 	}
 
@@ -157,14 +157,14 @@ class FileTest extends TestCase
 
 	public function testDownload(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertIsString($file->download());
 		$this->assertIsString($file->download('meow.jpg'));
 	}
 
 	public function testExists(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertTrue($file->exists());
 
 		$file = new File('does-not-exist.jpg');
@@ -173,31 +173,31 @@ class FileTest extends TestCase
 
 	public function testExtension(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame('js', $file->extension());
 	}
 
 	public function testFilename(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame('test.js', $file->filename());
 	}
 
 	public function testHash(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertIsString($file->hash());
 	}
 
 	public function testHeader(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertInstanceOf(Response::class, $file->header(false));
 	}
 
 	public function testHeaderSend(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertNull($file->header());
 	}
 
@@ -223,7 +223,7 @@ class FileTest extends TestCase
 
 	public function testIs(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertTrue($file->is('text/plain'));
 		$this->assertFalse($file->is('image/jpeg'));
 
@@ -233,25 +233,25 @@ class FileTest extends TestCase
 
 	public function testIsReadable(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame(is_readable($file->root()), $file->isReadable());
 	}
 
 	public function testIsResizable(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertFalse($file->isResizable());
 	}
 
 	public function testIsViewable(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertFalse($file->isViewable());
 	}
 
 	public function testIsWritable(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertTrue($file->isWritable());
 
 		$file = new File(static::tmp() . '/permissions/unwritable/test.txt');
@@ -265,7 +265,7 @@ class FileTest extends TestCase
 	{
 		App::destroy();
 
-		$file = $this->_file();
+		$file = $this->createFile();
 
 		$this->assertNull($file->kirby());
 
@@ -293,7 +293,7 @@ class FileTest extends TestCase
 			'maxSIze'     => 25000
 		];
 
-		$this->assertTrue($this->_file('cat.jpg')->match($rules));
+		$this->assertTrue($this->createFile('cat.jpg')->match($rules));
 	}
 
 	public function testMatchExtensionException(): void
@@ -304,7 +304,7 @@ class FileTest extends TestCase
 		// load translations to get the correct exception message
 		App::instance();
 
-		$this->_file()->match(['extension' => ['png', 'pdf']]);
+		$this->createFile()->match(['extension' => ['png', 'pdf']]);
 	}
 
 	public function testMatchMimeInvalid(): void
@@ -315,7 +315,7 @@ class FileTest extends TestCase
 		// load translations to get the correct exception message
 		App::instance();
 
-		$this->_file()->match(['mime' => ['image/png', 'application/pdf']]);
+		$this->createFile()->match(['mime' => ['image/png', 'application/pdf']]);
 	}
 
 	public function testMatchMimeMissing(): void
@@ -323,7 +323,7 @@ class FileTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The media type for "doesnotexist.invalid" cannot be detected');
 
-		$this->_file('doesnotexist.invalid')->match(['mime' => ['image/png', 'application/pdf']]);
+		$this->createFile('doesnotexist.invalid')->match(['mime' => ['image/png', 'application/pdf']]);
 	}
 
 	public function testMatchTypeException(): void
@@ -334,12 +334,12 @@ class FileTest extends TestCase
 		// load translations to get the correct exception message
 		App::instance();
 
-		$this->_file()->match(['type' => ['document', 'video']]);
+		$this->createFile()->match(['type' => ['document', 'video']]);
 	}
 
 	public function testMime(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame('text/plain', $file->mime());
 	}
 
@@ -363,13 +363,13 @@ class FileTest extends TestCase
 	public function testModified(): void
 	{
 		// existing file
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame(F::modified($file->root()), $file->modified());
 
 		$this->assertSame(@strftime('%d.%m.%Y', F::modified($file->root())), $file->modified('%d.%m.%Y', 'strftime'));
 
 		// non-existing file
-		$file = $this->_file('does/not/exist.js');
+		$file = $this->createFile('does/not/exist.js');
 		$this->assertFalse($file->modified());
 	}
 
@@ -407,7 +407,7 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be moved');
 
-		$file = $this->_file('a.txt');
+		$file = $this->createFile('a.txt');
 		$file->move(static::tmp() . '/b.txt');
 	}
 
@@ -416,24 +416,24 @@ class FileTest extends TestCase
 		$this->expectException(GlobalException::class);
 		$this->expectExceptionMessage('could not be moved');
 
-		$file = $this->_file();
+		$file = $this->createFile();
 		$file->move(static::tmp() . '/folder/b.txt');
 	}
 
 	public function testName(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame('test', $file->name());
 	}
 
 	public function testNiceSize(): void
 	{
 		// existing file
-		$file = $this->_file('test.js');
+		$file = $this->createFile('test.js');
 		$this->assertSame('14 B', $file->niceSize());
 
 		// non-existing file
-		$file = $this->_file('does/not/exist.js');
+		$file = $this->createFile('does/not/exist.js');
 		$this->assertSame('0 KB', $file->niceSize());
 	}
 
@@ -459,25 +459,25 @@ class FileTest extends TestCase
 
 	public function testRead(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame(file_get_contents($file->root()), $file->read());
 	}
 
 	public function testReadNotExist(): void
 	{
-		$file = $this->_file('missing.txt');
+		$file = $this->createFile('missing.txt');
 		$this->assertFalse($file->read());
 	}
 
 	public function testRealpath(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame(static::tmp() . '/test.js', $file->realpath());
 	}
 
 	public function testRealpathMissingFile(): void
 	{
-		$file = $this->_file('does-not-exist.txt');
+		$file = $this->createFile('does-not-exist.txt');
 		$this->assertFalse($file->realpath());
 	}
 
@@ -497,7 +497,7 @@ class FileTest extends TestCase
 		$this->expectExceptionMessage('The file: "' . static::tmp() . '/test.js" could not be renamed to: "awesome"');
 
 		Functions::$mocks['rename'] = fn () => false;
-		$file = $this->_file();
+		$file = $this->createFile();
 		$renamed = $file->rename('awesome');
 	}
 
@@ -513,7 +513,7 @@ class FileTest extends TestCase
 
 	public function testRoot(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame(static::tmp() . '/test.js', $file->root());
 	}
 
@@ -559,13 +559,13 @@ class FileTest extends TestCase
 
 	public function testSha1(): void
 	{
-		$file = $this->_file('test.js');
+		$file = $this->createFile('test.js');
 		$this->assertSame('25f2d6df4f2a30f29f6f80da1e95011044b0b8f7', $file->sha1());
 	}
 
 	public function testSha1MissingFile(): void
 	{
-		$file = $this->_file('does-not-exist.txt');
+		$file = $this->createFile('does-not-exist.txt');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('could not be hashed');
@@ -575,13 +575,13 @@ class FileTest extends TestCase
 
 	public function testSize(): void
 	{
-		$file = $this->_file('test.js');
+		$file = $this->createFile('test.js');
 		$this->assertSame(14, $file->size());
 	}
 
 	public function testToArray(): void
 	{
-		$file = $this->_file('blank.pdf');
+		$file = $this->createFile('blank.pdf');
 		$this->assertSame('blank.pdf', $file->toArray()['filename']);
 		$this->assertSame('blank', $file->toArray()['name']);
 		$this->assertSame('pdf', $file->toArray()['extension']);
@@ -591,14 +591,14 @@ class FileTest extends TestCase
 
 	public function testToJson(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertIsString($json = $file->toJson());
 		$this->assertSame('test.js', json_decode($json)->filename);
 	}
 
 	public function testToJsonInvalid(): void
 	{
-		$file = $this->_file("invalid-\xB1\x31.txt");
+		$file = $this->createFile("invalid-\xB1\x31.txt");
 
 		$this->expectException(JsonException::class);
 		$file->toJson();
@@ -629,13 +629,13 @@ class FileTest extends TestCase
 
 	public function testType(): void
 	{
-		$file = $this->_file();
+		$file = $this->createFile();
 		$this->assertSame('code', $file->type());
 	}
 
 	public function testTypeUnknown(): void
 	{
-		$file = $this->_file('test.kirby');
+		$file = $this->createFile('test.kirby');
 		$this->assertNull($file->type());
 	}
 

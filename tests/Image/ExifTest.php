@@ -8,26 +8,26 @@ use ReflectionClass;
 #[CoversClass(Exif::class)]
 class ExifTest extends TestCase
 {
-	protected function _exif($filename = 'image/cat.jpg')
+	protected function createExif($filename = 'image/cat.jpg')
 	{
-		$image = $this->_image($filename);
+		$image = $this->createImage($filename);
 		return new Exif($image);
 	}
 
-	protected function _image($filename = 'image/cat.jpg')
+	protected function createImage($filename = 'image/cat.jpg')
 	{
 		return new Image(static::FIXTURES . '/' . $filename);
 	}
 
 	public function testAperture(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertNull($exif->aperture());
 	}
 
 	public function testCamera(): void
 	{
-		$exif = $this->_exif();
+		$exif = $this->createExif();
 		$this->assertInstanceOf(Camera::class, $exif->camera());
 
 		// from cache
@@ -36,7 +36,7 @@ class ExifTest extends TestCase
 
 	public function testData(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertSame([
 			'FileName'      => 'cat.jpg',
 			'FileDateTime'  => exif_read_data(static::FIXTURES . '/image/cat.jpg')['FileDateTime'],
@@ -55,31 +55,31 @@ class ExifTest extends TestCase
 
 	public function testExposure(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertNull($exif->exposure());
 	}
 
 	public function testFocalLength(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertNull($exif->focalLength());
 	}
 
 	public function testIsBw(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertFalse($exif->isBw());
 	}
 
 	public function testIsColor(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertTrue($exif->isColor());
 	}
 
 	public function testIso(): void
 	{
-		$image = $this->_image();
+		$image = $this->createImage();
 		$exif = new class ($image) extends Exif {
 			public static function read(string $root): array
 			{
@@ -95,7 +95,7 @@ class ExifTest extends TestCase
 
 	public function testIsoWithArrayValue(): void
 	{
-		$image = $this->_image();
+		$image = $this->createImage();
 		$exif = new class ($image) extends Exif {
 			public static function read(string $root): array
 			{
@@ -111,13 +111,13 @@ class ExifTest extends TestCase
 
 	public function testIsoWithoutValue(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertNull($exif->iso());
 	}
 
 	public function testLocation(): void
 	{
-		$exif = $this->_exif();
+		$exif = $this->createExif();
 		$this->assertInstanceOf(Location::class, $exif->location());
 
 		// from cache
@@ -126,16 +126,16 @@ class ExifTest extends TestCase
 
 	public function testOrientation(): void
 	{
-		$exif  = $this->_exif('orientation/Landscape_0.jpg');
+		$exif  = $this->createExif('orientation/Landscape_0.jpg');
 		$this->assertSame(0, $exif->orientation());
 
-		$exif  = $this->_exif('orientation/Landscape_6.jpg');
+		$exif  = $this->createExif('orientation/Landscape_6.jpg');
 		$this->assertSame(6, $exif->orientation());
 	}
 
 	public function testParseTimestampDateTimeOriginal(): void
 	{
-		$exif = $this->_exif();
+		$exif = $this->createExif();
 
 		// changing protected property $data via Reflection class
 		$ref = new ReflectionClass($exif);
@@ -152,7 +152,7 @@ class ExifTest extends TestCase
 
 	public function testParseTimestampFallsBackToImageModified(): void
 	{
-		$exif = $this->_exif();
+		$exif = $this->createExif();
 
 		// strip both timestamp keys so we fall through to image->modified()
 		$ref  = new ReflectionClass($exif);
@@ -169,7 +169,7 @@ class ExifTest extends TestCase
 
 	public function testParseTimestampFileDateTime(): void
 	{
-		$exif = $this->_exif();
+		$exif = $this->createExif();
 
 		// strip DateTimeOriginal so the FileDateTime branch is reached;
 		// FileDateTime is already present from exif_read_data
@@ -201,13 +201,13 @@ class ExifTest extends TestCase
 
 	public function testTimestamp(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertSame((string)exif_read_data(static::FIXTURES . '/image/cat.jpg')['FileDateTime'], $exif->timestamp());
 	}
 
 	public function testToArray(): void
 	{
-		$exif  = $this->_exif();
+		$exif  = $this->createExif();
 		$this->assertIsArray($exif->toArray());
 		$this->assertIsArray($exif->__debugInfo());
 	}

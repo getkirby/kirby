@@ -46,7 +46,7 @@ class AppErrorsTest extends TestCase
 	/**
 	 * Convert output to returned variable
 	 */
-	protected function _getBufferedContent(string|CallbackHandler $path): false|string
+	protected function captureOutput(string|CallbackHandler $path): false|string
 	{
 		ob_start();
 
@@ -83,7 +83,7 @@ class AppErrorsTest extends TestCase
 		$handler->setException($exception);
 
 		// handle the exception
-		$this->_getBufferedContent($handler);
+		$this->captureOutput($handler);
 
 		$this->assertSame('Some error message', $result);
 		$this->assertStringContainsString('Exception: Some error message in', ErrorLog::$log);
@@ -112,7 +112,7 @@ class AppErrorsTest extends TestCase
 		$handler->setException($exception);
 
 		// handle the exception
-		$this->_getBufferedContent($handler);
+		$this->captureOutput($handler);
 
 		$this->assertSame('Some error message', $result);
 		$this->assertSame('', ErrorLog::$log);
@@ -273,7 +273,7 @@ class AppErrorsTest extends TestCase
 		$handlers = $whoops->getHandlers();
 		$this->assertCount(2, $handlers);
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[0]);
-		$this->assertSame($this->_getBufferedContent($app->root('kirby') . '/views/fatal.php'), $this->_getBufferedContent($handlers[0]));
+		$this->assertSame($this->captureOutput($app->root('kirby') . '/views/fatal.php'), $this->captureOutput($handlers[0]));
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[1]);
 
 		// without fatal closure
@@ -283,7 +283,7 @@ class AppErrorsTest extends TestCase
 		$handlers = $whoops->getHandlers();
 		$this->assertCount(2, $handlers);
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[0]);
-		$this->assertSame('Fatal Error Test!', $this->_getBufferedContent($handlers[0]));
+		$this->assertSame('Fatal Error Test!', $this->captureOutput($handlers[0]));
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[1]);
 
 		// disabling Whoops without debugging doesn't matter
@@ -349,7 +349,7 @@ class AppErrorsTest extends TestCase
 			'code' => 500,
 			'details' => null,
 			'message' => 'An unexpected error occurred! Enable debug mode for more info: https://getkirby.com/docs/reference/system/options/debug'
-		]), $this->_getBufferedContent($handlers[0]));
+		]), $this->captureOutput($handlers[0]));
 
 		// test CallbackHandler with \Exception class
 		$exception = new \Exception('Some error message', 30);
@@ -360,7 +360,7 @@ class AppErrorsTest extends TestCase
 			'code' => 30,
 			'details' => null,
 			'message' => 'An unexpected error occurred! Enable debug mode for more info: https://getkirby.com/docs/reference/system/options/debug'
-		]), $this->_getBufferedContent($handlers[0]));
+		]), $this->captureOutput($handlers[0]));
 
 		// test CallbackHandler with \Kirby\Exception\Exception class
 		$exception = new Exception(
@@ -376,7 +376,7 @@ class AppErrorsTest extends TestCase
 				'Some error message'
 			],
 			'message' => 'An unexpected error occurred! Enable debug mode for more info: https://getkirby.com/docs/reference/system/options/debug'
-		]), $this->_getBufferedContent($handlers[0]));
+		]), $this->captureOutput($handlers[0]));
 
 		// with debugging enabled
 		$optionsMethod->invoke($app, ['debug' => true, 'whoops' => true]);
@@ -405,7 +405,7 @@ class AppErrorsTest extends TestCase
 			'line'   => $exception->getLine(),
 			'editor' => null,
 			'trace'  => $tracer->publicTrace($exception, false),
-		]), $this->_getBufferedContent($handlers[0]));
+		]), $this->captureOutput($handlers[0]));
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[1]);
 	}
 
@@ -425,14 +425,14 @@ class AppErrorsTest extends TestCase
 			details: ["Detail \xC3\x28"]
 		));
 
-		$json = json_decode($this->_getBufferedContent($handler), true);
+		$json = json_decode($this->captureOutput($handler), true);
 		$this->assertSame(["Detail \u{FFFD}("], $json['details']);
 
 		// with debugging enabled
 		$optionsMethod->invoke($app, ['debug' => true, 'whoops' => true]);
 		$handler = $whoops->getHandlers()[0];
 
-		$json = json_decode($this->_getBufferedContent($handler), true);
+		$json = json_decode($this->captureOutput($handler), true);
 		$this->assertSame("Message \u{FFFD}(", $json['message']);
 		$this->assertSame(["Detail \u{FFFD}("], $json['details']);
 	}

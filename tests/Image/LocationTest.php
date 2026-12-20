@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Location::class)]
 class LocationTest extends TestCase
 {
-	protected function _exif(): array
+	protected function createExif(): array
 	{
 		return [
 			'GPSLatitudeRef'  => 'N',
@@ -20,7 +20,7 @@ class LocationTest extends TestCase
 
 	public function testLatLng(): void
 	{
-		$camera = new Location($this->_exif());
+		$camera = new Location($this->createExif());
 		$this->assertSame(50.819053333333336, $camera->lat());
 		$this->assertSame(-0.016666666666666666, $camera->lng());
 	}
@@ -40,7 +40,7 @@ class LocationTest extends TestCase
 
 	public function testToArray(): void
 	{
-		$camera = new Location($this->_exif());
+		$camera = new Location($this->createExif());
 		$array  = [
 			'lat' => 50.819053333333336,
 			'lng' => -0.016666666666666666
@@ -51,7 +51,7 @@ class LocationTest extends TestCase
 
 	public function testToString(): void
 	{
-		$camera = new Location($this->_exif());
+		$camera = new Location($this->createExif());
 		$this->assertStringContainsString('50.8190533333', (string)$camera);
 		$this->assertStringContainsString('-0.016666666666', (string)$camera);
 	}

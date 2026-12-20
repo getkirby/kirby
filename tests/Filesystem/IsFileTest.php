@@ -19,7 +19,7 @@ class AFile
 #[CoversClass(CmsFile::class)]
 class IsFileTest extends TestCase
 {
-	protected function _asset($file = 'blank.pdf')
+	protected function createAsset($file = 'blank.pdf')
 	{
 		return new AFile([
 			'root' => '/dev/null/' . $file,
@@ -29,7 +29,7 @@ class IsFileTest extends TestCase
 
 	public function testAsset(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$file = $asset->asset();
 
 		$this->assertInstanceOf(File::class, $file);
@@ -38,13 +38,13 @@ class IsFileTest extends TestCase
 
 	public function testAssetImage(): void
 	{
-		$asset = $this->_asset('cat.jpg');
+		$asset = $this->createAsset('cat.jpg');
 		$this->assertInstanceOf(Image::class, $asset->asset());
 	}
 
 	public function testAssetStringProp(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$file =  $asset->asset('/dev/null/blank.pdf');
 
 		$this->assertInstanceOf(File::class, $file);
@@ -53,13 +53,13 @@ class IsFileTest extends TestCase
 
 	public function testCall(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->assertSame('pdf', $asset->extension());
 	}
 
 	public function testCallNotExisting(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->expectException(BadMethodCallException::class);
 		$this->expectExceptionMessage('The method: "nonexists" does not exist');
 		$asset->nonexists();
@@ -67,13 +67,13 @@ class IsFileTest extends TestCase
 
 	public function testCallPublicProperty(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->assertSame('bar', $asset->foo());
 	}
 
 	public function testConstruct(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 
 		$this->assertSame('/dev/null/blank.pdf', $asset->root());
 		$this->assertSame('https://foo.bar/blank.pdf', $asset->url());
@@ -81,7 +81,7 @@ class IsFileTest extends TestCase
 
 	public function testKirby(): void
 	{
-		$asset = $this->_asset();
+		$asset = $this->createAsset();
 		$this->assertInstanceOf(App::class, $asset->kirby());
 	}
 }

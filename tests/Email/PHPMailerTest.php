@@ -10,9 +10,9 @@ class PHPMailerTest extends TestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
 
-	protected function _email($props = [], $mailer = PHPMailer::class)
+	protected function createEmail($props = [], $mailer = PHPMailer::class)
 	{
-		return parent::_email($props, $mailer);
+		return parent::createEmail($props, $mailer);
 	}
 
 	public function testBeforeSendInvalid(): void
@@ -20,7 +20,7 @@ class PHPMailerTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('"beforeSend" option return should be instance of PHPMailer\PHPMailer\PHPMailer class');
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
 			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) {
@@ -38,7 +38,7 @@ class PHPMailerTest extends TestCase
 		$fixtures = static::FIXTURES;
 		$beforeSend = false;
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'from' => 'no-reply@supercompany.com',
 			'fromName' => 'Super Company NoReply',
 			'to' => 'someone@gmail.com',
@@ -104,7 +104,7 @@ class PHPMailerTest extends TestCase
 
 	public function testSend(): void
 	{
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'to' => 'test@test.com'
 		]);
 		$this->assertFalse($email->isSent());
@@ -117,7 +117,7 @@ class PHPMailerTest extends TestCase
 		$phpunit = $this;
 		$beforeSend = false;
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'transport' => [
 				'type' => 'smtp'
 			],
@@ -149,7 +149,7 @@ class PHPMailerTest extends TestCase
 		$phpunit = $this;
 		$beforeSend = false;
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'transport' => [
 				'type'     => 'smtp',
 				'security' => true
@@ -178,7 +178,7 @@ class PHPMailerTest extends TestCase
 		$phpunit = $this;
 		$beforeSend = false;
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'transport' => [
 				'type'     => 'smtp',
 				'security' => true,
@@ -208,7 +208,7 @@ class PHPMailerTest extends TestCase
 		$phpunit = $this;
 		$beforeSend = false;
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'transport' => [
 				'type'     => 'smtp',
 				'security' => true,
@@ -238,7 +238,7 @@ class PHPMailerTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Could not automatically detect the "security" protocol from the "port" option, please set it explicitly to "tls" or "ssl".');
 
-		$email = $this->_email([
+		$email = $this->createEmail([
 			'transport' => [
 				'type'     => 'smtp',
 				'security' => true,
