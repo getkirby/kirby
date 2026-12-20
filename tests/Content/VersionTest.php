@@ -57,7 +57,7 @@ class VersionTest extends TestCase
 			'category' => 'News'
 		], 'en');
 
-		// Unpublished default-language content must win over the published file.
+		// unpublished default-language content wins over the published one
 		$changes->save([
 			'title'    => 'Home',
 			'uuid'     => 'nmr3oz1rok707lxb',
@@ -66,11 +66,11 @@ class VersionTest extends TestCase
 		], 'en');
 		$changes->save([
 			'title' => 'Home',
-			'text'  => 'Bonjour'
+			'text'  => 'Hallo'
 		], 'de');
 
 		$content = $changes->content('de')->toArray();
-		$this->assertSame('Bonjour', $content['text']);
+		$this->assertSame('Hallo', $content['text']);
 		$this->assertSame('Sports', $content['category']);
 		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
 	}
@@ -96,24 +96,24 @@ class VersionTest extends TestCase
 			'category' => 'News'
 		], 'en');
 
-		// No secondary-language file exists yet. Saving the changes
-		// version strips uuid and untranslatable fields on write.
+		// no German content file yet; saving strips
+		// uuid and untranslatable fields on write
 		$changes->save([
 			'title'    => 'Home',
 			'uuid'     => 'nmr3oz1rok707lxb',
-			'text'     => 'Bonjour',
+			'text'     => 'Hallo',
 			'category' => 'News'
 		], 'de');
 
 		$stored = $changes->read('de');
 		$this->assertArrayNotHasKey('uuid', $stored);
 		$this->assertArrayNotHasKey('category', $stored);
-		$this->assertSame('Bonjour', $stored['text']);
+		$this->assertSame('Hallo', $stored['text']);
 		$this->assertNull($changes->read('en'));
 
 		$content = $changes->content('de')->toArray();
 		$this->assertSame('Home', $content['title']);
-		$this->assertSame('Bonjour', $content['text']);
+		$this->assertSame('Hallo', $content['text']);
 		$this->assertSame('News', $content['category']);
 		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
 		$this->assertArrayNotHasKey('lock', $content);
@@ -140,18 +140,18 @@ class VersionTest extends TestCase
 			'category' => 'News'
 		], 'en');
 		$latest->save([
-			'title' => 'Accueil',
-			'text'  => 'Salut'
+			'title' => 'Startseite',
+			'text'  => 'Servus'
 		], 'de');
 
 		$changes->save([
-			'title' => 'Accueil',
-			'text'  => 'Bonjour'
+			'title' => 'Startseite',
+			'text'  => 'Hallo'
 		], 'de');
 
 		$content = $changes->content('de')->toArray();
-		$this->assertSame('Accueil', $content['title']);
-		$this->assertSame('Bonjour', $content['text']);
+		$this->assertSame('Startseite', $content['title']);
+		$this->assertSame('Hallo', $content['text']);
 		$this->assertSame('News', $content['category']);
 		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
 	}
