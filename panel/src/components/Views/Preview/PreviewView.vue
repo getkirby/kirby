@@ -241,9 +241,10 @@ export const Preview = {
 		/**
 		 * Opens the right preview view for the page tree dropdown
 		 * @param {Object} item Page from the tree
+		 * @param {boolean} force Reopens the current page too
 		 */
-		onTreeNavigate(item) {
-			if (item.id === this.id) {
+		onTreeNavigate(item, force = false) {
+			if (item.id === this.id && force === false) {
 				return;
 			}
 
