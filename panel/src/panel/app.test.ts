@@ -1,10 +1,19 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import App from "./app";
 import Panel from "./panel";
 
 // a view as plugins register it
 const View = { props: ["foo"], render: () => null };
+
+function createAnchor(id: string): HTMLElement {
+	const anchor = document.createElement("div");
+	anchor.id = id;
+	anchor.scrollIntoView = vi.fn();
+	document.body.append(anchor);
+	onTestFinished(() => anchor.remove());
+	return anchor;
+}
 
 function render(panel: Panel) {
 	return mount(App, {
@@ -110,6 +119,35 @@ describe("panel.app", () => {
 			panel.events.emit("drop");
 
 			expect(stop).toHaveBeenCalledOnce();
+		});
+	});
+
+	describe("mounted()", () => {
+		it("should scroll to the anchor of the location", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const anchor = createAnchor("anchor");
+
+			render(Panel.create(app));
+
+			expect(anchor.scrollIntoView).toHaveBeenCalledOnce();
+		});
+
+		it("should scroll to an encoded anchor", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#über"));
+			const anchor = createAnchor("über");
+
+			render(Panel.create(app));
+
+			expect(anchor.scrollIntoView).toHaveBeenCalledOnce();
+		});
+
+		it("should ignore a malformed anchor", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#%E0"));
+			const panel = Panel.create(app);
+			const error = vi.spyOn(panel, "error").mockImplementation(() => {});
+
+			expect(() => render(panel)).not.toThrow();
+			expect(error).not.toHaveBeenCalled();
 		});
 	});
 });

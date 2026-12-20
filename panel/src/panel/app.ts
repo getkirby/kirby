@@ -53,6 +53,16 @@ export default defineComponent({
 			this.$panel.drag.stop();
 		});
 	},
+	mounted() {
+		// the browser gives up on the anchor
+		// before the view has been rendered
+		try {
+			const id = decodeURIComponent(window.location.hash.slice(1));
+			document.getElementById(id)?.scrollIntoView();
+		} catch {
+			// a malformed anchor points nowhere
+		}
+	},
 	unmounted() {
 		this.$panel.events.unsubscribe();
 	},
