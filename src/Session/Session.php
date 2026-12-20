@@ -551,6 +551,15 @@ class Session
 
 		$this->sessions->store()->lock($token->expiry, $token->id);
 		$this->init();
+
+		// another request moved the session while we waited for the lock;
+		// init() followed it, so the lock needs to follow as well
+		if ($this->token !== $token) {
+			$this->sessions->store()->unlock($token->expiry, $token->id);
+			$this->prepareForWriting();
+			return;
+		}
+
 		$this->writeMode = true;
 	}
 
