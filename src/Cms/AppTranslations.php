@@ -137,7 +137,7 @@ trait AppTranslations
 	 */
 	public function panelLanguage(): string
 	{
-		$translation = $this->request()->string('translation');
+		$translation = $this->request()->query()->string('translation');
 
 		if (
 			$translation !== null &&

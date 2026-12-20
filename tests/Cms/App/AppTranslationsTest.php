@@ -299,6 +299,17 @@ class AppTranslationsTest extends TestCase
 		]);
 
 		$this->assertSame('en', $app->panelLanguage());
+
+		// ignore a submitted translation, e.g. of a new user
+		$app = new App([
+			'request' => [
+				'body' => [
+					'translation' => 'it'
+				]
+			]
+		]);
+
+		$this->assertSame('en', $app->panelLanguage());
 	}
 
 	public function testSetCurrentTranslation(): void
