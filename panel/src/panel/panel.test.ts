@@ -519,6 +519,15 @@ describe("panel", () => {
 			expect(title).toHaveBeenCalledWith("");
 		});
 
+		it("should show the title only once if it is the system title", () => {
+			const panel = Panel.create(app);
+
+			panel.system.title = "Kirby";
+			panel.title = "Kirby";
+
+			expect(panel.title).toStrictEqual("Kirby");
+		});
+
 		it("should only show the system title without a title", () => {
 			const panel = Panel.create(app);
 

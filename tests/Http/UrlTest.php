@@ -280,6 +280,10 @@ class UrlTest extends TestCase
 		$this->assertSame('/a/b/', Url::path('a/b', true, true));
 		$this->assertSame('/a/b/', Url::path('https://getkirby.com/a/b', true, true));
 		$this->assertSame('/a/b/', Url::path('https://getkirby.com/a/b/', true, true));
+
+		// array of URL parts
+		$this->assertSame('a/b', Url::path(['path' => 'a/b']));
+		$this->assertSame('/a/b/', Url::path(['path' => 'a/b'], true, true));
 	}
 
 	public function testPathAndQueryWithArray(): void
@@ -296,6 +300,8 @@ class UrlTest extends TestCase
 		$this->assertSame('a=b', Url::query('?a=b'));
 		$this->assertSame('a=b', Url::query('https://getkirby.com?a=b'));
 		$this->assertSame('a=b', Url::query('https://getkirby.com/?a=b'));
+		$this->assertSame('a=b', Url::query(['query' => 'a=b']));
+		$this->assertSame('a=b', Url::query(['query' => ['a' => 'b']]));
 	}
 
 	public function testSameHost(): void

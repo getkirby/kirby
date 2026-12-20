@@ -50,7 +50,9 @@ class CookieTest extends TestCase
 		// e.g. a request with the header `Cookie: foo[]=bar`
 		$_COOKIE['foo'] = ['bar'];
 
+		$this->assertNull(Cookie::get('foo'));
 		$this->assertSame('default', Cookie::get('foo', 'default'));
+		$this->assertFalse(Cookie::exists('foo'));
 	}
 
 	public function testKey(): void

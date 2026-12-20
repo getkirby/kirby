@@ -171,6 +171,49 @@ class FilePickerFieldTest extends TestCase
 		$this->assertSame('file://my-b', $api[1]['uuid']);
 	}
 
+	public function testApiItemsWithPermalinks(): void
+	{
+		$app = new App([
+			'options' => ['api.allowImpersonation' => true],
+			'site' => [
+				'children' => [
+					[
+						'slug' => 'test',
+						'files' => [
+							[
+								'filename' => 'a.jpg',
+								'content' => ['uuid' => 'my-a'],
+							],
+						],
+						'blueprint' => [
+							'title' => 'Test',
+							'name' => 'test',
+							'fields' => [
+								'gallery' => [
+									'type' => 'filepicker',
+								]
+							]
+						]
+					]
+				]
+			],
+			'request' => [
+				'query' => [
+					'items' => '/@/file/my-a,/@/file/does-not-exist'
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+		$api = $app->api()->call('pages/test/fields/gallery/items');
+
+		$this->assertCount(2, $api);
+		$this->assertSame('test/a.jpg', $api[0]['id']);
+		$this->assertSame('file://my-a', $api[0]['uuid']);
+		$this->assertSame('file://does-not-exist', $api[1]['id']);
+		$this->assertSame('file://does-not-exist', $api[1]['uuid']);
+	}
+
 	public function testApiItemsWithProtectedModel(): void
 	{
 		// the permission cache is keyed by template and role,

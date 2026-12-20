@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "O salt do conteúdo não foi alterado em relação ao seu valor por defeito",
 	"system.issues.cookie.key": "A chave de assinatura dos cookies não foi alterada em relação ao seu valor por defeito",
 	"system.issues.eol.kirby": "A versão instalada do Kirby chegou ao fim da sua vida útil e não irá receber mais atualizações de segurança",
-	"system.issues.eol.plugin": "A versão instalada do plugin { plugin } chegou ao fim da sua vida útil e não irá receber mais atualizações de segurança",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "A versão instalada { release } de PHP chegou ao fim da sua vida útil e não irá receber mais atualizações de segurança",
 	"system.issues.debug": "O modo debug deve ser desativado em produção",
 	"system.issues.git": "A pasta .git parece não estar protegida",

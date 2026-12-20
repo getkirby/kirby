@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "Turinio druska (content salt) nepakeista, palikta numatytoji",
 	"system.issues.cookie.key": "Slapukų pasirašymo raktas nepakeistas, paliktas numatytasis",
 	"system.issues.eol.kirby": "Įdiegtos Kirby versijos palaikymas baigėsi, saugumo atnaujinimų ji nebegaus",
-	"system.issues.eol.plugin": "Įdiegtos įskiepio { plugin } versijos palaikymas baigėsi, saugumo atnaujinimų ji nebegaus",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "Jūsų PHP versija { release } pasiekė gyvenimo galą ir daugiau negaus saugumo atnaujinimų",
 	"system.issues.debug": "Veikiančioje svetainėje derinimo režimas turi būti išjungtas",
 	"system.issues.git": "Panašu, kad .git aplankas pasiekiamas iš interneto",

@@ -17,7 +17,12 @@ use Stringable;
 class Slot implements Stringable
 {
 	/**
-	 * Level of the output buffer while the slot is open
+	 * Output buffer level of the opened slot
+	 */
+	protected int $level = 0;
+
+	/**
+	 * Keeps track of the slot state
 	 */
 	protected bool $open = false;
 
@@ -60,6 +65,19 @@ class Slot implements Stringable
 	{
 		if ($this->open === false) {
 			throw new LogicException(message: 'The slot has not been opened');
+		}
+
+		// otherwise the slot would capture or close the wrong buffer
+		if (ob_get_level() > $this->level) {
+			throw new LogicException(
+				message: 'The "' . $this->name . '" slot cannot be closed: an output buffer started inside of it, e.g. with `ob_start()` or `push()`, is still open'
+			);
+		}
+
+		if (ob_get_level() < $this->level) {
+			throw new LogicException(
+				message: 'The "' . $this->name . '" slot cannot be closed: its output was already ended inside of it, e.g. with `ob_end_clean()`'
+			);
 		}
 
 		$this->content = ob_get_clean();
@@ -106,6 +124,8 @@ class Slot implements Stringable
 		$this->open = true;
 
 		ob_start();
+
+		$this->level = ob_get_level();
 	}
 
 	/**

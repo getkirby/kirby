@@ -16,6 +16,20 @@ class FrontmatterTest extends TestCase
 		$this->assertSame([], Frontmatter::decode(''));
 	}
 
+	public function testDecodeEmptyBlock(): void
+	{
+		$this->assertSame([], Frontmatter::decode("---\n---"));
+		$this->assertSame([], Frontmatter::decode("---\n---\n"));
+		$this->assertSame(['text' => 'Body'], Frontmatter::decode("---\n---\nBody"));
+		$this->assertSame(['text' => 'Body'], Frontmatter::decode("---\r\n---\r\nBody"));
+
+		// body with a horizontal rule
+		$this->assertSame(
+			['text' => "Body\n---\nMore"],
+			Frontmatter::decode("---\n---\nBody\n---\nMore")
+		);
+	}
+
 	public function testDecodeEmptyBody(): void
 	{
 		// empty body should not produce a text key

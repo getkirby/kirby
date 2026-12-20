@@ -7,6 +7,7 @@ use Kirby\Panel\Controller\RequestController;
 use Kirby\Panel\Ui\Item\ModelItem;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
+use Kirby\Uuid\Permalink;
 
 /**
  * @copyright Bastian Allgeier
@@ -63,7 +64,7 @@ abstract class ModelItemsRequestController extends RequestController
 	public function load(): array
 	{
 		$ids    = $this->request->get('items', '');
-		$ids    = Str::split($ids);
+		$ids    = A::map(Str::split($ids), Permalink::toUuid(...));
 		$models = A::map($ids, fn ($id) => $id ? $this->model($id) : null);
 		$items  = A::map($models, fn ($model) => $model?->isListable() === true ? $this->item($model)->props() : null);
 		return ['items' => $items];

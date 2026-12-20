@@ -54,6 +54,31 @@ class PermalinkTest extends TestCase
 		$this->assertNull(Permalink::from('https://getkirby.com/@/page/'));
 	}
 
+	public function testToUuid(): void
+	{
+		$this->assertSame('file://my-file', Permalink::toUuid('/@/file/my-file'));
+		$this->assertSame('page://my-page', Permalink::toUuid('/@/page/my-page'));
+		$this->assertSame('file://missing', Permalink::toUuid('/@/file/missing'));
+
+		$this->assertSame('/@/user/my-user', Permalink::toUuid('/@/user/my-user'));
+		$this->assertSame('user://my-user', Permalink::toUuid('user://my-user'));
+		$this->assertSame('file://my-file', Permalink::toUuid('file://my-file'));
+		$this->assertSame('a/b.jpg', Permalink::toUuid('a/b.jpg'));
+	}
+
+	public function testToUuidWithoutUuids(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'content' => [
+					'uuid' => false
+				],
+			]
+		]);
+
+		$this->assertSame('file://my-file', Permalink::toUuid('/@/file/my-file'));
+	}
+
 	public function testUrl(): void
 	{
 		$permalink = Permalink::for('page://my-page');

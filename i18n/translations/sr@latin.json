@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "Vrednost „salt” nije promenjena u odnosu na svoju podrazumevanu vrednost.",
 	"system.issues.cookie.key": "Ključ za potpisivanje kolačića nije promenjen u odnosu na svoju podrazumevanu vrednost",
 	"system.issues.eol.kirby": "Vaša instalirana Kirby verzija je stigla do kraja svog životnog veka i neće dobijati dalja bezbednosna ažuriranja",
-	"system.issues.eol.plugin": "Vaša instalirana verzija  { plugin } dodatka je stigla do kraja svog životnog veka i neće dobijati dalja bezbednosna ažuriranja",
+	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
 	"system.issues.eol.php": "Vaše instalirano PHP izdanje { release } je dostiglo kraj svog životnog veka i neće dobijati dalja bezbednosna ažuriranja",
 	"system.issues.debug": "Otklanjanje grešaka mora biti isključeno u proizvodnji",
 	"system.issues.git": "Čini se da je .git  fascikla izložena",
