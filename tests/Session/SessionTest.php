@@ -48,7 +48,7 @@ class SessionTest extends TestCase
 	public function testCommit(): void
 	{
 		$token = '9999999999.valid.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$this->assertWriteMode(false, $session);
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
@@ -117,20 +117,13 @@ class SessionTest extends TestCase
 		], $this->store->sessions['9999999999.valid']);
 	}
 
-	public function testConstructInvalidToken(): void
-	{
-		$this->expectException(InvalidArgumentException::class);
-
-		new Session($this->sessions, 123, []);
-	}
-
 	public function testCreate(): void
 	{
 		$reflector = new ReflectionClass(Session::class);
 		$stateProperty = $reflector->getProperty('state');
 
 		// defaults
-		$session = new Session($this->sessions, null, []);
+		$session = $this->sessions->create();
 		$this->assertSame(1337000000, $session->startTime()); // timestamp is from mock
 		$this->assertSame(1337000000 + 7200, $session->expiryTime()); // timestamp is from mock
 		$this->assertSame(7200, $session->duration());
@@ -142,7 +135,7 @@ class SessionTest extends TestCase
 		$this->assertWriteMode(false, $session);
 
 		// custom values
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1337000000 + 60, // timestamp is from mock
 			'expiryTime' => '+ 1 hour',
 			'timeout'    => false,
@@ -192,7 +185,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		new Session($this->sessions, null, [
+		$this->sessions->create([
 			'startTime'  => time() + 60,
 			'expiryTime' => time()
 		]);
@@ -202,7 +195,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		new Session($this->sessions, null, [
+		$this->sessions->create([
 			'startTime'  => time() - 3600,
 			'expiryTime' => time() - 1800
 		]);
@@ -212,7 +205,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(TypeError::class);
 
-		new Session($this->sessions, null, [
+		$this->sessions->create([
 			'renewable' => ['maybe']
 		]);
 	}
@@ -221,14 +214,23 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(TypeError::class);
 
-		new Session($this->sessions, null, [
+		$this->sessions->create([
 			'timeout' => 'at some point'
+		]);
+	}
+
+	public function testCreateInvalidTimeoutValue(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+
+		$this->sessions->create([
+			'timeout' => 0
 		]);
 	}
 
 	public function testDataMethods(): void
 	{
-		$session = new Session($this->sessions, null, []);
+		$session = $this->sessions->create();
 		$session->data()->reload(['someString' => 'someValue', 'someInt' => 123]);
 
 		// get
@@ -266,7 +268,7 @@ class SessionTest extends TestCase
 	{
 		$token = '9999999999.valid2.' . $this->store->validKey;
 		Cookie::set('kirby_session', $token);
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$this->assertTrue(isset($this->store->sessions['9999999999.valid2']));
 		$this->assertTrue(Cookie::exists('kirby_session'));
@@ -285,7 +287,7 @@ class SessionTest extends TestCase
 		// the cookie shouldn't be deleted in header/manual mode
 		$token = '9999999999.valid.' . $this->store->validKey;
 		Cookie::set('kirby_session', $token);
-		$session = new Session($this->sessions, $token, ['mode' => 'manual']);
+		$session = Session::load($this->sessions, $token, 'manual');
 		$session->destroy();
 		$this->assertTrue(Cookie::exists('kirby_session'));
 		$this->assertFalse(isset($this->store->sessions['9999999999.valid']));
@@ -294,7 +296,7 @@ class SessionTest extends TestCase
 	public function testDestruct(): void
 	{
 		$token = '9999999999.valid.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$this->assertWriteMode(false, $session);
 		$session->set('someId', 1);
@@ -307,7 +309,7 @@ class SessionTest extends TestCase
 
 	public function testDuration(): void
 	{
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -329,7 +331,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -340,7 +342,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -349,7 +351,7 @@ class SessionTest extends TestCase
 
 	public function testExpiryTime(): void
 	{
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -376,7 +378,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -387,7 +389,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -398,7 +400,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -409,7 +411,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 7777777777
 		]);
@@ -420,7 +422,7 @@ class SessionTest extends TestCase
 	{
 		$token = '9999999999.valid.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame($token, $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->expiryTime());
@@ -434,7 +436,7 @@ class SessionTest extends TestCase
 	{
 		$token = '9999999999.timeoutActivity1.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame($token, $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->expiryTime());
@@ -452,7 +454,7 @@ class SessionTest extends TestCase
 	{
 		$token = '9999999999.timeoutActivity2.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame($token, $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->expiryTime());
@@ -472,7 +474,7 @@ class SessionTest extends TestCase
 	{
 		$token = '.renewal.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, '2000000000' . $token, []);
+		$session = Session::load($this->sessions, '2000000000' . $token, 'cookie');
 		$newToken = $session->token();
 		$newTokenExpiry = (int)Str::before($newToken, '.');
 
@@ -491,7 +493,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '1000000000.expired.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitExpiredTimeout(): void
@@ -500,7 +502,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.timeout.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitInvalidSerialization(): void
@@ -509,7 +511,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.invalidSerialization.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitInvalidStructure(): void
@@ -518,7 +520,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.invalidStructure.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitMissingKey(): void
@@ -527,7 +529,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionMessageIs('Invalid argument "$token" in method "Token::parse"');
 
 		$token = '9999999999.valid';
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitMoved(): void
@@ -535,7 +537,7 @@ class SessionTest extends TestCase
 		// moved session: data should be identical to the actual one
 		$token = '9999999999.moved.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame('9999999999.valid', $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->expiryTime());
@@ -551,7 +553,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '1000000000.movedExpired.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitMovedInvalid(): void
@@ -560,7 +562,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.notFound');
 
 		$token = '9999999999.movedInvalid.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitMovedManualRenewal(): void
@@ -570,7 +572,7 @@ class SessionTest extends TestCase
 
 		$token = '9999999999.movedRenewal.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$session->renew();
 	}
 
@@ -579,7 +581,7 @@ class SessionTest extends TestCase
 		// moved session: data should be identical to the actual one
 		$token = '9999999999.movedRenewal.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame('2000000000.renewal', $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(2000000000, $session->expiryTime());
@@ -602,7 +604,7 @@ class SessionTest extends TestCase
 		// moved session: data should be identical to the actual one
 		$token = '9999999999.movedRenewalWithKey.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(2000000000, $session->duration());
 		$this->assertFalse($session->timeout());
@@ -619,7 +621,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.moved.' . $this->store->invalidKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitNonExisting(): void
@@ -628,14 +630,14 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.notFound');
 
 		$token = '9999999999.nonExisting.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitNonRenewable(): void
 	{
 		$token = '2000000000.nonRenewable.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame($token, $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(2000000000, $session->expiryTime());
@@ -651,7 +653,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.notStarted.' . $this->store->validKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testInitTimeoutActivity(): void
@@ -659,7 +661,7 @@ class SessionTest extends TestCase
 		// moved session: data should be identical to the actual one
 		$token = '9999999999.movedTimeoutActivity.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame('9999999999.timeoutActivity2', $session->token());
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->expiryTime());
@@ -682,7 +684,7 @@ class SessionTest extends TestCase
 		// moved session: data should be identical to the actual one
 		$token = '9999999999.movedTimeoutActivityWithKey.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertSame(0, $session->startTime());
 		$this->assertSame(9999999999, $session->duration());
 		$this->assertSame(3600, $session->timeout());
@@ -699,12 +701,19 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.invalid');
 
 		$token = '9999999999.valid.' . $this->store->invalidKey;
-		new Session($this->sessions, $token, []);
+		Session::load($this->sessions, $token, 'cookie');
+	}
+
+	public function testLoadInvalidToken(): void
+	{
+		$this->expectException(InvalidArgumentException::class);
+
+		Session::load($this->sessions, 123, 'cookie');
 	}
 
 	public function testMode(): void
 	{
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'mode' => 'manual'
 		]);
 
@@ -717,7 +726,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'mode' => 'manual'
 		]);
 		$session->set('someKey', 'someValue');
@@ -731,7 +740,7 @@ class SessionTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 
 		$token = '9999999999.thisIsNotAValidToken';
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testParseTokenInvalidToken2(): void
@@ -739,13 +748,13 @@ class SessionTest extends TestCase
 		$this->expectException(InvalidArgumentException::class);
 
 		$token = 'something.thisIsNotAValidToken.abcdefabcdef';
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 	}
 
 	public function testPrepareForWriting(): void
 	{
 		$token = '9999999999.valid.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$this->assertWriteMode(false, $session);
 		$this->assertFalse(isset($this->store->isLocked['9999999999.valid']));
@@ -772,10 +781,10 @@ class SessionTest extends TestCase
 		}
 
 		$token   = '9999999999.valid2.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		// another request moves the session before this one gets the lock
-		$other = new Session(Sessions::factory($this->store), $token, []);
+		$other = Session::load(Sessions::factory($this->store), $token, 'cookie');
 		$other->regenerateToken();
 		$other->commit();
 
@@ -799,7 +808,7 @@ class SessionTest extends TestCase
 		$this->expectExceptionCode('error.session.readonly');
 
 		$token = '9999999999.moved.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$session->set('someId', 1);
 	}
@@ -810,7 +819,7 @@ class SessionTest extends TestCase
 		$cache = $sessionsReflector->getProperty('cache');
 
 		$token = '9999999999.valid.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 
 		$this->assertWriteMode(false, $session);
 		$session->regenerateToken();
@@ -856,7 +865,7 @@ class SessionTest extends TestCase
 		$cache = $sessionsReflector->getProperty('cache');
 
 		$token = '9999999999.valid.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, ['mode' => 'header']);
+		$session = Session::load($this->sessions, $token, 'header');
 
 		Cookie::remove('kirby_session');
 		$this->assertFalse($session->needsRetransmission());
@@ -872,7 +881,7 @@ class SessionTest extends TestCase
 
 	public function testRenew(): void
 	{
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'startTime'  => 1000000000,
 			'expiryTime' => 9999999999
 		]);
@@ -910,7 +919,7 @@ class SessionTest extends TestCase
 
 	public function testRenewable(): void
 	{
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'expiryTime' => '+ 1 minute',
 			'renewable'  => true
 		]);
@@ -956,7 +965,7 @@ class SessionTest extends TestCase
 
 		$token = '2000000000.nonRenewable.' . $this->store->validKey;
 
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$session->renew();
 	}
 
@@ -965,7 +974,7 @@ class SessionTest extends TestCase
 		$reflector = new ReflectionClass(Session::class);
 		$stateProperty = $reflector->getProperty('state');
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'timeout' => 1234
 		]);
 		$session->regenerateToken();
@@ -987,7 +996,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'timeout' => 1234
 		]);
 		$session->timeout(-10);
@@ -997,7 +1006,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(InvalidArgumentException::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'timeout' => 1234
 		]);
 		$session->timeout(0);
@@ -1007,7 +1016,7 @@ class SessionTest extends TestCase
 	{
 		$this->expectException(TypeError::class);
 
-		$session = new Session($this->sessions, null, [
+		$session = $this->sessions->create([
 			'timeout' => 1234
 		]);
 		$session->timeout('after an hour');
@@ -1049,7 +1058,7 @@ class SessionTest extends TestCase
 	public function testTouchWhenWriting(): void
 	{
 		$token   = '9999999999.timeoutActivity1.' . $this->store->validKey;
-		$session = new Session($this->sessions, $token, []);
+		$session = Session::load($this->sessions, $token, 'cookie');
 		$this->assertWriteMode(false, $session);
 
 		// a long-running request writes to the session much later

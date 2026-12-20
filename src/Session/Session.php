@@ -16,97 +16,23 @@ class Session
 {
 	protected Data $data;
 	protected bool $destroyed = false;
-	protected string $mode;
 	protected bool $needsRetransmission = false;
 	protected ActiveState $state;
 	protected Token|null $token = null;
 	protected bool $writeMode = false;
 
 	/**
-	 * Creates a new Session instance
+	 * Use `::create()` or `::load()` to get an instance
 	 *
 	 * @param $sessions Parent sessions object
-	 * @param $token Session token or null for a new session
-	 * @param $options Optional additional options:
-	 *                - `mode`: Token transmission mode (cookie or manual); defaults to `cookie`
-	 *                - `startTime`: Time the session starts being valid (date string or timestamp); defaults to `now`
-	 *                - `expiryTime`: Time the session expires (date string or timestamp); defaults to `+ 2 hours`
-	 *                - `timeout`: Activity timeout in seconds (integer or false for none); defaults to `1800` (half an hour)
-	 *                - `renewable`: Should it be possible to extend the expiry date?; defaults to `true`
+	 * @param $mode Token transmission mode (cookie or manual)
 	 */
-	public function __construct(
+	protected function __construct(
 		protected Sessions $sessions,
-		string|null $token,
-		array $options
+		protected string $mode
 	) {
-		$this->mode = $options['mode'] ?? 'cookie';
-
 		// ensure that all changes are committed on script termination
 		register_shutdown_function([$this, 'commit']);
-
-		if (is_string($token) === true) {
-			// existing session
-
-			// set the token
-			$this->token = Token::parse($token);
-
-			// initialize, but only try to write to the session if not read-only
-			// (only the case for moved sessions)
-			$this->init();
-
-			if ($this->token->isReadonly() === false) {
-				$this->touch();
-				$this->autoRenew();
-			}
-
-			return;
-		}
-
-		// new session ($token = null)
-		$now = time();
-
-		// set data based on options
-		$start  = static::timeToTimestamp($options['startTime'] ?? $now);
-		$expiry = static::timeToTimestamp($options['expiryTime'] ?? '+ 2 hours', $start);
-
-		$this->state = new ActiveState(
-			start:     $start,
-			expiry:    $expiry,
-			duration:  $expiry - $start,
-			timeout:   $options['timeout'] ?? 1800,
-			activity:  null,
-			renewable: $options['renewable'] ?? true,
-			data:      []
-		);
-		$this->data = new Data($this, []);
-
-		// validate persistent data
-		if ($now > $this->state->expiry) {
-			// session must not already be expired, but the start time may be in the future
-			throw new InvalidArgumentException(
-				data: [
-					'method'   => 'Session::__construct',
-					'argument' => '$options[\'expiryTime\']'
-				],
-				translate: false
-			);
-		}
-
-		if ($this->state->duration < 0) {
-			// expiry time must be after start time
-			throw new InvalidArgumentException(
-				data: [
-					'method'   => 'Session::__construct',
-					'argument' => '$options[\'startTime\' & \'expiryTime\']'
-				],
-				translate: false
-			);
-		}
-
-		// set activity time if a timeout was requested
-		if (is_int($this->state->timeout) === true) {
-			$this->state->activity = $now;
-		}
 	}
 
 	/**
@@ -168,6 +94,80 @@ class Session
 
 		$this->write($this->token, $this->state);
 		$this->writeMode = false;
+	}
+
+	/**
+	 * Creates a new session
+	 *
+	 * @param $sessions Parent sessions object
+	 * @param $mode Token transmission mode (`cookie` or `manual`)
+	 * @param $start When the session becomes valid (timestamp or date string)
+	 * @param $expiry When the session expires (timestamp or date string relative to `$start`)
+	 * @param $timeout Activity timeout in seconds, `false` for none
+	 * @param $renewable Whether the expiry time can be extended
+	 * @since 7.0.0
+	 * @internal Use `Sessions::create()` instead
+	 */
+	public static function create(
+		Sessions $sessions,
+		string $mode,
+		int|string $start,
+		int|string $expiry,
+		int|false $timeout,
+		bool $renewable
+	): static {
+		$now    = time();
+		$start  = static::timeToTimestamp($start, $now);
+		$expiry = static::timeToTimestamp($expiry, $start);
+
+		// validate persistent data
+		if ($now > $expiry) {
+			// session must not already be expired, but the start time may be in the future
+			throw new InvalidArgumentException(
+				data: [
+					'method'   => 'Session::create',
+					'argument' => '$expiry'
+				],
+				translate: false
+			);
+		}
+
+		if ($expiry < $start) {
+			// expiry time must be after start time
+			throw new InvalidArgumentException(
+				data: [
+					'method'   => 'Session::create',
+					'argument' => '$start & $expiry'
+				],
+				translate: false
+			);
+		}
+
+		if (is_int($timeout) === true && $timeout < 1) {
+			// timeout must be at least 1 second
+			throw new InvalidArgumentException(
+				data: [
+					'method'   => 'Session::create',
+					'argument' => '$timeout'
+				],
+				translate: false
+			);
+		}
+
+		$session = new static($sessions, $mode);
+		$session->data  = new Data($session, []);
+		$session->state = new ActiveState(
+			start:     $start,
+			expiry:    $expiry,
+			duration:  $expiry - $start,
+			timeout:   $timeout,
+			// set activity time if a timeout was requested
+			activity:  is_int($timeout) === true ? $now : null,
+			renewable: $renewable,
+			data:      []
+		);
+
+		return $session;
 	}
 
 	/**
@@ -451,6 +451,37 @@ class Session
 		}
 
 		$this->hydrate($state);
+	}
+
+	/**
+	 * Loads an existing session
+	 *
+	 * @param $sessions Parent sessions object
+	 * @param $token Session token
+	 * @param $mode Token transmission mode (cookie or manual)
+	 * @since 7.0.0
+	 * @internal Use `Sessions::find()` instead
+	 */
+	public static function load(
+		Sessions $sessions,
+		string $token,
+		string $mode
+	): static {
+		$session = new static($sessions, $mode);
+
+		// set the token
+		$session->token = Token::parse($token);
+
+		// initialize, but only try to write to the session if not read-only
+		// (only the case for moved sessions)
+		$session->init();
+
+		if ($session->token->isReadonly() === false) {
+			$session->touch();
+			$session->autoRenew();
+		}
+
+		return $session;
 	}
 
 	/**

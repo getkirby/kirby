@@ -83,10 +83,14 @@ class Sessions
 	 */
 	public function create(array $options = []): Session
 	{
-		// fall back to default mode
-		$options['mode'] ??= $this->mode;
-
-		return new Session($this, null, $options);
+		return Session::create(
+			sessions:  $this,
+			mode:      $options['mode']       ?? $this->mode,
+			start:     $options['startTime']  ?? 'now',
+			expiry:    $options['expiryTime'] ?? '+ 2 hours',
+			timeout:   $options['timeout']    ?? 1800,
+			renewable: $options['renewable']  ?? true
+		);
 	}
 
 	/**
@@ -218,10 +222,10 @@ class Sessions
 	 */
 	public function find(string $token, string|null $mode = null): Session
 	{
-		return $this->cache[$token] ??= new Session(
+		return $this->cache[$token] ??= Session::load(
 			$this,
 			$token,
-			['mode' => $mode ?? $this->mode]
+			$mode ?? $this->mode
 		);
 	}
 
@@ -265,13 +269,14 @@ class Sessions
 
 			// memoize the created session so that repeated calls
 			// within the same request don't create multiple
-			$session = $this->autoSession ??= $this->create([
-				'mode'       => $options['createMode'],
-				'startTime'  => $now,
-				'expiryTime' => $now + $duration,
-				'timeout'    => $timeout,
-				'renewable'  => true,
-			]);
+			$session = $this->autoSession ??= Session::create(
+				sessions:  $this,
+				mode:      $options['createMode'],
+				start:     $now,
+				expiry:    $now + $duration,
+				timeout:   $timeout,
+				renewable: true
+			);
 		}
 
 		// update the session configuration if the $options changed
