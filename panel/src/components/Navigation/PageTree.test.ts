@@ -9,6 +9,8 @@ type Item = {
 	label: string;
 	loading?: boolean;
 	open?: boolean;
+	pagination?: { page: number; pages: number; total: number };
+	path?: string;
 	uuid: string;
 	value: string;
 };
@@ -37,6 +39,15 @@ const parents: Record<string, string[]> = {
 	"page://article": ["site://", "page://blog"]
 };
 
+// the query the tree route gets without any props
+const defaults = {
+	current: null,
+	limit: null,
+	move: null,
+	page: null,
+	parent: null
+};
+
 function mount(props = {}, attrs = {}) {
 	return vueMount(PageTree, { props, attrs });
 }
@@ -55,7 +66,23 @@ describe("k-page-tree", () => {
 				return { data: parents[query.page] ?? [] };
 			}
 
-			return branches[query.parent ?? ""]();
+			const items = branches[query.parent ?? ""]();
+
+			if (query.parent === null) {
+				return { items };
+			}
+
+			const limit = Number(query.limit ?? 50);
+			const page = Number(query.page ?? 1);
+
+			return {
+				items: items.slice((page - 1) * limit, page * limit),
+				pagination: {
+					page,
+					pages: Math.ceil(items.length / limit),
+					total: items.length
+				}
+			};
 		}) as never);
 	});
 
@@ -108,6 +135,14 @@ describe("k-page-tree", () => {
 			await flushPromises();
 			expect(wrapper.emitted("select")).toBeUndefined();
 		});
+
+		it("passes the page to the tree route", async () => {
+			mount({ current: "page://about" });
+			await flushPromises();
+			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
+				query: { ...defaults, current: "page://about", parent: "/site" }
+			});
+		});
 	});
 
 	describe("items prop", () => {
@@ -119,12 +154,25 @@ describe("k-page-tree", () => {
 		});
 	});
 
+	describe("limit prop", () => {
+		it("loads the children in pages", async () => {
+			window.panel.translation.set({ data: { "tree.more": "{count} more" } });
+			const wrapper = mount({ limit: 1 });
+			await flushPromises();
+			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
+				query: { ...defaults, limit: 1, parent: "/site" }
+			});
+			expect(labels(wrapper)).toStrictEqual(["site", "blog"]);
+			expect(wrapper.find(".k-tree-more").text()).toBe("1 more");
+		});
+	});
+
 	describe("move prop", () => {
 		it("passes the page to move to the tree route", async () => {
 			mount({ move: "page://about" });
 			await flushPromises();
 			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
-				query: { move: "page://about", parent: null }
+				query: { ...defaults, move: "page://about" }
 			});
 		});
 	});
@@ -135,7 +183,7 @@ describe("k-page-tree", () => {
 			expect(wrapper.vm.state).toStrictEqual([{ icon: "loader" }]);
 			await flushPromises();
 			expect(window.panel.get).toHaveBeenCalledWith("site/tree", {
-				query: { move: null, parent: "/site" }
+				query: { ...defaults, parent: "/site" }
 			});
 			expect(labels(wrapper)).toStrictEqual(["site", "blog", "about"]);
 		});
@@ -144,6 +192,16 @@ describe("k-page-tree", () => {
 			const wrapper = mount({ root: false });
 			await flushPromises();
 			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
+		});
+
+		it("loads more of the first level without the site", async () => {
+			const wrapper = mount({ limit: 1, root: false });
+			await flushPromises();
+			expect(labels(wrapper)).toStrictEqual(["blog"]);
+			await wrapper.find(".k-tree-more .k-button").trigger("click");
+			await flushPromises();
+			expect(labels(wrapper)).toStrictEqual(["blog", "about"]);
+			expect(wrapper.find(".k-tree-more").exists()).toBe(false);
 		});
 	});
 
@@ -159,12 +217,39 @@ describe("k-page-tree", () => {
 		});
 	});
 
+	describe("more()", () => {
+		it("loads the next page of children", async () => {
+			const wrapper = mount({ items: [], limit: 1 });
+			const item = page("site", "/site");
+			await wrapper.vm.open(item);
+			const promise = wrapper.vm.more(item);
+			expect(item.loading).toBe(true);
+			await promise;
+			expect(window.panel.get).toHaveBeenLastCalledWith("site/tree", {
+				query: { ...defaults, limit: 1, page: 2, parent: "/site" }
+			});
+			expect(item).toMatchObject({
+				loading: false,
+				pagination: { page: 2, pages: 2 }
+			});
+			expect((item.children as Item[]).map((child) => child.id)).toStrictEqual([
+				"blog",
+				"about"
+			]);
+		});
+	});
+
 	describe("open()", () => {
 		it("loads the children once", async () => {
 			const wrapper = mount({ items: [] });
 			const item = page("blog", "/pages/blog");
 			await wrapper.vm.open(item);
-			expect(item).toMatchObject({ loading: false, open: true });
+			expect(item).toMatchObject({
+				loading: false,
+				open: true,
+				pagination: { page: 1, pages: 1 },
+				path: "/pages/blog"
+			});
 			expect((item.children as Item[]).map((child) => child.id)).toStrictEqual([
 				"article"
 			]);
@@ -186,6 +271,17 @@ describe("k-page-tree", () => {
 	});
 
 	// events
+	describe("more event", () => {
+		it("loads more children of a branch", async () => {
+			const wrapper = mount({ limit: 1 });
+			await flushPromises();
+			await wrapper.find(".k-tree-more .k-button").trigger("click");
+			await flushPromises();
+			expect(labels(wrapper)).toStrictEqual(["site", "blog", "about"]);
+			expect(wrapper.emitted("more")).toBeUndefined();
+		});
+	});
+
 	describe("select event", () => {
 		it("selects a page on click", async () => {
 			const wrapper = mount({ root: false });

@@ -14,6 +14,13 @@ export default {
 		current: {
 			type: String
 		},
+		/**
+		 * Number of pages to load per branch at once
+		 * @since 7.0.0
+		 */
+		limit: {
+			type: Number
+		},
 		move: {
 			type: String
 		},
@@ -36,11 +43,16 @@ export default {
 			this.state = [{ icon: "loader" }];
 
 			// load top-level items (e.g. only site)
-			const items = await this.load(null);
+			const { items } = await this.load(null);
 			await this.open(items[0]);
 
 			// if root is disabled, show the first level of children
-			this.state = this.root ? items : items[0].children;
+			if (this.root === true) {
+				this.state = items;
+			} else {
+				this.owner = items[0];
+				this.state = items[0].children;
+			}
 
 			// open current recursively, but only trigger from top-level PageTree
 			if (this.current) {
@@ -57,13 +69,32 @@ export default {
 				item.value === target || item.uuid === target || item.id === target
 			);
 		},
-		async load(path) {
+		async load(path, page) {
 			return await this.$panel.get("site/tree", {
 				query: {
+					current: this.current ?? null,
+					limit: this.limit ?? null,
 					move: this.move ?? null,
+					page: page ?? null,
 					parent: path
 				}
 			});
+		},
+		/**
+		 * Loads the next page of the item's children
+		 * @since 7.0.0
+		 */
+		async more(item) {
+			item.loading = true;
+
+			const { items, pagination } = await this.load(
+				item.path,
+				item.pagination.page + 1
+			);
+
+			item.children.push(...items);
+			item.pagination = pagination;
+			item.loading = false;
 		},
 		async open(item) {
 			if (!item) {
@@ -78,7 +109,10 @@ export default {
 
 			// children have not been loaded yet
 			if (typeof item.children === "string") {
-				item.children = await this.load(item.children);
+				const { items, pagination } = await this.load(item.children);
+				item.path = item.children;
+				item.children = items;
+				item.pagination = pagination;
 			}
 
 			item.open = true;

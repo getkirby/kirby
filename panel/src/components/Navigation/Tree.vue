@@ -38,13 +38,24 @@
 					v-bind="$props"
 					:items="item.children"
 					:level="level + 1"
+					:parent="item"
 					:scrollable="false"
 					@close="$emit('close', $event)"
+					@more="$emit('more', $event)"
 					@open="$emit('open', $event)"
 					@select="$emit('select', $event)"
 					@toggle="$emit('toggle', $event)"
 				/>
 			</template>
+		</li>
+		<li v-if="remaining(owner) > 0" class="k-tree-more">
+			<k-button
+				:disabled="owner.loading === true"
+				:text="$t('tree.more', { count: remaining(owner) })"
+				size="xs"
+				variant="dimmed"
+				@click="more(owner)"
+			/>
 		</li>
 	</component>
 </template>
@@ -69,13 +80,21 @@ export default {
 			default: 0,
 			type: Number
 		},
+		/**
+		 * Item whose children the tree lists
+		 * @since 7.0.0
+		 */
+		parent: {
+			type: Object
+		},
 		scrollable: {
 			type: Boolean
 		}
 	},
-	emits: ["close", "open", "select", "toggle"],
+	emits: ["close", "more", "open", "select", "toggle"],
 	data() {
 		return {
+			owner: this.parent,
 			state: this.items
 		};
 	},
@@ -94,9 +113,27 @@ export default {
 		isItem(item, target) {
 			return item.value === target;
 		},
+		/**
+		 * Asks for more children of the item
+		 * @since 7.0.0
+		 */
+		more(item) {
+			this.$emit("more", item);
+		},
 		open(item) {
 			item.open = true;
 			this.$emit("open", item);
+		},
+		/**
+		 * Returns the number of the item's children left to load
+		 * @since 7.0.0
+		 */
+		remaining(item) {
+			if (!item?.pagination) {
+				return 0;
+			}
+
+			return item.pagination.total - item.children.length;
 		},
 		select(item) {
 			this.$emit("select", item);
@@ -178,6 +215,20 @@ li[aria-current="true"] > .k-tree-branch {
 	font-size: var(--text-sm);
 }
 
+/* aligns with the folder labels next to the toggles and icons */
+.k-tree-more {
+	padding-inline-start: calc(
+		var(--tree-level) * var(--tree-indentation) + 1.25rem + var(--icon-size) +
+			0.325rem
+	);
+}
+.k-tree-more .k-button {
+	--button-align: start;
+	--button-padding: 0.25rem;
+	--button-width: 100%;
+	font-size: var(--text-xs);
+}
+
 @container (max-width: 15rem) {
 	.k-tree {
 		--tree-indentation: 0.375rem;
@@ -187,6 +238,14 @@ li[aria-current="true"] > .k-tree-branch {
 	}
 	.k-tree-folder .k-icon {
 		display: none;
+	}
+	.k-tree-more {
+		padding-inline-start: calc(
+			var(--tree-level) * var(--tree-indentation) + 1.25rem + 0.325rem
+		);
+	}
+	.k-tree-more .k-button {
+		--button-padding: 0.125rem;
 	}
 }
 .k-tree-folder > .k-frame {
