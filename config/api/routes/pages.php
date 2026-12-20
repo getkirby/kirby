@@ -65,9 +65,11 @@ return [
 		'pattern' => 'pages/(:any)/duplicate',
 		'method'  => 'POST',
 		'action'  => function (string $id) {
-			return $this->page($id)->duplicate($this->request()->body()->string('slug'), [
-				'children' => $this->request()->body()->bool('children', false),
-				'files'    => $this->request()->body()->bool('files', false),
+			$body = $this->request()->body();
+
+			return $this->page($id)->duplicate($body->string('slug'), [
+				'children' => $body->bool('children', false),
+				'files'    => $body->bool('files', false),
 			]);
 		}
 	],
@@ -82,7 +84,12 @@ return [
 		'pattern' => 'pages/(:any)/status',
 		'method'  => 'PATCH',
 		'action'  => function (string $id) {
-			return $this->page($id)->changeStatus($this->request()->body()->string('status', ''), $this->request()->body()->int('position'));
+			$body = $this->request()->body();
+
+			return $this->page($id)->changeStatus(
+				$body->string('status', ''),
+				$body->int('position')
+			);
 		}
 	],
 	[

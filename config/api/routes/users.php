@@ -177,6 +177,7 @@ return [
 		'action'  => function (string $id) {
 			$user        = Find::user($id);
 			$currentUser = $this->kirby()->user();
+			$body        = $this->request()->body();
 
 			// validate password of acting user unless they have logged in to reset it;
 			// always validate password of acting user when changing password of other users
@@ -186,11 +187,11 @@ return [
 			) {
 				$this->kirby()->auth()->ensurePassword(
 					$currentUser,
-					$this->request()->body()->string('currentPassword')
+					$body->string('currentPassword')
 				);
 			}
 
-			$result = $user->changePassword($this->request()->body()->string('password', ''));
+			$result = $user->changePassword($body->string('password', ''));
 
 			// if we changed the password of the current user…
 			if ($user->isLoggedIn() === true) {

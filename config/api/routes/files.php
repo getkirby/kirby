@@ -34,15 +34,16 @@ return [
 			// move_uploaded_file() not working with unit test
 			// @codeCoverageIgnoreStart
 			$parent = $this->parent($path);
+			$body   = $this->request()->body();
 
 			return $this->upload(
-				callback: function ($source, $filename) use ($parent) {
+				callback: function ($source, $filename) use ($body, $parent) {
 					return $parent->createFile([
 						'content' => [
-							'sort' => $this->request()->body()->int('sort')
+							'sort' => $body->int('sort')
 						],
 						'source'   => $source,
-						'template' => $this->request()->body()->string('template'),
+						'template' => $body->string('template'),
 						'filename' => $filename
 					], move: true);
 				},
@@ -98,9 +99,11 @@ return [
 		'pattern' => $parentPattern . '/sort',
 		'method'  => 'PATCH',
 		'action'  => function (string $path) {
+			$body = $this->request()->body();
+
 			return $this->files($path)->changeSort(
-				$this->request()->body()->array('files', []),
-				$this->request()->body()->int('index', 0)
+				$body->array('files', []),
+				$body->int('index', 0)
 			);
 		}
 	],

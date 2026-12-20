@@ -378,9 +378,11 @@ class Api
 	 */
 	public function language(): string|null
 	{
+		$request = $this->request();
+
 		return
-			$this->request()->query()->string('language') ??
-			$this->request()->header('x-language');
+			$request->query()->string('language') ??
+			$request->header('x-language');
 	}
 
 	/**
@@ -541,8 +543,10 @@ class Api
 			return $result;
 		}
 
+		$request = $this->request();
+
 		// pretty print json data
-		$pretty = $this->request()->query()->bool('pretty', false);
+		$pretty = $request->query()->bool('pretty', false);
 		$code   = 200;
 
 		if (($result['status'] ?? 'ok') === 'error') {
@@ -556,7 +560,7 @@ class Api
 
 		// mark trusted HTML for the Panel, but never for the public
 		// API, where the marked keys would be a breaking change
-		if ((bool)$this->request()->header('x-panel') === true) {
+		if ((bool)$request->header('x-panel') === true) {
 			$result = HtmlString::resolve($result);
 		}
 
@@ -803,16 +807,16 @@ class Api
 	 */
 	public function searchPages(string|null $parent = null): Pages
 	{
-		$status = $this->request()->query()->string('status');
-		$method = $this->request()->method();
-		$pages  = $this->pages($parent, $status);
+		$request = $this->request();
+		$query   = $request->query();
+		$method  = $request->method();
+		$pages   = $this->pages($parent, $query->string('status'));
 
 		if ($method === 'GET') {
-			$query = $this->request()->query()->string('q');
-			return $pages->search($query);
+			return $pages->search($query->string('q'));
 		}
 
-		return $pages->query($this->queryArguments($this->request()->body()));
+		return $pages->query($this->queryArguments($request->body()));
 	}
 
 	/**

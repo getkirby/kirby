@@ -85,14 +85,15 @@ class FileListField extends ModelListField implements ProvidesAcceptedFileBluepr
 				// @codeCoverageIgnoreStart
 				'action'  => function () use ($field): bool {
 					/** @var Api $api */
-					$api = $this;
+					$api  = $this;
+					$body = $api->request()->body();
 
 					/** @var File|Page|Site|User $parent */
 					$parent = $field->parentModel();
 
 					$parent->files()->changeSort(
-						$api->request()->body()->array('files', []),
-						$api->request()->body()->int('index', 0)
+						$body->array('files', []),
+						$body->int('index', 0)
 					);
 
 					return true;

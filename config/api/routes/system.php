@@ -32,7 +32,12 @@ return [
 		'action'  => function () {
 			$this->validateAreaAccess('system');
 
-			return $this->kirby()->system()->register($this->request()->body()->string('license'), $this->request()->body()->string('email'));
+			$body = $this->request()->body();
+
+			return $this->kirby()->system()->register(
+				$body->string('license'),
+				$body->string('email')
+			);
 		}
 	],
 	[
@@ -67,8 +72,9 @@ return [
 			}
 
 			// create the first user
-			$user  = $this->users()->create($this->request()->body()->toArray());
-			$token = $user->login($this->request()->body()->string('password', ''));
+			$body  = $this->request()->body();
+			$user  = $this->users()->create($body->toArray());
+			$token = $user->login($body->string('password', ''));
 
 			return [
 				'status' => 'ok',

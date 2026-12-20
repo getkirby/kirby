@@ -158,7 +158,8 @@ readonly class Upload
 	 */
 	public function process(Closure $callback): array
 	{
-		$files   = $this->api->request()->files()->toArray();
+		$request = $this->api->request();
+		$files   = $request->files()->toArray();
 		$uploads = [];
 		$errors  = [];
 
@@ -189,14 +190,14 @@ readonly class Upload
 				if ($this->preflight !== null) {
 					($this->preflight)(
 						$filename,
-						$this->template ?? $this->api->request()->body()->string('template')
+						$this->template ?? $request->body()->string('template')
 					);
 				}
 
 				$source = $this->source($upload['tmp_name'], $filename);
 
 				// if the file is uploaded in chunks…
-				if ((int)$this->api->request()->header('Upload-Length') > 0) {
+				if ((int)$request->header('Upload-Length') > 0) {
 					$source = $this->processChunk($source, $filename);
 				}
 
@@ -249,12 +250,13 @@ readonly class Upload
 
 		// create path for file in tmp upload directory;
 		// prefix with id while file isn't completely uploaded yet
-		$id       = $this->api->request()->header('Upload-Id', '');
+		$request  = $this->api->request();
+		$id       = $request->header('Upload-Id', '');
 		$id       = static::chunkId($id);
-		$total    = (int)$this->api->request()->header('Upload-Length');
-		$offset   = (int)$this->api->request()->header('Upload-Offset');
+		$total    = (int)$request->header('Upload-Length');
+		$offset   = (int)$request->header('Upload-Offset');
 		$filename = basename($filename);
-		$template = $this->template ?? $this->api->request()->body()->string('template');
+		$template = $this->template ?? $request->body()->string('template');
 		$tmpRoot  = $dir . '/' . $id . '-' . $filename;
 
 		// meta sidecar file storing the template and total length

@@ -55,9 +55,10 @@ return [
 				throw new InvalidArgumentException(key: 'csrf.invalid');
 			}
 
-			$email    = $this->request()->body()->string('email');
-			$long     = $this->request()->body()->bool('long', false);
-			$password = $this->request()->body()->string('password');
+			$body     = $this->request()->body();
+			$email    = $body->string('email');
+			$long     = $body->bool('long', false);
+			$password = $body->string('password');
 
 			$method = match (true) {
 				is_string($password) && $password !== '' => 'password',
