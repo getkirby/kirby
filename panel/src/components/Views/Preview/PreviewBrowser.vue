@@ -4,7 +4,7 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="isLoading ? 'loader' : 'git-branch'" />
 				{{ label }}
-				<span v-if="scale < 1" class="k-preview-browser-scale">
+				<span v-if="viewport !== null" class="k-preview-browser-scale">
 					{{ $helper.number.format(scale, { style: "percent" }) }}
 				</span>
 			</k-headline>
@@ -95,7 +95,10 @@ export default {
 		 * scaled down when the browser is narrower
 		 * @since 6.1.0
 		 */
-		viewport: Number
+		viewport: {
+			default: null,
+			type: Number
+		}
 	},
 	emits: ["discard", "navigate", "open", "pin", "scale", "scroll", "submit"],
 	data() {

@@ -25,11 +25,21 @@ function mount(props = {}) {
 describe("k-remote-preview-view", () => {
 	// $el
 	describe("element", () => {
-		it("shows the scale of the browser", async () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("shows no scale for a fluid size", () => {
+			const wrapper = mount();
+			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
+		});
+
+		it("shows the scale of the browser, 100% too", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
 			const wrapper = mount();
 			const scale = () => wrapper.find(".k-preview-browser-scale");
 
-			expect(scale().exists()).toBe(false);
+			expect(scale().text()).toBe("100%");
 
 			wrapper.findComponent(PreviewBrowser).vm.$emit("scale", 0.5);
 			await wrapper.vm.$nextTick();

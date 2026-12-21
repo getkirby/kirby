@@ -6,7 +6,7 @@
 				<span class="k-remote-preview-view-label">
 					{{ $t("version.changes") }}
 				</span>
-				<span v-if="scale < 1" class="k-preview-browser-scale">
+				<span v-if="viewport !== null" class="k-preview-browser-scale">
 					{{ $helper.number.format(scale, { style: "percent" }) }}
 				</span>
 			</k-headline>

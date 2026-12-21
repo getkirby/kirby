@@ -75,11 +75,16 @@ describe("k-preview-browser", () => {
 			expect(wrapper.findComponent(Iframe).props("viewport")).toBe(1440);
 		});
 
-		it("shows the scale of a wider viewport", async () => {
+		it("shows no scale without viewport", () => {
+			const wrapper = mount({ label: "Changes" });
+			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
+		});
+
+		it("shows the scale of the viewport, 100% too", async () => {
 			const wrapper = mount({ label: "Changes", viewport: 1440 });
 			const scale = () => wrapper.find(".k-preview-browser-scale");
 
-			expect(scale().exists()).toBe(false);
+			expect(scale().text()).toBe("100%");
 
 			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
 			await wrapper.vm.$nextTick();
