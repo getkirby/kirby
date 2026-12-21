@@ -125,6 +125,47 @@ class Plugin
 	}
 
 	/**
+	 * Creates the update check for the plugin
+	 * unless it has been disabled
+	 *
+	 * @param $data Custom override for the getkirby.com update data
+	 */
+	protected function createUpdates(array|null $data = null): Updates|null
+	{
+		$kirby  = $this->kirby();
+		$option = $kirby->option('updates.plugins');
+
+		// specific configuration per plugin
+		if (is_array($option) === true) {
+			// filter all option values by glob match
+			$option = A::filter(
+				$option,
+				fn ($value, $key) => fnmatch($key, $this->name()) === true
+			);
+
+			// sort the matches by key length (with longest key first)
+			$keys = array_map(strlen(...), array_keys($option));
+			array_multisort($keys, SORT_DESC, $option);
+
+			if ($option !== []) {
+				// use the first and therefore longest key (= most specific match)
+				$option = reset($option);
+			} else {
+				// fallback to the default option value
+				$option = true;
+			}
+		}
+
+		$option ??= $kirby->option('updates') ?? true;
+
+		if ($option !== true) {
+			return null;
+		}
+
+		return new Updates(package: $this, data: $data);
+	}
+
+	/**
 	 * Returns the associative array of extensions the plugin bundles
 	 *
 	 * @return array<string, mixed>
@@ -279,41 +320,7 @@ class Plugin
 	 */
 	public function updates(): Updates|null
 	{
-		if ($this->updates !== null) {
-			return $this->updates;
-		}
-
-		$kirby  = $this->kirby();
-		$option = $kirby->option('updates.plugins');
-
-		// specific configuration per plugin
-		if (is_array($option) === true) {
-			// filter all option values by glob match
-			$option = A::filter(
-				$option,
-				fn ($value, $key) => fnmatch($key, $this->name()) === true
-			);
-
-			// sort the matches by key length (with longest key first)
-			$keys = array_map(strlen(...), array_keys($option));
-			array_multisort($keys, SORT_DESC, $option);
-
-			if ($option !== []) {
-				// use the first and therefore longest key (= most specific match)
-				$option = reset($option);
-			} else {
-				// fallback to the default option value
-				$option = true;
-			}
-		}
-
-		$option ??= $kirby->option('updates') ?? true;
-
-		if ($option !== true) {
-			return null;
-		}
-
-		return $this->updates = new Updates($this);
+		return $this->updates ??= $this->createUpdates();
 	}
 
 	/**
@@ -326,11 +333,7 @@ class Plugin
 	 */
 	public function updateStatus(array|null $data = null): UpdateStatus|null
 	{
-		if ($data !== null) {
-			return new UpdateStatus(new Updates($this, false, $data));
-		}
-
-		$updates = $this->updates();
+		$updates = $this->updates ??= $this->createUpdates($data);
 
 		if ($updates === null) {
 			return null;

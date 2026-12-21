@@ -61,6 +61,29 @@ class System
 	}
 
 	/**
+	 * Creates the update check for Kirby unless
+	 * it has been disabled
+	 *
+	 * @param $data Custom override for the getkirby.com update data
+	 */
+	protected function createUpdates(array|null $data = null): Updates|null
+	{
+		$option =
+			$this->app->option('updates.kirby') ??
+			$this->app->option('updates', true);
+
+		if ($option === false) {
+			return null;
+		}
+
+		return new Updates(
+			package: $this->app,
+			securityOnly: $option === 'security',
+			data: $data
+		);
+	}
+
+	/**
 	 * Returns the URL to the file within a system folder
 	 * if the file is located in the document
 	 * root. Otherwise it will return null.
@@ -452,23 +475,7 @@ class System
 	 */
 	public function updates(): Updates|null
 	{
-		if ($this->updates !== null) {
-			return $this->updates;
-		}
-
-		$kirby  = $this->app;
-		$option =
-			$kirby->option('updates.kirby') ??
-			$kirby->option('updates', true);
-
-		if ($option === false) {
-			return null;
-		}
-
-		return $this->updates = new Updates(
-			$kirby,
-			$option === 'security'
-		);
+		return $this->updates ??= $this->createUpdates();
 	}
 
 	/**
@@ -481,12 +488,7 @@ class System
 	 */
 	public function updateStatus(array|null $data = null): UpdateStatus|null
 	{
-		if ($data !== null) {
-			$option = $this->app->option('updates.kirby') ?? $this->app->option('updates', true);
-			return new UpdateStatus(new Updates($this->app, $option === 'security', $data));
-		}
-
-		$updates = $this->updates();
+		$updates = $this->updates ??= $this->createUpdates($data);
 
 		if ($updates === null) {
 			return null;

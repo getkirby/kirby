@@ -11,6 +11,7 @@ use Kirby\Cms\Updates\Feed;
 use Kirby\Cms\Updates\Status;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(Plugin::class)]
 class PluginTest extends TestCase
@@ -617,6 +618,45 @@ class PluginTest extends TestCase
 		$this->assertSame('upgrade', $status->status());
 		$this->assertSame('87654.3.2', $status->targetVersion());
 		$this->assertSame('https://other-domain.com/releases/87654', $status->url());
+
+		// the custom data should be used for all later calls
+		$this->assertSame('87654.3.2', $plugin->updateStatus()->targetVersion());
+		$this->assertSame('87654.3.2', $plugin->updates()->targetVersion());
+	}
+
+	public function testUpdateStatusWithDataAfterUpdates(): void
+	{
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$updates = $plugin->updates();
+		$status  = $plugin->updateStatus(['latest' => '87654.3.2']);
+
+		// the existing instance should not be replaced
+		$this->assertSame('99999.9.9', $status->latestVersion());
+		$this->assertSame($updates, $plugin->updates());
+	}
+
+	#[TestWith([false])]
+	#[TestWith([['plugins' => false]])]
+	#[TestWith([['plugins' => ['getkirby/*' => false]]])]
+	public function testUpdateStatusWithDataDisabled(array|bool $option): void
+	{
+		$this->app->clone([
+			'options' => [
+				'updates' => $option
+			]
+		]);
+
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$this->assertNull($plugin->updateStatus(['latest' => '87654.3.2']));
+		$this->assertNull($plugin->updates());
 	}
 
 	public function testUpdatesUnknownPlugin(): void
