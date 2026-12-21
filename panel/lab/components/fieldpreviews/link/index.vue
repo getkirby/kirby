@@ -24,34 +24,34 @@
 			</k-lab-table-cell>
 		</k-lab-example>
 
-		<k-lab-example label="Page">
+		<k-lab-example v-if="page" label="Page">
 			<k-lab-table-cell>
 				<!-- @code -->
-				<k-link-field-preview value="page://q6Ja1wxCXavVF1cL" />
+				<k-link-field-preview :value="page" />
 				<!-- @code-end -->
 			</k-lab-table-cell>
 		</k-lab-example>
 
-		<k-lab-example label="File">
+		<k-lab-example v-if="file" label="File">
 			<k-lab-table-cell>
 				<!-- @code -->
-				<k-link-field-preview value="file://IIQpSczd4Cabewmx" />
+				<k-link-field-preview :value="file" />
 				<!-- @code-end -->
 			</k-lab-table-cell>
 		</k-lab-example>
 
-		<k-lab-example label="Page with overflow">
+		<k-lab-example v-if="overflow.page" label="Page with overflow">
 			<k-lab-table-cell style="max-width: 20rem">
 				<!-- @code -->
-				<k-link-field-preview value="page://longTitlePageLnk" />
+				<k-link-field-preview :value="overflow.page" />
 				<!-- @code-end -->
 			</k-lab-table-cell>
 		</k-lab-example>
 
-		<k-lab-example label="File with overflow">
+		<k-lab-example v-if="overflow.file" label="File with overflow">
 			<k-lab-table-cell style="max-width: 20rem">
 				<!-- @code -->
-				<k-link-field-preview value="file://longFilenameLnk1" />
+				<k-link-field-preview :value="overflow.file" />
 				<!-- @code-end -->
 			</k-lab-table-cell>
 		</k-lab-example>
@@ -91,3 +91,16 @@
 		</k-lab-example>
 	</k-lab-examples>
 </template>
+
+<script>
+export default {
+	props: {
+		file: String,
+		overflow: {
+			type: Object,
+			default: () => ({})
+		},
+		page: String
+	}
+};
+</script>
