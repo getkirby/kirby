@@ -46,12 +46,6 @@ import { useId } from "vue";
  * A pane doesn't get narrower than its content, an empty
  * slot leaves the whole space to the other pane.
  *
- * @example
- * <k-split :value="split" min="20rem" @input="split = $event">
- *   <template #start>…</template>
- *   <template #end>…</template>
- * </k-split>
- *
  * @since 6.1.0
  */
 export default {
