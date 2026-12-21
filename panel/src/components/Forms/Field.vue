@@ -25,7 +25,7 @@
 						:link="link"
 						:required="required"
 						:title="label"
-						type="field"
+						class="k-field-label"
 					>
 						{{ label }}
 					</k-label>

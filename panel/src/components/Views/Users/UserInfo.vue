@@ -1,6 +1,6 @@
 <template>
 	<div class="k-user-info">
-		<k-label v-if="label" type="section">{{ label }}</k-label>
+		<k-label v-if="label" :input="false">{{ label }}</k-label>
 
 		<div class="k-user-info-body">
 			<k-image-frame

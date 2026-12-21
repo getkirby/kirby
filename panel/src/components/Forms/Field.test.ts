@@ -85,7 +85,7 @@ describe("k-field", () => {
 			const label = wrapper.find(".k-field-header").findComponent(Label);
 			expect(label.text()).toContain("Title");
 			expect(label.attributes("title")).toBe("Title");
-			expect(label.props()).toMatchObject({ type: "field" });
+			expect(label.classes()).toContain("k-field-label");
 		});
 
 		it("renders no header without label", () => {

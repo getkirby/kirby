@@ -29,10 +29,10 @@ describe("k-section", () => {
 			expect(label(wrapper).text()).toContain("Pages");
 			expect(label(wrapper).attributes("title")).toBe("Pages");
 			expect(label(wrapper).props()).toMatchObject({
+				input: false,
 				invalid: false,
 				link: undefined,
-				required: false,
-				type: "section"
+				required: false
 			});
 		});
 

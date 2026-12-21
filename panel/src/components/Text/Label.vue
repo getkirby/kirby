@@ -3,7 +3,7 @@
 		:is="element"
 		:id="input ? input + '-label' : undefined"
 		:for="element === 'label' ? input : undefined"
-		:class="'k-' + type + '-label'"
+		:class="type ? 'k-' + type + '-label' : undefined"
 		:data-has-diff="hasDiff"
 		class="k-label"
 	>
@@ -14,9 +14,9 @@
 		<span v-else class="k-label-text">
 			<slot />
 		</span>
-		<abbr v-if="required" :title="$t(type + '.required')">✶</abbr>
+		<abbr v-if="required" :title="$t('field.required')">✶</abbr>
 		<abbr
-			:title="$t(type + '.invalid')"
+			:title="$t('field.invalid')"
 			data-theme="negative"
 			class="k-label-invalid"
 		>
@@ -63,9 +63,9 @@ export default {
 		/**
 		 * Which type the label belongs to
 		 * @values field, section
+		 * @deprecated 6.1.0 Use `input: false` for a heading instead
 		 */
 		type: {
-			default: "field",
 			type: String
 		}
 	},

@@ -85,9 +85,9 @@ describe("k-label", () => {
 	});
 
 	describe("type prop", () => {
-		it("defaults to field", () => {
+		it("renders no type class by default", () => {
 			const wrapper = mount({ input: "field" });
-			expect(wrapper.classes()).toContain("k-field-label");
+			expect(wrapper.classes()).toEqual(["k-label"]);
 		});
 
 		it("renders type as class", () => {
