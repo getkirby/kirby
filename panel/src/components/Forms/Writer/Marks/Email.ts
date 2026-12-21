@@ -10,7 +10,7 @@ import Anchor, { type AnchorAttrs } from "./Anchor";
  */
 export default class Email extends Anchor {
 	protected accepts(href: string | null): boolean {
-		return isEmail(href);
+		return isEmail(href, true);
 	}
 
 	get button() {
