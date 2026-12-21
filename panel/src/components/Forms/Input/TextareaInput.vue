@@ -84,9 +84,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-input :value="text" @input="text = $event" name="text" type="textarea" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

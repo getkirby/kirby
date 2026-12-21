@@ -32,9 +32,6 @@ import { props as Input } from "../Input.vue";
 import { props as SlugInput } from "../Input/SlugInput.vue";
 
 /**
- * @example
- * <k-slug-field :value="slug" @input="slug = $event" name="slug" label="Slug" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

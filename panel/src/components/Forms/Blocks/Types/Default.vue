@@ -16,8 +16,7 @@ export const props = {
 	mixins: [BlockTitleProps, disabled],
 	props: {
 		/**
-		 * API endpoints
-		 * @value { field, model }
+		 * API endpoints: `{ field, model }`
 		 */
 		endpoints: {
 			default: () => ({}),

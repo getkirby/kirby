@@ -220,9 +220,9 @@ export default {
 	inheritAttrs: false,
 	props: {
 		/**
-		 * Configuration which columns to include.
-		 * @value name: { after, before, label, sorted, type, width }
-		 * @example { title: { label: "title", type: "text" } }
+		 * Configuration which columns to include:
+		 * `name: { after, before, label, sorted, type, width }`,
+		 * e.g. `{ title: { label: "title", type: "text" } }`
 		 */
 		columns: {
 			type: Object,

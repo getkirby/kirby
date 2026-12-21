@@ -62,9 +62,6 @@ export const props = {
  * Use <k-image-frame> to display an image from an external URL
  * or internal file UUID in a fixed ratio with background etc.
  *
- * @example
- * <k-image-frame src="https://getkirby.com/image.jpg" ratio="16/9" back="pattern" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

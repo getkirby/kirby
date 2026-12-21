@@ -97,9 +97,6 @@ import { IsoDateProps } from "./DateInput.vue";
  * The Calendar component is mainly used for our `DateInput` component,
  * but it could be used as stand-alone calendar as well with a little CSS love.
  *
- * @example
- * <k-calendar-input :value="value" @input="value = $event" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

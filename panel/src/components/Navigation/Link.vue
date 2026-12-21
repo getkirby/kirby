@@ -58,9 +58,6 @@ export const props = {
  * Wrapper around a native HTML `<a>` element that ensures the
  * correct routing behavior for Panel as well as external links.
  *
- * @example
- * <k-link to="https://getkirby.com">Kirby Website</k-link>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

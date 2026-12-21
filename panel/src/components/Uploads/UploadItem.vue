@@ -102,8 +102,7 @@ export default {
 		 */
 		niceSize: String,
 		/**
-		 * Upload progress
-		 * @value 0-100
+		 * Upload progress: `0-100`
 		 */
 		progress: Number,
 		/**

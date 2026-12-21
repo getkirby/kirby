@@ -57,9 +57,6 @@ export const props = {
  * Use <k-video-frame> to display a video from an external URL
  * or internal file UUID in a fixed ratio with background etc.
  *
- * @example
- * <k-video-frame file="file://my-video" ratio="16/9" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     6.0.0

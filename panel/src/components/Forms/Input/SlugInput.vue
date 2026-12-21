@@ -44,9 +44,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-input :value="slug" @input="slug = $event" name="slug" type="slug" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

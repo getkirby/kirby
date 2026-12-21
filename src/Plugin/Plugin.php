@@ -7,6 +7,8 @@ use Composer\InstalledVersions;
 use Kirby\Cms\App;
 use Kirby\Cms\Helpers;
 use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates;
+use Kirby\Cms\Updates\Status;
 use Kirby\Data\Data;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Toolkit\A;
@@ -28,7 +30,7 @@ class Plugin
 	protected Assets|null $assets = null;
 	protected License|Closure|array|string $license;
 	protected string $root;
-	protected UpdateStatus|null $updateStatus = null;
+	protected Updates|null $updates = null;
 
 	/**
 	 * @param $name Plugin name within Kirby (`vendor/plugin`)
@@ -123,6 +125,47 @@ class Plugin
 	}
 
 	/**
+	 * Creates the update check for the plugin
+	 * unless it has been disabled
+	 *
+	 * @param $data Custom override for the getkirby.com update data
+	 */
+	protected function createUpdates(array|null $data = null): Updates|null
+	{
+		$kirby  = $this->kirby();
+		$option = $kirby->option('updates.plugins');
+
+		// specific configuration per plugin
+		if (is_array($option) === true) {
+			// filter all option values by glob match
+			$option = A::filter(
+				$option,
+				fn ($value, $key) => fnmatch($key, $this->name()) === true
+			);
+
+			// sort the matches by key length (with longest key first)
+			$keys = array_map(strlen(...), array_keys($option));
+			array_multisort($keys, SORT_DESC, $option);
+
+			if ($option !== []) {
+				// use the first and therefore longest key (= most specific match)
+				$option = reset($option);
+			} else {
+				// fallback to the default option value
+				$option = true;
+			}
+		}
+
+		$option ??= $kirby->option('updates') ?? true;
+
+		if ($option !== true) {
+			return null;
+		}
+
+		return new Updates(package: $this, data: $data);
+	}
+
+	/**
 	 * Returns the associative array of extensions the plugin bundles
 	 *
 	 * @return array<string, mixed>
@@ -177,9 +220,9 @@ class Plugin
 	public function link(): string|null
 	{
 		// Prefer link to plugin directory
-		$status = $this->updateStatus()?->status();
+		$status = $this->updates()?->status();
 
-		if ($status !== 'error' && $status !== null) {
+		if ($status !== null && $status !== Status::Error) {
 			return 'https://plugins.getkirby.com/' . $this->name();
 		}
 
@@ -271,49 +314,32 @@ class Plugin
 	}
 
 	/**
+	 * Returns the update check for the plugin
+	 * unless it has been disabled
+	 * @since 6.1.0
+	 */
+	public function updates(): Updates|null
+	{
+		return $this->updates ??= $this->createUpdates();
+	}
+
+	/**
 	 * Returns the update status object unless the
 	 * update check has been disabled for the plugin
 	 * @since 3.8.0
+	 * @deprecated 6.1.0 Use `$plugin->updates()` instead
 	 *
 	 * @param $data Custom override for the getkirby.com update data
 	 */
 	public function updateStatus(array|null $data = null): UpdateStatus|null
 	{
-		if ($this->updateStatus !== null) {
-			return $this->updateStatus;
-		}
+		$updates = $this->updates ??= $this->createUpdates($data);
 
-		$kirby  = $this->kirby();
-		$option = $kirby->option('updates.plugins');
-
-		// specific configuration per plugin
-		if (is_array($option) === true) {
-			// filter all option values by glob match
-			$option = A::filter(
-				$option,
-				fn ($value, $key) => fnmatch($key, $this->name()) === true
-			);
-
-			// sort the matches by key length (with longest key first)
-			$keys = array_map(strlen(...), array_keys($option));
-			array_multisort($keys, SORT_DESC, $option);
-
-			if ($option !== []) {
-				// use the first and therefore longest key (= most specific match)
-				$option = reset($option);
-			} else {
-				// fallback to the default option value
-				$option = true;
-			}
-		}
-
-		$option ??= $kirby->option('updates') ?? true;
-
-		if ($option !== true) {
+		if ($updates === null) {
 			return null;
 		}
 
-		return $this->updateStatus = new UpdateStatus($this, false, $data);
+		return new UpdateStatus($updates);
 	}
 
 	/**

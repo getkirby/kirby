@@ -40,8 +40,7 @@ export const props = {
 	mixins: [Dialog, Search],
 	props: {
 		/**
-		 * Empty state for the collection
-		 * @value { icon, text}
+		 * Empty state for the collection: `{ icon, text}`
 		 */
 		empty: {
 			type: Object,

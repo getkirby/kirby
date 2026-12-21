@@ -49,9 +49,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-coloroptions-input :options="options" :value="value" @input="value = $event" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

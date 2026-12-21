@@ -40,9 +40,6 @@ export const props = {
  * To combine it with an aspect ratio, background etc.
  * use `<k-icon-frame>`
  *
- * @example
- * <k-icon type="edit" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */
