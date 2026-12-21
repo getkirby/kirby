@@ -129,9 +129,12 @@ class App
 		// register all roots to be able to load stuff afterwards
 		$this->bakeRoots($props['roots'] ?? []);
 
+		// if the config itself fails, the `debug` option is unknown:
+		// leave the error to PHP instead of registering Whoops
+		$this->optionsFromConfig();
+
 		try {
-			// stuff from config and additional options
-			$this->optionsFromConfig();
+			// additional options
 			$this->optionsFromProps($props['options'] ?? []);
 			$this->optionsFromEnvironment($props);
 		} finally {

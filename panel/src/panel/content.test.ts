@@ -872,6 +872,16 @@ describe("panel.content", () => {
 			await expect(content.unlock()).resolves.toBe(true);
 			expect(endpoints(panel)).toStrictEqual([]);
 		});
+
+		it("sends no requests when the view is locked", async () => {
+			const panel = createPanel({
+				changes: { title: "Updated" },
+				lock: { isLocked: true }
+			});
+			const content = Content(panel);
+			await expect(content.unlock()).resolves.toBe(true);
+			expect(endpoints(panel)).toStrictEqual([]);
+		});
 	});
 
 	describe("unlockBeaconRequest()", () => {

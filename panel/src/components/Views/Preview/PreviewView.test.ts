@@ -10,8 +10,10 @@ import {
 import { mount as vueMount } from "@vue/test-utils";
 import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Button from "@/components/Navigation/Button.vue";
+import Split from "@/components/Layout/Split.vue";
 import Panel from "@/components/View/Panel.vue";
 import PreviewBrowser from "./PreviewBrowser.vue";
+import PreviewSizes from "./PreviewSizes.vue";
 import PreviewView from "./PreviewView.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -72,6 +74,187 @@ describe("k-preview-view", () => {
 		it.inheritsNoAttrs(mount);
 	});
 
+	// props
+	describe("sizes prop", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("offers the responsive size first", () => {
+			const wrapper = mount();
+			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
+
+			expect(Object.keys(sizes)).toStrictEqual([
+				"responsive",
+				"small",
+				"medium",
+				"large"
+			]);
+		});
+
+		it("labels the default sizes", () => {
+			window.panel.translation.set({
+				data: {
+					"preview.size.large": "Desktop",
+					"preview.size.medium": "Tablet",
+					"preview.size.responsive": "Responsive",
+					"preview.size.small": "Mobile"
+				}
+			});
+
+			const wrapper = mount();
+			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
+
+			expect(Object.values(sizes).map((size) => size.label)).toStrictEqual([
+				"Responsive",
+				"Mobile",
+				"Tablet",
+				"Desktop"
+			]);
+		});
+
+		it("leaves out the sizes below 60rem", () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			expect(wrapper.findComponent(PreviewSizes).exists()).toBe(false);
+		});
+
+		it("starts with the responsive size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("responsive");
+		});
+
+		it("starts with the last size without a responsive one", () => {
+			const wrapper = mount({
+				sizes: {
+					small: { icon: "mobile", width: "390px" },
+					large: { icon: "display", width: "1440px" }
+				}
+			});
+
+			expect(wrapper.vm.size).toBe("large");
+		});
+
+		it("restores a stored size", () => {
+			localStorage.setItem("kirby$preview$size", "small");
+
+			const wrapper = mount();
+			expect(wrapper.vm.size).toBe("small");
+		});
+	});
+
+	// computed
+	describe("split computed", () => {
+		// a size without a fixed width leaves the share to the user
+		const sizes = { full: { icon: "expand-horizontal", width: "100%" } };
+
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$shares");
+			localStorage.removeItem("kirby$preview$size");
+			localStorage.removeItem("kirby$preview$stacked");
+		});
+
+		it("fits the browser to a fixed size", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props()).toMatchObject({
+				axis: "inline",
+				label: "preview",
+				max: "var(--preview-width)",
+				min: "20rem",
+				value: 100
+			});
+		});
+
+		it("fits a fixed size without a share of its own", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"small":60}');
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(100);
+		});
+
+		it("gives the browser 68% without a fixed size", () => {
+			const split = mount({ mode: "form", sizes }).findComponent(Split);
+			expect(split.props("value")).toBe(68);
+		});
+
+		it("restores the share of the selected size", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":40,"small":60}');
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(40);
+		});
+
+		it("restores the share above the form below 60rem", () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":60}');
+			localStorage.setItem("kirby$preview$stacked", "40");
+			window.panel.isNarrow = true;
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props("value")).toBe(40);
+		});
+
+		it("stacks browser and form in half below 60rem", () => {
+			window.panel.isNarrow = true;
+			const split = mount({ mode: "form" }).findComponent(Split);
+			expect(split.props()).toMatchObject({
+				axis: "block",
+				max: undefined,
+				min: "10rem",
+				value: 50
+			});
+		});
+	});
+
+	describe("viewport computed", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$size");
+		});
+
+		it("passes the selected size to the browsers", async () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = () =>
+				wrapper
+					.findAllComponents(PreviewBrowser)
+					.map((browser) => browser.props("viewport"));
+
+			await wrapper.vm.onSize("small");
+
+			expect(browsers()).toStrictEqual([390, 390]);
+		});
+
+		it("passes no size for the responsive size", () => {
+			const wrapper = mount();
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+
+		it("passes no size below 60rem", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+			const browser = wrapper.findComponent(PreviewBrowser);
+
+			expect(browser.props("viewport")).toBeNull();
+
+			window.panel.isNarrow = false;
+			await wrapper.vm.$nextTick();
+
+			expect(browser.props("viewport")).toBe(1440);
+		});
+
+		it("passes no size without a pixel width", () => {
+			const wrapper = mount({
+				sizes: { wide: { icon: "display", width: "60rem" } }
+			});
+
+			expect(
+				wrapper.findComponent(PreviewBrowser).props("viewport")
+			).toBeNull();
+		});
+	});
+
 	// lifecycle
 	describe("mounted hook", () => {
 		const changes = [
@@ -129,6 +312,43 @@ describe("k-preview-view", () => {
 	});
 
 	// methods
+	describe("browser()", () => {
+		it("passes the selected size to the browsers", async () => {
+			const wrapper = mount({
+				mode: "compare",
+				sizes: {
+					small: { icon: "mobile", label: "Mobile", width: "390px" },
+					large: { icon: "display", label: "Desktop", width: "1440px" }
+				}
+			});
+			const sizes = () =>
+				wrapper
+					.findAllComponents(PreviewBrowser)
+					.map((browser) => browser.props("size"));
+
+			await wrapper.vm.onSize("small");
+
+			expect(sizes()).toMatchObject([{ label: "Mobile" }, { label: "Mobile" }]);
+		});
+
+		it("fits the browsers outside form mode", () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = wrapper.findAllComponents(PreviewBrowser);
+
+			expect(browsers.map((browser) => browser.props("isFitted"))).toEqual([
+				true,
+				true
+			]);
+		});
+
+		it("passes no size below 60rem", () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+
+			expect(wrapper.findComponent(PreviewBrowser).props("size")).toBeNull();
+		});
+	});
+
 	describe("exit()", () => {
 		it("opens the model view on back", async () => {
 			const wrapper = mount();
@@ -175,6 +395,19 @@ describe("k-preview-view", () => {
 		});
 	});
 
+	describe("onRemote()", () => {
+		it("hides the browser next to the form", async () => {
+			const wrapper = mount({ mode: "form" });
+			remote(wrapper);
+			await wrapper.vm.$nextTick();
+
+			// the empty pane leaves the whole split to the form
+			const [pane] = wrapper.findComponent(Split).findAll(".k-split-pane");
+			expect(pane.element.children).toHaveLength(0);
+			expect(wrapper.findComponent(PreviewBrowser).exists()).toBe(false);
+		});
+	});
+
 	describe("onScrollSyncing()", () => {
 		afterEach(() => {
 			localStorage.removeItem("kirby$preview$scroll");
@@ -201,6 +434,80 @@ describe("k-preview-view", () => {
 
 			expect(toggle.attributes("aria-checked")).toBe("false");
 			expect(localStorage.getItem("kirby$preview$scroll")).toBe("false");
+		});
+	});
+
+	describe("onSplit()", () => {
+		afterEach(() => {
+			localStorage.removeItem("kirby$preview$shares");
+			localStorage.removeItem("kirby$preview$size");
+			localStorage.removeItem("kirby$preview$stacked");
+		});
+
+		it("remembers the share of the selected size", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("input", 55);
+			expect(localStorage.getItem("kirby$preview$shares")).toBeNull();
+
+			split.vm.$emit("change", 55);
+			await wrapper.vm.$nextTick();
+
+			expect(split.props("value")).toBe(55);
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 55 })
+			);
+		});
+
+		it("keeps the share of each size", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("change", 40);
+			await wrapper.vm.onSize("small");
+			expect(split.props("value")).toBe(100);
+
+			split.vm.$emit("change", 60);
+			await wrapper.vm.onSize("large");
+			expect(split.props("value")).toBe(40);
+
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 40, small: 60 })
+			);
+		});
+
+		it("fits the browser to the size again", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":40}');
+			const wrapper = mount({ mode: "form" });
+			const browser = wrapper.findComponent(PreviewBrowser);
+
+			expect(browser.props("isFitted")).toBe(false);
+
+			browser.vm.$emit("fit");
+			await wrapper.vm.$nextTick();
+
+			expect(browser.props("isFitted")).toBe(true);
+			expect(wrapper.findComponent(Split).props("value")).toBe(100);
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 100 })
+			);
+		});
+
+		it("remembers the share above the form below 60rem", async () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount({ mode: "form" });
+			const split = wrapper.findComponent(Split);
+
+			split.vm.$emit("change", 40);
+			await wrapper.vm.$nextTick();
+
+			expect(split.props("value")).toBe(40);
+			expect(localStorage.getItem("kirby$preview$stacked")).toBe("40");
+			expect(localStorage.getItem("kirby$preview$shares")).toBeNull();
 		});
 	});
 
@@ -324,6 +631,15 @@ describe("k-preview-view", () => {
 				"pages/photography+trees/preview/compare",
 				{ query: { browser: null } }
 			);
+		});
+	});
+
+	describe("pixels()", () => {
+		it("returns the width of a fixed size", () => {
+			const wrapper = mount();
+			expect(wrapper.vm.pixels("390px")).toBe(390);
+			expect(wrapper.vm.pixels("100%")).toBeNull();
+			expect(wrapper.vm.pixels("60rem")).toBeNull();
 		});
 	});
 });

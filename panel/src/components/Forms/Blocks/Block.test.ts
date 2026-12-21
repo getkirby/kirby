@@ -1,5 +1,5 @@
 import { describe, expect, it, type MockInstance, vi } from "@test/unit";
-import { mount as vueMount } from "@vue/test-utils";
+import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import WriterInput from "@/components/Forms/Input/WriterInput.vue";
 import type Editor from "@/components/Forms/Writer/Editor";
 import Button from "@/components/Navigation/Button.vue";
@@ -362,7 +362,6 @@ describe("k-block", () => {
 				component: "k-block-drawer",
 				id: "a",
 				props: {
-					hidden: true,
 					icon: "text",
 					next: true,
 					prev: false,
@@ -373,6 +372,16 @@ describe("k-block", () => {
 				tab: "content"
 			});
 			expect(wrapper.emitted("open")).toHaveLength(1);
+		});
+
+		it("passes the hidden state on to the open drawer", async () => {
+			const wrapper = mount({ isHidden: true });
+			wrapper.vm.open();
+			await flushPromises();
+			expect(window.panel.drawer.props.hidden).toBe(true);
+
+			await wrapper.setProps({ isHidden: false } as never);
+			expect(window.panel.drawer.props.hidden).toBe(false);
 		});
 
 		it("passes the drawer input on as update", () => {
