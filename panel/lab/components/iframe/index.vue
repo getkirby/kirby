@@ -64,8 +64,8 @@ export default {
 </script>
 
 <style>
-.k-iframe-examples .k-text,
-.k-iframe-examples .k-button-group {
+.k-iframe-examples .k-lab-example-canvas .k-text,
+.k-iframe-examples .k-lab-example-canvas .k-button-group {
 	margin-bottom: var(--spacing-3);
 	max-width: 40rem;
 }
