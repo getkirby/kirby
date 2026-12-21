@@ -6,9 +6,6 @@
 				<span class="k-remote-preview-view-label">
 					{{ $t("version.changes") }}
 				</span>
-				<span v-if="viewport !== null" class="k-preview-browser-scale">
-					{{ $helper.number.format(scale, { style: "percent" }) }}
-				</span>
 			</k-headline>
 
 			<k-preview-sizes :current="size" :sizes="sizes" @change="onSize" />
@@ -39,11 +36,11 @@
 			<k-preview-browser
 				ref="browser"
 				:is-pinned="isPinned"
+				:size="sizes[size]"
 				:src="src.changes"
 				:viewport="viewport"
 				@navigate="onBrowserNavigate"
 				@pin="togglePin"
-				@scale="scale = $event"
 			/>
 		</main>
 
@@ -60,11 +57,6 @@ import { Preview } from "./PreviewView.vue";
  */
 export default {
 	mixins: [Preview],
-	data() {
-		return {
-			scale: 1
-		};
-	},
 	mounted() {
 		this.connect({
 			"host:changes": this.onChanges,

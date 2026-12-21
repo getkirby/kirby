@@ -70,14 +70,36 @@ describe("k-preview-browser", () => {
 
 	// props
 	describe("size prop", () => {
-		it("shows the label of the size", () => {
-			const wrapper = mount({ label: "Changes", size: "Desktop" });
-			expect(wrapper.find(".k-preview-browser-size").text()).toBe("Desktop");
+		it("shows the icon, label and viewport of the size in the footer", () => {
+			const wrapper = mount({
+				size: { icon: "display", label: "Desktop" },
+				viewport: 1440
+			});
+			const footer = wrapper.find(".k-preview-browser-footer");
+
+			expect(footer.findComponent(Icon).props()).toMatchObject({
+				type: "display"
+			});
+			expect(footer.find(".k-preview-headline").text()).toBe("Desktop 1440px");
 		});
 
-		it("shows nothing without size", () => {
-			const wrapper = mount({ label: "Changes" });
-			expect(wrapper.find(".k-preview-browser-size").exists()).toBe(false);
+		it("shows the width of the frame for a size without viewport", async () => {
+			const wrapper = mount({
+				size: { icon: "expand-width", label: "Responsive" }
+			});
+			const event = new CustomEvent("resize", { detail: { width: 1123.4 } });
+
+			wrapper.findComponent(Iframe).element.dispatchEvent(event);
+			await wrapper.vm.$nextTick();
+
+			expect(wrapper.find(".k-preview-browser-footer").text()).toBe(
+				"Responsive 1123px"
+			);
+		});
+
+		it("shows no footer without size", () => {
+			const wrapper = mount();
+			expect(wrapper.find(".k-preview-browser-footer").exists()).toBe(false);
 		});
 	});
 
@@ -88,12 +110,12 @@ describe("k-preview-browser", () => {
 		});
 
 		it("shows no scale without viewport", () => {
-			const wrapper = mount({ label: "Changes" });
+			const wrapper = mount({ size: { icon: "expand-width" } });
 			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
 		});
 
 		it("shows the scale of the viewport, 100% too", async () => {
-			const wrapper = mount({ label: "Changes", viewport: 1440 });
+			const wrapper = mount({ size: { icon: "display" }, viewport: 1440 });
 			const scale = () => wrapper.find(".k-preview-browser-scale");
 
 			expect(scale().text()).toBe("100%");
@@ -435,14 +457,6 @@ describe("k-preview-browser", () => {
 			page.dispatchEvent(event);
 
 			expect(wrapper.emitted("scroll")).toStrictEqual([[event]]);
-		});
-	});
-
-	describe("onScale()", () => {
-		it("passes on the scale of the site", () => {
-			const wrapper = mount({ viewport: 1440 });
-			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
-			expect(wrapper.emitted("scale")).toStrictEqual([[0.5]]);
 		});
 	});
 

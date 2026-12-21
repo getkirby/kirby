@@ -313,7 +313,7 @@ describe("k-preview-view", () => {
 
 	// methods
 	describe("browser()", () => {
-		it("passes the label of the selected size to the browsers", async () => {
+		it("passes the selected size to the browsers", async () => {
 			const wrapper = mount({
 				mode: "compare",
 				sizes: {
@@ -328,7 +328,7 @@ describe("k-preview-view", () => {
 
 			await wrapper.vm.onSize("small");
 
-			expect(sizes()).toStrictEqual(["Mobile", "Mobile"]);
+			expect(sizes()).toMatchObject([{ label: "Mobile" }, { label: "Mobile" }]);
 		});
 
 		it("passes no size below 60rem", () => {

@@ -29,22 +29,16 @@ describe("k-remote-preview-view", () => {
 			localStorage.removeItem("kirby$preview$size");
 		});
 
-		it("shows no scale for the responsive size", () => {
-			const wrapper = mount();
-			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
-		});
-
-		it("shows the scale of the browser, 100% too", async () => {
+		it("passes the selected size to the browser", () => {
 			localStorage.setItem("kirby$preview$size", "large");
 			const wrapper = mount();
-			const scale = () => wrapper.find(".k-preview-browser-scale");
 
-			expect(scale().text()).toBe("100%");
-
-			wrapper.findComponent(PreviewBrowser).vm.$emit("scale", 0.5);
-			await wrapper.vm.$nextTick();
-
-			expect(scale().text()).toBe("50%");
+			expect(wrapper.findComponent(PreviewBrowser).props("size")).toMatchObject(
+				{
+					icon: "display",
+					width: "1440px"
+				}
+			);
 		});
 	});
 

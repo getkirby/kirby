@@ -4,12 +4,6 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="isLoading ? 'loader' : 'git-branch'" />
 				{{ label }}
-				<span v-if="size !== null" class="k-preview-browser-size">
-					{{ size }}
-				</span>
-				<span v-if="viewport !== null" class="k-preview-browser-scale">
-					{{ $helper.number.format(scale, { style: "percent" }) }}
-				</span>
 			</k-headline>
 
 			<k-button-group>
@@ -60,8 +54,23 @@
 			class="k-preview-browser-frame"
 			@load="onLoad"
 			@loadstart="isLoading = true"
-			@scale="onScale"
+			@resize="width = $event.detail.width"
+			@scale="scale = $event"
 		/>
+
+		<footer v-if="size !== null" class="k-preview-browser-footer">
+			<p class="k-preview-headline">
+				<k-icon :type="size.icon" />
+				{{ size.label }} {{ viewport ?? Math.round(width) }}px
+			</p>
+			<p
+				v-if="viewport !== null"
+				class="k-preview-headline k-preview-browser-scale"
+			>
+				<k-icon type="search" />
+				{{ $helper.number.format(scale, { style: "percent" }) }}
+			</p>
+		</footer>
 	</div>
 </template>
 
@@ -94,12 +103,12 @@ export default {
 		mode: String,
 		open: String,
 		/**
-		 * Label of the selected size
+		 * Selected size, shown in the footer
 		 * @since 6.1.0
 		 */
 		size: {
 			default: null,
-			type: String
+			type: Object
 		},
 		/**
 		 * Smallest width to render the site at, in pixels;
@@ -111,11 +120,12 @@ export default {
 			type: Number
 		}
 	},
-	emits: ["discard", "navigate", "open", "pin", "scale", "scroll", "submit"],
+	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
 	data() {
 		return {
 			isLoading: false,
-			scale: 1
+			scale: 1,
+			width: 0
 		};
 	},
 	computed: {
@@ -230,14 +240,6 @@ export default {
 			document.addEventListener("scroll", this.onScroll);
 		},
 		/**
-		 * Shows the scale of the site and passes it on
-		 * @since 6.1.0
-		 */
-		onScale(scale) {
-			this.scale = scale;
-			this.$emit("scale", scale);
-		},
-		/**
 		 * @since 6.1.0
 		 */
 		onScroll(event) {
@@ -295,23 +297,22 @@ export default {
 	overflow: hidden;
 	border: 1px solid var(--color-border);
 }
-.k-preview-browser-header {
+.k-preview-browser-header,
+.k-preview-browser-footer {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: var(--spacing-6);
 	background: var(--preview-browser-color-background);
-	border-bottom: 1px solid var(--color-border);
 	color: var(--color-text);
 	padding-inline: var(--spacing-2);
 	height: var(--input-height);
 }
-.k-preview-browser-header .k-preview-headline {
-	font-size: var(--text-xs);
+.k-preview-browser-header {
+	border-bottom: 1px solid var(--color-border);
 }
-.k-preview-browser-size,
-.k-preview-browser-scale {
-	color: var(--color-text-dimmed);
+.k-preview-browser .k-preview-headline {
+	font-size: var(--text-xs);
 }
 .k-preview-browser-message {
 	font-size: var(--text-xs);
@@ -322,13 +323,12 @@ export default {
 .k-preview-browser-frame {
 	flex-grow: 1;
 }
+.k-preview-browser-footer {
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-dimmed);
+}
 @container (max-width: 30rem) {
 	.k-preview-browser-message {
-		display: none;
-	}
-}
-@container (max-width: 36rem) {
-	.k-preview-browser-size {
 		display: none;
 	}
 }
