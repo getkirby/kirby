@@ -350,6 +350,11 @@ class ModelTest extends TestCase
 		$panel = $app->page('test')->panel();
 		$image = $panel->image([]);
 		$this->assertStringEndsWith('test.jpg', $image['url']);
+
+		// icon wins over the blueprint query
+		$image = $panel->image('icon');
+		$this->assertSame('page', $image['icon']);
+		$this->assertArrayNotHasKey('url', $image);
 	}
 
 	public function testImageWithNonResizableAsset(): void

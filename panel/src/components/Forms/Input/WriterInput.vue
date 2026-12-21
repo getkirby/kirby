@@ -314,6 +314,12 @@ export default {
 			return this.editor.getHTMLStartToSelectionToEnd();
 		},
 		onBlur(event) {
+			// keep the toolbar while the focus stays in the editor,
+			// e.g. when a drag selection ends outside of it
+			if (this.$el.contains(document.activeElement) === true) {
+				return;
+			}
+
 			if (this.$el.contains(event.target) === false) {
 				this.$refs.toolbar?.close();
 			}

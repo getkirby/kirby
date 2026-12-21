@@ -47,4 +47,40 @@ class SiteChildrenTest extends ModelTestCase
 		$this->assertSame('test', $page->slug());
 		$this->assertSame('test', $page->intendedTemplate()->name());
 	}
+
+	public function testFindPageOrDraft(): void
+	{
+		$site = new Site([
+			'children' => [
+				[
+					'slug'   => 'a',
+					'drafts' => [
+						[
+							'slug'     => 'b',
+							'children' => [['slug' => 'c']],
+							'drafts'   => [['slug' => 'd']]
+						]
+					]
+				]
+			],
+			'drafts' => [
+				[
+					'slug'     => 'e',
+					'children' => [['slug' => 'f']],
+					'drafts'   => [['slug' => 'g']]
+				]
+			]
+		]);
+
+		$this->assertSame('a', $site->findPageOrDraft('a')?->id());
+		$this->assertSame('a/b', $site->findPageOrDraft('a/b')?->id());
+		$this->assertSame('a/b/c', $site->findPageOrDraft('a/b/c')?->id());
+		$this->assertSame('a/b/d', $site->findPageOrDraft('a/b/d')?->id());
+		$this->assertSame('e', $site->findPageOrDraft('e')?->id());
+		$this->assertSame('e', $site->findPageOrDraft('/e/')?->id());
+		$this->assertSame('e/f', $site->findPageOrDraft('e/f')?->id());
+		$this->assertSame('e/g', $site->findPageOrDraft('e/g')?->id());
+		$this->assertNull($site->findPageOrDraft('a/x'));
+		$this->assertNull($site->findPageOrDraft('x/c'));
+	}
 }
