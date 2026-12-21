@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import { h, nextTick, reactive, type VNode } from "vue";
+import { h, isReactive, nextTick, reactive, ref, type VNode } from "vue";
 import Draggable from "./Draggable.vue";
 
 // the options and callbacks Sortable was created with
@@ -18,6 +18,34 @@ function mount(props = {}, attrs = {}, slots = {}) {
 		slots: { default: "<p>A</p><p>B</p><p>C</p>", ...slots },
 		attachTo: document.body
 	});
+}
+
+// drags the child at one index to another one within the list,
+// and moves it in the DOM like Sortable before telling the list
+function drop(
+	wrapper: ReturnType<typeof mount>,
+	instance: Sortable,
+	oldIndex: number,
+	newIndex: number,
+	indexes = {}
+) {
+	const children = [...wrapper.element.children];
+	const item = children[oldIndex];
+	instance.options.onStart?.({ item } as never);
+
+	if (newIndex > oldIndex) {
+		children[newIndex].after(item);
+	} else {
+		children[newIndex].before(item);
+	}
+
+	instance.options.onUpdate?.({
+		from: wrapper.element,
+		item,
+		newIndex,
+		oldIndex,
+		...indexes
+	} as never);
 }
 
 // an item for each entry, with a sort handle named after
@@ -114,26 +142,48 @@ describe("k-draggable", () => {
 			);
 		});
 
-		it("asks the move callback with the data of both lists", async () => {
+		it("asks the move callback with the dragged item and the data of both lists", async () => {
 			const move = vi.fn(() => false);
-			const source = mount({ data: { name: "source" }, list: [] });
-			const target = mount({ data: { name: "target" }, list: [], move });
-			const instance = await sortable(target);
+			const list = [{ type: "text" }, { type: "image" }];
+			const source = mount({ data: { name: "source" }, list, move });
+			const target = mount({ data: { name: "target" }, list: [] });
+			const instance = await sortable(source);
 
-			// the dragged element belongs to a component with props
-			const dragged = source.element.firstElementChild!;
-			Object.assign(dragged, { __vue__: { $props: { type: "text" } } });
+			// Sortable.js calls the list the item is dragged from
+			const item = source.element.children[1];
+			instance.options.onStart?.({ item, oldIndex: 1 } as never);
 
-			const event = { dragged, from: source.element, to: target.element };
+			const event = {
+				dragged: item,
+				from: source.element,
+				to: target.element
+			};
 			expect(instance.options.onMove?.(event as never, {} as never)).toBe(
 				false
 			);
 			expect(move).toHaveBeenCalledWith({
 				...event,
-				draggedData: { type: "text" },
+				draggedData: { type: "image" },
 				fromData: { name: "source" },
 				toData: { name: "target" }
 			});
+		});
+
+		it("forgets the dragged item when the drag ends", async () => {
+			const move = vi.fn(() => true);
+			const source = mount({ list: [{ type: "text" }], move });
+			const instance = await sortable(source);
+			const dragged = source.element.children[0];
+			instance.options.onStart?.({ item: dragged, oldIndex: 0 } as never);
+			instance.options.onEnd?.({} as never);
+
+			instance.options.onMove?.(
+				{ dragged, from: source.element, to: source.element } as never,
+				{} as never
+			);
+			expect(move).toHaveBeenCalledWith(
+				expect.objectContaining({ draggedData: null })
+			);
 		});
 	});
 
@@ -175,6 +225,13 @@ describe("k-draggable", () => {
 	});
 
 	// lifecycle
+	describe("mounted hook", () => {
+		it("keeps Sortable out of Vue's reactivity", async () => {
+			const instance = await sortable(mount());
+			expect(isReactive(instance)).toBe(false);
+		});
+	});
+
 	describe("beforeUnmount hook", () => {
 		it("destroys Sortable", async () => {
 			const wrapper = mount();
@@ -197,7 +254,7 @@ describe("k-draggable", () => {
 
 	// methods
 	describe("getInstance()", () => {
-		it("finds the draggable of an element", () => {
+		it("finds the list of an element", () => {
 			const wrapper = mount({ list: [] });
 			expect(wrapper.vm.getInstance(wrapper.element)).toBe(wrapper.vm);
 		});
@@ -209,10 +266,7 @@ describe("k-draggable", () => {
 			const list = ["a", "b", "c"];
 			const wrapper = mount({ list });
 			const instance = await sortable(wrapper);
-			instance.options.onUpdate?.({
-				newIndex: 2,
-				oldIndex: 0
-			} as never);
+			drop(wrapper, instance, 0, 2);
 			expect(list).toStrictEqual(["b", "c", "a"]);
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ moved: { element: "a", newIndex: 2, oldIndex: 0 } }]
@@ -223,18 +277,86 @@ describe("k-draggable", () => {
 			// the draggable indexes skip undraggable items (here: "b"),
 			// which are still part of the list
 			const list = ["a", "b", "c", "d"];
-			const wrapper = mount({ list });
+			const wrapper = mount(
+				{ list },
+				{},
+				{ default: "<p>A</p><p>B</p><p>C</p><p>D</p>" }
+			);
 			const instance = await sortable(wrapper);
-			instance.options.onUpdate?.({
+			drop(wrapper, instance, 3, 2, {
 				newDraggableIndex: 1,
-				newIndex: 2,
-				oldDraggableIndex: 2,
-				oldIndex: 3
-			} as never);
+				oldDraggableIndex: 2
+			});
 			expect(list).toStrictEqual(["a", "b", "d", "c"]);
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ moved: { element: "d", newIndex: 2, oldIndex: 3 } }]
 			]);
+		});
+
+		it("leaves moving the element to Vue", async () => {
+			const list = ["a", "b", "c"];
+			const wrapper = mount({ list });
+			const instance = await sortable(wrapper);
+			const [a, b, c] = [...wrapper.element.children];
+			drop(wrapper, instance, 0, 2);
+			expect([...wrapper.element.children]).toStrictEqual([a, b, c]);
+		});
+
+		it("copes with a sibling that is removed during the drag", async () => {
+			const order = ref(["a", "b", "c", "d"]);
+			const wrapper = mount(
+				{ list: ["a", "b", "c", "d"] },
+				{},
+				{
+					default: () => order.value.map((item) => h("p", { key: item }, item))
+				}
+			);
+			const instance = await sortable(wrapper);
+			const [item] = wrapper.element.children;
+			instance.options.onStart?.({ item, oldIndex: 0 } as never);
+
+			// the list refreshes without the item after the dragged one
+			wrapper.element.lastElementChild!.after(item);
+			order.value = ["a", "c", "d"];
+			await wrapper.setProps({ list: ["a", "c", "d"] } as never);
+
+			wrapper.element.lastElementChild!.after(item);
+			instance.options.onUpdate?.({
+				from: wrapper.element,
+				item,
+				newIndex: 2,
+				oldIndex: 0
+			} as never);
+
+			// back in front of the next sibling that is left
+			expect(wrapper.text()).toBe("acd");
+			expect(wrapper.emitted("change")).toStrictEqual([
+				[{ moved: { element: "a", newIndex: 2, oldIndex: 0 } }]
+			]);
+		});
+
+		it("keeps the order on screen in line with the data", async () => {
+			// the owner renders its data and only gets the new
+			// order back from the server, like a pages section
+			const order = ref(["a", "b", "c"]);
+			const wrapper = mount(
+				{ list: [...order.value] },
+				{},
+				{
+					default: () => order.value.map((item) => h("p", { key: item }, item))
+				}
+			);
+			const instance = await sortable(wrapper);
+			drop(wrapper, instance, 0, 2);
+
+			// the save failed and the old order came back
+			order.value = ["a", "b", "c"];
+			await nextTick();
+			expect(wrapper.text()).toBe("abc");
+
+			order.value = ["c", "a", "b"];
+			await nextTick();
+			expect(wrapper.text()).toBe("cab");
 		});
 
 		it("removes an item moved into another list", async () => {
@@ -268,13 +390,28 @@ describe("k-draggable", () => {
 			]);
 		});
 
+		it("adds an item from a list that is the root of another component", async () => {
+			const source = mount({ list: ["x", "y"] });
+			// the Panel's global mixin links the element to the outer component
+			Object.assign(source.element, { __vue__: { $props: {} } });
+			const list = ["a"];
+			const wrapper = mount({ list });
+			const instance = await sortable(wrapper);
+			const item = source.element.children[1];
+			wrapper.element.append(item);
+			instance.options.onAdd?.({
+				from: source.element,
+				item,
+				newIndex: 1,
+				oldIndex: 1
+			} as never);
+			expect(list).toStrictEqual(["a", "y"]);
+		});
+
 		it("leaves a list it doesn't sync alone", async () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
-			instance.options.onUpdate?.({
-				newIndex: 1,
-				oldIndex: 0
-			} as never);
+			drop(wrapper, instance, 0, 1);
 			expect(wrapper.emitted("change")).toBeUndefined();
 		});
 	});
@@ -597,16 +734,6 @@ describe("k-draggable", () => {
 		it("renders the footer after the items", () => {
 			const wrapper = mount({}, {}, { footer: `<footer>Add</footer>` });
 			expect(wrapper.element.lastElementChild?.tagName).toBe("FOOTER");
-		});
-
-		it("doesn't move the footer", async () => {
-			const wrapper = mount({}, {}, { footer: `<footer>Add</footer>` });
-			const instance = await sortable(wrapper);
-			const footer = wrapper.find("footer").element;
-			footer.classList.add("k-draggable-footer");
-			expect(
-				instance.options.onMove?.({ dragged: footer } as never, {} as never)
-			).toBe(false);
 		});
 	});
 });

@@ -21,16 +21,15 @@
 		:data-layout="layout"
 		:data-size="size"
 		:handle="true"
-		:list="items"
+		:list="list"
 		:options="dragOptions"
 		:style="$attrs.style"
 		@change="$emit('change', $event)"
 		@end="$emit('sort', items, $event)"
 	>
-		<template v-for="(item, itemIndex) in itemsWithIds">
+		<template v-for="(item, itemIndex) in itemsWithIds" :key="item.id">
 			<slot v-bind="{ item, itemIndex }">
 				<k-item
-					:key="item.id"
 					v-bind="item"
 					:class="{ 'k-draggable-item': sortable && item.sortable !== false }"
 					:image="imageOptions(item)"
@@ -58,6 +57,7 @@
 </template>
 
 <script>
+import { shallowReactive } from "vue";
 import { layout } from "@/mixins/props.js";
 
 /**
@@ -171,13 +171,22 @@ export default {
 		},
 		/**
 		 * Adds a unique id to each item if it doesn't have one
-		 * to be used for `:key` in the `v-for` loop
+		 * to be used for `:key` in the `v-for` loop. It has to stay
+		 * the same between renders to keep the elements of the items.
 		 */
 		itemsWithIds() {
-			return this.items.map((item) => ({
+			return this.list.map((item, index) => ({
 				...item,
-				id: item.id ?? item.uuid ?? this.$helper.uuid()
+				id: item.id ?? item.uuid ?? `item-${index}`
 			}));
+		},
+		/**
+		 * Makes sure that sorting renders the new order, even if
+		 * the parent passes an array that is not reactive,
+		 * e.g. from a computed property
+		 */
+		list() {
+			return shallowReactive(this.items);
 		},
 		table() {
 			return {
