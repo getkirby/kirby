@@ -29,7 +29,7 @@ describe("k-remote-preview-view", () => {
 			localStorage.removeItem("kirby$preview$size");
 		});
 
-		it("shows no scale for a fluid size", () => {
+		it("shows no scale for the responsive size", () => {
 			const wrapper = mount();
 			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
 		});

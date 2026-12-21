@@ -726,9 +726,9 @@
 	"preview": "Preview",
 	"preview.browser.pin": "Toggle whether preview navigation should be in sync or independent",
 	"preview.browser.scroll": "Sync scroll",
-	"preview.size.fluid": "Full width",
 	"preview.size.large": "Desktop",
 	"preview.size.medium": "Tablet",
+	"preview.size.responsive": "Responsive",
 	"preview.size.small": "Mobile",
 
 	"progress": "Progress",

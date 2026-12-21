@@ -80,12 +80,12 @@ describe("k-preview-view", () => {
 			localStorage.removeItem("kirby$preview$size");
 		});
 
-		it("offers the fluid size first", () => {
+		it("offers the responsive size first", () => {
 			const wrapper = mount();
 			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
 
 			expect(Object.keys(sizes)).toStrictEqual([
-				"fluid",
+				"responsive",
 				"small",
 				"medium",
 				"large"
@@ -95,9 +95,9 @@ describe("k-preview-view", () => {
 		it("labels the default sizes", () => {
 			window.panel.translation.set({
 				data: {
-					"preview.size.fluid": "Full width",
 					"preview.size.large": "Desktop",
 					"preview.size.medium": "Tablet",
+					"preview.size.responsive": "Responsive",
 					"preview.size.small": "Mobile"
 				}
 			});
@@ -106,7 +106,7 @@ describe("k-preview-view", () => {
 			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
 
 			expect(Object.values(sizes).map((size) => size.label)).toStrictEqual([
-				"Full width",
+				"Responsive",
 				"Mobile",
 				"Tablet",
 				"Desktop"
@@ -119,12 +119,12 @@ describe("k-preview-view", () => {
 			expect(wrapper.findComponent(PreviewSizes).exists()).toBe(false);
 		});
 
-		it("starts with the fluid size", () => {
+		it("starts with the responsive size", () => {
 			const wrapper = mount();
-			expect(wrapper.vm.size).toBe("fluid");
+			expect(wrapper.vm.size).toBe("responsive");
 		});
 
-		it("starts with the last size without a fluid one", () => {
+		it("starts with the last size without a responsive one", () => {
 			const wrapper = mount({
 				sizes: {
 					small: { icon: "mobile", width: "390px" },
@@ -223,7 +223,7 @@ describe("k-preview-view", () => {
 			expect(browsers()).toStrictEqual([390, 390]);
 		});
 
-		it("passes no size for the fluid size", () => {
+		it("passes no size for the responsive size", () => {
 			const wrapper = mount();
 			expect(
 				wrapper.findComponent(PreviewBrowser).props("viewport")

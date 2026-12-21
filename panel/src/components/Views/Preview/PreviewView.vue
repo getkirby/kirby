@@ -151,9 +151,9 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
-				fluid: {
+				responsive: {
 					icon: "expand-width",
-					label: window.panel.t("preview.size.fluid"),
+					label: window.panel.t("preview.size.responsive"),
 					width: "100%"
 				},
 				small: {
