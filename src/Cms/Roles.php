@@ -107,6 +107,7 @@ class Roles extends Collection
 	 * Filters the roles by the accessible ones and by those
 	 * for which the action is available to the given user
 	 * on a user with that role. Admins get all roles.
+	 * @since 6.1.0
 	 *
 	 * @return $this|static
 	 */

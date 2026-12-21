@@ -152,42 +152,10 @@ class User extends ModelWithContent
 	}
 
 	/**
-	 * Returns the roles that the given user
-	 * may assign to this user via a role change.
-	 *
-	 * The result is intentionally scoped to the context
-	 * of this specific user — it answers the question
-	 * "which roles can the given user give to *this* user
-	 * right now?" rather than "which roles exist in the system?".
-	 * It is primarily used to populate the role dropdown
-	 * in the Panel and to validate role changes.
-	 *
-	 * Two scenarios are possible:
-	 *
-	 * 1. The given user does not have the
-	 *    `changeRole` permission for this user:
-	 *    Only the user's current role is returned,
-	 *    provided it is accessible. This keeps the
-	 *    dropdown functional (a role must be selected)
-	 *    without exposing any other options.
-	 *
-	 * 2. The given user has the `changeRole`
-	 *    permission: All roles that are accessible and
-	 *    that the given user is allowed to create
-	 *    are returned via `Roles::canBeCreatedBy()`.
-	 *    The create-permission check is used here because
-	 *    assigning a role to a user is equivalent to
-	 *    creating a user with that role.
-	 *
-	 * In both cases inaccessible roles are excluded,
-	 * because `Roles::canBeCreatedBy()` checks
-	 * `Role::isAccessibleBy()` internally and
-	 * the no-permission branch checks it explicitly.
-	 *
-	 * For all roles the given user can assign
-	 * independent of a specific user context,
-	 * use `$kirby->roles()->canBeCreatedBy($user)`.
-	 *
+	 * Returns the roles that the given user may assign to this user
+	 * via a role change. Without the `changeRole` permission, this is
+	 * only the current role, as long as it is accessible. Otherwise,
+	 * these are all roles that the given user may create users with.
 	 * @since 6.1.0
 	 */
 	public function assignableRolesBy(User $user): Roles
