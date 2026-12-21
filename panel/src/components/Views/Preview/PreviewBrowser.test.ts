@@ -80,7 +80,7 @@ describe("k-preview-browser", () => {
 			expect(footer.findComponent(Icon).props()).toMatchObject({
 				type: "display"
 			});
-			expect(footer.find(".k-preview-headline").text()).toBe("Desktop 1440px");
+			expect(footer.find(".k-preview-headline").text()).toBe("Desktop: 1440px");
 		});
 
 		it("shows the width of the frame for a size without viewport", async () => {
@@ -93,7 +93,7 @@ describe("k-preview-browser", () => {
 			await wrapper.vm.$nextTick();
 
 			expect(wrapper.find(".k-preview-browser-footer").text()).toBe(
-				"Responsive 1123px"
+				"Responsive: 1123px"
 			);
 		});
 

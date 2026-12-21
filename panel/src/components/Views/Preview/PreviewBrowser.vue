@@ -61,7 +61,7 @@
 		<footer v-if="size !== null" class="k-preview-browser-footer">
 			<p class="k-preview-headline">
 				<k-icon :type="size.icon" />
-				{{ size.label }} {{ viewport ?? Math.round(width) }}px
+				{{ size.label }}: {{ viewport ?? Math.round(width) }}px
 			</p>
 			<k-button
 				v-if="canFit === true"
