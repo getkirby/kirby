@@ -120,9 +120,6 @@ class PageTreeRequestControllerTest extends TestCase
 	public function testEntryWithPageImage(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'blueprints' => [
 				'pages/gallery' => [
 					'icon' => 'image'
