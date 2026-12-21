@@ -74,25 +74,6 @@ export default {
 	},
 	methods: {
 		/**
-		 * Overwrites all links to page views in the field
-		 * to open the corresponding page preview view instead
-		 *
-		 * @deprecated 6.1.0 Links to page views are handled by `onClick()`
-		 */
-		fixLinks(element) {
-			const links = element.$el.querySelectorAll(".k-item-title > .k-link");
-			for (const link of links) {
-				const url = link.__vue__.to;
-
-				if (url?.match(/^\/pages\/[^/]+$/)) {
-					link.__vue__.onClick = (e) => {
-						e.preventDefault();
-						this.$emit("navigate", url + "/preview/form");
-					};
-				}
-			}
-		},
-		/**
 		 * Opens the preview form instead of the page view
 		 * for links to pages in the field items
 		 */
