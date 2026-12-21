@@ -7,6 +7,7 @@ use Kirby\Exception\Exception;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(Feed::class)]
 class FeedTest extends TestCase
@@ -282,6 +283,25 @@ class FeedTest extends TestCase
 		$this->assertFalse($feed->release('1.0.0')->isLatest());
 		$this->assertSame([
 			'Invalid constraint "invalid" in versions for Kirby'
+		], $this->messages($feed));
+	}
+
+	#[TestWith([null])]
+	#[TestWith(['latest'])]
+	public function testReleaseInvalidEntry(string|null $entry): void
+	{
+		$feed = new Feed([
+			'versions' => [
+				'1.*' => $entry,
+				'*'   => ['status' => 'latest']
+			]
+		]);
+
+		// the invalid entry should be skipped
+		$this->assertCount(1, $feed->releases());
+		$this->assertTrue($feed->release('1.0.0')->isLatest());
+		$this->assertSame([
+			'Invalid entry "1.*" in versions for Kirby'
 		], $this->messages($feed));
 	}
 

@@ -103,6 +103,11 @@ class Feed
 				continue;
 			}
 
+			if (is_array($entry) === false) {
+				$this->fail('Invalid entry "' . $constraint . '" in versions');
+				continue;
+			}
+
 			$status = $entry['status'] ?? null;
 
 			if ($status === 'latest' || $status === 'no-vulnerabilities') {
