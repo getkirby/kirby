@@ -68,6 +68,103 @@ describe("k-preview-browser", () => {
 		it.acceptsStyle(mount);
 	});
 
+	// props
+	describe("size prop", () => {
+		it("shows the icon, label and viewport of the size in the footer", () => {
+			const wrapper = mount({
+				size: { icon: "display", label: "Desktop" },
+				viewport: 1440
+			});
+			const footer = wrapper.find(".k-preview-browser-footer");
+
+			expect(footer.findComponent(Icon).props()).toMatchObject({
+				type: "display"
+			});
+			expect(footer.find(".k-preview-headline").text()).toBe("Desktop: 1440px");
+		});
+
+		it("shows the width of the frame for a size without viewport", async () => {
+			const wrapper = mount({
+				size: { icon: "expand-horizontal", label: "Responsive" }
+			});
+			const event = new CustomEvent("resize", { detail: { width: 1123.4 } });
+
+			wrapper.findComponent(Iframe).element.dispatchEvent(event);
+			await wrapper.vm.$nextTick();
+
+			expect(wrapper.find(".k-preview-browser-footer").text()).toBe(
+				"Responsive: 1123px"
+			);
+		});
+
+		it("shows no footer without size", () => {
+			const wrapper = mount();
+			expect(wrapper.find(".k-preview-browser-footer").exists()).toBe(false);
+		});
+	});
+
+	describe("viewport prop", () => {
+		it("renders the page at the viewport width", () => {
+			const wrapper = mount({ viewport: 1440 });
+			expect(wrapper.findComponent(Iframe).props("viewport")).toBe(1440);
+		});
+
+		it("shows no scale without viewport", () => {
+			const wrapper = mount({ size: { icon: "expand-horizontal" } });
+			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
+		});
+
+		it("shows the scale of the viewport, 100% too", async () => {
+			const wrapper = mount({ size: { icon: "display" }, viewport: 1440 });
+			const scale = () => wrapper.find(".k-preview-browser-scale");
+
+			expect(scale().text()).toBe("100%");
+
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			expect(scale().text()).toBe("50%");
+		});
+
+		it("lets the scale fit the size", async () => {
+			const wrapper = mount({
+				isFitted: false,
+				size: { icon: "display" },
+				viewport: 1440
+			});
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			const scale = wrapper.find(".k-preview-browser-scale");
+			expect(scale.element.tagName).toBe("BUTTON");
+			expect(scale.attributes("title")).toBe("preview.browser.fit");
+
+			await scale.trigger("click");
+			expect(wrapper.emitted("fit")).toHaveLength(1);
+		});
+
+		it("shows the scale as text at 100%", () => {
+			const wrapper = mount({
+				isFitted: false,
+				size: { icon: "display" },
+				viewport: 1440
+			});
+			const scale = wrapper.find(".k-preview-browser-scale");
+
+			expect(scale.element.tagName).toBe("P");
+		});
+
+		it("shows the scale of a fitted browser as text", async () => {
+			const wrapper = mount({ size: { icon: "display" }, viewport: 1440 });
+
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			const scale = wrapper.find(".k-preview-browser-scale");
+			expect(scale.element.tagName).toBe("P");
+		});
+	});
+
 	// methods
 	describe("activeIframe()", () => {
 		it("returns the shown iframe", async () => {

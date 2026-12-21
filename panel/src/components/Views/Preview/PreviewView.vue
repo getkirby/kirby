@@ -9,8 +9,7 @@
 					size="sm"
 					variant="filled"
 					@click="exit"
-				>
-				</k-button>
+				/>
 				<k-button
 					class="k-preview-view-title"
 					:icon="$panel.isLoading ? 'loader' : 'title'"
@@ -25,9 +24,8 @@
 			</k-button-group>
 
 			<k-preview-sizes
-				v-if="!isRemote"
+				v-if="!isRemote && !$panel.isNarrow"
 				:current="size"
-				:mode="mode"
 				:sizes="sizes"
 				@change="onSize"
 			/>
@@ -51,37 +49,48 @@
 		</header>
 
 		<main :data-mode="mode" :style="gridStyles" class="k-preview-view-grid">
-			<template v-if="mode === 'form'">
-				<k-preview-browser
-					v-if="!isRemote"
-					ref="browser"
-					v-bind="browserProps('form')"
-					:open="$panel.view.path + '/remote'"
-					@navigate="onBrowserNavigate"
-					@open="onRemote"
-					@pin="togglePin"
-				/>
-
-				<k-preview-form
-					v-bind="browserProps('form')"
-					:api="api"
-					:blueprint="blueprint"
-					:content="content"
-					:diff="diff"
-					:lock="lock"
-					:tabs="tabs"
-					:tab="tab"
-					@discard="onDiscard"
-					@input="onInput"
-					@navigate="onViewNavigate"
-					@submit="onSubmit"
-				/>
-			</template>
+			<k-split
+				v-if="mode === 'form'"
+				v-bind="split"
+				:label="$t('preview')"
+				:style="gridStyles"
+				class="k-preview-view-split"
+				@change="onSplit"
+			>
+				<template #start>
+					<k-preview-browser
+						v-if="!isRemote"
+						ref="browser"
+						v-bind="browser('form')"
+						:open="$panel.view.path + '/remote'"
+						@fit="onSplit(100)"
+						@navigate="onBrowserNavigate"
+						@open="onRemote"
+						@pin="togglePin"
+					/>
+				</template>
+				<template #end>
+					<k-preview-form
+						v-bind="controls"
+						:api="api"
+						:blueprint="blueprint"
+						:content="content"
+						:diff="diff"
+						:lock="lock"
+						:tabs="tabs"
+						:tab="tab"
+						@discard="onDiscard"
+						@input="onInput"
+						@navigate="onViewNavigate"
+						@submit="onSubmit"
+					/>
+				</template>
+			</k-split>
 
 			<template v-else-if="mode === 'compare'">
 				<k-preview-browser
 					ref="latest"
-					v-bind="browserProps('latest')"
+					v-bind="browser('latest')"
 					@discard="onDiscard"
 					@navigate="onBrowserNavigate"
 					@scroll="onScroll('latest', 'changes')"
@@ -89,7 +98,7 @@
 				/>
 				<k-preview-browser
 					ref="changes"
-					v-bind="browserProps('changes')"
+					v-bind="browser('changes')"
 					@discard="onDiscard"
 					@navigate="onBrowserNavigate"
 					@scroll="onScroll('changes', 'latest')"
@@ -100,7 +109,7 @@
 			<k-preview-browser
 				v-else
 				:ref="mode"
-				v-bind="browserProps(mode)"
+				v-bind="browser(mode)"
 				@discard="onDiscard"
 				@navigate="onBrowserNavigate"
 				@submit="onSubmit"
@@ -115,9 +124,18 @@
 import ModelView from "@/components/Views/ModelView.vue";
 
 /**
- * Returns the URL of a preview without the preview
- * params, which the view adds again itself
+ * Events after which the browsers show changed content
  */
+const changes = [
+	"content.save",
+	"content.discard",
+	"content.publish",
+	"model.update",
+	"page.changeTitle",
+	"page.sort",
+	"file.sort"
+];
+
 function page(src) {
 	const url = new URL(src, window.location.origin);
 	url.searchParams.delete("_preview");
@@ -134,30 +152,59 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
-				small: { icon: "mobile", width: "390px" },
-				medium: { icon: "tablet", width: "820px" },
-				large: { icon: "display", width: "1440px" }
+				responsive: {
+					icon: "expand-horizontal",
+					label: window.panel.t("preview.size.responsive"),
+					width: "100%"
+				},
+				small: {
+					icon: "mobile",
+					label: window.panel.t("preview.size.small"),
+					width: "390px"
+				},
+				medium: {
+					icon: "tablet",
+					label: window.panel.t("preview.size.medium"),
+					width: "820px"
+				},
+				large: {
+					icon: "display",
+					label: window.panel.t("preview.size.large"),
+					width: "1440px"
+				}
 			})
 		},
 		src: Object
 	},
 	data() {
 		const size = localStorage.getItem("kirby$preview$size");
+		const keys = Object.keys(this.sizes);
+		const fallback =
+			keys.find((key) => this.pixels(this.sizes[key].width) === null) ??
+			keys.at(-1);
 
 		return {
 			channel: null,
 			isAnimating: false,
 			isPinned: false,
-			size: size && this.sizes[size] ? size : Object.keys(this.sizes).pop()
+			size: this.sizes[size] !== undefined ? size : fallback
 		};
 	},
 	computed: {
 		gridStyles() {
 			return {
 				"--size": this.sizes[this.size].width,
-				[this.isAnimating ? "transition" : null]:
-					"grid-template-columns 0.12s ease"
+				transition:
+					this.isAnimating === true ? "grid-template-columns 0.12s ease" : null
 			};
+		},
+		/**
+		 * Width to render the site at in the browsers,
+		 * if the selected size has a fixed one
+		 * @since 6.1.0
+		 */
+		viewport() {
+			return this.pixels(this.sizes[this.size].width);
 		}
 	},
 	mounted() {
@@ -172,6 +219,17 @@ export const Preview = {
 		 */
 		announce(action, data) {
 			this.channel?.postMessage({ on: action, ...data });
+		},
+		/**
+		 * Opens the channel across tabs and passes
+		 * each message to the handler for its action
+		 * @since 6.1.0
+		 */
+		connect(handlers) {
+			this.channel = new BroadcastChannel("preview$" + this.id);
+			this.channel.addEventListener("message", (event) =>
+				handlers[event.data.on]?.(event.data)
+			);
 		},
 		/**
 		 * Reload all browsers to reflect updated content
@@ -191,7 +249,7 @@ export const Preview = {
 		/**
 		 * Sets a view size and remembers it in localStorage
 		 */
-		async onSize(size) {
+		onSize(size) {
 			this.isAnimating = true;
 			this.size = size;
 			setTimeout(() => (this.isAnimating = false), 150);
@@ -199,19 +257,21 @@ export const Preview = {
 		},
 		/**
 		 * Opens the right preview view for the page tree dropdown
+		 * @param {Object} item Page from the tree
+		 * @param {boolean} force Reopens the current page too
 		 */
-		onTreeNavigate(page, force = false) {
-			if (page.id === this.id && force === false) {
+		onTreeNavigate(item, force = false) {
+			if (item.id === this.id && force === false) {
 				return;
 			}
 
 			this.$refs.tree?.close();
 
-			if (page.id === "/") {
+			if (item.id === "/") {
 				return this.onViewNavigate("site/preview/" + this.mode);
 			}
 
-			const url = this.$api.pages.url(page.id, "preview/" + this.mode);
+			const url = this.$api.pages.url(item.id, "preview/" + this.mode);
 			this.onViewNavigate(url);
 		},
 		/**
@@ -223,6 +283,14 @@ export const Preview = {
 			const isPinned = this.mode === "form" && this.isPinned === true;
 			const browser = isPinned === true ? page(this.src.changes) : null;
 			await this.$panel.view.open(url, { query: { browser } });
+		},
+		/**
+		 * Returns the width of a size in pixels,
+		 * if the size has a fixed one
+		 * @since 6.1.0
+		 */
+		pixels(width) {
+			return /px$/.test(width) === true ? parseFloat(width) : null;
 		},
 		/**
 		 * Reloads the preview view for the current ID
@@ -241,8 +309,7 @@ export const Preview = {
 		togglePin() {
 			this.isPinned = !this.isPinned;
 
-			// when unpinning, reset the iframe to match the preview view
-			if (!this.isPinned) {
+			if (this.isPinned === false) {
 				this.reload();
 			}
 		}
@@ -261,11 +328,58 @@ export default {
 		title: String
 	},
 	data() {
+		const stacked = parseFloat(localStorage.getItem("kirby$preview$stacked"));
+
 		return {
 			isRemote: false,
-			// syncs unless turned off before
-			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false"
+			isScrollSyncing: localStorage.getItem("kirby$preview$scroll") !== "false",
+			shares: JSON.parse(localStorage.getItem("kirby$preview$shares")) ?? {},
+			stacked: stacked >= 0 ? stacked : null
 		};
+	},
+	computed: {
+		/**
+		 * Props of the form controls in the form and the browsers
+		 * @since 6.1.0
+		 */
+		controls() {
+			return {
+				editor: this.editor,
+				hasDiff: this.hasDiff,
+				isLocked: this.isLocked,
+				isProcessing: this.isSaving,
+				modified: this.modified
+			};
+		},
+		/**
+		 * Props of the split: the browser's share next to the form
+		 * as moved for the selected size, else a fixed size fits
+		 * the browser; below 60rem, its share above the form
+		 * @since 6.1.0
+		 */
+		split() {
+			if (this.$panel.isNarrow === true) {
+				return { axis: "block", min: "10rem", value: this.stacked ?? 50 };
+			}
+
+			return {
+				axis: "inline",
+				max: "var(--preview-width)",
+				min: "20rem",
+				value: this.shares[this.size] ?? (this.viewport !== null ? 100 : 68)
+			};
+		},
+		/**
+		 * Width to render the site at in the browsers,
+		 * if the selected size has a fixed one
+		 * @since 6.1.0
+		 */
+		viewport() {
+			// the sizes only apply where the browsers sit side by side
+			return this.$panel.isNarrow === true
+				? null
+				: Preview.computed.viewport.call(this);
+		}
 	},
 	watch: {
 		mode() {
@@ -273,50 +387,57 @@ export default {
 		}
 	},
 	mounted() {
-		this.$events.on("content.save", this.onChanges);
-		this.$events.on("content.discard", this.onChanges);
-		this.$events.on("content.publish", this.onChanges);
-		this.$events.on("model.update", this.onChanges);
-		this.$events.on("page.changeTitle", this.onChanges);
-		this.$events.on("page.sort", this.onChanges);
-		this.$events.on("file.sort", this.onChanges);
+		for (const event of changes) {
+			this.$events.on(event, this.onChanges);
+		}
 	},
 	unmounted() {
-		this.$events.off("content.save", this.onChanges);
-		this.$events.off("content.discard", this.onChanges);
-		this.$events.off("content.publish", this.onChanges);
-		this.$events.off("model.update", this.onChanges);
-		this.$events.off("page.changeTitle", this.onChanges);
-		this.$events.off("page.sort", this.onChanges);
-		this.$events.off("file.sort", this.onChanges);
+		for (const event of changes) {
+			this.$events.off(event, this.onChanges);
+		}
 
-		// the remote preview cannot follow without this view
 		this.announce("remote:exit");
-		this.channel?.close();
-		this.channel = null;
+		this.disconnect();
 	},
 	methods: {
-		browserProps(mode) {
+		/**
+		 * Props of the browser for the mode
+		 * @since 6.1.0
+		 */
+		browser(mode) {
 			const src = mode === "form" ? "changes" : mode;
 
 			return {
-				editor: this.editor,
-				hasDiff: this.hasDiff,
-				isLocked: this.isLocked,
+				...this.controls,
+				isFitted: mode !== "form" || this.split.value === 100,
 				isPinned: this.isPinned,
-				isProcessing: this.isSaving,
 				label: this.$t("version." + src),
-				modified: this.modified,
 				open: this.src[src],
+				size: this.$panel.isNarrow === true ? null : this.sizes[this.size],
 				src: this.src[src],
+				viewport: this.viewport,
 				mode
 			};
+		},
+		/**
+		 * @deprecated 6.1.0 Use `browser()` instead
+		 */
+		browserProps(mode) {
+			return this.browser(mode);
+		},
+		/**
+		 * Closes the channel to the remote preview
+		 * @since 6.1.0
+		 */
+		disconnect() {
+			this.channel?.close();
+			this.channel = null;
+			this.isRemote = false;
 		},
 		/**
 		 * Closes the preview view to the corresponding page/site view
 		 */
 		exit() {
-			// ignore if dialogs/drawers are still open
 			if (this.$panel.overlays().length > 0) {
 				return;
 			}
@@ -333,21 +454,10 @@ export default {
 		},
 		onRemote() {
 			this.isRemote = true;
-			this.channel = new BroadcastChannel("preview$" + this.id);
-
-			this.channel.addEventListener("message", (event) => {
-				if (event.data.on === "remote:exit") {
-					this.channel.close();
-					this.channel = null;
-					this.isRemote = false;
-					return;
-				}
-				if (event.data.on === "remote:browser") {
-					return this.onBrowserNavigate(event.data);
-				}
-				if (event.data.on === "remote:reload") {
-					return this.reload();
-				}
+			this.connect({
+				"remote:browser": this.onBrowserNavigate,
+				"remote:exit": this.disconnect,
+				"remote:reload": this.reload
 			});
 		},
 		onScroll(source, target) {
@@ -360,9 +470,24 @@ export default {
 			this.isScrollSyncing = !this.isScrollSyncing;
 			localStorage.setItem("kirby$preview$scroll", this.isScrollSyncing);
 		},
-		async onViewNavigate(url) {
-			Preview.methods.onViewNavigate.call(this, url);
+		/**
+		 * Remembers the browser's share next to the form for
+		 * the selected size, or above the form below 60rem
+		 * @since 6.1.0
+		 */
+		onSplit(split) {
+			if (this.$panel.isNarrow === true) {
+				this.stacked = split;
+				localStorage.setItem("kirby$preview$stacked", split);
+				return;
+			}
+
+			this.shares[this.size] = split;
+			localStorage.setItem("kirby$preview$shares", JSON.stringify(this.shares));
+		},
+		onViewNavigate(url) {
 			this.announce("host:view", { url });
+			return Preview.methods.onViewNavigate.call(this, url);
 		}
 	}
 };
@@ -419,24 +544,17 @@ export default {
 }
 
 @media screen and (width < 60rem) {
-	.k-preview-view-grid:where(
-		[data-mode="compare"],
-		[data-mode="form"]:has(.k-preview-browser)
-	) {
+	.k-preview-view-grid[data-mode="compare"] {
 		grid-template-rows: 1fr 1fr;
 	}
 
 	.k-preview-view-header {
 		grid-template-columns: auto auto;
 	}
-
-	.k-preview-sizes {
-		display: none;
-	}
 }
 
-@media screen and (min-width: 60rem) {
-	.k-preview-view-grid:has(.k-preview-browser) {
+@media screen and (width >= 60rem) {
+	.k-preview-view-grid:not([data-mode="form"]) {
 		grid-template-columns: min(var(--preview-width), 100%);
 		justify-content: space-around;
 	}
@@ -445,10 +563,6 @@ export default {
 		grid-template-columns:
 			min(var(--preview-width), calc(50% - var(--spacing-3) / 2))
 			min(var(--preview-width), calc(50% - var(--spacing-3) / 2));
-	}
-
-	.k-preview-view-grid[data-mode="form"]:has(.k-preview-browser) {
-		grid-template-columns: min(var(--preview-width), 68%) 1fr;
 	}
 }
 

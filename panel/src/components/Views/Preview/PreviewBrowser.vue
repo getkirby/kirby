@@ -50,10 +50,36 @@
 			ref="iframe"
 			:src="src"
 			:title="label ?? $t('preview')"
+			:viewport="viewport"
 			class="k-preview-browser-frame"
 			@load="onLoad"
 			@loadstart="isLoading = true"
+			@resize="width = $event.detail.width"
+			@scale="scale = $event"
 		/>
+
+		<footer v-if="size !== null" class="k-preview-browser-footer">
+			<p class="k-preview-headline">
+				<k-icon :type="size.icon" />
+				{{ size.label }}: {{ viewport ?? Math.round(width) }}px
+			</p>
+			<k-button
+				v-if="canFit === true"
+				:text="$helper.number.format(scale, { style: 'percent' })"
+				:title="$t('preview.browser.fit')"
+				class="k-preview-browser-scale"
+				icon="zoom-in"
+				size="xs"
+				@click="$emit('fit')"
+			/>
+			<p
+				v-else-if="viewport !== null"
+				class="k-preview-headline k-preview-browser-scale"
+			>
+				<k-icon type="zoom-in" />
+				{{ $helper.number.format(scale, { style: "percent" }) }}
+			</p>
+		</footer>
 	</div>
 </template>
 
@@ -80,19 +106,53 @@ function isLinkBelow(link, url) {
 export default {
 	mixins: [props],
 	props: {
+		/**
+		 * Whether the browser is as wide as its place allows,
+		 * so that its scale can't grow
+		 * @since 6.1.0
+		 */
+		isFitted: {
+			default: true,
+			type: Boolean
+		},
 		isPinned: Boolean,
 		label: String,
 		src: String,
 		mode: String,
-		open: String
+		open: String,
+		/**
+		 * Selected size, shown in the footer
+		 * @since 6.1.0
+		 */
+		size: {
+			default: null,
+			type: Object
+		},
+		/**
+		 * Smallest width to render the site at, in pixels;
+		 * scaled down when the browser is narrower
+		 * @since 6.1.0
+		 */
+		viewport: {
+			default: null,
+			type: Number
+		}
 	},
-	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
+	emits: ["discard", "fit", "navigate", "open", "pin", "scroll", "submit"],
 	data() {
 		return {
-			isLoading: false
+			isLoading: false,
+			scale: 1,
+			width: 0
 		};
 	},
 	computed: {
+		/**
+		 * Whether the browser can grow to show the page larger
+		 */
+		canFit() {
+			return this.isFitted === false && this.scale < 1;
+		},
 		/**
 		 * Window of the shown page
 		 */
@@ -152,28 +212,21 @@ export default {
 		onClick(e) {
 			const link = e.target.closest("a");
 
-			if (!link) {
-				return;
-			}
-
-			if (!link.href || link.onclick) {
+			if (link === null || link.href === "" || link.onclick !== null) {
 				return;
 			}
 
 			// open external links and Panel links in new tab
 			if (this.isSiteLink(link) === false || this.isPanelLink(link) === true) {
 				link.target = "_blank";
-				return true;
+				return;
 			}
 
-			// catch internal links and emit navigate event
-			e.preventDefault(e);
+			e.preventDefault();
 
-			if (this.isPinned) {
-				// we only want to refresh the browser for the target
+			if (this.isPinned === true) {
 				this.$emit("navigate", { browser: link.href });
 			} else {
-				// we want to refresh the whole view for the target
 				this.$emit("navigate", { view: link.href });
 			}
 		},
@@ -268,18 +321,26 @@ export default {
 	overflow: hidden;
 	border: 1px solid var(--color-border);
 }
-.k-preview-browser-header {
+.k-preview-browser-header,
+.k-preview-browser-footer {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: var(--spacing-6);
 	background: var(--preview-browser-color-background);
-	border-bottom: 1px solid var(--color-border);
 	color: var(--color-text);
 	padding-inline: var(--spacing-2);
 	height: var(--input-height);
 }
-.k-preview-browser-header .k-preview-headline {
+.k-preview-browser-header {
+	border-bottom: 1px solid var(--color-border);
+}
+.k-preview-browser .k-preview-headline {
+	font-size: var(--text-xs);
+}
+.k-preview-browser-scale {
+	--button-padding: var(--spacing-1);
+	gap: var(--spacing-1);
 	font-size: var(--text-xs);
 }
 .k-preview-browser-message {
@@ -290,6 +351,10 @@ export default {
 }
 .k-preview-browser-frame {
 	flex-grow: 1;
+}
+.k-preview-browser-footer {
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-dimmed);
 }
 @container (max-width: 30rem) {
 	.k-preview-browser-message {
