@@ -63,6 +63,7 @@ class System
 	/**
 	 * Creates the update check for Kirby unless
 	 * it has been disabled
+	 * @since 6.1.0
 	 *
 	 * @param $data Custom override for the getkirby.com update data
 	 */
