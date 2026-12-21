@@ -178,6 +178,23 @@ describe("focus()", () => {
 		expect(focus(parent, "email")).toBe(input);
 	});
 
+	it("should focus inside a named field with a hidden input", () => {
+		const parent = document.createElement("div");
+		const title = document.createElement("input");
+		const field = document.createElement("div");
+		field.className = "k-field k-field-name-text";
+		const textarea = document.createElement("textarea");
+		textarea.setAttribute("name", "text");
+		textarea.setAttribute("aria-hidden", "true");
+		const editor = document.createElement("div");
+		editor.setAttribute("contenteditable", "true");
+		editor.tabIndex = 0;
+		field.append(textarea, editor);
+		parent.append(title, field);
+		document.body.appendChild(parent);
+		expect(focus(parent, "text")).toBe(editor);
+	});
+
 	it("should return false if a child already has focus", () => {
 		const parent = document.createElement("div");
 		const input = document.createElement("input");

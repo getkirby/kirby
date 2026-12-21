@@ -44,10 +44,15 @@ export default function focus(
 		"button"
 	];
 
-	// add a selector for a specific field
+	// add selectors for a specific field
 	// to the beginning of the selector array
 	if (field) {
-		selectors.unshift(`[name="${field}"]`);
+		// inputs with a hidden form element (e.g. writer) have
+		// no focusable element by that name, so search their field
+		const scoped = selectors.map(
+			(selector) => `.k-field-name-${field} ${selector}`
+		);
+		selectors.unshift(`[name="${field}"]`, ...scoped);
 	}
 
 	// try to find a focusable element
