@@ -35,7 +35,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '12345678',
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefg'
@@ -57,7 +57,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '12345678',
 					'password'             => 'abcdef',
 					'passwordConfirmation' => 'abcdef'
@@ -161,7 +161,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '12345678',
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefgh'
@@ -189,7 +189,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 		$this->app = $this->app->clone([
 			'options' => ['auth' => ['trials' => 1]],
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '12345678',
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefgh'
@@ -213,7 +213,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '123456',
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefgh'
@@ -235,7 +235,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'currentPassword'      => '123456',
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefgh'
@@ -264,7 +264,7 @@ class UserChangePasswordDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'password'             => 'abcdefgh',
 					'passwordConfirmation' => 'abcdefgh'
 				]

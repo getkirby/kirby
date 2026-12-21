@@ -157,7 +157,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			Webauthn::for($this->app->user('test'))
 		);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'     => 'create',
 			'credential' => $credential,
 			'name'       => 'My Laptop'
@@ -180,7 +180,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 		// an admin must not register a passkey for another user: the
 		// credential would live on the admin's device and let them log
 		// in as that user
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'     => 'create',
 			'credential' => 'anything',
 			'name'       => 'My Laptop'
@@ -200,7 +200,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 	{
 		// a malformed registration payload is rejected before anything
 		// is stored (the happy path needs a real authenticator attestation)
-		$this->setRequest(['action' => 'create', 'credential' => 123]);
+		$this->setRequest(body: ['action' => 'create', 'credential' => 123]);
 		$this->app->impersonate('test');
 		$this->app->session()->set('kirby.webauthn.test', 'challenge');
 
@@ -217,7 +217,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 		);
 
 		// no name provided → an incremental fallback name is generated
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'     => 'create',
 			'credential' => $credential
 		]);
@@ -238,7 +238,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			['id' => 'bbb', 'name' => 'Key 2']
 		]);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'id'       => 'aaa',
 			'password' => 'adminpass123'
@@ -260,7 +260,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 		// with any registered passkey, proving they still control the factor
 		[$confirm, $challenge] = $this->passkeyAndConfirm();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'id'            => 'bbb',
 			'authorization' => $confirm
@@ -286,7 +286,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			['id' => 'aaa', 'name' => 'Key 1']
 		]);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'id'            => 'aaa',
 			'authorization' => 'not-valid'
@@ -306,7 +306,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			['id' => 'aaa', 'name' => 'Key 1']
 		]);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'id'       => 'aaa',
 			'password' => 'wrong-password'
@@ -325,7 +325,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			['id' => 'aaa', 'name' => 'Key 1']
 		]);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'id'       => 'aaa',
 			'password' => 'adminpass123'
@@ -345,7 +345,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 			['id' => 'aaa', 'name' => 'Key 1']
 		]);
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'id'       => 'zzz',
 			'password' => 'adminpass123'
@@ -360,7 +360,7 @@ class UserWebauthnDrawerControllerTest extends TestCase
 
 	public function testSubmitWithInvalidAction(): void
 	{
-		$this->setRequest(['action' => 'nope']);
+		$this->setRequest(body: ['action' => 'nope']);
 		$this->app->impersonate('kirby');
 
 		$this->expectException(InvalidArgumentException::class);

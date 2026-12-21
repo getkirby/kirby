@@ -9,6 +9,7 @@ use Kirby\Exception\NotFoundException;
 use Kirby\Form\Field\InputField;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversFile;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversFile(KIRBY_DIR . '/config/api/routes/users.php')]
 class UsersRoutesTest extends TestCase
@@ -466,6 +467,28 @@ class UsersRoutesTest extends TestCase
 		$this->expectExceptionMessageIs('The user "restricted@getkirby.com" cannot be found');
 
 		$app->api()->call('users/restricted@getkirby.com');
+	}
+
+	public static function malformedInputProvider(): array
+	{
+		return [
+			'search'   => ['users/search', 'POST', ['limit' => [], 'offset' => 'abc'], 200],
+			'email'    => ['users/editor@getkirby.com/email', 'PATCH', ['email' => []], 400],
+			'language' => ['users/editor@getkirby.com/language', 'PATCH', ['language' => []], 400],
+			'name'     => ['users/editor@getkirby.com/name', 'PATCH', ['name' => []], 200],
+			'role'     => ['users/editor@getkirby.com/role', 'PATCH', ['role' => []], 400],
+			'password' => ['users/editor@getkirby.com/password', 'PATCH', ['password' => [], 'currentPassword' => []], 400],
+		];
+	}
+
+	#[DataProvider('malformedInputProvider')]
+	public function testMalformedInput(string $path, string $method, array $body, int $code): void
+	{
+		$app = $this->app;
+		$app->impersonate('admin@getkirby.com');
+
+		$response = $app->api()->render($path, $method, ['body' => $body]);
+		$this->assertSame($code, $response->code());
 	}
 
 	public function testRoles(): void

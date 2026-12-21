@@ -27,6 +27,40 @@ class ChangesRoutesTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
+	public function testPublishIgnoresQuery(): void
+	{
+		$this->app->api()->call(
+			path: 'pages/a/changes/publish',
+			method: 'POST',
+			requestData: [
+				'body'  => ['title' => 'Test'],
+				'query' => ['language' => 'en']
+			]
+		);
+
+		$content = $this->app->page('a')->version('latest')->read('default');
+
+		$this->assertSame('Test', $content['title']);
+		$this->assertArrayNotHasKey('language', $content);
+	}
+
+	public function testSaveIgnoresQuery(): void
+	{
+		$this->app->api()->call(
+			path: 'pages/a/changes/save',
+			method: 'POST',
+			requestData: [
+				'body'  => ['title' => 'Test'],
+				'query' => ['language' => 'en']
+			]
+		);
+
+		$content = $this->app->page('a')->version('changes')->read('default');
+
+		$this->assertSame('Test', $content['title']);
+		$this->assertArrayNotHasKey('language', $content);
+	}
+
 	public function testUnlock(): void
 	{
 		$response = $this->app->api()->call(

@@ -88,7 +88,7 @@ class PageDeleteDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'check' => 'test-with-children'
 				]
 			]

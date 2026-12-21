@@ -173,12 +173,55 @@ class SystemRoutesTest extends TestCase
 		$this->assertArrayNotHasKey('user', $data);
 	}
 
+	public function testInstall(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'api' => [
+					'csrf' => 'test-csrf'
+				]
+			],
+			'request' => [
+				'query' => ['csrf' => 'test-csrf']
+			]
+		]);
+
+		$response = $this->app->api()->call('system/install', 'POST', [
+			'body' => [
+				'email'    => 'admin@getkirby.com',
+				'password' => '12345678',
+				'role'     => 'admin'
+			]
+		]);
+
+		$this->assertSame('ok', $response['status']);
+		$this->assertSame('admin@getkirby.com', $response['user']['email']);
+		$this->assertUserWithAuthView($response['user']);
+		$this->assertSame('admin@getkirby.com', $this->app->user()->email());
+	}
+
 	public function testInstallWithoutCSRF(): void
 	{
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionCode('error.csrf.invalid');
 
 		$this->app->api()->call('system/install', 'POST');
+	}
+
+	public function testRegisterWithInvalidLicense(): void
+	{
+		$this->createValidInstallation();
+		$this->app->impersonate($this->createUser());
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode('error.license.format');
+
+		$this->app->api()->call('system/register', 'POST', [
+			'body' => [
+				'license' => 'K-TEST-1234',
+				'email'   => 'test@getkirby.com'
+			]
+		]);
 	}
 
 	public function testRegisterWithoutSystemAccess(): void

@@ -2,6 +2,7 @@
 
 namespace Kirby\Form\Field;
 
+use Kirby\Api\Api;
 use Kirby\Cms\App;
 use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
@@ -94,6 +95,20 @@ class FileListFieldTest extends TestCase
 	{
 		$patterns = array_column($this->filelist()->api(), 'pattern');
 		$this->assertSame(['', 'delete', 'sort'], $patterns);
+	}
+
+	public function testApiDelete(): void
+	{
+		$field  = $this->filelist(['batch' => true]);
+		$routes = array_column($field->api(), null, 'pattern');
+		$api    = new Api([
+			'requestData' => [
+				'body' => ['ids' => ['photography/a.jpg']]
+			]
+		]);
+
+		$this->assertTrue($routes['delete']['action']->call($api));
+		$this->assertCount(2, $this->app->page('photography')->files());
 	}
 
 	public function testApiState(): void
@@ -601,6 +616,16 @@ class FileListFieldTest extends TestCase
 
 		$this->assertSame(2, $field->pagination()['page']);
 		$this->assertCount(1, $field->data());
+	}
+
+	public function testPaginationFromRequestBelowOne(): void
+	{
+		$_GET['page'] = '-1';
+
+		$field = $this->filelist(['limit' => 2]);
+
+		$this->assertSame(1, $field->pagination()['page']);
+		$this->assertCount(2, $field->data());
 	}
 
 	public function testParentModelDefault(): void

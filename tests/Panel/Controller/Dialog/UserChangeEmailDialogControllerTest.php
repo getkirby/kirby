@@ -66,7 +66,7 @@ class UserChangeEmailDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'email' => 'test2@getkirby.com'
 				]
 			]

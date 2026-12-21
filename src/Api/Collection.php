@@ -5,6 +5,7 @@ namespace Kirby\Api;
 use Closure;
 use Exception;
 use Kirby\Exception\NotFoundException;
+use Kirby\Toolkit\A;
 use Kirby\Toolkit\Collection as BaseCollection;
 use Kirby\Toolkit\Str;
 
@@ -109,31 +110,38 @@ class Collection
 	 */
 	public function toResponse(): array
 	{
-		$query = $this->api->requestQuery('query');
+		$query     = $this->api->request()->query();
+		$arguments = $query->array('query');
 
-		if (is_array($query) === true) {
-			$this->data = $this->data->query(array_filter([
-				'limit'    => $query['limit'] ?? null,
-				'offset'   => $query['offset'] ?? null,
-				'paginate' => $query['paginate'] ?? null,
-				'search'   => $query['search'] ?? null,
-			], fn ($value) => $value !== null));
+		if ($arguments !== null) {
+			$this->data = $this->data->query(
+				A::get($arguments, ['limit', 'offset', 'paginate', 'search'])
+			);
 		}
 
-		if (!$this->data->pagination()) {
+		if ($this->data->pagination() === null) {
+			$limit = $query->int('limit', 100);
+			$page  = $query->int('page', 1);
+
+			// values below 1 fall back to the defaults as well
 			$this->data = $this->data->paginate([
-				'page'  => $this->api->requestQuery('page', 1),
-				'limit' => $this->api->requestQuery('limit', 100)
+				'page'  => $page > 0 ? $page : 1,
+				'limit' => $limit > 0 ? $limit : 100
 			]);
 		}
 
 		$pagination = $this->data->pagination();
 
-		if ($select = $this->api->requestQuery('select')) {
+		// a comma-separated string or an array of keys
+		$select = $query->array('select') ?? Str::split($query->string('select', ''));
+
+		if ($select !== []) {
 			$this->select($select);
 		}
 
-		if ($view = $this->api->requestQuery('view')) {
+		$view = $query->string('view', '');
+
+		if ($view !== '') {
 			$this->view($view);
 		}
 

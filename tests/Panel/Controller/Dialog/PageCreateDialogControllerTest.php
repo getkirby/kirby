@@ -968,7 +968,8 @@ class PageCreateDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Test',
 					'slug'  => 'test'
 				]
@@ -999,7 +1000,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'template' => 'article',
 					'slug'     => 'my-article',
 					'title'    => 'My Article'
@@ -1037,7 +1039,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'template' => 'article',
 					'slug'     => '',    // empty string – simulates hidden slug field
 					'title'    => 'Child',
@@ -1070,6 +1073,38 @@ class PageCreateDialogControllerTest extends TestCase
 		$this->assertStringNotContainsString('Parent content', $content);
 	}
 
+	public function testSubmitIgnoresQuery(): void
+	{
+		$this->app = $this->app->clone([
+			'site' => [
+				'children' => [
+					['slug' => 'a'],
+					['slug' => 'b']
+				]
+			],
+			'request' => [
+				'method' => 'POST',
+				'body'   => [
+					'parent' => 'pages/a',
+					'title'  => 'Body',
+					'slug'   => 'body'
+				],
+				'query'  => [
+					'parent' => 'pages/b',
+					'title'  => 'Query',
+					'slug'   => 'query'
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		PageCreateDialogController::factory()->submit();
+
+		$this->assertNull($this->app->page('b/query'));
+		$this->assertSame('Body', $this->app->page('a/body')->title()->value());
+	}
+
 	public function testSubmitWithCustomField(): void
 	{
 		$this->app = $this->app->clone([
@@ -1088,7 +1123,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Test',
 					'slug'  => 'test',
 					'foo'   => 'bar',
@@ -1118,7 +1154,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Test',
 					'slug'  => 'test'
 				]
@@ -1138,7 +1175,8 @@ class PageCreateDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'slug' => 'test'
 				]
 			]
@@ -1162,7 +1200,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Test',
 					'slug'  => 'test-child'
 				]
@@ -1200,7 +1239,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'template' => 'article',
 					'slug'     => '',           // empty string – simulates hidden slug field
 					'title'    => 'My Article',
@@ -1235,7 +1275,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'template' => 'article',
 					'title'    => '',           // hidden – title comes from template
 					'slug'     => '',           // hidden – slug comes from template
@@ -1271,7 +1312,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'template' => 'article',
 					'title'    => '',
 					'slug'     => '',
@@ -1309,7 +1351,8 @@ class PageCreateDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Foo title',
 					'slug'  => 'bar-slug'
 				]
@@ -1337,7 +1380,8 @@ class PageCreateDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'method' => 'POST',
+				'body'   => [
 					'title' => 'Test',
 					'slug'  => 'test',
 					'uuid'  => $uuid

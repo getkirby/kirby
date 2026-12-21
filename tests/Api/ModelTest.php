@@ -4,6 +4,7 @@ namespace Kirby\Api;
 
 use Exception;
 use Kirby\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 
 class ModelTest extends TestCase
@@ -126,6 +127,35 @@ class ModelTest extends TestCase
 		$this->expectExceptionMessageIs('Invalid sub view: "any"');
 
 		$selection = $model->selection();
+	}
+
+	public static function toResponseProvider(): array
+	{
+		return [
+			'select string' => [['select' => 'value'], ['value' => 'A']],
+			'select array'  => [['select' => ['key']], ['key' => 'a']],
+			'select empty'  => [['select' => ''], ['key' => 'a', 'value' => 'A']],
+			'view'          => [['view' => 'compact'], ['key' => 'a']],
+			'view empty'    => [['view' => ''], ['key' => 'a', 'value' => 'A']],
+			'view array'    => [['view' => ['compact']], ['key' => 'a', 'value' => 'A']],
+		];
+	}
+
+	#[DataProvider('toResponseProvider')]
+	public function testToResponse(array $query, array $expected): void
+	{
+		$api   = new Api(['requestData' => ['query' => $query]]);
+		$model = new Model($api, 'A', [
+			'fields' => [
+				'key'   => fn ($model) => strtolower($model),
+				'value' => fn ($model) => $model
+			],
+			'views' => [
+				'compact' => ['key']
+			]
+		]);
+
+		$this->assertSame($expected, $model->toResponse()['data']);
 	}
 
 	public function testViewWithMissingView(): void

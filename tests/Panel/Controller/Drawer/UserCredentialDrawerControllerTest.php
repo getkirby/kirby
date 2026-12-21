@@ -171,7 +171,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 	public function testAuthorizeAsAdmin(): void
 	{
 		// an admin managing another user re-enters their own password
-		$this->setRequest(['password' => 'adminpass123']);
+		$this->setRequest(body: ['password' => 'adminpass123']);
 		$this->app->impersonate('admin');
 
 		$controller = new DummyUserCredentialDrawerController($this->app->user('test'));
@@ -183,7 +183,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 
 	public function testAuthorizeAsAdminConsumesRateLimit(): void
 	{
-		$this->setRequest(['password' => 'wrongpass']);
+		$this->setRequest(body: ['password' => 'wrongpass']);
 		$this->app->impersonate('admin');
 
 		$controller = new DummyUserCredentialDrawerController($this->app->user('test'));
@@ -207,7 +207,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 		$this->app = $this->app->clone([
 			'options' => ['auth' => ['trials' => 1]]
 		]);
-		$this->setRequest(['password' => 'adminpass123']);
+		$this->setRequest(body: ['password' => 'adminpass123']);
 		$this->app->impersonate('admin');
 
 		// exhaust the limit for this visitor
@@ -222,7 +222,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 
 	public function testAuthorizeAsAdminWithWrongPassword(): void
 	{
-		$this->setRequest(['password' => 'wrongpass']);
+		$this->setRequest(body: ['password' => 'wrongpass']);
 		$this->app->impersonate('admin');
 
 		$controller = new DummyUserCredentialDrawerController($this->app->user('test'));
@@ -237,7 +237,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 	{
 		$code = $this->enableTotp();
 
-		$this->setRequest(['authorization' => $code]);
+		$this->setRequest(body: ['authorization' => $code]);
 		$this->app->impersonate('test');
 
 		$controller = new DummyUserCredentialDrawerController($this->app->user('test'), 'totp');
@@ -257,7 +257,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 	{
 		// a single-use nonce must be invalidated even after a failed
 		// attempt so that it cannot be replayed within its lifetime
-		$this->setRequest(['authorization' => 'wrong-secret']);
+		$this->setRequest(body: ['authorization' => 'wrong-secret']);
 		$this->app->impersonate('test');
 
 		$this->app->session()->set('kirby.security.authorize.test', [
@@ -284,7 +284,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 		// a reusable code (challenge is not single-use) must survive a
 		// failed attempt, so the account owner can retry with the correct
 		// one instead of being locked out after a single typo
-		$this->setRequest(['authorization' => 'wrong-secret']);
+		$this->setRequest(body: ['authorization' => 'wrong-secret']);
 		$this->app->impersonate('test');
 
 		$this->app->session()->set('kirby.security.authorize.test', [
@@ -315,7 +315,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 		$this->app = $this->app->clone([
 			'options' => ['auth' => ['trials' => 1]]
 		]);
-		$this->setRequest(['authorization' => 'pending-secret']);
+		$this->setRequest(body: ['authorization' => 'pending-secret']);
 		$this->app->impersonate('test');
 
 		// exhaust the limit for this visitor
@@ -336,7 +336,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 	{
 		// a stored code past its lifetime is rejected and cleared,
 		// even if the input itself would have matched
-		$this->setRequest(['authorization' => 'pending-secret']);
+		$this->setRequest(body: ['authorization' => 'pending-secret']);
 		$this->app->impersonate('test');
 
 		$this->app->session()->set('kirby.security.authorize.test', [
@@ -363,7 +363,7 @@ class UserCredentialDrawerControllerTest extends TestCase
 	{
 		$this->enableTotp();
 
-		$this->setRequest(['authorization' => '000000']);
+		$this->setRequest(body: ['authorization' => '000000']);
 		$this->app->impersonate('test');
 
 		$controller = new DummyUserCredentialDrawerController($this->app->user('test'), 'totp');

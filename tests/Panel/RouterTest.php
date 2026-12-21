@@ -274,6 +274,37 @@ class RouterTest extends TestCase
 		$this->assertSame('de', $this->app->session()->get('panel.language'));
 	}
 
+	public function testSetLanguageIgnoresBody(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'languages' => true,
+			],
+			'languages' => [
+				[
+					'code' => 'en',
+					'name' => 'English',
+					'default' => true
+				],
+				[
+					'code' => 'de',
+					'name' => 'Deutsch',
+				]
+			],
+			'request' => [
+				// e.g. a submitted field named `language`
+				'body' => [
+					'language' => 'de'
+				]
+			]
+		]);
+
+		$language = $this->app->panel()->router()->setLanguage();
+
+		$this->assertSame('en', $language);
+		$this->assertSame('en', $this->app->language()->code());
+	}
+
 	public function testSetLanguageInSingleLanguageSite(): void
 	{
 		$language = $this->app->panel()->router()->setLanguage();
@@ -434,6 +465,34 @@ class RouterTest extends TestCase
 
 		$this->assertSame('de', $language);
 		$this->assertSame('de', $this->app->language()->code());
+	}
+
+	public function testSetLanguageViaSessionWithArray(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'languages' => true,
+			],
+			'languages' => [
+				[
+					'code' => 'en',
+					'name' => 'English',
+					'default' => true
+				],
+				[
+					'code' => 'de',
+					'name' => 'Deutsch',
+				]
+			]
+		]);
+
+		// invalid session values fall back to the default language
+		$this->app->session()->set('panel.language', ['de']);
+
+		$language = $this->app->panel()->router()->setLanguage();
+
+		$this->assertSame('en', $language);
+		$this->assertSame('en', $this->app->session()->get('panel.language'));
 	}
 
 	public function testSetLanguageWithCustomDefault(): void

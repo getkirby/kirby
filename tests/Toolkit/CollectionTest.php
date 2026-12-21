@@ -775,6 +775,29 @@ class CollectionTest extends TestCase
 		])->toArray());
 	}
 
+	public function testQueryOffsetAndLimitOfWrongType(): void
+	{
+		$collection = new Collection([
+			'one'   => 'eins',
+			'two'   => 'zwei',
+			'three' => 'drei'
+		]);
+
+		// integer strings count
+		$this->assertSame([
+			'two' => 'zwei'
+		], $collection->query([
+			'offset' => '1',
+			'limit'  => ' 1 '
+		])->toArray());
+
+		// other values are ignored
+		$this->assertSame($collection->toArray(), $collection->query([
+			'offset' => 'abc',
+			'limit'  => []
+		])->toArray());
+	}
+
 	public function testQueryPaginate(): void
 	{
 		$collection = new Collection([
@@ -793,6 +816,34 @@ class CollectionTest extends TestCase
 				'page'  => 2
 			]
 		])->toArray());
+	}
+
+	public function testQueryPaginateOfWrongType(): void
+	{
+		$collection = new Collection([
+			'one'   => 'eins',
+			'two'   => 'zwei',
+			'three' => 'drei'
+		]);
+
+		// integer strings count
+		$this->assertSame([
+			'two' => 'zwei'
+		], $collection->query([
+			'paginate' => ['limit' => '1', 'page' => '2']
+		])->toArray());
+
+		// a limit or page below 1 or of the wrong type is ignored
+		$result = $collection->query([
+			'paginate' => ['limit' => 'abc', 'page' => -1]
+		]);
+
+		$this->assertSame(20, $result->pagination()->limit());
+		$this->assertSame(1, $result->pagination()->page());
+
+		$result = $collection->query(['paginate' => -1]);
+		$this->assertNull($result->pagination());
+		$this->assertCount(3, $result);
 	}
 
 	public function testQuerySortBy(): void

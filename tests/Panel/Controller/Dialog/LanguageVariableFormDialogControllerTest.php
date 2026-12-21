@@ -157,7 +157,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'key'   => 'foo',
 					'value' => 'bar'
 				]
@@ -183,7 +183,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'key'   => 'fö',
 					'value' => 'bär'
 				]
@@ -210,7 +210,7 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query'  => [
+				'body' => [
 					'value' => 'new'
 				]
 			]
@@ -225,5 +225,26 @@ class LanguageVariableFormDialogControllerTest extends TestCase
 		$result = $controller->submit();
 		$this->assertTrue($result);
 		$this->assertSame('new', $controller->variable->value());
+	}
+
+	public function testSubmitForUpdateWithMultipleValues(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'body' => [
+					'entries'  => ['four', 'five'],
+					'multiple' => 'true'
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$variable   = $this->language->variable('variable');
+		$controller = new LanguageVariableFormDialogController($this->language, $variable);
+
+		$result = $controller->submit();
+		$this->assertTrue($result);
+		$this->assertSame(['four', 'five'], $controller->variable->value());
 	}
 }

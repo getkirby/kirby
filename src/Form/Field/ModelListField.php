@@ -154,7 +154,7 @@ abstract class ModelListField extends DisplayField
 					$api = $this;
 
 					return $field->deleteSelected(
-						ids: $api->requestBody('ids')
+						ids: $api->request()->body()->array('ids', [])
 					);
 				}
 			]
@@ -472,7 +472,10 @@ abstract class ModelListField extends DisplayField
 	 */
 	public function page(): int|string|null
 	{
-		return $this->kirby()->request()->get('page', $this->page);
+		$page = $this->kirby()->request()->query()->int('page', 0);
+
+		// values below 1 fall back to the prop as well
+		return $page > 0 ? $page : $this->page;
 	}
 
 	/**
@@ -583,7 +586,7 @@ abstract class ModelListField extends DisplayField
 			return null;
 		}
 
-		return $this->kirby()->request()->get('searchterm');
+		return $this->kirby()->request()->query()->string('searchterm');
 	}
 
 	public function sortable(): bool

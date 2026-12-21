@@ -35,7 +35,7 @@ class FileChangeNameDialogControllerTest extends FileDialogControllerTestCase
 	): void {
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'name' => 'new-test'
 				]
 			]

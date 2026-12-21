@@ -28,7 +28,7 @@ class SystemLicenseActivateDialogControllerTest extends TestCase
 
 	public function testSubmitWithInvalidEmail(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'license' => 'K3-PRO-' . Str::random(32),
 			'email'   => 'mail@'
 		]);
@@ -42,7 +42,7 @@ class SystemLicenseActivateDialogControllerTest extends TestCase
 
 	public function testSubmitWithInvalidLicense(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'license' => 'K2-1234'
 		]);
 

@@ -63,7 +63,7 @@ class UserChangeRoleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'role' => 'editor'
 				]
 			]

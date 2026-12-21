@@ -85,9 +85,10 @@ class UserChangePasswordDialogController extends UserDialogController
 
 	public function submit(): array
 	{
-		$currentPassword      = $this->request->get('currentPassword');
-		$password             = $this->request->get('password');
-		$passwordConfirmation = $this->request->get('passwordConfirmation');
+		$body                 = $this->request->body();
+		$currentPassword      = $body->string('currentPassword');
+		$password             = $body->string('password');
+		$passwordConfirmation = $body->string('passwordConfirmation');
 
 		// validate the current password of the acting user
 		try {

@@ -683,6 +683,34 @@ class CollectionTest extends TestCase
 		$this->assertSame(3, $result->pagination()->pages());
 	}
 
+	public function testQueryPaginationOfWrongType(): void
+	{
+		$collection = new Collection([
+			new Page(['slug' => 'project-a']),
+			new Page(['slug' => 'project-b']),
+			new Page(['slug' => 'project-c'])
+		]);
+
+		$result = $collection->query([
+			'paginate' => ['limit' => '1', 'page' => '2']
+		]);
+
+		$this->assertCount(1, $result);
+		$this->assertSame('project-b', $result->first()->id());
+
+		// a limit or page below 1 or of the wrong type is ignored
+		$result = $collection->query([
+			'paginate' => ['limit' => [], 'page' => 'abc']
+		]);
+
+		$this->assertCount(3, $result);
+		$this->assertNull($result->pagination());
+
+		$result = $collection->query(['paginate' => -1]);
+		$this->assertCount(3, $result);
+		$this->assertNull($result->pagination());
+	}
+
 	public function testQuerySearch(): void
 	{
 		$collection = new Collection([
@@ -708,6 +736,15 @@ class CollectionTest extends TestCase
 
 		$this->assertCount(1, $result);
 		$this->assertSame('project-b', $result->first()->id());
+
+		// a query of the wrong type counts as empty
+		$result = $collection->query([
+			'search' => [
+				'query' => ['project-b']
+			]
+		]);
+
+		$this->assertCount(0, $result);
 	}
 
 	public function testToArray(): void

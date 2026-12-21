@@ -31,6 +31,21 @@ class LanguagesRoutesTest extends TestCase
 		$this->app->impersonate('kirby');
 	}
 
+	public function testCreate(): void
+	{
+		$app = $this->app;
+
+		$response = $app->api()->call('languages', 'POST', [
+			'body' => [
+				'code' => 'fr',
+				'name' => 'Français'
+			]
+		]);
+
+		$this->assertSame('fr', $response['data']['code']);
+		$this->assertSame('Français', $app->language('fr')->name());
+	}
+
 	public function testCreateDisabled(): void
 	{
 		$app = $this->app->clone([
@@ -104,6 +119,19 @@ class LanguagesRoutesTest extends TestCase
 		$this->expectExceptionMessageIs('No route found for path: "languages" and request method: "GET"');
 
 		$response = $app->api()->call('languages');
+	}
+
+	public function testUpdate(): void
+	{
+		$app = $this->app;
+
+		$response = $app->api()->call('languages/de', 'PATCH', [
+			'body' => [
+				'name' => 'German'
+			]
+		]);
+
+		$this->assertSame('German', $response['data']['name']);
 	}
 
 	public function testUpdateDisabled(): void
