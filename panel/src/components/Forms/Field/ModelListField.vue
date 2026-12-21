@@ -45,7 +45,7 @@
 					@change="onChange"
 					@paginate="onPaginate"
 					@select="onSelect"
-					@sort="onSort"
+					@sort="reorder"
 				/>
 			</k-validator>
 		</k-dropzone>
@@ -125,7 +125,10 @@ export default {
 				models: [],
 				pagination: { limit: 0, offset: 0, page: null, total: 0 },
 				sortable: false
-			}
+			},
+			// the entries in the order before they were sorted,
+			// as long as the new order isn't saved
+			unsorted: null
 		};
 	},
 	computed: {
@@ -356,6 +359,7 @@ export default {
 					...query
 				});
 				this.error = null;
+				this.unsorted = null;
 			} catch (error) {
 				this.error = error.message;
 				this.$panel.error(error);
@@ -380,6 +384,17 @@ export default {
 			this.$events.emit("field.loaded", this);
 		},
 		/**
+		 * Shows the new order right away, as the entries only
+		 * come back sorted from the server with the next reload.
+		 * `request()` brings the old order back if saving fails.
+		 */
+		reorder(items) {
+			const ids = items.map((item) => item.id);
+			this.unsorted = [...this.state.models];
+			this.state.models.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+			this.onSort(items);
+		},
+		/**
 		 * Runs the callback and announces the change afterwards,
 		 * which refreshes every list that shows the same models
 		 */
@@ -397,8 +412,10 @@ export default {
 				this.$panel.notification.success();
 				this.stopSelecting();
 			} catch (error) {
+				this.state.models = this.unsorted ?? this.state.models;
 				this.$panel.error(error);
 			} finally {
+				this.unsorted = null;
 				this.$panel.events.emit("model.update");
 				this.isProcessing = false;
 			}

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import { h, nextTick } from "vue";
 import Table from "@/components/Layout/Table.vue";
 import Draggable from "@/components/Misc/Draggable.vue";
 import Item from "./Item.vue";
@@ -90,6 +91,53 @@ describe("k-items", () => {
 		it("hides the image of a single item", () => {
 			const wrapper = mount({ items: [{ id: "a", image: false }] });
 			expect(rendered(wrapper)[0].props()).toMatchObject({ image: false });
+		});
+	});
+
+	describe("items prop", () => {
+		it("keeps the elements of reordered items", async () => {
+			const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+			const wrapper = mount({ items: list });
+			const before = rendered(wrapper).map((item) => item.element);
+			await wrapper.setProps({ items: [list[2], list[0], list[1]] } as never);
+			const after = rendered(wrapper).map((item) => item.element);
+			expect(after.map((element) => before.indexOf(element))).toStrictEqual([
+				2, 0, 1
+			]);
+		});
+
+		it("shows the new order of a list that is not reactive", async () => {
+			const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+			// props of a mounted component are always reactive,
+			// so the list has to come from a parent
+			const wrapper = vueMount({
+				render: () => h(Items, { items: list, sortable: true })
+			});
+			const before = [...wrapper.element.children];
+
+			// what `k-draggable` does when an item is dropped
+			const draggable = wrapper.findComponent(Draggable);
+			const items = draggable.props("list") as { id: string }[];
+			items.push(...items.splice(0, 1));
+			await nextTick();
+			const after = [...wrapper.element.children];
+			expect(after.map((element) => before.indexOf(element))).toStrictEqual([
+				1, 2, 0
+			]);
+
+			// the list of the parent is still kept in sync
+			expect(list.map((item) => item.id)).toStrictEqual(["b", "c", "a"]);
+		});
+	});
+
+	describe("default slot", () => {
+		it("keeps the elements of items without an id", async () => {
+			const list = () => [{ text: "A" }, { text: "B" }];
+			const wrapper = mount({ items: list() }, {}, { default: "<input>" });
+			const input = wrapper.element.firstElementChild;
+			await wrapper.setProps({ items: [...list(), { text: "C" }] } as never);
+			expect(wrapper.element.children.length).toBe(3);
+			expect(wrapper.element.firstElementChild === input).toBe(true);
 		});
 	});
 
