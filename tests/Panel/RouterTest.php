@@ -68,6 +68,57 @@ class RouterTest extends TestCase
 		return $this->app->panel()->router()->call($path);
 	}
 
+	public function testCallHomeWithoutPanelAccess(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'users/editor' => [
+					'name' => 'editor',
+					'permissions' => [
+						'access' => [
+							'panel' => false
+						]
+					]
+				]
+			],
+			'users' => [
+				['email' => 'test@getkirby.com', 'role' => 'editor']
+			]
+		]);
+
+		$this->app->impersonate('test@getkirby.com');
+
+		$response = $this->app->panel()->router()->call('');
+		$this->assertSame(302, $response->code());
+		$this->assertSame('/', $response->header('Location'));
+	}
+
+	public function testCallHomeWithPageAsHome(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'users/editor' => [
+					'name' => 'editor',
+					'home' => '{{ site.find("notes").url }}'
+				]
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'notes']
+				]
+			],
+			'users' => [
+				['email' => 'test@getkirby.com', 'role' => 'editor']
+			]
+		]);
+
+		$this->app->impersonate('test@getkirby.com');
+
+		$response = $this->app->panel()->router()->call('');
+		$this->assertSame(302, $response->code());
+		$this->assertSame('/notes', $response->header('Location'));
+	}
+
 	public function testCallWithCsrf(): void
 	{
 		$response = $this->call('test/request', ['csrf' => 'test-csrf']);
