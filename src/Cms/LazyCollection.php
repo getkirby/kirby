@@ -355,9 +355,7 @@ abstract class LazyCollection extends Collection
 	}
 
 	/**
-	 * Map a function to each element
-	 *
-	 * @return $this
+	 * Maps a function to each element of a cloned collection
 	 */
 	public function map(callable $callback): static
 	{
