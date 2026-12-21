@@ -26,7 +26,7 @@ function editor(wrapper: ReturnType<typeof mount>) {
 }
 
 function editable(wrapper: ReturnType<typeof mount>) {
-	return wrapper.find(".ProseMirror");
+	return wrapper.find<HTMLElement>(".ProseMirror");
 }
 
 function output(wrapper: ReturnType<typeof mount>) {
@@ -323,6 +323,17 @@ describe("k-writer-input", () => {
 			const wrapper = await ready();
 			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
 			wrapper.vm.onBlur({ target: editable(wrapper).element });
+			expect(close).not.toHaveBeenCalled();
+		});
+
+		it("keeps the toolbar open for a drag selection that ends outside", async () => {
+			const wrapper = await ready();
+			editable(wrapper).element.focus();
+
+			// the browser sends the click to an ancestor outside,
+			// while the focus stays in the editor
+			const close = vi.spyOn(wrapper.findComponent(Toolbar).vm, "close");
+			wrapper.vm.onBlur({ target: document.body });
 			expect(close).not.toHaveBeenCalled();
 		});
 	});
