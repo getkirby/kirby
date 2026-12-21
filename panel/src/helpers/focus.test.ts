@@ -34,6 +34,20 @@ describe("isFocusable()", () => {
 		expect(isFocusable(input)).toBe(false);
 	});
 
+	it("should return false for an aria-hidden element", () => {
+		const textarea = document.createElement("textarea");
+		textarea.setAttribute("aria-hidden", "true");
+		expect(isFocusable(textarea)).toBe(false);
+	});
+
+	it("should return false for a child of an aria-hidden element", () => {
+		const parent = document.createElement("div");
+		parent.setAttribute("aria-hidden", "true");
+		const input = document.createElement("input");
+		parent.appendChild(input);
+		expect(isFocusable(input)).toBe(false);
+	});
+
 	it("should return false for a child of a disabled element", () => {
 		const parent = document.createElement("fieldset");
 		parent.setAttribute("disabled", "");
@@ -95,6 +109,15 @@ describe("focusTarget()", () => {
 		expect(focusTarget(parent, ["button"])).toBe(null);
 	});
 
+	it("should try further matches of a selector", () => {
+		const parent = document.createElement("div");
+		const disabled = document.createElement("button");
+		disabled.setAttribute("disabled", "");
+		const button = document.createElement("button");
+		parent.append(disabled, button);
+		expect(focusTarget(parent, ["button"])).toBe(button);
+	});
+
 	it("should respect selector priority order", () => {
 		const parent = document.createElement("div");
 		const button = document.createElement("button");
@@ -122,6 +145,18 @@ describe("focus()", () => {
 		parent.appendChild(input);
 		document.body.appendChild(parent);
 		expect(focus(parent, "")).toBe(input);
+	});
+
+	it("should focus the editor instead of a hidden textarea", () => {
+		const parent = document.createElement("div");
+		const textarea = document.createElement("textarea");
+		textarea.setAttribute("aria-hidden", "true");
+		const editor = document.createElement("div");
+		editor.setAttribute("contenteditable", "true");
+		editor.tabIndex = 0;
+		parent.append(textarea, editor);
+		document.body.appendChild(parent);
+		expect(focus(parent)).toBe(editor);
 	});
 
 	it("should focus by CSS selector string", () => {
