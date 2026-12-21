@@ -20,8 +20,6 @@ use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\F;
 use Kirby\Form\Form;
 use Kirby\Http\Request;
-use Kirby\Http\Request\Body;
-use Kirby\Http\Request\Query;
 use Kirby\Http\Response;
 use Kirby\Http\Route;
 use Kirby\Http\Router;
@@ -482,43 +480,6 @@ class Api
 	}
 
 	/**
-	 * Returns the arguments for `Collection::query()` from the
-	 * given request data, without values of the wrong type
-	 * @since 6.1.0
-	 */
-	public function queryArguments(Body|Query $data): array
-	{
-		$paginate = $data->get('paginate');
-		$search   = $data->get('search');
-
-		// a limit or an array with limit and page;
-		// values below 1 count as missing
-		if (is_array($paginate) === true) {
-			$limit    = $data->int('paginate.limit', 0);
-			$page     = $data->int('paginate.page', 0);
-			$paginate = array_filter([
-				...$paginate,
-				'limit' => $limit > 0 ? $limit : null,
-				'page'  => $page > 0 ? $page : null
-			], fn ($value) => $value !== null);
-		} elseif (is_int($paginate) === true && $paginate < 1) {
-			$paginate = null;
-		}
-
-		// a query string or an array with query and options
-		if (is_array($search) === true) {
-			$search['query'] = $data->string('search.query');
-		}
-
-		return array_filter([
-			'limit'    => $data->int('limit'),
-			'offset'   => $data->int('offset'),
-			'paginate' => $paginate,
-			'search'   => $search,
-		], fn ($value) => $value !== null);
-	}
-
-	/**
 	 * Renders the API call
 	 */
 	public function render(
@@ -816,7 +777,7 @@ class Api
 			return $pages->search($query->string('q'));
 		}
 
-		return $pages->query($this->queryArguments($request->body()));
+		return $pages->query($request->body()->get(['limit', 'offset', 'paginate', 'search']));
 	}
 
 	/**

@@ -836,7 +836,8 @@ class Collection extends Iterator implements Stringable
 	/**
 	 * Runs a combination of filter, sort, not,
 	 * offset, limit and paginate on the collection.
-	 * Any part of the query is optional.
+	 * Any part of the query is optional; an offset,
+	 * limit or pagination of the wrong type is ignored.
 	 */
 	public function query(array $arguments = []): static
 	{
@@ -861,12 +862,15 @@ class Collection extends Iterator implements Stringable
 			}
 		}
 
-		if (isset($arguments['offset']) === true) {
-			$result = $result->offset($arguments['offset']);
+		$offset = filter_var($arguments['offset'] ?? null, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
+		$limit  = filter_var($arguments['limit'] ?? null, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
+
+		if ($offset !== null) {
+			$result = $result->offset($offset);
 		}
 
-		if (isset($arguments['limit']) === true) {
-			$result = $result->limit($arguments['limit']);
+		if ($limit !== null) {
+			$result = $result->limit($limit);
 		}
 
 		if ($sort = $arguments['sortBy'] ?? $arguments['sort'] ?? null) {
@@ -884,11 +888,38 @@ class Collection extends Iterator implements Stringable
 			$result = $result->sort(...$sort);
 		}
 
-		if (isset($arguments['paginate']) === true) {
-			$result = $result->paginate($arguments['paginate']);
+		$paginate = $this->queryPaginate($arguments['paginate'] ?? null);
+
+		if ($paginate !== null) {
+			$result = $result->paginate($paginate);
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Returns the `paginate` argument for `query()`
+	 * without a limit or page below 1 or of the wrong type
+	 * @since 6.1.0
+	 */
+	protected function queryPaginate(mixed $paginate): array|int|null
+	{
+		$options = [
+			'options' => ['min_range' => 1],
+			'flags'   => FILTER_NULL_ON_FAILURE
+		];
+
+		// a limit
+		if (is_array($paginate) === false) {
+			return filter_var($paginate, FILTER_VALIDATE_INT, $options);
+		}
+
+		// an array with limit, page and further options
+		return array_filter([
+			...$paginate,
+			'limit' => filter_var($paginate['limit'] ?? null, FILTER_VALIDATE_INT, $options),
+			'page'  => filter_var($paginate['page'] ?? null, FILTER_VALIDATE_INT, $options)
+		], fn ($value) => $value !== null);
 	}
 
 	/**

@@ -14,7 +14,6 @@ use Kirby\Exception\AuthException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
-use Kirby\Http\Request\Body;
 use Kirby\Http\Response as HttpResponse;
 use Kirby\TestCase;
 use Kirby\Toolkit\Collection;
@@ -22,7 +21,6 @@ use Kirby\Toolkit\HtmlString;
 use Kirby\Toolkit\I18n;
 use Kirby\Toolkit\Obj;
 use Kirby\Toolkit\Pagination;
-use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 
 class MockModel
@@ -948,56 +946,6 @@ class ApiTest extends TestCase
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('The page cannot be found');
 		$this->assertNull($api->parent('pages/does-not-exist'));
-	}
-
-	public static function queryArgumentsProvider(): array
-	{
-		return [
-			'empty' => [[], []],
-			'limit and offset' => [
-				['limit' => '2', 'offset' => 1],
-				['limit' => 2, 'offset' => 1]
-			],
-			'invalid limit and offset' => [
-				['limit' => [], 'offset' => 'abc'],
-				[]
-			],
-			'paginate with limit' => [
-				['paginate' => 2],
-				['paginate' => 2]
-			],
-			'paginate with limit below 1' => [
-				['paginate' => -1],
-				[]
-			],
-			'paginate with options' => [
-				['paginate' => ['limit' => '2', 'page' => 3, 'method' => 'none']],
-				['paginate' => ['limit' => 2, 'page' => 3, 'method' => 'none']]
-			],
-			'paginate with invalid options' => [
-				['paginate' => ['limit' => 'abc', 'page' => -1]],
-				['paginate' => []]
-			],
-			'search with query' => [
-				['search' => 'a'],
-				['search' => 'a']
-			],
-			'search with options' => [
-				['search' => ['query' => 'a', 'options' => ['fields' => ['title']]]],
-				['search' => ['query' => 'a', 'options' => ['fields' => ['title']]]]
-			],
-			'search with invalid query' => [
-				['search' => ['query' => ['a']]],
-				['search' => ['query' => null]]
-			],
-		];
-	}
-
-	#[DataProvider('queryArgumentsProvider')]
-	public function testQueryArguments(array $data, array $expected): void
-	{
-		$api = new Api([]);
-		$this->assertSame($expected, $api->queryArguments(new Body($data)));
 	}
 
 	public function testRenderArray(): void

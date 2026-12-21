@@ -86,7 +86,7 @@ return [
 				return $pages->search($this->request()->query()->string('q'));
 			}
 
-			return $pages->query($this->queryArguments($this->request()->body()));
+			return $pages->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[

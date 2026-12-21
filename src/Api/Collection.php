@@ -5,7 +5,7 @@ namespace Kirby\Api;
 use Closure;
 use Exception;
 use Kirby\Exception\NotFoundException;
-use Kirby\Http\Request\Query;
+use Kirby\Toolkit\A;
 use Kirby\Toolkit\Collection as BaseCollection;
 use Kirby\Toolkit\Str;
 
@@ -115,7 +115,7 @@ class Collection
 
 		if ($arguments !== null) {
 			$this->data = $this->data->query(
-				$this->api->queryArguments(new Query($arguments))
+				A::get($arguments, ['limit', 'offset', 'paginate', 'search'])
 			);
 		}
 

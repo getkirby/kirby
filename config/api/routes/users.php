@@ -31,7 +31,7 @@ return [
 				return Find::users()->search($this->request()->query()->string('q'));
 			}
 
-			return Find::users()->query($this->queryArguments($this->request()->body()));
+			return Find::users()->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[

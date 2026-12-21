@@ -329,11 +329,12 @@ class Collection extends BaseCollection
 	/**
 	 * Runs a combination of filter, sort, not,
 	 * offset, limit, search and paginate on the collection.
-	 * Any part of the query is optional.
+	 * Any part of the query is optional; an offset, limit,
+	 * search query or pagination of the wrong type is ignored.
 	 */
 	public function query(array $arguments = []): static
 	{
-		$paginate = $arguments['paginate'] ?? null;
+		$paginate = $this->queryPaginate($arguments['paginate'] ?? null);
 		$search   = $arguments['search'] ?? null;
 
 		unset($arguments['paginate']);
@@ -343,7 +344,7 @@ class Collection extends BaseCollection
 		if (empty($search) === false) {
 			$result = match (true) {
 				is_array($search) => $result->search(
-					$search['query'] ?? null,
+					is_string($search['query'] ?? null) === true ? $search['query'] : null,
 					$search['options'] ?? []
 				),
 				default => $result->search($search)

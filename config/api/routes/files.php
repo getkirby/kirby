@@ -74,7 +74,7 @@ return [
 				return $files->search($this->request()->query()->string('q'));
 			}
 
-			return $files->query($this->queryArguments($this->request()->body()));
+			return $files->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[
@@ -92,7 +92,7 @@ return [
 				return $files->search($this->request()->query()->string('q'));
 			}
 
-			return $files->query($this->queryArguments($this->request()->body()));
+			return $files->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[
