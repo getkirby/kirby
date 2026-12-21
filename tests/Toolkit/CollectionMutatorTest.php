@@ -76,8 +76,9 @@ class CollectionMutatorTest extends TestCase
 		]);
 
 		$this->assertSame('zwei', $collection->two());
-		$collection->map(fn ($item) => $item . '-ish');
-		$this->assertSame('zwei-ish', $collection->two());
+		$result = $collection->map(fn ($item) => $item . '-ish');
+		$this->assertSame('zwei-ish', $result->two());
+		$this->assertSame('zwei', $collection->two());
 	}
 
 	public function testPluck(): void

@@ -707,14 +707,13 @@ class Collection extends Iterator implements Stringable
 	}
 
 	/**
-	 * Map a function to each element
-	 *
-	 * @return $this
+	 * Maps a function to each element of a cloned collection
 	 */
 	public function map(callable $callback): static
 	{
-		$this->data = array_map($callback, $this->data);
-		return $this;
+		$collection = clone $this;
+		$collection->data = array_map($callback, $this->data);
+		return $collection;
 	}
 
 	/**

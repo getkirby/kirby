@@ -650,8 +650,9 @@ class CollectionTest extends TestCase
 	public function testMap(): void
 	{
 		$collection = new Collection(['a' => 1, 'b' => 2]);
-		$collection->map(fn ($item) => $item * 2);
-		$this->assertSame(['a' => 2, 'b' => 4], $collection->data());
+		$result     = $collection->map(fn ($item) => $item * 2);
+		$this->assertSame(['a' => 2, 'b' => 4], $result->data());
+		$this->assertSame(['a' => 1, 'b' => 2], $collection->data());
 	}
 
 	public function testNotAndWithout(): void
