@@ -470,6 +470,46 @@ describe("k-model-list-field", () => {
 			wrapper.vm.reorder([b, a]);
 			expect(onSort).toHaveBeenCalledExactlyOnceWith([b, a]);
 		});
+
+		it("brings the old order back when neither saving nor reloading works", async () => {
+			entries([model("a"), model("b"), model("c")]);
+			const report = vi
+				.spyOn(window.panel, "error")
+				.mockImplementation(() => {});
+			const wrapper = mount();
+			await flushPromises();
+			const [a, b, c] = items(wrapper);
+			const offline = new Error("Offline");
+			get.mockRejectedValue(offline);
+
+			// pages are saved before the list is told about the new order
+			const request = wrapper.vm.request(() => Promise.reject(offline));
+			wrapper.vm.reorder([b, c, a]);
+			await request;
+			await wrapper.vm.reload();
+
+			expect(report).toHaveBeenCalledWith(offline);
+			expect(items(wrapper)).toMatchObject([
+				{ id: "a" },
+				{ id: "b" },
+				{ id: "c" }
+			]);
+		});
+
+		it("keeps the new order once it is saved", async () => {
+			entries([model("a"), model("b")]);
+			emit.mockImplementation(() => {});
+			vi.spyOn(window.panel, "error").mockImplementation(() => {});
+			const wrapper = mount();
+			await flushPromises();
+			const [a, b] = items(wrapper);
+			wrapper.vm.reorder([b, a]);
+			await wrapper.vm.request(async () => {});
+
+			// a later request that fails has nothing to do with the order
+			await wrapper.vm.request(() => Promise.reject(new Error("Nope")));
+			expect(items(wrapper)).toMatchObject([{ id: "b" }, { id: "a" }]);
+		});
 	});
 
 	// events

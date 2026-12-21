@@ -125,7 +125,10 @@ export default {
 				models: [],
 				pagination: { limit: 0, offset: 0, page: null, total: 0 },
 				sortable: false
-			}
+			},
+			// the entries in the order before they were sorted,
+			// as long as the new order isn't saved
+			unsorted: null
 		};
 	},
 	computed: {
@@ -356,6 +359,7 @@ export default {
 					...query
 				});
 				this.error = null;
+				this.unsorted = null;
 			} catch (error) {
 				this.error = error.message;
 				this.$panel.error(error);
@@ -381,10 +385,12 @@ export default {
 		},
 		/**
 		 * Shows the new order right away, as the entries only
-		 * come back sorted from the server with the next reload
+		 * come back sorted from the server with the next reload.
+		 * `request()` brings the old order back if saving fails.
 		 */
 		reorder(items) {
 			const ids = items.map((item) => item.id);
+			this.unsorted = [...this.state.models];
 			this.state.models.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 			this.onSort(items);
 		},
@@ -406,8 +412,10 @@ export default {
 				this.$panel.notification.success();
 				this.stopSelecting();
 			} catch (error) {
+				this.state.models = this.unsorted ?? this.state.models;
 				this.$panel.error(error);
 			} finally {
+				this.unsorted = null;
 				this.$panel.events.emit("model.update");
 				this.isProcessing = false;
 			}
