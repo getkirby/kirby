@@ -39,7 +39,7 @@ trait FieldController
 			$model = Find::parent($model);
 
 			return new static(
-				field: Form::for($model)->field($filename),
+				field: Form::for($model)->fields()->accessibleField($filename),
 				path: $field
 			);
 		}
@@ -48,7 +48,7 @@ trait FieldController
 		$model = Find::file($model, $filename);
 
 		return new static(
-			field: Form::for($model)->field($field),
+			field: Form::for($model)->fields()->accessibleField($field),
 			path: $path
 		);
 	}

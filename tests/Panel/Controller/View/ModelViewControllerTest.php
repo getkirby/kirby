@@ -275,4 +275,58 @@ class ModelViewControllerTest extends TestCase
 		$versions   = $controller->versions();
 		$this->assertSame($versions['latest'], $versions['changes']);
 	}
+
+	public function testVersionsWithProtectedFields(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+			'blueprints' => [
+				'pages/protected' => [
+					'fields' => [
+						'secret' => [
+							'type'        => 'text',
+							'permissions' => ['editor' => false]
+						],
+						'text' => [
+							'type' => 'text'
+						]
+					]
+				]
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'protected', 'template' => 'protected']
+				]
+			]
+		]);
+
+		$model = $this->app->page('protected');
+
+		$this->app->impersonate('kirby');
+		$model->version('latest')->save(['secret' => 'a-secret', 'text' => 'a']);
+		$model->version('changes')->save(['secret' => 'b-secret', 'text' => 'b']);
+
+		$this->app->impersonate('admin@getkirby.com');
+		$versions = (new TestModelViewController($model))->versions();
+		$this->assertSame('a-secret', $versions['latest']['secret']);
+		$this->assertSame('b-secret', $versions['changes']['secret']);
+
+		$this->app->impersonate('editor@getkirby.com');
+		$controller = new TestModelViewController($model);
+		$versions   = $controller->versions();
+		$fields     = $controller->tab()['columns'][0]['fields'];
+
+		$this->assertSame('a', $versions['latest']['text']);
+		$this->assertSame('b', $versions['changes']['text']);
+		$this->assertArrayNotHasKey('secret', $versions['latest']);
+		$this->assertArrayNotHasKey('secret', $versions['changes']);
+		$this->assertSame(['text'], array_keys($fields));
+	}
 }

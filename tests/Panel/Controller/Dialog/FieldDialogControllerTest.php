@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Controller\Dialog;
 
 use Exception;
+use Kirby\Exception\NotFoundException;
 use Kirby\Form\Field\InputField;
 use Kirby\Panel\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -102,6 +103,43 @@ class FieldDialogControllerTest extends TestCase
 		$this->assertSame($file, $controller->field->model());
 		$this->assertSame('test', $controller->field->name());
 		$this->assertSame('test', $controller->path);
+	}
+
+	public function testFactoryWithInaccessibleField(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'test']
+				]
+			],
+			'blueprints' => [
+				'pages/default' => [
+					'fields' => [
+						'test' => ['type' => 'text', 'permissions' => ['editor' => false]]
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('editor@getkirby.com');
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage('The field could not be found');
+
+		FieldDialogController::factory(
+			model: 'pages/test',
+			filename: 'test',
+			field: 'test'
+		);
 	}
 
 	public function testLoad(): void

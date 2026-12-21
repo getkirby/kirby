@@ -964,6 +964,65 @@ class PageCreateDialogControllerTest extends TestCase
 		], $input);
 	}
 
+	public function testSanitizeWithProtectedFields(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+			'blueprints' => [
+				'pages/test' => [
+					'create' => [
+						'fields' => ['foo', 'readonly', 'secret']
+					],
+					'fields' => [
+						'foo' => [
+							'type' => 'text'
+						],
+						'readonly' => [
+							'type'        => 'text',
+							'default'     => 'default',
+							'permissions' => ['editor' => ['update' => false]]
+						],
+						'secret' => [
+							'type'        => 'text',
+							'default'     => 'default',
+							'permissions' => ['editor' => false]
+						]
+					]
+				]
+			],
+			'request' => [
+				'query' => [
+					'template' => 'test'
+				]
+			]
+		]);
+
+		$this->app->impersonate('editor@getkirby.com');
+
+		$controller = new PageCreateDialogController();
+
+		$this->assertSame(['foo', 'readonly'], array_keys($controller->customFields()));
+
+		$input = $controller->sanitize([
+			'slug'     => 'foo',
+			'title'    => 'Foo',
+			'foo'      => 'custom',
+			'readonly' => 'hacked',
+			'secret'   => 'hacked'
+		]);
+
+		$this->assertSame('custom', $input['content']['foo']);
+		$this->assertSame('default', $input['content']['readonly']);
+		$this->assertSame('default', $input['content']['secret']);
+	}
+
 	public function testSubmit(): void
 	{
 		$this->app = $this->app->clone([

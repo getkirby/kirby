@@ -211,9 +211,10 @@ abstract class ModelViewController extends ViewController
 			$changes        = $fields->reset()->fill($changesContent)->toFormValues();
 		}
 
+		// never send values to the Panel that the user may not see
 		return [
-			'latest'  => $latest,
-			'changes' => $changes
+			'latest'  => $fields->accessibleValues($latest),
+			'changes' => $fields->accessibleValues($changes)
 		];
 	}
 }
