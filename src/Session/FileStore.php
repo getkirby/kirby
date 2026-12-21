@@ -159,22 +159,17 @@ class FileStore extends Store
 		$name = $this->name($expiryTime, $id);
 		$path = $this->path($name);
 
-		// close the file, otherwise we can't delete it on Windows;
-		// deletion is *not* thread-safe because of this, but
-		// resurrection of the file is prevented in $this->set() because of
-		// the check in $this->handle() every time any method is called
-		$this->unlock($expiryTime, $id);
-		$this->closeHandle($name);
-
-		// we don't need to delete files that don't exist anymore
-		if ($this->exists($expiryTime, $id) === false) {
-			return;
-		}
-
-		// file still exists, delete it
-		if (@F::unlink($path) !== true) {
+		// delete the file (if still there) before releasing the lock,
+		// so that requests waiting for it can't read the session anymore
+		if (
+			$this->exists($expiryTime, $id) === true &&
+			@F::unlink($path) !== true
+		) {
 			$this->fail(); // @codeCoverageIgnore
 		}
+
+		$this->unlock($expiryTime, $id);
+		$this->closeHandle($name);
 	}
 
 	/**
@@ -225,6 +220,10 @@ class FileStore extends Store
 			if ($result !== true) {
 				$this->fail(); // @codeCoverageIgnore
 			}
+
+			// the session might have been destroyed while we waited
+			// for the lock, which getting the handle checks again
+			$this->handle($name);
 		}
 
 		clearstatcache();

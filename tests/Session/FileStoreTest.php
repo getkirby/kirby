@@ -203,6 +203,27 @@ class FileStoreTest extends TestCase
 		$this->store->destroy(1234567890, 'abcdefghijabcdefghij');
 	}
 
+	public function testDestroyLocked(): void
+	{
+		$store = new class (static::TMP) extends FileStore {
+			public array $existedOnUnlock = [];
+
+			public function unlock(int $expiryTime, string $id): void
+			{
+				$this->existedOnUnlock[] = $this->exists($expiryTime, $id);
+				parent::unlock($expiryTime, $id);
+			}
+		};
+
+		$store->lock(1234567890, 'abcdefghijabcdefghij');
+		$store->destroy(1234567890, 'abcdefghijabcdefghij');
+
+		// requests waiting for the lock must not get
+		// to read the session before it is deleted
+		$this->assertSame([false], $store->existedOnUnlock);
+		$this->assertFileDoesNotExist(static::TMP . '/1234567890.abcdefghijabcdefghij.sess');
+	}
+
 	public function testExists(): void
 	{
 		$this->assertTrue($this->store->exists(1234567890, 'abcdefghijabcdefghij'));
@@ -225,6 +246,27 @@ class FileStoreTest extends TestCase
 		$this->assertHandleExists('1234567890.abcdefghijabcdefghij');
 
 		$this->assertSame('', $this->store->get(8888888888, 'abcdefghijabcdefghij'));
+	}
+
+	public function testGetDestroyed(): void
+	{
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionCode('error.session.filestore.notFound');
+
+		$store = new class (static::TMP) extends FileStore {
+			protected function handle(string $name)
+			{
+				$handle = parent::handle($name);
+
+				// another request destroys the session
+				// while this one waits for the read lock
+				F::remove($this->path($name));
+
+				return $handle;
+			}
+		};
+
+		$store->get(1234567890, 'abcdefghijabcdefghij');
 	}
 
 	public function testGetNonExistingFile(): void
