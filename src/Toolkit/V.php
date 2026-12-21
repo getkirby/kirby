@@ -375,6 +375,7 @@ class V
 	 * Checks for a valid `mailto:` URI with one email
 	 * address and only the `subject`, `body`, `cc`
 	 * and `bcc` header fields
+	 * @since 6.1.0
 	 */
 	public static function mailto($value): bool
 	{
