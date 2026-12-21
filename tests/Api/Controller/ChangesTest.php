@@ -395,6 +395,97 @@ class ChangesTest extends TestCase
 		$this->assertFileDoesNotExist($this->page->root() . '/_changes/article.txt');
 	}
 
+	public function testSaveWithNoDiffWithoutTranslation(): void
+	{
+		$this->setUpMultiLanguage(site: [
+			'children' => [
+				[
+					'slug'      => 'article',
+					'template'  => 'article',
+					'blueprint' => [
+						'fields' => [
+							'text' => [
+								'type' => 'text'
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$page = $this->app->page('article');
+		$this->app->impersonate('kirby');
+
+		Data::write($page->root() . '/article.en.txt', [
+			'title' => 'English title',
+			'text'  => 'English text',
+			'uuid'  => 'test'
+		]);
+
+		$this->app->setCurrentLanguage('de');
+		$file = $page->root() . '/_changes/article.de.txt';
+
+		Changes::save($page, [
+			'text' => 'German draft'
+		]);
+
+		$this->assertFileExists($file);
+
+		Changes::save($page, [
+			'text' => 'English text'
+		]);
+
+		$this->assertFileDoesNotExist($file);
+		$this->assertFileDoesNotExist($page->root() . '/article.de.txt');
+	}
+
+	public function testSaveWithNoDiffWithPartialTranslation(): void
+	{
+		$this->setUpMultiLanguage(site: [
+			'children' => [
+				[
+					'slug'      => 'article',
+					'template'  => 'article',
+					'blueprint' => [
+						'fields' => [
+							'text' => [
+								'type' => 'text'
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$page = $this->app->page('article');
+		$this->app->impersonate('kirby');
+
+		Data::write($page->root() . '/article.en.txt', [
+			'title' => 'English title',
+			'text'  => 'English text',
+			'uuid'  => 'test'
+		]);
+
+		Data::write($page->root() . '/article.de.txt', [
+			'title' => 'Deutscher Titel'
+		]);
+
+		$this->app->setCurrentLanguage('de');
+		$file = $page->root() . '/_changes/article.de.txt';
+
+		Changes::save($page, [
+			'text' => 'German draft'
+		]);
+
+		$this->assertFileExists($file);
+
+		Changes::save($page, [
+			'text' => 'English text'
+		]);
+
+		$this->assertFileDoesNotExist($file);
+	}
+
 	public function testSaveWithoutPermissions(): void
 	{
 		$this->expectException(PermissionException::class);

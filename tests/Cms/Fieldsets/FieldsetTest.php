@@ -376,6 +376,36 @@ class FieldsetTest extends TestCase
 		$this->assertSame($expected, $fieldset->toArray());
 	}
 
+	public function testToArrayWithWhenInOtherTab(): void
+	{
+		$fieldset = new Fieldset([
+			'type' => 'test',
+			'tabs' => [
+				'content' => [
+					'fields' => [
+						'a' => ['type' => 'text', 'when' => ['Toggle' => 'yes']],
+						'b' => ['type' => 'text', 'when' => ['info' => 'yes']]
+					]
+				],
+				'settings' => [
+					'fields' => [
+						'Toggle' => ['type' => 'text'],
+						'info'   => ['type' => 'info']
+					]
+				]
+			]
+		]);
+
+		$tabs = $fieldset->toArray()['tabs'];
+
+		$this->assertSame(['a', 'b'], array_keys($tabs['content']['fields']));
+		$this->assertSame(['toggle', 'info'], array_keys($tabs['settings']['fields']));
+
+		$this->assertSame(['Toggle' => 'yes'], $tabs['content']['fields']['a']['when']);
+		$this->assertFalse($tabs['content']['fields']['a']['hidden']);
+		$this->assertTrue($tabs['content']['fields']['b']['hidden']);
+	}
+
 	public function testTranslate(): void
 	{
 		$fieldset = new Fieldset([

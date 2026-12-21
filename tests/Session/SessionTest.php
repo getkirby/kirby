@@ -763,6 +763,35 @@ class SessionTest extends TestCase
 		$this->assertSame(124, $session->data()->get('someId'));
 	}
 
+	public function testPrepareForWritingMoved(): void
+	{
+		if (SymmetricCrypto::isAvailable() !== true) {
+			$this->markTestSkipped('PHP sodium extension is not available');
+			return;
+		}
+
+		$token   = '9999999999.valid2.' . $this->store->validKey;
+		$session = new Session($this->sessions, $token, []);
+
+		// another request moves the session before this one gets the lock
+		$other = new Session(Sessions::factory($this->store), $token, []);
+		$other->regenerateToken();
+		$other->commit();
+
+		[$expiry, $id] = explode('.', $other->token());
+		$name = $expiry . '.' . $id;
+
+		// the lock follows the session to its new token
+		$session->data()->set('someKey', 'someValue');
+		$this->assertSame($other->token(), $session->token());
+		$this->assertFalse(isset($this->store->isLocked['9999999999.valid2']));
+		$this->assertTrue(isset($this->store->isLocked[$name]));
+
+		$session->commit();
+		$this->assertFalse(isset($this->store->isLocked[$name]));
+		$this->assertSame('someValue', $this->store->sessions[$name]['data']['someKey']);
+	}
+
 	public function testPrepareForWritingReadonly(): void
 	{
 		$this->expectException(LogicException::class);

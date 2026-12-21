@@ -214,6 +214,33 @@ class StructureFieldTest extends TestCase
 		$this->assertSame(['a'], array_keys($field->columns()));
 	}
 
+	public function testColumnsWithWhen(): void
+	{
+		// fields that can never show get no column
+		$field = $this->field('structure', [
+			'columns' => [
+				'a' => true,
+				'b' => true,
+				'c' => true
+			],
+			'fields' => [
+				'a' => [
+					'type' => 'text'
+				],
+				'b' => [
+					'type' => 'text',
+					'when' => ['a' => 'A']
+				],
+				'c' => [
+					'type' => 'text',
+					'when' => ['missing' => 'A']
+				]
+			],
+		]);
+
+		$this->assertSame(['a', 'b'], array_keys($field->columns()));
+	}
+
 	public function testDefault(): void
 	{
 		$field = $this->field('structure', [
