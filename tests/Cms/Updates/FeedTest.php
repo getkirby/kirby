@@ -84,9 +84,9 @@ class FeedTest extends TestCase
 
 	public function testLatest(): void
 	{
-		$this->assertSame('1.2.3', (new Feed(['latest' => '1.2.3']))->latest());
-		$this->assertNull((new Feed(['latest' => 123]))->latest());
-		$this->assertNull((new Feed([]))->latest());
+		$this->assertSame('1.2.3', new Feed(['latest' => '1.2.3'])->latest());
+		$this->assertNull(new Feed(['latest' => 123])->latest());
+		$this->assertNull(new Feed([])->latest());
 	}
 
 	public function testLoad(): void
@@ -203,7 +203,7 @@ class FeedTest extends TestCase
 		// without a version for each constraint
 		$this->assertSame([], $feed->messages(['kirby' => '1.0.0']));
 
-		$this->assertSame([], (new Feed([]))->messages(['kirby' => '1.0.0']));
+		$this->assertSame([], new Feed([])->messages(['kirby' => '1.0.0']));
 	}
 
 	public function testMessagesInvalidConstraint(): void
@@ -325,7 +325,7 @@ class FeedTest extends TestCase
 		$this->assertContainsOnlyInstancesOf(Release::class, $releases);
 		$this->assertSame('1.9.0', $releases[2]->latest());
 
-		$this->assertSame([], (new Feed([]))->releases());
+		$this->assertSame([], new Feed([])->releases());
 	}
 
 	public function testUrl(): void
@@ -382,7 +382,7 @@ class FeedTest extends TestCase
 			array_map(fn ($vulnerability) => $vulnerability->toArray()['description'], $vulnerabilities)
 		);
 		$this->assertSame([], $feed->exceptions());
-		$this->assertSame([], (new Feed([]))->vulnerabilities('1.0.0'));
+		$this->assertSame([], new Feed([])->vulnerabilities('1.0.0'));
 	}
 
 	public function testVulnerabilitiesForMarkedVersions(): void

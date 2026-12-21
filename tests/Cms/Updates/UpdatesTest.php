@@ -156,7 +156,7 @@ class UpdatesTest extends TestCase
 		$this->assertTrue($this->updates('5.6.4')->hasMajor());
 		$this->assertFalse($this->updates('6.0.0')->hasMajor());
 		$this->assertFalse($this->updates('7.0.0')->hasMajor());
-		$this->assertFalse((new Updates($this->plugin('5.6.4')))->hasMajor());
+		$this->assertFalse(new Updates($this->plugin('5.6.4'))->hasMajor());
 	}
 
 	public function testIsEndOfLife(): void
@@ -179,11 +179,11 @@ class UpdatesTest extends TestCase
 
 	public function testIsVulnerable(): void
 	{
-		$this->assertTrue((new Updates($this->app('77777.1.2'), data: static::data('basic')))->isVulnerable());
-		$this->assertFalse((new Updates($this->app('88888.8.8'), data: static::data('basic')))->isVulnerable());
+		$this->assertTrue(new Updates($this->app('77777.1.2'), data: static::data('basic'))->isVulnerable());
+		$this->assertFalse(new Updates($this->app('88888.8.8'), data: static::data('basic'))->isVulnerable());
 
 		// without data
-		$this->assertFalse((new Updates($this->plugin('77777.1.2')))->isVulnerable());
+		$this->assertFalse(new Updates($this->plugin('77777.1.2'))->isVulnerable());
 	}
 
 	public function testLabel(): void

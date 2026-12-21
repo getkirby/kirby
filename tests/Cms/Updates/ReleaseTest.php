@@ -40,14 +40,14 @@ class ReleaseTest extends TestCase
 
 	public function testIsEndOfLife(): void
 	{
-		$this->assertTrue((new Release(status: 'end-of-life'))->isEndOfLife());
-		$this->assertFalse((new Release(status: 'security-support'))->isEndOfLife());
-		$this->assertFalse((new Release())->isEndOfLife());
+		$this->assertTrue(new Release(status: 'end-of-life')->isEndOfLife());
+		$this->assertFalse(new Release(status: 'security-support')->isEndOfLife());
+		$this->assertFalse(new Release()->isEndOfLife());
 	}
 
 	public function testIsLatest(): void
 	{
-		$this->assertTrue((new Release(status: 'latest'))->isLatest());
-		$this->assertFalse((new Release(status: 'active-support'))->isLatest());
+		$this->assertTrue(new Release(status: 'latest')->isLatest());
+		$this->assertFalse(new Release(status: 'active-support')->isLatest());
 	}
 }
