@@ -4,6 +4,9 @@
 			<k-headline class="k-preview-headline">
 				<k-icon :type="isLoading ? 'loader' : 'git-branch'" />
 				{{ label }}
+				<span v-if="size !== null" class="k-preview-browser-size">
+					{{ size }}
+				</span>
 				<span v-if="viewport !== null" class="k-preview-browser-scale">
 					{{ $helper.number.format(scale, { style: "percent" }) }}
 				</span>
@@ -90,6 +93,14 @@ export default {
 		src: String,
 		mode: String,
 		open: String,
+		/**
+		 * Label of the selected size
+		 * @since 6.1.0
+		 */
+		size: {
+			default: null,
+			type: String
+		},
 		/**
 		 * Smallest width to render the site at, in pixels;
 		 * scaled down when the browser is narrower
@@ -298,6 +309,7 @@ export default {
 .k-preview-browser-header .k-preview-headline {
 	font-size: var(--text-xs);
 }
+.k-preview-browser-size,
 .k-preview-browser-scale {
 	color: var(--color-text-dimmed);
 }
@@ -312,6 +324,11 @@ export default {
 }
 @container (max-width: 30rem) {
 	.k-preview-browser-message {
+		display: none;
+	}
+}
+@container (max-width: 36rem) {
+	.k-preview-browser-size {
 		display: none;
 	}
 }

@@ -312,6 +312,33 @@ describe("k-preview-view", () => {
 	});
 
 	// methods
+	describe("browser()", () => {
+		it("passes the label of the selected size to the browsers", async () => {
+			const wrapper = mount({
+				mode: "compare",
+				sizes: {
+					small: { icon: "mobile", label: "Mobile", width: "390px" },
+					large: { icon: "display", label: "Desktop", width: "1440px" }
+				}
+			});
+			const sizes = () =>
+				wrapper
+					.findAllComponents(PreviewBrowser)
+					.map((browser) => browser.props("size"));
+
+			await wrapper.vm.onSize("small");
+
+			expect(sizes()).toStrictEqual(["Mobile", "Mobile"]);
+		});
+
+		it("passes no size below 60rem", () => {
+			window.panel.isNarrow = true;
+			const wrapper = mount();
+
+			expect(wrapper.findComponent(PreviewBrowser).props("size")).toBeNull();
+		});
+	});
+
 	describe("exit()", () => {
 		it("opens the model view on back", async () => {
 			const wrapper = mount();

@@ -69,6 +69,18 @@ describe("k-preview-browser", () => {
 	});
 
 	// props
+	describe("size prop", () => {
+		it("shows the label of the size", () => {
+			const wrapper = mount({ label: "Changes", size: "Desktop" });
+			expect(wrapper.find(".k-preview-browser-size").text()).toBe("Desktop");
+		});
+
+		it("shows nothing without size", () => {
+			const wrapper = mount({ label: "Changes" });
+			expect(wrapper.find(".k-preview-browser-size").exists()).toBe(false);
+		});
+	});
+
 	describe("viewport prop", () => {
 		it("renders the page at the viewport width", () => {
 			const wrapper = mount({ viewport: 1440 });

@@ -411,6 +411,8 @@ export default {
 				isPinned: this.isPinned,
 				label: this.$t("version." + src),
 				open: this.src[src],
+				size:
+					this.$panel.isNarrow === true ? null : this.sizes[this.size].label,
 				src: this.src[src],
 				viewport: this.viewport,
 				mode
