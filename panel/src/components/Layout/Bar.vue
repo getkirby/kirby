@@ -13,6 +13,9 @@
  * The `k-bar` can be used to create  all sorts of toolbars
  * aligning its items accordingly.
  *
+ * Use the CSS property `--bar-height` to change the height of the bar,
+ * e.g. `--bar-height: 2rem`
+ *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */
