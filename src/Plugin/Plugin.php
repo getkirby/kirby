@@ -127,6 +127,7 @@ class Plugin
 	/**
 	 * Creates the update check for the plugin
 	 * unless it has been disabled
+	 * @since 6.1.0
 	 *
 	 * @param $data Custom override for the getkirby.com update data
 	 */
