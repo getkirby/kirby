@@ -1,5 +1,7 @@
 <?php
 
+use Kirby\Form\Fields;
+
 /**
  * Site Routes
  */
@@ -15,7 +17,12 @@ return [
 		'pattern' => 'site',
 		'method'  => 'PATCH',
 		'action'  => function () {
-			return $this->site()->update($this->request()->body()->toArray(), $this->language(), true);
+			$site  = $this->site();
+			$input = Fields::for($site, $this->language())->updatableValues(
+				$this->request()->body()->toArray()
+			);
+
+			return $site->update($input, $this->language(), true);
 		}
 	],
 	[

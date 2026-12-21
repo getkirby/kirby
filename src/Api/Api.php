@@ -303,7 +303,7 @@ class Api
 		string $name,
 		string|null $path = null
 	): mixed {
-		$field = Form::for($model)->field($name);
+		$field = Form::for($model)->fields()->accessibleField($name);
 
 		$fieldApi = $this->clone([
 			'data'   => [...$this->data(), 'field' => $field],

@@ -3,6 +3,7 @@
 use Kirby\Cms\Find;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\F;
+use Kirby\Form\Fields;
 
 /**
  * User Routes
@@ -51,7 +52,12 @@ return [
 		],
 		'method'  => 'PATCH',
 		'action'  => function (string $id) {
-			return Find::user($id)->update($this->request()->body()->toArray(), $this->language(), true);
+			$user  = Find::user($id);
+			$input = Fields::for($user, $this->language())->updatableValues(
+				$this->request()->body()->toArray()
+			);
+
+			return $user->update($input, $this->language(), true);
 		}
 	],
 	[

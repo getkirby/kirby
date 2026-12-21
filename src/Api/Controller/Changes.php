@@ -104,7 +104,9 @@ class Changes
 		// defined as fields, such as uuid, title or similar.
 		$fields->fill(input: $content);
 
-		$fields->submit(input: $input);
+		// ignore values for fields that the user may not change.
+		// They keep the content that has been filled in above.
+		$fields->submit(input: $fields->updatableValues($input));
 
 		$changes->save(
 			fields:   $fields->toStoredValues(),

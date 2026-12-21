@@ -11,7 +11,11 @@ return [
 	'fields' => [
 		'avatar'      => fn (User $user) => $user->avatar()?->crop(512),
 		'blueprint'   => fn (User $user) => $user->blueprint(),
-		'content'     => fn (User $user) => Form::for($user)->toFormValues(),
+		'content'     => function (User $user) {
+			$form = Form::for($user);
+
+			return $form->fields()->accessibleValues($form->toFormValues());
+		},
 		'email'       => fn (User $user) => $user->email(),
 		'files'       => fn (User $user) => $user->files()->sorted()->filter('isListable', true),
 		'id'          => fn (User $user) => $user->id(),

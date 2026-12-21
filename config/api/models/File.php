@@ -9,7 +9,11 @@ use Kirby\Form\Form;
 return [
 	'fields' => [
 		'blueprint'  => fn (File $file) => $file->blueprint(),
-		'content'    => fn (File $file) => Form::for($file)->toFormValues(),
+		'content'    => function (File $file) {
+			$form = Form::for($file);
+
+			return $form->fields()->accessibleValues($form->toFormValues());
+		},
 		'dimensions' => fn (File $file) => $file->dimensions()->toArray(),
 		'dragText'   => fn (File $file) => $file->panel()->dragText(),
 		'exists'     => fn (File $file) => $file->exists(),

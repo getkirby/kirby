@@ -35,6 +35,55 @@ class ChangesTest extends TestCase
 		$this->page = $this->app->page('article');
 	}
 
+	protected function protectedPage(): Page
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'      => 'article',
+						'template'  => 'article',
+						'blueprint' => [
+							'fields' => [
+								'readonly' => [
+									'type'        => 'text',
+									'permissions' => ['editor' => ['update' => false]]
+								],
+								'secret' => [
+									'type'        => 'text',
+									'permissions' => ['editor' => false]
+								],
+								'text' => [
+									'type' => 'text'
+								]
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$page = $this->app->page('article');
+
+		Data::write($page->root() . '/article.txt', [
+			'title'    => 'Test',
+			'readonly' => 'readonly',
+			'secret'   => 'secret',
+			'text'     => 'text',
+			'uuid'     => 'test'
+		]);
+
+		return $page;
+	}
+
 	public function testDiscard(): void
 	{
 		$this->app->impersonate('kirby');
@@ -160,6 +209,53 @@ class ChangesTest extends TestCase
 		$this->expectExceptionMessage('You are not allowed to publish this version');
 
 		Changes::publish($this->page, []);
+	}
+
+	public function testPublishWithProtectedFields(): void
+	{
+		$page = $this->protectedPage();
+
+		$this->app->impersonate('editor@getkirby.com');
+
+		Changes::publish($page, [
+			'readonly' => 'hacked',
+			'SECRET'   => 'hacked',
+			'text'     => 'changed'
+		]);
+
+		$content = Data::read($page->root() . '/article.txt');
+
+		$this->assertSame('readonly', $content['readonly']);
+		$this->assertSame('secret', $content['secret']);
+		$this->assertSame('changed', $content['text']);
+	}
+
+	public function testPublishWithProtectedPendingChanges(): void
+	{
+		$page = $this->protectedPage();
+
+		// another user changed a field that the editor cannot see
+		Data::write($file = $page->root() . '/_changes/article.txt', [
+			'title'    => 'Test',
+			'readonly' => 'readonly',
+			'secret'   => 'pending',
+			'text'     => 'text',
+			'uuid'     => 'test'
+		]);
+
+		$this->app->impersonate('editor@getkirby.com');
+
+		// the changes must not be mistaken for being identical
+		Changes::save($page, ['text' => 'text']);
+		$this->assertSame('pending', Data::read($file)['secret']);
+
+		Changes::publish($page, ['text' => 'changed']);
+
+		$content = Data::read($page->root() . '/article.txt');
+
+		$this->assertFileDoesNotExist($file);
+		$this->assertSame('pending', $content['secret']);
+		$this->assertSame('changed', $content['text']);
 	}
 
 	public function testPublishWithSectionOfSameName(): void

@@ -1,5 +1,7 @@
 <?php
 
+use Kirby\Form\Fields;
+
 /**
  * Page Routes
  */
@@ -16,7 +18,12 @@ return [
 		'pattern' => 'pages/(:any)',
 		'method'  => 'PATCH',
 		'action'  => function (string $id) {
-			return $this->page($id)->update($this->request()->body()->toArray(), $this->language(), true);
+			$page  = $this->page($id);
+			$input = Fields::for($page, $this->language())->updatableValues(
+				$this->request()->body()->toArray()
+			);
+
+			return $page->update($input, $this->language(), true);
 		}
 	],
 	[

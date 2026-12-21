@@ -11,7 +11,11 @@ return [
 	'fields' => [
 		'blueprint'  => fn (Site $site) => $site->blueprint(),
 		'children'   => fn (Site $site) => $site->children()->filter('isListable', true),
-		'content'    => fn (Site $site) => Form::for($site)->toFormValues(),
+		'content'    => function (Site $site) {
+			$form = Form::for($site);
+
+			return $form->fields()->accessibleValues($form->toFormValues());
+		},
 		'drafts'     => fn (Site $site) => $site->drafts()->filter('isListable', true),
 		'files'      => fn (Site $site) => $site->files()->sorted()->filter('isListable', true),
 		'options'    => fn (Site $site) => $site->guards()->availability(),

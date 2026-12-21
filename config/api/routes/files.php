@@ -2,6 +2,7 @@
 
 use Kirby\Cms\File;
 use Kirby\Exception\PermissionException;
+use Kirby\Form\Fields;
 
 // routing pattern to match all models with files
 $filePattern   = '(account/|pages/[^/]+/|site/|users/[^/]+/|)files/(:any)';
@@ -118,11 +119,12 @@ return [
 		'pattern' => $filePattern,
 		'method'  => 'PATCH',
 		'action'  => function (string $path, string $filename) {
-			return $this->file($path, $filename)->update(
-				$this->request()->body()->toArray(),
-				$this->language(),
-				true
+			$file  = $this->file($path, $filename);
+			$input = Fields::for($file, $this->language())->updatableValues(
+				$this->request()->body()->toArray()
 			);
+
+			return $file->update($input, $this->language(), true);
 		}
 	],
 	[
