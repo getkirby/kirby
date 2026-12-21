@@ -30,12 +30,14 @@ export default {
 			const buttons = {};
 
 			for (const size in this.sizes) {
+				const { label, width } = this.sizes[size];
+
 				buttons[size] = {
 					current: this.current === size,
 					icon: this.sizes[size].icon,
 					size: "sm",
 					theme: this.current === size ? "info-icon" : null,
-					title: this.sizes[size].width,
+					title: label === undefined ? width : `${label} (${width})`,
 					variant: "filled"
 				};
 			}

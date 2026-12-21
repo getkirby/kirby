@@ -193,7 +193,7 @@ class PreviewViewController extends ViewController
 			'buttons'   => $this->buttons(),
 			'mode'      => $this->mode,
 			'src'       => $this->src(),
-			'sizes'     => $this->kirby->option('panel.preview.sizes'),
+			'sizes'     => $this->sizes(),
 			'title'     => $title,
 		];
 	}
@@ -229,6 +229,29 @@ class PreviewViewController extends ViewController
 		}
 
 		return null;
+	}
+
+	/**
+	 * Returns the sizes of the `panel.preview.sizes`
+	 * option with their labels translated
+	 *
+	 * @since 6.1.0
+	 */
+	protected function sizes(): array|null
+	{
+		$sizes = $this->kirby->option('panel.preview.sizes');
+
+		if ($sizes === null) {
+			return null;
+		}
+
+		return A::map($sizes, function (array $size): array {
+			if (isset($size['label']) === true) {
+				$size['label'] = $this->i18n($size['label']);
+			}
+
+			return $size;
+		});
 	}
 
 	public function src(): array

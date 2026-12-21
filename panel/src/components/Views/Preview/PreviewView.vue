@@ -151,10 +151,26 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
-				fluid: { icon: "expand-width", width: "100%" },
-				small: { icon: "mobile", width: "390px" },
-				medium: { icon: "tablet", width: "820px" },
-				large: { icon: "display", width: "1440px" }
+				fluid: {
+					icon: "expand-width",
+					label: window.panel.t("preview.size.fluid"),
+					width: "100%"
+				},
+				small: {
+					icon: "mobile",
+					label: window.panel.t("preview.size.small"),
+					width: "390px"
+				},
+				medium: {
+					icon: "tablet",
+					label: window.panel.t("preview.size.medium"),
+					width: "820px"
+				},
+				large: {
+					icon: "display",
+					label: window.panel.t("preview.size.large"),
+					width: "1440px"
+				}
 			})
 		},
 		src: Object

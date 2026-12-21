@@ -92,6 +92,27 @@ describe("k-preview-view", () => {
 			]);
 		});
 
+		it("labels the default sizes", () => {
+			window.panel.translation.set({
+				data: {
+					"preview.size.fluid": "Full width",
+					"preview.size.large": "Desktop",
+					"preview.size.medium": "Tablet",
+					"preview.size.small": "Mobile"
+				}
+			});
+
+			const wrapper = mount();
+			const sizes = wrapper.findComponent(PreviewSizes).props("sizes")!;
+
+			expect(Object.values(sizes).map((size) => size.label)).toStrictEqual([
+				"Full width",
+				"Mobile",
+				"Tablet",
+				"Desktop"
+			]);
+		});
+
 		it("leaves out the sizes below 60rem", () => {
 			window.panel.isNarrow = true;
 			const wrapper = mount();

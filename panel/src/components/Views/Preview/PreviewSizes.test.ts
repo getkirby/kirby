@@ -51,6 +51,16 @@ describe("k-preview-sizes", () => {
 			]);
 		});
 
+		it("labels each button with the label and width of its size", () => {
+			const wrapper = mount({
+				sizes: { small: { icon: "mobile", label: "Mobile", width: "390px" } }
+			});
+			const button = wrapper.findComponent(Button);
+
+			expect(button.attributes("aria-label")).toBe("Mobile (390px)");
+			expect(button.attributes("title")).toBe("Mobile (390px)");
+		});
+
 		it("labels each button with the width of its size", () => {
 			const wrapper = mount();
 			const buttons = wrapper.findAllComponents(Button);

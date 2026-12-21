@@ -440,6 +440,59 @@ class PreviewViewControllerTest extends TestCase
 		$controller->redirect();
 	}
 
+	public function testSizes(): void
+	{
+		$model      = $this->app->page('test');
+		$controller = new PreviewViewController($model, 'changes');
+		$this->assertNull($controller->props()['sizes']);
+
+		$this->app = $this->app->clone([
+			'options' => [
+				'panel' => [
+					'preview' => [
+						'sizes' => [
+							'phone' => [
+								'icon'  => 'mobile',
+								'label' => ['en' => 'Phone', 'de' => 'Handy'],
+								'width' => '390px'
+							],
+							'tablet' => [
+								'icon'  => 'tablet',
+								'label' => 'preview.size.medium',
+								'width' => '820px'
+							],
+							'wide' => [
+								'icon'  => 'display',
+								'width' => '1440px'
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$model      = $this->app->page('test');
+		$controller = new PreviewViewController($model, 'changes');
+		$this->assertSame([
+			'phone' => [
+				'icon'  => 'mobile',
+				'label' => 'Phone',
+				'width' => '390px'
+			],
+			'tablet' => [
+				'icon'  => 'tablet',
+				'label' => 'Tablet',
+				'width' => '820px'
+			],
+			'wide' => [
+				'icon'  => 'display',
+				'width' => '1440px'
+			]
+		], $controller->props()['sizes']);
+	}
+
 	public function testSrc(): void
 	{
 		$model      = $this->app->page('test');
