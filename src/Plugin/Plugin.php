@@ -309,6 +309,11 @@ class Plugin
 
 		$option ??= $kirby->option('updates') ?? true;
 
+		// a group without `plugins` only configures Kirby itself
+		if (is_array($option) === true) {
+			$option = true;
+		}
+
 		if ($option !== true) {
 			return null;
 		}
