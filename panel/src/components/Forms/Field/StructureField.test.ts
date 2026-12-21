@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "@test/unit";
-import { mount as vueMount } from "@vue/test-utils";
+import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { helper } from "@/helpers";
 import Table from "@/components/Layout/Table.vue";
@@ -259,6 +259,22 @@ describe("k-structure-field", () => {
 
 			expect(rows(wrapper)).toStrictEqual([{ _id: "b", title: "B" }]);
 			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+
+		it("passes the position of the row on to the open drawer", async () => {
+			const wrapper = mount({ value: [{ _id: "a" }, { _id: "b" }] });
+			wrapper.vm.open(rows(wrapper)[0], "title");
+			await flushPromises();
+			expect(window.panel.drawer.props).toMatchObject({
+				next: true,
+				prev: false
+			});
+
+			await wrapper.setProps({ value: [{ _id: "b" }, { _id: "a" }] });
+			expect(window.panel.drawer.props).toMatchObject({
+				next: false,
+				prev: true
+			});
 		});
 	});
 
