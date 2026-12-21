@@ -1424,7 +1424,7 @@ class FieldsTest extends TestCase
 
 		$this->assertTrue($props['c']['hidden']);
 
-		$this->assertSame([], $props['d']['when']);
+		$this->assertArrayNotHasKey('when', $props['d']);
 		$this->assertFalse($props['d']['hidden']);
 
 		$this->assertTrue($props['e']['hidden']);

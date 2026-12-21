@@ -425,6 +425,10 @@ class Fields extends Collection
 			}
 		}
 
+		if (($props['when'] ?? null) === []) {
+			unset($props['when']);
+		}
+
 		return $props;
 	}
 
