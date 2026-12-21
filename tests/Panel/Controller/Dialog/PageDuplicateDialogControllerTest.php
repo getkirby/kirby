@@ -246,7 +246,7 @@ class PageDuplicateDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'New Test',
 					'slug'  => 'new-test'
 				]

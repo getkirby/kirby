@@ -39,14 +39,15 @@ class UserWebauthnDrawerController extends UserCredentialDrawerController
 		$credentials = $this->credentials();
 		$session     = $this->session();
 		$challenge   = $this->kirby->session()->pull($session);
-		$credential  = $this->request->get('credential');
+		$body        = $this->request->body();
+		$credential  = $body->get('credential');
 		$credential  = $this->webauthn->verifyRegister(
 			$credential,
 			$challenge,
 		);
 
 		// inject name into new credential (incl. fallback)
-		$name = $this->request->get('name', '');
+		$name = $body->string('name', '');
 
 		if ($name === '') {
 			$name = '#' . (count($credentials) + 1);
@@ -90,7 +91,7 @@ class UserWebauthnDrawerController extends UserCredentialDrawerController
 	{
 		$this->authorize();
 
-		$id          = $this->request->get('id');
+		$id          = $this->request->body()->string('id', '');
 		$credentials = $this->credentials();
 		$remaining   = $this->webauthn->removeCredential($credentials, $id);
 
@@ -111,7 +112,7 @@ class UserWebauthnDrawerController extends UserCredentialDrawerController
 
 	public function submit(): true
 	{
-		$this->user = match ($this->request->get('action')) {
+		$this->user = match ($this->request->body()->string('action')) {
 			'create' => $this->create(),
 			'remove' => $this->remove(),
 			default  => throw new InvalidArgumentException(

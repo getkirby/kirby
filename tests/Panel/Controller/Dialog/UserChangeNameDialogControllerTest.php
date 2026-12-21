@@ -52,7 +52,7 @@ class UserChangeNameDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'name' => 'Peter'
 				]
 			]
@@ -71,5 +71,18 @@ class UserChangeNameDialogControllerTest extends TestCase
 		// reload the user freshly
 		$user = $this->app->user($user->id());
 		$this->assertSame('Peter', $user->name()->value());
+	}
+
+	public function testSubmitWithoutName(): void
+	{
+		$this->app->impersonate('kirby');
+
+		$this->app->user('test')->changeName('Peter');
+
+		$controller = new UserChangeNameDialogController($this->app->user('test'));
+		$controller->submit();
+
+		// a missing name clears it instead of failing
+		$this->assertTrue($this->app->user('test')->name()->isEmpty());
 	}
 }

@@ -109,7 +109,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'test',
 					'slug'  => 'new-test'
 				]
@@ -131,7 +131,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'New title',
 					'slug'  => 'test'
 				]
@@ -153,7 +153,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'New title',
 					'slug'  => 'new-test'
 				]
@@ -176,7 +176,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'test',
 					'slug'  => 'test'
 				]
@@ -196,7 +196,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'title' => 'New title'
 				]
 			]
@@ -217,7 +217,7 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'slug' => 'new-test'
 				]
 			]
@@ -238,9 +238,11 @@ class PageChangeTitleDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body'  => [
 					'title' => 'test',
-					'slug'  => 'new-test',
+					'slug'  => 'new-test'
+				],
+				'query' => [
 					'_referrer' => '/pages/test'
 				]
 			]

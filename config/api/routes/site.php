@@ -15,21 +15,21 @@ return [
 		'pattern' => 'site',
 		'method'  => 'PATCH',
 		'action'  => function () {
-			return $this->site()->update($this->requestBody(), $this->language(), true);
+			return $this->site()->update($this->request()->body()->toArray(), $this->language(), true);
 		}
 	],
 	[
 		'pattern' => 'site/children',
 		'method'  => 'GET',
 		'action'  => function () {
-			return $this->pages(null, $this->requestQuery('status'));
+			return $this->pages(null, $this->request()->query()->string('status'));
 		}
 	],
 	[
 		'pattern' => 'site/children',
 		'method'  => 'POST',
 		'action'  => function () {
-			return $this->site()->createChild($this->requestBody());
+			return $this->site()->createChild($this->request()->body()->toArray());
 		}
 	],
 	[
@@ -50,21 +50,27 @@ return [
 		'pattern' => 'site/blueprints',
 		'method'  => 'GET',
 		'action'  => function () {
-			return $this->site()->blueprints($this->requestQuery('field'));
+			return $this->site()->blueprints($this->request()->query()->string('field'));
 		}
 	],
 	[
 		'pattern' => 'site/find',
 		'method'  => 'POST',
 		'action'  => function () {
-			return $this->site()->find(false, ...$this->requestBody())->filter('isAccessible', true);
+			// a list of page ids
+			$ids = array_filter(
+				$this->request()->body()->toArray(),
+				fn ($id) => is_string($id) === true || is_int($id) === true
+			);
+
+			return $this->site()->find($ids)->filter('isAccessible', true);
 		}
 	],
 	[
 		'pattern' => 'site/title',
 		'method'  => 'PATCH',
 		'action'  => function () {
-			return $this->site()->changeTitle($this->requestBody('title'));
+			return $this->site()->changeTitle($this->request()->body()->string('title', ''));
 		}
 	],
 	[
@@ -76,16 +82,11 @@ return [
 				->index(true)
 				->filter('isListable', true);
 
-			if ($this->requestMethod() === 'GET') {
-				return $pages->search($this->requestQuery('q'));
+			if ($this->request()->method() === 'GET') {
+				return $pages->search($this->request()->query()->string('q'));
 			}
 
-			return $pages->query(array_filter([
-				'limit'    => $this->requestBody('limit'),
-				'offset'   => $this->requestBody('offset'),
-				'paginate' => $this->requestBody('paginate'),
-				'search'   => $this->requestBody('search'),
-			], fn ($value) => $value !== null));
+			return $pages->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[

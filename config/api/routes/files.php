@@ -34,15 +34,16 @@ return [
 			// move_uploaded_file() not working with unit test
 			// @codeCoverageIgnoreStart
 			$parent = $this->parent($path);
+			$body   = $this->request()->body();
 
 			return $this->upload(
-				callback: function ($source, $filename) use ($parent) {
+				callback: function ($source, $filename) use ($body, $parent) {
 					return $parent->createFile([
 						'content' => [
-							'sort' => $this->requestBody('sort')
+							'sort' => $body->int('sort')
 						],
 						'source'   => $source,
-						'template' => $this->requestBody('template'),
+						'template' => $body->string('template'),
 						'filename' => $filename
 					], move: true);
 				},
@@ -69,16 +70,11 @@ return [
 		'action'  => function (string $path) {
 			$files = $this->files($path);
 
-			if ($this->requestMethod() === 'GET') {
-				return $files->search($this->requestQuery('q'));
+			if ($this->request()->method() === 'GET') {
+				return $files->search($this->request()->query()->string('q'));
 			}
 
-			return $files->query(array_filter([
-				'limit'    => $this->requestBody('limit'),
-				'offset'   => $this->requestBody('offset'),
-				'paginate' => $this->requestBody('paginate'),
-				'search'   => $this->requestBody('search'),
-			], fn ($value) => $value !== null));
+			return $files->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[
@@ -92,25 +88,22 @@ return [
 				->files()
 				->filter('isListable', true);
 
-			if ($this->requestMethod() === 'GET') {
-				return $files->search($this->requestQuery('q'));
+			if ($this->request()->method() === 'GET') {
+				return $files->search($this->request()->query()->string('q'));
 			}
 
-			return $files->query(array_filter([
-				'limit'    => $this->requestBody('limit'),
-				'offset'   => $this->requestBody('offset'),
-				'paginate' => $this->requestBody('paginate'),
-				'search'   => $this->requestBody('search'),
-			], fn ($value) => $value !== null));
+			return $files->query($this->request()->body()->get(['limit', 'offset', 'paginate', 'search']));
 		}
 	],
 	[
 		'pattern' => $parentPattern . '/sort',
 		'method'  => 'PATCH',
 		'action'  => function (string $path) {
+			$body = $this->request()->body();
+
 			return $this->files($path)->changeSort(
-				$this->requestBody('files'),
-				$this->requestBody('index')
+				$body->array('files', []),
+				$body->int('index', 0)
 			);
 		}
 	],
@@ -126,7 +119,7 @@ return [
 		'method'  => 'PATCH',
 		'action'  => function (string $path, string $filename) {
 			return $this->file($path, $filename)->update(
-				$this->requestBody(),
+				$this->request()->body()->toArray(),
 				$this->language(),
 				true
 			);
@@ -161,7 +154,7 @@ return [
 		'pattern' => $filePattern . '/name',
 		'method'  => 'PATCH',
 		'action'  => function (string $path, string $filename) {
-			return $this->file($path, $filename)->changeName($this->requestBody('name'));
+			return $this->file($path, $filename)->changeName($this->request()->body()->string('name', ''));
 		}
 	],
 ];

@@ -201,7 +201,9 @@ class PreviewViewController extends ViewController
 	public function redirect(): string|null
 	{
 		// Get redirect URL path
-		if ($redirect = $this->request->get('view')) {
+		$redirect = $this->request->query()->string('view', '');
+
+		if ($redirect !== '') {
 			$redirect = new Uri($redirect);
 
 			// Look up new model and redirect to its preview
@@ -264,12 +266,15 @@ class PreviewViewController extends ViewController
 		// the Panel response itself isn't affected
 		$locale   = I18n::$locale;
 		$language = $this->kirby->language()?->code();
+		$query    = $this->request->query();
 
 		try {
 			// if view is reloaded with a different browser URL,
 			// find corresponding model for this URL
 			// and use it for the preview URLs
-			if ($browser = $this->request->get('browser')) {
+			$browser = $query->string('browser');
+
+			if ($browser !== null && $browser !== '') {
 				$browser = new Uri($browser);
 				$model   = $this->modelFromUri($browser);
 			}
@@ -306,7 +311,7 @@ class PreviewViewController extends ViewController
 		// merge required params & query into preview URLs
 		return A::map(
 			$src,
-			function (string $url) use ($browser): string {
+			function (string $url) use ($browser, $query): string {
 				$uri = new Uri($url);
 
 				// if a specific browser URL was provided,
@@ -319,11 +324,11 @@ class PreviewViewController extends ViewController
 				$uri->query()->_preview = 'true';
 
 				// inject params and query from a redirect
-				if ($params = $this->request->get('_params')) {
+				if ($params = $query->get('_params')) {
 					$uri->params()->merge($params);
 				}
-				if ($query = $this->request->get('_query')) {
-					$uri->query()->merge($query);
+				if ($redirect = $query->get('_query')) {
+					$uri->query()->merge($redirect);
 				}
 
 				return $uri->toString();

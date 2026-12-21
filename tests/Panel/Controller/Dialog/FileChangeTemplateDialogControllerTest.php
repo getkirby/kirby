@@ -36,7 +36,7 @@ class FileChangeTemplateDialogControllerTest extends FileDialogControllerTestCas
 	): void {
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'template' => 'a'
 				]
 			]

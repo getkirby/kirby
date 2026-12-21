@@ -100,7 +100,7 @@ class UserTotpDrawerControllerTest extends TestCase
 		$secret  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 		$confirm = (new Totp($secret))->generate();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'  => 'create',
 			'secret'  => $secret,
 			'confirm' => $confirm,
@@ -121,7 +121,7 @@ class UserTotpDrawerControllerTest extends TestCase
 		$secret  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 		$confirm = (new Totp($secret))->generate();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'  => 'create',
 			'secret'  => $secret,
 			'confirm' => $confirm,
@@ -141,7 +141,7 @@ class UserTotpDrawerControllerTest extends TestCase
 
 	public function testSubmitCreateWithInvalidConfirm(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'  => 'create',
 			'secret'  => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',
 			'confirm' => (new Totp('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'))->generate()
@@ -157,7 +157,7 @@ class UserTotpDrawerControllerTest extends TestCase
 
 	public function testSubmitCreateWithMissingConfirm(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action' => 'create',
 			'secret' => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 		]);
@@ -175,7 +175,7 @@ class UserTotpDrawerControllerTest extends TestCase
 		// proving they still control the factor
 		$code = $this->enableTotp();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'authorization' => $code
 		]);
@@ -191,7 +191,7 @@ class UserTotpDrawerControllerTest extends TestCase
 	{
 		$this->enableTotp();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'authorization' => '000000'
 		]);
@@ -208,7 +208,7 @@ class UserTotpDrawerControllerTest extends TestCase
 		// an admin disables TOTP for another user with their own password
 		$this->enableTotp();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'password' => 'adminpass123'
 		]);
@@ -224,7 +224,7 @@ class UserTotpDrawerControllerTest extends TestCase
 	{
 		$this->enableTotp();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'password' => 'wrongpass'
 		]);
@@ -238,7 +238,7 @@ class UserTotpDrawerControllerTest extends TestCase
 
 	public function testSubmitWithInvalidAction(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action' => 'nope'
 		]);
 		$this->app->impersonate('kirby');

@@ -111,7 +111,7 @@ class PageMoveDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'parent' => 'parent-b'
 				]
 			]
@@ -138,7 +138,7 @@ class PageMoveDialogControllerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'parent' => 'site://'
 				]
 			]
@@ -170,7 +170,7 @@ class PageMoveDialogControllerTest extends TestCase
 				]
 			],
 			'request' => [
-				'query' => [
+				'body' => [
 					'parent' => '/'
 				]
 			]

@@ -31,8 +31,9 @@ class UserTotpDrawerController extends UserCredentialDrawerController
 	{
 		parent::create();
 
-		$secret  = $this->request->get('secret');
-		$confirm = $this->request->get('confirm');
+		$body    = $this->request->body();
+		$secret  = $body->string('secret');
+		$confirm = $body->string('confirm');
 
 		if ($confirm === null) {
 			throw new InvalidArgumentException(
@@ -93,7 +94,7 @@ class UserTotpDrawerController extends UserCredentialDrawerController
 
 	public function submit(): bool
 	{
-		$this->user = match ($action = $this->request->get('action')) {
+		$this->user = match ($action = $this->request->body()->string('action')) {
 			'create' => $this->create(),
 			'remove' => $this->remove(),
 			default  => throw new InvalidArgumentException(

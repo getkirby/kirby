@@ -111,11 +111,12 @@ class SystemLicenseActivateDialogController extends DialogController
 	 */
 	public function submit(): array
 	{
-		$type    = $this->request->get('type', 'regular');
-		$email   = $this->request->get('email');
+		$body    = $this->request->body();
+		$type    = $body->string('type', 'regular');
+		$email   = $body->string('email');
 		$license = match ($type) {
 			'free'  => LicenseType::Free->prefix(),
-			default => $this->request->get('license')
+			default => $body->string('license')
 		};
 
 		$this->kirby->system()->register($license, $email);

@@ -25,11 +25,12 @@ class PageTreeRequestController extends RequestController
 	{
 		parent::__construct();
 
-		$parent = $this->request->get('parent');
-		$move   = $this->request->get('move');
+		$query  = $this->request->query();
+		$parent = $query->string('parent', '');
+		$move   = $query->string('move', '');
 
-		$this->parent = $parent ? Find::parent($parent) : null;
-		$this->move   = $move ? Find::parent($move) : null;
+		$this->parent = $parent !== '' ? Find::parent($parent) : null;
+		$this->move   = $move !== '' ? Find::parent($move) : null;
 	}
 
 	/**

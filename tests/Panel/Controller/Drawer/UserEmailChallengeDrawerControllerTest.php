@@ -114,7 +114,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 
 	public function testSubmitCode(): void
 	{
-		$this->setRequest(['action' => 'code']);
+		$this->setRequest(body: ['action' => 'code']);
 		$this->app->impersonate('test');
 
 		$result = (new UserEmailChallengeDrawerController($this->app->user('test')))->submit();
@@ -139,7 +139,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 
 	public function testSubmitCodeConsumesRateLimit(): void
 	{
-		$this->setRequest(['action' => 'code']);
+		$this->setRequest(body: ['action' => 'code']);
 		$this->app->impersonate('test');
 
 		(new UserEmailChallengeDrawerController($this->app->user('test')))->submit();
@@ -154,7 +154,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		// an admin authorizes with their own password instead,
 		// so no code must be sent to the other user
-		$this->setRequest(['action' => 'code']);
+		$this->setRequest(body: ['action' => 'code']);
 		$this->app->impersonate('admin');
 
 		$controller = new UserEmailChallengeDrawerController($this->app->user('test'));
@@ -181,7 +181,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 			'options' => ['auth' => ['trials' => 1]]
 		]);
 
-		$this->setRequest(['action' => 'code']);
+		$this->setRequest(body: ['action' => 'code']);
 		$this->app->impersonate('test');
 
 		$user = $this->app->user('test');
@@ -201,7 +201,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	public function testSubmitCreate(): void
 	{
 		// the code is entered as it was formatted in the email
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'create',
 			'authorization' => '123 456'
 		]);
@@ -218,7 +218,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		// an admin must not opt another user into the challenge:
 		// only the account owner can prove their address is reachable
-		$this->setRequest(['action' => 'create']);
+		$this->setRequest(body: ['action' => 'create']);
 		$this->app->impersonate('admin');
 
 		$controller = new UserEmailChallengeDrawerController($this->app->user('test'));
@@ -235,7 +235,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		// the code action must run first, otherwise there is
 		// nothing to verify the user's input against
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'create',
 			'authorization' => '000 000'
 		]);
@@ -249,7 +249,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 
 	public function testSubmitCreateWithWrongCode(): void
 	{
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'create',
 			'authorization' => '000 000'
 		]);
@@ -268,7 +268,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 		// proving they still control the address
 		$this->enableEmailChallenge();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'authorization' => '123 456'
 		]);
@@ -285,7 +285,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		$this->enableEmailChallenge();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'        => 'remove',
 			'authorization' => '000 000'
 		]);
@@ -304,7 +304,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 		// e.g. when that user lost access to their mailbox
 		$this->enableEmailChallenge();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'password' => 'adminpass123'
 		]);
@@ -320,7 +320,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 	{
 		$this->enableEmailChallenge();
 
-		$this->setRequest([
+		$this->setRequest(body: [
 			'action'   => 'remove',
 			'password' => 'wrongpass'
 		]);
@@ -334,7 +334,7 @@ class UserEmailChallengeDrawerControllerTest extends TestCase
 
 	public function testSubmitWithInvalidAction(): void
 	{
-		$this->setRequest(['action' => 'nope']);
+		$this->setRequest(body: ['action' => 'nope']);
 		$this->app->impersonate('kirby');
 
 		$this->expectException(InvalidArgumentException::class);

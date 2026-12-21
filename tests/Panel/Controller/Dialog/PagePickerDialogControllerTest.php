@@ -57,6 +57,23 @@ class PagePickerDialogControllerTest extends TestCase
 		$this->assertSame('test', $controller->search);
 	}
 
+	public function test__ConstructWithPageBelowOne(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'page' => '-1'
+				],
+			],
+		]);
+
+		$controller = new PagePickerDialogController(
+			model: $this->app->site()
+		);
+
+		$this->assertSame(1, $controller->page);
+	}
+
 	public function testCollector(): void
 	{
 		$controller = new PagePickerDialogController(

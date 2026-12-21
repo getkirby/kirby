@@ -115,12 +115,14 @@ class LanguageFormDialogController extends DialogController
 
 	public function submit(): array
 	{
-		$data = $this->request->get([
-			'code',
-			'direction',
-			'locale',
-			'name'
-		]);
+		$body = $this->request->body();
+		$data = [
+			'code'      => $body->string('code'),
+			'direction' => $body->string('direction'),
+			// a string or an array of locales
+			'locale'    => $body->get('locale'),
+			'name'      => $body->string('name')
+		];
 
 		if ($this->language === null) {
 			$this->kirby->languages()->create($data);
@@ -129,7 +131,7 @@ class LanguageFormDialogController extends DialogController
 		}
 
 		return [
-			'event' => $this->language ? 'language.update' : 'language.create'
+			'event' => $this->language !== null ? 'language.update' : 'language.create'
 		];
 	}
 

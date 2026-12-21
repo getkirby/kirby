@@ -77,7 +77,7 @@ class PageChangeSortDialogControllerTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'request' => [
-				'query' => [
+				'body' => [
 					'status' => 'listed'
 				]
 			]

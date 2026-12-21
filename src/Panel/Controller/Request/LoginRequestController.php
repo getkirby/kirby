@@ -30,9 +30,10 @@ class LoginRequestController extends RequestController
 
 	protected function authenticate(Auth $auth): void
 	{
-		$email  = $this->request->get('email');
-		$secret = $this->request->get('password');
-		$long   = $this->request->get('long') === true;
+		$body   = $this->request->body();
+		$email  = $body->string('email');
+		$secret = $body->string('password');
+		$long   = $body->bool('long', false);
 
 		$result = $auth->authenticate($this->name, $email, $secret, $long);
 
@@ -103,7 +104,7 @@ class LoginRequestController extends RequestController
 		}
 
 		try {
-			$auth->verifyChallenge($this->request->get('code'));
+			$auth->verifyChallenge($this->request->body()->get('code'));
 		} catch (Exception $e) {
 			// If the challenge was destroyed during verification
 			// (i.e. it timed out and the session was cleared),

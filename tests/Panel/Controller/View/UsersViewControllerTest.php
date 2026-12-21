@@ -148,6 +148,24 @@ class UsersViewControllerTest extends TestCase
 		], $users['pagination']);
 	}
 
+	public function testUsersWithPageBelowOne(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'page' => '-1'
+				]
+			]
+		]);
+
+		$this->app->impersonate('test');
+
+		$controller = new UsersViewController();
+		$users      = $controller->users();
+		$this->assertCount(1, $users['data']);
+		$this->assertSame(1, $users['pagination']['page']);
+	}
+
 	public function testUsersWithRole(): void
 	{
 		$controller = new UsersViewController(role: 'foo');

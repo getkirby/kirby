@@ -154,7 +154,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'testScalar',
 					'method'  => 'POST',
-					'action'  => fn () => $this->requestQuery('foo')
+					'action'  => fn () => $this->request()->query()->get('foo')
 				],
 				[
 					'pattern' => 'testModel',
@@ -464,7 +464,7 @@ class ApiTest extends TestCase
 		$this->assertSame($authentication, $clone->authentication());
 		$this->assertSame(['foo' => 'baz'], $clone->data());
 		$this->assertTrue($clone->debug());
-		$this->assertSame('POST', $clone->requestMethod());
+		$this->assertSame('POST', $clone->request()->method());
 	}
 
 	public function testCollections(): void
@@ -517,7 +517,7 @@ class ApiTest extends TestCase
 		$this->assertFalse($api->debug());
 		$this->assertSame([], $api->models());
 		$this->assertSame(['query' => [], 'body' => [], 'files' => []], $api->requestData());
-		$this->assertSame('GET', $api->requestMethod());
+		$this->assertSame('GET', $api->request()->method());
 		$this->assertSame([], $api->routes());
 	}
 
@@ -577,17 +577,14 @@ class ApiTest extends TestCase
 						]
 					]
 				]
-			],
-			'request' => [
-				'query' => [
-					'items' => 'a.jpg,b.jpg'
-				],
 			]
 		]);
 		$app->impersonate('kirby');
 
 		$page     = $app->page('test');
-		$response = $app->api()->fieldApi($page, 'cover', 'items');
+		$response = $app->api()->clone([
+			'requestData' => ['query' => ['items' => 'a.jpg,b.jpg']]
+		])->fieldApi($page, 'cover', 'items');
 
 		$this->assertCount(2, $response);
 		$this->assertSame('a.jpg', $response[0]['filename']);
@@ -1313,6 +1310,28 @@ class ApiTest extends TestCase
 		$this->assertSame(json_encode($expected), $result->body());
 	}
 
+	public function testRenderPretty(): void
+	{
+		$api = new Api([
+			'routes' => [
+				[
+					'pattern' => 'test',
+					'method'  => 'POST',
+					'action'  => fn () => ['a' => 'A']
+				]
+			]
+		]);
+
+		$pretty = json_encode(['a' => 'A'], JSON_PRETTY_PRINT);
+
+		$this->assertSame($pretty, $api->render('test', 'POST', ['query' => ['pretty' => 'true']])->body());
+		$this->assertSame($pretty, $api->render('test', 'POST', ['query' => ['pretty' => '1']])->body());
+
+		// boolean strings and malformed values
+		$this->assertSame('{"a":"A"}', $api->render('test', 'POST', ['query' => ['pretty' => 'false']])->body());
+		$this->assertSame('{"a":"A"}', $api->render('test', 'POST', ['query' => ['pretty' => ['1']]])->body());
+	}
+
 	public function testRenderString(): void
 	{
 		$api = new Api([
@@ -1371,6 +1390,30 @@ class ApiTest extends TestCase
 		$this->assertSame(500, $result->code());
 	}
 
+	public function testRequest(): void
+	{
+		$api = new Api([
+			'requestData' => [
+				'query'   => ['q' => 'foo', 'page' => '2'],
+				'body'    => ['title' => 'Title'],
+				'files'   => ['upload' => $file = ['name' => 'a.txt']],
+				'headers' => ['X-Language' => 'de'],
+			],
+			'requestMethod' => 'POST'
+		]);
+
+		$request = $api->request();
+
+		$this->assertSame('foo', $request->query()->string('q'));
+		$this->assertSame(2, $request->query()->int('page'));
+		$this->assertNull($request->query()->string('title'));
+		$this->assertSame('Title', $request->body()->string('title'));
+		$this->assertSame($file, $request->file('upload'));
+		$this->assertSame('de', $request->header('x-language'));
+		$this->assertSame('POST', $request->method());
+		$this->assertSame($request, $api->request());
+	}
+
 	public function testRequestData(): void
 	{
 		$api = new Api([
@@ -1420,6 +1463,58 @@ class ApiTest extends TestCase
 		]);
 
 		$this->assertSame('POST', $api->requestMethod());
+	}
+
+	public function testRequestPerCall(): void
+	{
+		$api = new Api([
+			'routes' => [
+				[
+					'pattern' => 'test',
+					'method'  => 'GET|POST',
+					'action'  => fn () => $this->request()->method() . ':' . $this->request()->query()->string('q')
+				]
+			]
+		]);
+
+		$this->assertSame('GET:a', $api->call('test', 'GET', ['query' => ['q' => 'a']]));
+		$this->assertSame('POST:b', $api->call('test', 'POST', ['query' => ['q' => 'b']]));
+	}
+
+	public function testRequestWithNullData(): void
+	{
+		$_GET   = ['q' => 'global'];
+		$_POST  = ['title' => 'global'];
+		$_FILES = ['upload' => ['name' => 'global.txt']];
+
+		$api = new Api([
+			'requestData' => [
+				'query' => null,
+				'body'  => null,
+				'files' => null
+			]
+		]);
+
+		// doesn't fall back to the global request
+		$this->assertSame([], $api->request()->query()->toArray());
+		$this->assertSame([], $api->request()->body()->toArray());
+		$this->assertSame([], $api->request()->files()->toArray());
+	}
+
+	public function testRequestWithoutData(): void
+	{
+		$_GET   = ['q' => 'global'];
+		$_POST  = ['title' => 'global'];
+		$_FILES = ['upload' => ['name' => 'global.txt']];
+
+		$api = new Api([]);
+
+		// doesn't fall back to the global request
+		$this->assertSame([], $api->request()->query()->toArray());
+		$this->assertSame([], $api->request()->body()->toArray());
+		$this->assertSame([], $api->request()->files()->toArray());
+		$this->assertSame([], $api->request()->headers());
+		$this->assertSame('GET', $api->request()->method());
 	}
 
 	public function testRoutes(): void

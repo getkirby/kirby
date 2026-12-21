@@ -1032,11 +1032,11 @@ class Page extends ModelWithContent
 	#[BlockCollectionAccess]
 	public function renderVersionFromRequest(): VersionId|null
 	{
-		$request = $this->kirby()->request();
-		$token   = $request->get('_token', '');
+		$query = $this->kirby()->request()->query();
+		$token = $query->string('_token', '');
 
 		try {
-			$versionId = VersionId::from($request->get('_version', ''));
+			$versionId = VersionId::from($query->string('_version', ''));
 		} catch (InvalidArgumentException) {
 			// ignore invalid enum values in the request
 			$versionId = VersionId::latest();
