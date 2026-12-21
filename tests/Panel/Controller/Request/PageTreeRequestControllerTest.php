@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Controller\Request;
 
 use Kirby\Cms\App;
+use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -114,6 +115,43 @@ class PageTreeRequestControllerTest extends TestCase
 		$this->assertSame('/articles', $entry['url']);
 		$this->assertSame('page://articles', $entry['uuid']);
 		$this->assertSame('page://articles', $entry['value']);
+	}
+
+	public function testEntryWithPageImage(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => static::TMP
+			],
+			'blueprints' => [
+				'pages/gallery' => [
+					'icon' => 'image'
+				]
+			],
+			'components' => [
+				'file::version' => fn () => $this->fail('The icon must not create thumbnails')
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'     => 'gallery',
+						'template' => 'gallery',
+						'files'    => [
+							['filename' => 'a.jpg']
+						]
+					]
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		// copy a real image so the file is resizable and a srcset could be built
+		$page = $app->page('gallery');
+		F::copy(__DIR__ . '/../../fixtures/image/test.jpg', $page->root() . '/a.jpg');
+
+		$controller = new PageTreeRequestController();
+		$this->assertSame('image', $controller->entry($page)['icon']);
 	}
 
 	public function testEntryWithSite(): void
