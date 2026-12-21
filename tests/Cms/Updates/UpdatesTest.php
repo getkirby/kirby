@@ -309,6 +309,28 @@ class UpdatesTest extends TestCase
 		$this->assertSame($expected, $updates->messages());
 	}
 
+	public function testMessagesTranslation(): void
+	{
+		$app     = $this->app('44444.1.0');
+		$updates = new Updates($app, data: static::data('basic'));
+
+		// the translation is set after the update check
+		$app->setCurrentTranslation('de');
+
+		$this->assertSame([
+			'Deine Installation könnte von folgender Sicherheitslücke betroffen sein (high severity): Some incident',
+			'Deine Kirby Installation ist veraltet und erhält keine weiteren Sicherheitsupdates'
+		], array_column($updates->messages(), 'text'));
+
+		// later changes should be respected as well
+		$app->setCurrentTranslation('en');
+
+		$this->assertSame([
+			'Your installation might be affected by the following vulnerability (high severity): Some incident',
+			'Your installed Kirby version has reached end-of-life and will not receive further security updates'
+		], array_column($updates->messages(), 'text'));
+	}
+
 	public static function statusProvider(): array
 	{
 		$basic = static::data('basic');

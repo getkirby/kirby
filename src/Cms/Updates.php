@@ -141,7 +141,7 @@ readonly class Updates
 	}
 
 	/**
-	 * Collects the security messages for the installed version
+	 * Collects the custom messages for the installed version
 	 */
 	protected function collectMessages(): array|null
 	{
@@ -152,7 +152,6 @@ readonly class Updates
 			return null;
 		}
 
-		$type     = $this->plugin !== null ? 'plugin' : 'kirby';
 		$versions = [
 			'kirby' => $this->app->version(),
 			// some PHP version strings contain extra info that
@@ -164,44 +163,7 @@ readonly class Updates
 			$versions['plugin'] = $this->version;
 		}
 
-		$messages = $feed->messages($versions);
-
-		foreach ($this->vulnerabilities as $vulnerability) {
-			$data       = $vulnerability->toArray();
-			$messages[] = [
-				'text' => I18n::template(
-					'system.issues.vulnerability.' . $type,
-					null,
-					[...$data, 'plugin' => $this->plugin]
-				),
-				'link' => $data['link'] ?? null,
-				'icon' => 'bug'
-			];
-		}
-
-		if ($this->isEndOfLife() === true) {
-			$messages[] = [
-				'text' => I18n::template(
-					'system.issues.eol.' . $type,
-					null,
-					['plugin' => $this->plugin]
-				),
-				'link' => $this->release?->link() ?? 'https://getkirby.com/security/end-of-life',
-				'icon' => 'bell'
-			];
-		}
-
-		$php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-
-		if ($feed->isPhpEndOfLife($php) === true) {
-			$messages[] = [
-				'text' => I18n::template('system.issues.eol.php', null, ['release' => $php]),
-				'link' => 'https://getkirby.com/security/php-end-of-life',
-				'icon' => 'bell'
-			];
-		}
-
-		return $messages;
+		return $feed->messages($versions);
 	}
 
 	/**
@@ -326,11 +288,56 @@ readonly class Updates
 
 	/**
 	 * Returns all security messages unless no data
-	 * is available
+	 * is available; translated on every call as the
+	 * translation can change after the update check
 	 */
 	public function messages(): array|null
 	{
-		return $this->messages;
+		$feed     = $this->feed;
+		$messages = $this->messages;
+
+		if ($feed === null || $messages === null) {
+			return null;
+		}
+
+		$type = $this->plugin !== null ? 'plugin' : 'kirby';
+
+		foreach ($this->vulnerabilities ?? [] as $vulnerability) {
+			$data       = $vulnerability->toArray();
+			$messages[] = [
+				'text' => I18n::template(
+					'system.issues.vulnerability.' . $type,
+					null,
+					[...$data, 'plugin' => $this->plugin]
+				),
+				'link' => $data['link'] ?? null,
+				'icon' => 'bug'
+			];
+		}
+
+		if ($this->isEndOfLife() === true) {
+			$messages[] = [
+				'text' => I18n::template(
+					'system.issues.eol.' . $type,
+					null,
+					['plugin' => $this->plugin]
+				),
+				'link' => $this->release?->link() ?? 'https://getkirby.com/security/end-of-life',
+				'icon' => 'bell'
+			];
+		}
+
+		$php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+
+		if ($feed->isPhpEndOfLife($php) === true) {
+			$messages[] = [
+				'text' => I18n::template('system.issues.eol.php', null, ['release' => $php]),
+				'link' => 'https://getkirby.com/security/php-end-of-life',
+				'icon' => 'bell'
+			];
+		}
+
+		return $messages;
 	}
 
 	/**
