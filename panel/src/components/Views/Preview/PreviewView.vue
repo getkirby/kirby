@@ -151,7 +151,7 @@ export const Preview = {
 		sizes: {
 			type: Object,
 			default: () => ({
-				fluid: { icon: "expand-horizontal", width: "100%" },
+				fluid: { icon: "expand-width", width: "100%" },
 				small: { icon: "mobile", width: "390px" },
 				medium: { icon: "tablet", width: "820px" },
 				large: { icon: "display", width: "1440px" }
