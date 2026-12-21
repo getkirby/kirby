@@ -72,24 +72,6 @@ class Sessions
 	}
 
 	/**
-	 * Getter for the cookie domain
-	 * @deprecated 6.0.0 Use `::cookie()->domain()` instead.
-	 */
-	public function cookieDomain(): string|null
-	{
-		return $this->cookie()->domain();
-	}
-
-	/**
-	 * Getter for the cookie name
-	 * @deprecated 6.0.0 Use `::cookie()->name()` instead.
-	 */
-	public function cookieName(): string
-	{
-		return $this->cookie()->name();
-	}
-
-	/**
 	 * Creates a new empty session
 	 *
 	 * @param $options Optional additional options:
@@ -105,18 +87,6 @@ class Sessions
 		$options['mode'] ??= $this->mode;
 
 		return new Session($this, null, $options);
-	}
-
-	/**
-	 * Creates a new empty session that is transmitted manually
-	 * @since 3.3.1
-	 * @deprecated 6.0.0 Use `::create()` with `['mode' => 'manual']` instead.
-	 */
-	public function createManually(array $options = []): Session
-	{
-		$options['mode'] = 'manual';
-
-		return $this->create($options);
 	}
 
 	/**
@@ -148,15 +118,6 @@ class Sessions
 		} catch (Throwable) {
 			return null;
 		}
-	}
-
-	/**
-	 * Returns the current session by auto-detecting the transmission mode
-	 * @deprecated 6.0.0 Use `::detect()` instead.
-	 */
-	public function currentDetected(): Session|null
-	{
-		return $this->detect();
 	}
 
 	/**
@@ -347,16 +308,6 @@ class Sessions
 	}
 
 	/**
-	 * Returns the session for the given token in manual transmission mode
-	 * @since 3.3.1
-	 * @deprecated 6.0.0 Use `::find()` instead.
-	 */
-	public function getManually(string $token): Session
-	{
-		return $this->find($token, 'manual');
-	}
-
-	/**
 	 * Returns the session header instance
 	 * @since 6.0.0
 	 */
@@ -385,16 +336,5 @@ class Sessions
 	public function update(Session $session): void
 	{
 		$this->cache[$session->token()] = $session;
-	}
-
-	/**
-	 * Updates the instance cache with a newly created
-	 * session or a session with a regenerated token
-	 *
-	 * @deprecated 6.0.0 Use `::update()` instead.
-	 */
-	public function updateCache(Session $session): void
-	{
-		$this->update($session);
 	}
 }
