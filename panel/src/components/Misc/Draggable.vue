@@ -20,8 +20,8 @@ import { markRaw } from "vue";
 // the lists an item is dragged between
 const lists = new WeakMap();
 
-// the node the dragged item was rendered before
-let next = null;
+// the nodes that were rendered after the dragged item
+let following = [];
 
 /**
  * The Draggable component implements the widespread
@@ -147,13 +147,15 @@ export default {
 
 					// Item dragging started
 					onStart: (event) => {
-						next = event.item.nextSibling;
+						const siblings = [...event.item.parentNode.childNodes];
+						following = siblings.slice(siblings.indexOf(event.item) + 1);
 						this.dragged = this.list?.[event.oldIndex];
 						this.$panel.drag.start("data", {});
 						this.$emit("start", event);
 					},
 					// Item dragging ended
 					onEnd: (event) => {
+						following = [];
 						this.dragged = null;
 						this.$panel.drag.stop();
 						this.$emit("end", event);
@@ -177,7 +179,11 @@ export default {
 						if (Array.isArray(this.list) === true) {
 							// Vue moves the element when it renders `list`, which
 							// it can only do right if the element is where it left it
-							event.from.insertBefore(event.item, next);
+							// (siblings might have been removed during the drag)
+							const next = following.find(
+								(node) => node.parentNode === event.from
+							);
+							event.from.insertBefore(event.item, next ?? null);
 							const oldIndex = event.oldIndex;
 							const newIndex = event.newIndex;
 							const element = this.list[oldIndex];

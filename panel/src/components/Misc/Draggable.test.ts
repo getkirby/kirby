@@ -302,6 +302,39 @@ describe("k-draggable", () => {
 			expect([...wrapper.element.children]).toStrictEqual([a, b, c]);
 		});
 
+		it("copes with a sibling that is removed during the drag", async () => {
+			const order = ref(["a", "b", "c", "d"]);
+			const wrapper = mount(
+				{ list: ["a", "b", "c", "d"] },
+				{},
+				{
+					default: () => order.value.map((item) => h("p", { key: item }, item))
+				}
+			);
+			const instance = await sortable(wrapper);
+			const [item] = wrapper.element.children;
+			instance.options.onStart?.({ item, oldIndex: 0 } as never);
+
+			// the list refreshes without the item after the dragged one
+			wrapper.element.lastElementChild!.after(item);
+			order.value = ["a", "c", "d"];
+			await wrapper.setProps({ list: ["a", "c", "d"] } as never);
+
+			wrapper.element.lastElementChild!.after(item);
+			instance.options.onUpdate?.({
+				from: wrapper.element,
+				item,
+				newIndex: 2,
+				oldIndex: 0
+			} as never);
+
+			// back in front of the next sibling that is left
+			expect(wrapper.text()).toBe("acd");
+			expect(wrapper.emitted("change")).toStrictEqual([
+				[{ moved: { element: "a", newIndex: 2, oldIndex: 0 } }]
+			]);
+		});
+
 		it("keeps the order on screen in line with the data", async () => {
 			// the owner renders its data and only gets the new
 			// order back from the server, like a pages section
