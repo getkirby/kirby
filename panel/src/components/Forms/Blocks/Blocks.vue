@@ -400,8 +400,9 @@ export default {
 			block.isHidden = true;
 			this.save();
 		},
-		isEventTarget(e) {
-			return e.target.closest(".k-blocks") === this.$el;
+		isEventTarget() {
+			// clipboard events target the text selection, not the focused block
+			return document.activeElement?.closest(".k-blocks") === this.$el;
 		},
 		isFullyCollapsed() {
 			return this.blocks.every((block) => {
@@ -540,7 +541,7 @@ export default {
 		onCopy(event) {
 			if (
 				// only act on copy events for this blocks component
-				this.$el.contains(event.target) === false ||
+				this.isEventTarget() === false ||
 				// don't copy when the drawer or any dialogs are open
 				this.isEditing === true ||
 				this.$panel.dialog.isOpen === true ||
@@ -591,7 +592,7 @@ export default {
 			}
 
 			// not when event doesn't belong to this blocks component
-			if (this.isEventTarget(e) === false) {
+			if (this.isEventTarget() === false) {
 				return false;
 			}
 
