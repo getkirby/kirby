@@ -110,7 +110,10 @@ trait HasChildren
 	 */
 	public function findPageOrDraft(string $path): Page|null
 	{
-		return $this->children()->find($path) ?? $this->drafts()->find($path);
+		return
+			$this->children()->find($path) ??
+			$this->drafts()->find($path) ??
+			$this->draft($path);
 	}
 
 	/**

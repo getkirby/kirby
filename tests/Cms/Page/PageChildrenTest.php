@@ -19,6 +19,24 @@ class PageChildrenTest extends ModelTestCase
 		$this->assertCount(0, $page->children());
 	}
 
+	public function testFindPageOrDraft(): void
+	{
+		$page = new Page([
+			'slug'   => 'a',
+			'drafts' => [
+				[
+					'slug'   => 'b',
+					'drafts' => [['slug' => 'c']]
+				]
+			]
+		]);
+
+		$this->assertSame('a/b', $page->findPageOrDraft('b')?->id());
+		$this->assertSame('a/b', $page->findPageOrDraft('a/b')?->id());
+		$this->assertSame('a/b/c', $page->findPageOrDraft('b/c')?->id());
+		$this->assertNull($page->findPageOrDraft('c'));
+	}
+
 	public function testGrandChildren(): void
 	{
 		$page = new Page([
