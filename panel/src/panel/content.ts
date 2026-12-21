@@ -401,7 +401,10 @@ export default function Content(panel: Panel) {
 				| Record<string, boolean>
 				| undefined;
 
-			if (this.isCurrent(env) === true && permissions?.update === false) {
+			if (
+				this.isCurrent(env) === true &&
+				(this.isLocked(env) === true || permissions?.update === false)
+			) {
 				return true;
 			}
 
