@@ -4,7 +4,7 @@ namespace Kirby\Panel\Controller\View;
 
 use Kirby\Cms\License;
 use Kirby\Cms\System;
-use Kirby\Cms\System\UpdateStatus;
+use Kirby\Cms\Updates;
 use Kirby\Http\Cookie;
 use Kirby\Panel\Controller\ViewController;
 use Kirby\Panel\Ui\Button\ViewButtons;
@@ -22,20 +22,17 @@ use Kirby\Plugin\Plugin;
  */
 class SystemViewController extends ViewController
 {
-	protected array $exceptions;
 	protected License $license;
-	protected array|null $plugins = null;
 	protected System $system;
-	protected UpdateStatus|null $update;
+	protected Updates|null $updates;
 
 	public function __construct()
 	{
 		parent::__construct();
 
-		$this->system     = $this->kirby->system();
-		$this->license    = $this->system->license();
-		$this->update     = $this->system->updateStatus();
-		$this->exceptions = $this->update?->exceptionMessages() ?? [];
+		$this->system  = $this->kirby->system();
+		$this->license = $this->system->license();
+		$this->updates = $this->system->updates();
 	}
 
 	public function buttons(): ViewButtons
@@ -49,10 +46,13 @@ class SystemViewController extends ViewController
 			return [];
 		}
 
-		// Call `::plugins()` to ensure they inject their exceptions
-		$this->plugins();
+		$exceptions = $this->updates?->exceptions() ?? [];
 
-		return $this->exceptions;
+		foreach ($this->system->plugins() as $plugin) {
+			$exceptions = [...$exceptions, ...$plugin->updates()?->exceptions() ?? []];
+		}
+
+		return array_map(fn ($exception) => $exception->getMessage(), $exceptions);
 	}
 
 	protected function isDebugging(): bool
@@ -81,16 +81,9 @@ class SystemViewController extends ViewController
 
 	public function plugins(): array
 	{
-		return $this->plugins ??= $this->system->plugins()->values(function (Plugin $plugin) {
-			$authors   = $plugin->authorsNames();
-			$update    = $plugin->updateStatus();
-			$version   = $update?->toArray() ?? $plugin->version() ?? '–';
-
-			// Inject exceptions from plugin to global exceptions
-			$this->exceptions = [
-				...$this->exceptions,
-				...$update?->exceptionMessages() ?? []
-			];
+		return $this->system->plugins()->values(function (Plugin $plugin) {
+			$authors = $plugin->authorsNames();
+			$version = $plugin->updates()?->toArray() ?? $plugin->version() ?? '–';
 
 			return [
 				'author'  => $authors === '' ? '–' : $authors,
@@ -107,7 +100,7 @@ class SystemViewController extends ViewController
 
 	public function security(): array
 	{
-		$security = $this->update?->messages() ?? [];
+		$security = $this->updates?->messages() ?? [];
 
 		if ($this->isLocal() === false) {
 			if ($this->kirby->environment()->https() !== true) {
@@ -174,6 +167,8 @@ class SystemViewController extends ViewController
 
 	public function stats(): Stats
 	{
+		$status = $this->updates?->status();
+
 		return new Stats(reports: [
 			new Stat(
 				label: $this->license->status()->label(),
@@ -183,12 +178,12 @@ class SystemViewController extends ViewController
 				dialog: $this->license->status()->dialog()
 			),
 			new Stat(
-				label: $this->update?->label() ?? $this->i18n('version'),
+				label: $this->updates?->label() ?? $this->i18n('version'),
 				value: $this->kirby->version(),
-				link: $this->update?->url() ??
+				link: $this->updates?->url() ??
 					'https://github.com/getkirby/kirby/releases/tag/' . $this->kirby->version(),
-				theme: $this->update?->theme(),
-				icon: $this->update?->icon() ?? 'info'
+				theme: $status?->theme(),
+				icon: $status?->icon() ?? 'info'
 			),
 			new Stat(
 				label: 'PHP',
