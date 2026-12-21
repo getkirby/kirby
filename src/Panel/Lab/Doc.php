@@ -67,6 +67,12 @@ class Doc
 			return null;
 		}
 
+		// skip outdated files (e.g. from a dev server
+		// that was started before the format changed)
+		if (isset($data['source']) === false) {
+			return null;
+		}
+
 		return new static(
 			name:        $name,
 			source:      $data['source'],

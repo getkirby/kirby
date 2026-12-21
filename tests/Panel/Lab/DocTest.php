@@ -67,4 +67,13 @@ class DocTest extends TestCase
 		$this->assertSame('dist/Button.vue', Doc::factory('k-button')->source);
 		$this->assertSame('tmp/Draft.vue', Doc::factory('k-draft')->source);
 	}
+
+	public function testFactoryWithOutdatedFile(): void
+	{
+		$this->setDevMode();
+
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+
+		$this->assertNull(Doc::factory('k-draft'));
+	}
 }
