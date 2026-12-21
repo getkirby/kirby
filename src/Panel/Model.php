@@ -120,10 +120,12 @@ abstract class Model
 			$blueprint = ['query' => $blueprint];
 		}
 
-		// skip image thumbnail if option
-		// is explicitly set to show the icon
-		if ($settings === 'icon') {
-			$settings = ['query' => false];
+		// skip image thumbnail if option is explicitly
+		// set to show the icon, even over a blueprint query
+		$icon = $settings === 'icon';
+
+		if ($icon === true) {
+			$settings = [];
 		}
 
 		// convert string settings to proper array
@@ -152,7 +154,7 @@ abstract class Model
 			return $this->model->toString($option);
 		});
 
-		if ($image = $this->imageSource($query)) {
+		if ($icon === false && $image = $this->imageSource($query)) {
 			// main url
 			$settings['url'] = $image->url();
 
