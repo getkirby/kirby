@@ -70,8 +70,9 @@ export default {
 		/**
 		 * Callback to determine if an item can be moved,
 		 * gets the Sortable.js move event with the dragged item
-		 * of the list as `draggedData` and the `data` of the source
-		 * and target list as `fromData` and `toData`
+		 * of the list as `draggedData` (only available with `list`)
+		 * and the `data` of the source and target list as `fromData`
+		 * and `toData`
 		 */
 		move: Function,
 		/**
