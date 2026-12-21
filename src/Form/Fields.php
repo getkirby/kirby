@@ -404,7 +404,7 @@ class Fields extends Collection
 	 * with a value. They always compare against an empty value,
 	 * so the Panel only needs to check the remaining ones.
 	 *
-	 * @since 6.0.3
+	 * @since 6.1.0
 	 *
 	 * @param array<string, mixed> $props
 	 * @return array<string, mixed>
