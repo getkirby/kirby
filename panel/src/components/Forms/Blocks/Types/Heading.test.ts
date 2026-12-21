@@ -18,7 +18,7 @@ const fieldset = {
 	tabs: {
 		content: {
 			fields: {
-				level: { options: levels },
+				level: { label: "Level", options: levels },
 				text: { marks: ["bold"], placeholder: "Heading …" }
 			}
 		}
@@ -72,6 +72,7 @@ describe("k-block-type-heading", () => {
 				value: "h2"
 			});
 			expect(wrapper.findComponent(SelectInput).props()).toMatchObject({
+				ariaLabel: "Level",
 				options: levels,
 				required: true
 			});

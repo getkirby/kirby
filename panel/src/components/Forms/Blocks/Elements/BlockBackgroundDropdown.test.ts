@@ -25,6 +25,7 @@ describe("k-block-background-dropdown", () => {
 			expect(wrapper.findComponent(Button).props()).toMatchObject({
 				dropdown: true,
 				size: "xs",
+				title: "field.blocks.figure.back",
 				variant: "filled"
 			});
 		});
