@@ -37,7 +37,7 @@ class Version
 	public function content(Language|string $language = 'default'): Content
 	{
 		$language = Language::ensure($language);
-		$fields   = $this->read($language) ?? [];
+		$fields   = $this->read($language);
 
 		// This is where we merge content from the default language
 		// to provide a fallback for missing/untranslated fields.
@@ -46,13 +46,19 @@ class Version
 		// in the future, to provide multi-language support with truly
 		// individual versions of pages and no longer enforce the fallback.
 		if ($language->isDefault() === false) {
-			// merge the fields with the default language
-			// (the published one if this version has none yet)
-			$fields = [
-				...$this->read('default') ?? $this->sibling('latest')->read('default') ?? [],
-				...$fields
-			];
+			// a translation missing from this version stays empty;
+			// only `latest` shows an untranslated page in the default language
+			if ($fields !== null || $this->isLatest() === true) {
+				// merge the fields with the default language
+				// (the published one if this version has none yet)
+				$fields = [
+					...$this->read('default') ?? $this->sibling('latest')->read('default') ?? [],
+					...$fields ?? []
+				];
+			}
 		}
+
+		$fields ??= [];
 
 		// remove fields that should not be used for the Content object
 		unset($fields['lock']);

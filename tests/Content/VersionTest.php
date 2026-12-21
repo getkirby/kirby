@@ -36,6 +36,42 @@ class VersionTest extends TestCase
 		]);
 	}
 
+	public function testContentChangesSecondaryLanguageMissing(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title' => 'Home',
+			'text'  => 'Hello'
+		], 'en');
+		$latest->save([
+			'title' => 'Startseite',
+			'text'  => 'Servus'
+		], 'de');
+
+		// no changes at all, just like the default language
+		$this->assertSame([], $changes->content('en')->toArray());
+		$this->assertSame([], $changes->content('de')->toArray());
+
+		// changes only in the default language
+		$changes->save([
+			'title' => 'Home',
+			'text'  => 'Hi'
+		], 'en');
+
+		$this->assertSame('Hi', $changes->content('en')->get('text')->value());
+		$this->assertSame([], $changes->content('de')->toArray());
+	}
+
 	public function testContentChangesSecondaryLanguagePrefersDefaultChanges(): void
 	{
 		$this->setUpMultiLanguage();
