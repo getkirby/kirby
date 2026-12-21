@@ -609,6 +609,8 @@ class VTest extends TestCase
 			['mailto:test@getkirby.com?SUBJECT=Hi&Body=Hello', true],
 			['mailto:test@getkirby.com?cc=a@getkirby.com&BCC=b@getkirby.com,c@getkirby.com', true],
 			['mailto:test@getkirby.com?cc=a%40getkirby.com', true],
+			['mailto:test@getkirby.com?cc=a@getkirby.com, b@getkirby.com', true],
+			['mailto:test@getkirby.com?bcc=a@getkirby.com,%20b@getkirby.com', true],
 			['mailto:test@getkirby.com?subject=', true],
 			['mailto:test@getkirby.com?', true],
 
@@ -619,7 +621,7 @@ class VTest extends TestCase
 			['mailto:test@getkirby.com?to=a@getkirby.com', false],
 			['mailto:test@getkirby.com?cc=nope', false],
 			['mailto:test@getkirby.com?cc=', false],
-			['mailto:test@getkirby.com?bcc=a@getkirby.com,%20b@getkirby.com', false],
+			['mailto:test@getkirby.com?cc=%20', false],
 			['mailto:test@getkirby.com#top', false],
 			['mailto://evil.com/test@getkirby.com', false],
 			['mailto://user:pass@evil.com:25/test@getkirby.com', false],

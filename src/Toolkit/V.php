@@ -406,7 +406,7 @@ class V
 			}
 
 			foreach (explode(',', rawurldecode(Str::after($field, '='))) as $address) {
-				if (static::email($address) === false) {
+				if (static::email(trim($address, ' ')) === false) {
 					return false;
 				}
 			}
