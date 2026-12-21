@@ -21,7 +21,7 @@
 		:data-layout="layout"
 		:data-size="size"
 		:handle="true"
-		:list="items"
+		:list="list"
 		:options="dragOptions"
 		:style="$attrs.style"
 		@change="$emit('change', $event)"
@@ -57,6 +57,7 @@
 </template>
 
 <script>
+import { shallowReactive } from "vue";
 import { layout } from "@/mixins/props.js";
 
 /**
@@ -173,10 +174,18 @@ export default {
 		 * to be used for `:key` in the `v-for` loop
 		 */
 		itemsWithIds() {
-			return this.items.map((item) => ({
+			return this.list.map((item) => ({
 				...item,
 				id: item.id ?? item.uuid ?? this.$helper.uuid()
 			}));
+		},
+		/**
+		 * Makes sure that sorting renders the new order, even if
+		 * the parent passes an array that is not reactive,
+		 * e.g. from a computed property
+		 */
+		list() {
+			return shallowReactive(this.items);
 		},
 		table() {
 			return {

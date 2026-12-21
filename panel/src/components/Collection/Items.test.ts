@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
+import { h, nextTick } from "vue";
 import Table from "@/components/Layout/Table.vue";
 import Draggable from "@/components/Misc/Draggable.vue";
 import Item from "./Item.vue";
@@ -103,6 +104,29 @@ describe("k-items", () => {
 			expect(after.map((element) => before.indexOf(element))).toStrictEqual([
 				2, 0, 1
 			]);
+		});
+
+		it("shows the new order of a list that is not reactive", async () => {
+			const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+			// props of a mounted component are always reactive,
+			// so the list has to come from a parent
+			const wrapper = vueMount({
+				render: () => h(Items, { items: list, sortable: true })
+			});
+			const before = [...wrapper.element.children];
+
+			// what `k-draggable` does when an item is dropped
+			const draggable = wrapper.findComponent(Draggable);
+			const items = draggable.props("list") as { id: string }[];
+			items.push(...items.splice(0, 1));
+			await nextTick();
+			const after = [...wrapper.element.children];
+			expect(after.map((element) => before.indexOf(element))).toStrictEqual([
+				1, 2, 0
+			]);
+
+			// the list of the parent is still kept in sync
+			expect(list.map((item) => item.id)).toStrictEqual(["b", "c", "a"]);
 		});
 	});
 
