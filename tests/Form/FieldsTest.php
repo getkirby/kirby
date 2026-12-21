@@ -1409,7 +1409,8 @@ class FieldsTest extends TestCase
 				'c'    => ['type' => 'text', 'when' => ['text' => 'A', 'info' => 'A']],
 				'd'    => ['type' => 'text', 'when' => ['missing' => '']],
 				'e'    => ['type' => 'text', 'when' => ['missing' => 'A']],
-				'f'    => ['type' => 'info', 'when' => ['info' => 'A']]
+				'f'    => ['type' => 'info', 'when' => ['info' => 'A']],
+				'g'    => ['type' => 'text', 'when' => ['missing' => []]]
 			],
 			model: $this->model
 		);
@@ -1429,6 +1430,7 @@ class FieldsTest extends TestCase
 
 		$this->assertTrue($props['e']['hidden']);
 		$this->assertTrue($props['f']['hidden']);
+		$this->assertTrue($props['g']['hidden']);
 	}
 
 	public function testToPropsWithWhenInFilteredCollection(): void
