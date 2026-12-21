@@ -29,6 +29,7 @@ abstract class Field implements Stringable
 	use Mixin\DefaultValue;
 	use Mixin\Model;
 	use Mixin\Name;
+	use Mixin\Permissions;
 	use Mixin\Siblings;
 	use Mixin\Translatable;
 	use Mixin\Type;
@@ -104,12 +105,14 @@ abstract class Field implements Stringable
 		string $name,
 		string $message,
 		ModelWithContent|null $model = null,
-		Fields|null $siblings = null
+		Fields|null $siblings = null,
+		array|bool|null $permissions = null
 	): InfoField {
 		return new InfoField(...[
 			...Blueprint::fieldError($name, $message),
-			'model'    => $model,
-			'siblings' => $siblings
+			'model'       => $model,
+			'permissions' => $permissions,
+			'siblings'    => $siblings
 		]);
 	}
 
