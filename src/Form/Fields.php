@@ -9,6 +9,7 @@ use Kirby\Cms\Language;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Content\Field as ContentField;
 use Kirby\Exception\FormValidationException;
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Form\Interface\ProvidesAcceptedFileBlueprints;
 use Kirby\Form\Interface\ProvidesAcceptedPageBlueprints;
@@ -80,10 +81,11 @@ class Fields extends Collection
 				$field = new $class(...[...$field, 'siblings' => $this]);
 			} catch (Throwable $e) {
 				$field = Field::error(
-					name:     $field['name'],
-					message:  $e->getMessage(),
-					model:    $field['model'],
-					siblings: $this
+					name:        $field['name'],
+					message:     $e->getMessage(),
+					model:       $field['model'],
+					siblings:    $this,
+					permissions: $this->errorPermissions($field['permissions'] ?? null)
 				);
 			}
 		}
@@ -140,6 +142,45 @@ class Fields extends Collection
 	}
 
 	/**
+	 * Get the field object by name, but only if the current
+	 * user may access it. Nested fields are accessible
+	 * if their top-level field is.
+	 *
+	 * @since 6.1.0
+	 * @throws NotFoundException
+	 */
+	public function accessibleField(string $name): Field
+	{
+		$parent = $this->field(Str::split($name, '+')[0] ?? $name);
+
+		if ($parent->isAccessible() === false) {
+			throw new NotFoundException(
+				message: 'The field could not be found'
+			);
+		}
+
+		return $this->field($name);
+	}
+
+	/**
+	 * Removes all values that the current user may not see.
+	 * This must be used for values that are sent to the client.
+	 * Values that get stored or compared need to stay complete.
+	 *
+	 * @since 6.1.0
+	 *
+	 * @param array<string, mixed> $values
+	 * @return array<string, mixed>
+	 */
+	public function accessibleValues(array $values): array
+	{
+		return $this->permittedValues(
+			values: $values,
+			filter: fn (Field $field) => $field->isAccessible()
+		);
+	}
+
+	/**
 	 * Returns an array with the default value of each field
 	 * that stores a value
 	 *
@@ -152,6 +193,24 @@ class Fields extends Collection
 		return $this
 			->filter('hasValue', true)
 			->toArray(fn ($field) => $field->default());
+	}
+
+	/**
+	 * Returns the rules for an error field that replaces
+	 * a field with the given rules. Invalid rules are replaced
+	 * in a way that the error is visible for everyone,
+	 * while the content of the field is still protected.
+	 * @see self::permittedValues()
+	 */
+	protected function errorPermissions(mixed $permissions): array|bool|null
+	{
+		try {
+			new FieldPermissions($permissions);
+
+			return $permissions;
+		} catch (InvalidArgumentException) {
+			return true;
+		}
 	}
 
 	/**
@@ -382,6 +441,37 @@ class Fields extends Collection
 	}
 
 	/**
+	 * Removes the values of all fields that don't pass the filter
+	 *
+	 * @param array<string, mixed> $values
+	 * @param Closure(Field): bool $filter
+	 * @return array<string, mixed>
+	 */
+	protected function permittedValues(array $values, Closure $filter): array
+	{
+		foreach (array_keys($values) as $name) {
+			$field = $this->get((string)$name);
+
+			if ($field === null) {
+				continue;
+			}
+
+			// a field with rules, but without a value never owns the
+			// content under its name. It could belong to a protected
+			// field that has been replaced by an error field.
+			$isForeign =
+				$field->hasValue() === false &&
+				$field->permissions()->isEmpty() === false;
+
+			if ($isForeign === true || $filter($field) === false) {
+				unset($values[$name]);
+			}
+		}
+
+		return $values;
+	}
+
+	/**
 	 * Resets the value of each field
 	 *
 	 * @since 5.0.0
@@ -400,9 +490,10 @@ class Fields extends Collection
 	}
 
 	/**
-	 * Resolves the `when` conditions that don't refer to a field
-	 * with a value. They always compare against an empty value,
-	 * so the Panel only needs to check the remaining ones.
+	 * Resolves the `when` conditions that the Panel cannot check.
+	 * Fields without a value always compare against an empty value.
+	 * Fields that the current user may not access are compared
+	 * here, because their value is never sent to the Panel.
 	 *
 	 * @since 6.1.0
 	 *
@@ -414,13 +505,20 @@ class Fields extends Collection
 		$siblings = $field->siblings();
 
 		foreach ($props['when'] ?? [] as $name => $value) {
-			if ($siblings->get($name)?->hasValue() === true) {
-				continue;
+			$sibling = $siblings->get($name);
+			$input   = '';
+
+			if ($sibling?->hasValue() === true) {
+				if ($sibling->isAccessible() === true) {
+					continue;
+				}
+
+				$input = $sibling->value() ?? '';
 			}
 
 			unset($props['when'][$name]);
 
-			if ($value !== '') {
+			if ($value !== $input) {
 				$props['hidden'] = true;
 			}
 		}
@@ -524,13 +622,18 @@ class Fields extends Collection
 		$permissions = $this->model->guards()->isAvailable('update');
 
 		foreach ($this->data as $name => $field) {
+			if ($field->isAccessible() === false) {
+				continue;
+			}
+
 			$props[$name] = $this->resolveWhen($field, $field->toArray());
 
 			// the field should be disabled in the form if the user
-			// has no update permissions for the model or if the field
-			// is not translatable into the current language
+			// has no update permissions for the model or the field or
+			// if the field is not translatable into the current language
 			if (
 				$permissions === false ||
+				$field->isUpdatable() === false ||
 				$field->isTranslatable($language) === false
 			) {
 				$props[$name]['disabled'] = true;
@@ -583,6 +686,23 @@ class Fields extends Collection
 		}
 
 		return $values;
+	}
+
+	/**
+	 * Removes all values that the current user may not change.
+	 * This must be used for values that are sent by the client.
+	 *
+	 * @since 6.1.0
+	 *
+	 * @param array<string, mixed> $input
+	 * @return array<string, mixed>
+	 */
+	public function updatableValues(array $input): array
+	{
+		return $this->permittedValues(
+			values: $input,
+			filter: fn (Field $field) => $field->isUpdatable()
+		);
 	}
 
 	/**

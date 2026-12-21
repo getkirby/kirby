@@ -39,6 +39,53 @@ class FieldsTest extends TestCase
 		];
 	}
 
+	/**
+	 * Fields with a different level of protection for the `editor` role
+	 */
+	protected function protectedFields(string $user = 'editor'): Fields
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+		]);
+
+		$this->app->impersonate($user === 'kirby' ? 'kirby' : $user . '@getkirby.com');
+
+		return new Fields(
+			fields: [
+				'open'     => ['type' => 'text'],
+				'readonly' => [
+					'type'        => 'text',
+					'permissions' => ['editor' => ['update' => false]]
+				],
+				'secret'   => [
+					'type'        => 'text',
+					'permissions' => ['editor' => false]
+				],
+				'object'   => [
+					'type'        => 'object',
+					'fields'      => ['child' => ['type' => 'text']],
+					'permissions' => ['editor' => false]
+				],
+				'broken'   => [
+					'type'        => 'does-not-exist',
+					'permissions' => ['editor' => false]
+				],
+				'invalid'  => [
+					'type'        => 'text',
+					'permissions' => ['update' => false]
+				]
+			],
+			model: $this->model
+		);
+	}
+
 	public function test__call(): void
 	{
 		$fields = new Fields([
@@ -891,6 +938,134 @@ class FieldsTest extends TestCase
 			'a' => 'a',
 			'b' => 'B changed'
 		], $fields->toFormValues());
+	}
+
+	public function testPermissionsAccessibleField(): void
+	{
+		$fields = $this->protectedFields('admin');
+
+		$this->assertSame('secret', $fields->accessibleField('secret')->name());
+		$this->assertSame('child', $fields->accessibleField('object+child')->name());
+
+		$fields = $this->protectedFields();
+
+		$this->assertSame('readonly', $fields->accessibleField('readonly')->name());
+
+		foreach (['secret', 'SECRET', 'object', 'object+child', '+object+child', 'missing'] as $name) {
+			try {
+				$fields->accessibleField($name);
+				$this->fail('The field "' . $name . '" should not be accessible');
+			} catch (NotFoundException $e) {
+				$this->assertSame('The field could not be found', $e->getMessage());
+			}
+		}
+	}
+
+	public function testPermissionsProps(): void
+	{
+		$props = $this->protectedFields('admin')->toProps();
+
+		$this->assertSame(
+			['open', 'readonly', 'secret', 'object', 'broken', 'invalid'],
+			array_keys($props)
+		);
+		$this->assertFalse($props['readonly']['disabled']);
+		$this->assertArrayNotHasKey('permissions', $props['readonly']);
+
+		$props = $this->protectedFields()->toProps();
+
+		// the error for invalid rules is visible for everyone
+		$this->assertSame(['open', 'readonly', 'invalid'], array_keys($props));
+		$this->assertFalse($props['open']['disabled']);
+		$this->assertTrue($props['readonly']['disabled']);
+		$this->assertSame('info', $props['invalid']['type']);
+		$this->assertStringContainsString('"update" is not a valid role', $props['invalid']['text']);
+	}
+
+	public function testPermissionsValues(): void
+	{
+		$values = [
+			'title'    => 'Title',
+			'open'     => 'a',
+			'ReadOnly' => 'b',
+			'Secret'   => 'c',
+			'broken'   => 'd',
+			'invalid'  => 'e',
+		];
+
+		$fields = $this->protectedFields('admin');
+
+		// content of error fields with rules is always protected
+		$expected = ['title' => 'Title', 'open' => 'a', 'ReadOnly' => 'b', 'Secret' => 'c'];
+		$this->assertSame($expected, $fields->accessibleValues($values));
+		$this->assertSame($expected, $fields->updatableValues($values));
+
+		$fields = $this->protectedFields();
+
+		$this->assertSame(
+			['title' => 'Title', 'open' => 'a', 'ReadOnly' => 'b'],
+			$fields->accessibleValues($values)
+		);
+		$this->assertSame(
+			['title' => 'Title', 'open' => 'a'],
+			$fields->updatableValues($values)
+		);
+
+		// the values for storage and comparison stay complete
+		$fields->fill($values);
+		$this->assertSame('c', $fields->toFormValues()['secret']);
+		$this->assertSame('c', $fields->toStoredValues()['secret']);
+		$this->assertSame('d', $fields->toStoredValues()['broken']);
+		$this->assertSame('e', $fields->toStoredValues()['invalid']);
+	}
+
+	public function testPermissionsWhen(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'admin', 'email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			],
+		]);
+
+		$fields = new Fields(
+			fields: [
+				'secret' => [
+					'type'        => 'text',
+					'permissions' => ['editor' => false]
+				],
+				'match' => [
+					'type' => 'text',
+					'when' => ['secret' => 'a']
+				],
+				'mismatch' => [
+					'type' => 'text',
+					'when' => ['secret' => 'b']
+				]
+			],
+			model: $this->model
+		);
+
+		$fields->fill(['secret' => 'a']);
+
+		$this->app->impersonate('editor@getkirby.com');
+		$props = $fields->toProps();
+
+		$this->assertFalse($props['match']['hidden']);
+		$this->assertArrayNotHasKey('when', $props['match']);
+		$this->assertTrue($props['mismatch']['hidden']);
+		$this->assertArrayNotHasKey('when', $props['mismatch']);
+
+		// the Panel can check the condition if the value is accessible
+		$this->app->impersonate('admin@getkirby.com');
+		$props = $fields->toProps();
+
+		$this->assertFalse($props['mismatch']['hidden']);
+		$this->assertSame(['secret' => 'b'], $props['mismatch']['when']);
 	}
 
 	public function testReset(): void
