@@ -798,6 +798,85 @@ class NormalizerTest extends TestCase
 		], $options);
 	}
 
+	public function testPermissionsInEntriesField(): void
+	{
+		$fields = Normalizer::normalizeFieldsProps([
+			'entries' => [
+				'type'  => 'entries',
+				'field' => ['type' => 'text', 'permissions' => false]
+			]
+		]);
+
+		$this->assertSame('info', $fields['entries']['type']);
+		$this->assertSame('Permissions are only supported for top-level fields', $fields['entries']['text']);
+	}
+
+	public function testPermissionsInFieldsSection(): void
+	{
+		$fields = $this->normalizer([
+			'sections' => [
+				'content' => [
+					'type'        => 'fields',
+					'permissions' => ['editor' => false],
+					'fields'      => ['a' => ['type' => 'text']]
+				]
+			]
+		])->fields()->toArray();
+
+		$this->assertSame(['editor' => false], $fields['a']['permissions']);
+	}
+
+	public function testPermissionsInGroup(): void
+	{
+		$fields = $this->normalizer([
+			'fields' => [
+				'group' => [
+					'type'        => 'group',
+					'permissions' => ['editor' => false],
+					'fields'      => [
+						'a' => ['type' => 'text'],
+						'b' => ['type' => 'text', 'permissions' => ['*' => true]],
+						'c' => ['type' => 'does-not-exist']
+					]
+				]
+			]
+		])->fields()->toArray();
+
+		$this->assertSame(['editor' => false], $fields['a']['permissions']);
+		$this->assertSame(['*' => true], $fields['b']['permissions']);
+
+		// error fields keep the rules to protect the content
+		$this->assertSame('info', $fields['c']['type']);
+		$this->assertSame(['editor' => false], $fields['c']['permissions']);
+	}
+
+	public function testPermissionsInNestedFields(): void
+	{
+		$fields = Normalizer::normalizeFieldsProps([
+			'structure' => [
+				'type'        => 'structure',
+				'permissions' => ['editor' => false],
+				'fields'      => [
+					'a'     => ['type' => 'text'],
+					'b'     => ['type' => 'text', 'permissions' => false],
+					'group' => [
+						'type'        => 'group',
+						'permissions' => false,
+						'fields'      => ['c' => ['type' => 'text']]
+					]
+				]
+			]
+		]);
+
+		$nested = $fields['structure']['fields'];
+
+		$this->assertSame(['editor' => false], $fields['structure']['permissions']);
+		$this->assertSame('text', $nested['a']['type']);
+		$this->assertSame('info', $nested['b']['type']);
+		$this->assertSame('info', $nested['c']['type']);
+		$this->assertArrayNotHasKey('permissions', $nested['b']);
+	}
+
 	public function testProps(): void
 	{
 		$this->assertSame([

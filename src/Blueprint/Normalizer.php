@@ -21,6 +21,8 @@ use Throwable;
  */
 class Normalizer
 {
+	protected const string NESTED_PERMISSIONS_ERROR = 'Permissions are only supported for top-level fields';
+
 	/**
 	 * Maps the legacy `files`, `pages` and `users`
 	 * field types onto the picker fields
@@ -174,7 +176,11 @@ class Normalizer
 			try {
 				$props = static::normalizeFieldProps($props, $definitions);
 			} catch (Throwable $e) {
-				$props = Blueprint::fieldError($props['name'], $e->getMessage());
+				$props = [
+					...Blueprint::fieldError($props['name'], $e->getMessage()),
+					// keep protecting the content of the field
+					...array_intersect_key($props, ['permissions' => true])
+				];
 			}
 
 			// a field group takes the place of its own members,
@@ -336,13 +342,30 @@ class Normalizer
 		// a group is nothing but a wrapper for its own fields
 		if ($type === 'group') {
 			return [
-				'fields' => static::when(
-					$props['fields'] ?? [],
-					$props['when'] ?? null
+				'fields' => static::permissions(
+					static::when(
+						$props['fields'] ?? [],
+						$props['when'] ?? null
+					),
+					$props['permissions'] ?? null
 				),
 				'name'   => $name,
 				'type'   => $type
 			];
+		}
+
+		// the rules can only be enforced for top-level fields
+		if (is_array($props['fields'] ?? null) === true) {
+			$props['fields'] = static::rejectPermissions($props['fields']);
+		}
+
+		if (
+			is_array($props['field'] ?? null) === true &&
+			isset($props['field']['permissions']) === true
+		) {
+			throw new InvalidArgumentException(
+				message: static::NESTED_PERMISSIONS_ERROR
+			);
 		}
 
 		// add some useful defaults
@@ -453,11 +476,49 @@ class Normalizer
 	}
 
 	/**
+	 * Passes the permissions of a wrapper (a fields group or
+	 * a `fields` section) on to every field it wraps. The rules
+	 * of a field replace those of the wrapper.
+	 */
+	protected static function permissions(array $fields, mixed $permissions): array
+	{
+		if ($permissions === null) {
+			return $fields;
+		}
+
+		return A::map(
+			$fields,
+			fn (array $field) => [
+				...$field,
+				'permissions' => $field['permissions'] ?? $permissions
+			]
+		);
+	}
+
+	/**
 	 * Returns the normalized props of the blueprint
 	 */
 	public function props(): array
 	{
 		return $this->props;
+	}
+
+	/**
+	 * Replaces nested fields with permissions by an error field.
+	 * Rows and blocks cannot be matched with their stored version,
+	 * so the rules of their fields could not be enforced.
+	 *
+	 * @since 6.1.0
+	 */
+	public static function rejectPermissions(array $fields): array
+	{
+		return A::map(
+			$fields,
+			fn (array $field) => match (isset($field['permissions'])) {
+				true  => Blueprint::fieldError($field['name'], static::NESTED_PERMISSIONS_ERROR),
+				false => $field
+			}
+		);
 	}
 
 	/**
@@ -592,9 +653,12 @@ class Normalizer
 	 */
 	protected function unwrapFieldsSection(array $props): array
 	{
-		return static::when(
-			static::resolve($props['fields'] ?? [], $this->definitions),
-			$props['when'] ?? null
+		return static::permissions(
+			static::when(
+				static::resolve($props['fields'] ?? [], $this->definitions),
+				$props['when'] ?? null
+			),
+			$props['permissions'] ?? null
 		);
 	}
 

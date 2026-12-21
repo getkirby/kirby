@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Kirby\Blueprint\Blueprint;
 use Kirby\Blueprint\FieldsRegistry;
+use Kirby\Blueprint\Normalizer;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Form\Form;
 use Kirby\Toolkit\I18n;
@@ -75,7 +76,9 @@ class Fieldset extends Item
 	protected function createFields(array $fields = []): array
 	{
 		$this->registry ??= new FieldsRegistry();
-		return $this->registry->add(Blueprint::fieldsProps($fields));
+		return $this->registry->add(
+			Normalizer::rejectPermissions(Blueprint::fieldsProps($fields))
+		);
 	}
 
 	protected function createLabel(array|string|null $label = null): string|null

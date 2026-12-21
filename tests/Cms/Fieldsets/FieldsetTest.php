@@ -147,6 +147,18 @@ class FieldsetTest extends TestCase
 		$this->assertFalse($fieldset->editable());
 	}
 
+	public function testFieldsWithPermissions(): void
+	{
+		$fieldset = new Fieldset([
+			'type'   => 'test',
+			'fields' => [
+				'text' => ['type' => 'text', 'permissions' => false]
+			]
+		]);
+
+		$this->assertSame('info', $fieldset->fields()['text']['type']);
+	}
+
 	public function testFieldsWithQueryOptions(): void
 	{
 		$app = new App([
