@@ -207,12 +207,20 @@ class Fieldset extends Item
 
 	public function toArray(): array
 	{
+		$fields = $this->form($this->fields())->fields();
+
 		// render the fields of each tab for the Panel
 		$tabs = array_map(
-			fn (array $tab): array => [
-				...$tab,
-				'fields' => $this->form($tab['fields'])->fields()->toProps(defaults: true)
-			],
+			function (array $tab) use ($fields): array {
+				$names = array_map('strtolower', array_keys($tab['fields']));
+
+				return [
+					...$tab,
+					'fields' => $fields
+						->filter(fn ($field) => in_array($field->name(), $names, true))
+						->toProps(defaults: true)
+				];
+			},
 			$this->tabs()
 		);
 

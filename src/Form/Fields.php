@@ -400,6 +400,39 @@ class Fields extends Collection
 	}
 
 	/**
+	 * Resolves the `when` conditions that don't refer to a field
+	 * with a value. They always compare against an empty value,
+	 * so the Panel only needs to check the remaining ones.
+	 *
+	 * @since 6.1.0
+	 *
+	 * @param array<string, mixed> $props
+	 * @return array<string, mixed>
+	 */
+	protected function resolveWhen(Field $field, array $props): array
+	{
+		$siblings = $field->siblings();
+
+		foreach ($props['when'] ?? [] as $name => $value) {
+			if ($siblings->get($name)?->hasValue() === true) {
+				continue;
+			}
+
+			unset($props['when'][$name]);
+
+			if ($value !== '') {
+				$props['hidden'] = true;
+			}
+		}
+
+		if (($props['when'] ?? null) === []) {
+			unset($props['when']);
+		}
+
+		return $props;
+	}
+
+	/**
 	 * Sets the value for each field with a matching key in the input array
 	 * but only if the field can be submitted (e.g. is translatable)
 	 *
@@ -491,7 +524,7 @@ class Fields extends Collection
 		$permissions = $this->model->guards()->isAvailable('update');
 
 		foreach ($this->data as $name => $field) {
-			$props[$name] = $field->toArray();
+			$props[$name] = $this->resolveWhen($field, $field->toArray());
 
 			// the field should be disabled in the form if the user
 			// has no update permissions for the model or if the field
