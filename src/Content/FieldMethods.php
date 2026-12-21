@@ -839,7 +839,8 @@ trait FieldMethods
 
 	/**
 	 * Avoids typographical widows in strings by replacing
-	 * the last space with `&nbsp;`
+	 * the last space of each paragraph with `&nbsp;`;
+	 * call it after `kirbytext()`, not before
 	 */
 	public function widont(): static
 	{

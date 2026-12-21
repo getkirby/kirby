@@ -1649,25 +1649,56 @@ class Str
 	 * The widont function makes sure that there are no
 	 * typographical widows at the end of a paragraph –
 	 * that's a single word in the last line
+	 *
+	 * In HTML, tags stay untouched and every
+	 * paragraph (block element) is handled
 	 */
 	public static function widont(string|null $string): string
 	{
 		$string ??= '';
+		$tags     = [];
+
+		// Mask tags (and raw placeholder characters): inline tags
+		// become part of a word (\x01), all others end a paragraph (\x02)
+		$masked = preg_replace_callback(
+			'/<!--.*?-->|<\/?([a-z][a-z0-9-]*)[^"\'>]*(?:(?:"[^"]*"|\'[^\']*\')[^"\'>]*)*>|[\x01\x02]/is',
+			function ($matches) use (&$tags) {
+				$tags[] = $matches[0];
+				$inline = in_array(strtolower($matches[1] ?? ''), Html::$inlineList, true);
+				return $inline === true ? "\x01" : "\x02";
+			},
+			$string
+		);
+
+		if ($masked === null) {
+			return $string;
+		}
 
 		// Replace space between last word and punctuation
-		$string = preg_replace_callback(
-			'|(\S)\s(\S?)$|u',
+		$masked = preg_replace_callback(
+			'/([^\s\x02])\s(\x01*[^\s\x01\x02]\x01*)(?=\s*+(?:\x02|$))/u',
 			fn ($matches) => $matches[1] . '&nbsp;' . $matches[2],
-			$string
-		) ?? $string;
+			$masked
+		) ?? $masked;
 
 		// Replace space between last two words
-		return preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches) {
-			if (static::contains($matches[2], '-')) {
+		$masked = preg_replace_callback('/(?<=[^\s\x02])(\s)([^\s\x02]++)(?=\s*+(?:\x02|$))/u', function ($matches) {
+			if (static::contains($matches[2], '-') === true) {
 				$matches[2] = str_replace('-', '&#8209;', $matches[2]);
 			}
 			return '&nbsp;' . $matches[2];
-		}, $string) ?? $string;
+		}, $masked) ?? $masked;
+
+		// Restore tags in their original order
+		$index = 0;
+
+		return preg_replace_callback(
+			'/[\x01\x02]/',
+			function () use ($tags, &$index) {
+				return $tags[$index++];
+			},
+			$masked
+		) ?? $string;
 	}
 
 	/**

@@ -1393,6 +1393,7 @@ class FieldMethodsTest extends FieldTest
 	{
 		$this->assertSame('Test&nbsp;Headline', $this->field('Test Headline')->widont()->value());
 		$this->assertSame('Test Headline&nbsp;With&#8209;Dash', $this->field('Test Headline With-Dash')->widont()->value());
+		$this->assertSame('<p>Write to&nbsp;<a href="mailto:a@b.cd">a@b.cd</a></p>', $this->field('<p>Write to <a href="mailto:a@b.cd">a@b.cd</a></p>')->widont()->value());
 	}
 
 	public function testWords(): void
