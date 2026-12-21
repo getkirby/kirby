@@ -331,6 +331,16 @@ describe("k-preview-view", () => {
 			expect(sizes()).toMatchObject([{ label: "Mobile" }, { label: "Mobile" }]);
 		});
 
+		it("fits the browsers outside form mode", () => {
+			const wrapper = mount({ mode: "compare" });
+			const browsers = wrapper.findAllComponents(PreviewBrowser);
+
+			expect(browsers.map((browser) => browser.props("isFitted"))).toEqual([
+				true,
+				true
+			]);
+		});
+
 		it("passes no size below 60rem", () => {
 			window.panel.isNarrow = true;
 			const wrapper = mount();
@@ -466,6 +476,24 @@ describe("k-preview-view", () => {
 
 			expect(localStorage.getItem("kirby$preview$shares")).toBe(
 				JSON.stringify({ large: 40, small: 60 })
+			);
+		});
+
+		it("fits the browser to the size again", async () => {
+			localStorage.setItem("kirby$preview$size", "large");
+			localStorage.setItem("kirby$preview$shares", '{"large":40}');
+			const wrapper = mount({ mode: "form" });
+			const browser = wrapper.findComponent(PreviewBrowser);
+
+			expect(browser.props("isFitted")).toBe(false);
+
+			browser.vm.$emit("fit");
+			await wrapper.vm.$nextTick();
+
+			expect(browser.props("isFitted")).toBe(true);
+			expect(wrapper.findComponent(Split).props("value")).toBe(100);
+			expect(localStorage.getItem("kirby$preview$shares")).toBe(
+				JSON.stringify({ large: 100 })
 			);
 		});
 

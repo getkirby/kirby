@@ -724,6 +724,7 @@
 	"prev": "Previous",
 
 	"preview": "Preview",
+	"preview.browser.fit": "Scale to 100%",
 	"preview.browser.pin": "Toggle whether preview navigation should be in sync or independent",
 	"preview.browser.scroll": "Sync scroll",
 	"preview.size.large": "Desktop",

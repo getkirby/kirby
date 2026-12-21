@@ -125,6 +125,44 @@ describe("k-preview-browser", () => {
 
 			expect(scale().text()).toBe("50%");
 		});
+
+		it("lets the scale fit the size", async () => {
+			const wrapper = mount({
+				isFitted: false,
+				size: { icon: "display" },
+				viewport: 1440
+			});
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			const scale = wrapper.find(".k-preview-browser-scale");
+			expect(scale.element.tagName).toBe("BUTTON");
+			expect(scale.attributes("title")).toBe("preview.browser.fit");
+
+			await scale.trigger("click");
+			expect(wrapper.emitted("fit")).toHaveLength(1);
+		});
+
+		it("shows the scale as text at 100%", () => {
+			const wrapper = mount({
+				isFitted: false,
+				size: { icon: "display" },
+				viewport: 1440
+			});
+			const scale = wrapper.find(".k-preview-browser-scale");
+
+			expect(scale.element.tagName).toBe("P");
+		});
+
+		it("shows the scale of a fitted browser as text", async () => {
+			const wrapper = mount({ size: { icon: "display" }, viewport: 1440 });
+
+			wrapper.findComponent(Iframe).vm.$emit("scale", 0.5);
+			await wrapper.vm.$nextTick();
+
+			const scale = wrapper.find(".k-preview-browser-scale");
+			expect(scale.element.tagName).toBe("P");
+		});
 	});
 
 	// methods

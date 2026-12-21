@@ -63,6 +63,7 @@
 						ref="browser"
 						v-bind="browser('form')"
 						:open="$panel.view.path + '/remote'"
+						@fit="onSplit(100)"
 						@navigate="onBrowserNavigate"
 						@open="onRemote"
 						@pin="togglePin"
@@ -408,6 +409,7 @@ export default {
 
 			return {
 				...this.controls,
+				isFitted: mode !== "form" || this.split.value === 100,
 				isPinned: this.isPinned,
 				label: this.$t("version." + src),
 				open: this.src[src],

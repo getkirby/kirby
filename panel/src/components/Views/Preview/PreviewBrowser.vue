@@ -63,11 +63,20 @@
 				<k-icon :type="size.icon" />
 				{{ size.label }} {{ viewport ?? Math.round(width) }}px
 			</p>
+			<k-button
+				v-if="canFit === true"
+				:text="$helper.number.format(scale, { style: 'percent' })"
+				:title="$t('preview.browser.fit')"
+				class="k-preview-browser-scale"
+				icon="zoom-in"
+				size="xs"
+				@click="$emit('fit')"
+			/>
 			<p
-				v-if="viewport !== null"
+				v-else-if="viewport !== null"
 				class="k-preview-headline k-preview-browser-scale"
 			>
-				<k-icon type="search" />
+				<k-icon type="zoom-in" />
 				{{ $helper.number.format(scale, { style: "percent" }) }}
 			</p>
 		</footer>
@@ -97,6 +106,15 @@ function isLinkBelow(link, url) {
 export default {
 	mixins: [props],
 	props: {
+		/**
+		 * Whether the browser is as wide as its place allows,
+		 * so that its scale can't grow
+		 * @since 6.1.0
+		 */
+		isFitted: {
+			default: true,
+			type: Boolean
+		},
 		isPinned: Boolean,
 		label: String,
 		src: String,
@@ -120,7 +138,7 @@ export default {
 			type: Number
 		}
 	},
-	emits: ["discard", "navigate", "open", "pin", "scroll", "submit"],
+	emits: ["discard", "fit", "navigate", "open", "pin", "scroll", "submit"],
 	data() {
 		return {
 			isLoading: false,
@@ -129,6 +147,12 @@ export default {
 		};
 	},
 	computed: {
+		/**
+		 * Whether the browser can grow to show the page larger
+		 */
+		canFit() {
+			return this.isFitted === false && this.scale < 1;
+		},
 		/**
 		 * Window of the shown page
 		 */
@@ -312,6 +336,11 @@ export default {
 	border-bottom: 1px solid var(--color-border);
 }
 .k-preview-browser .k-preview-headline {
+	font-size: var(--text-xs);
+}
+.k-preview-browser-scale {
+	--button-padding: var(--spacing-1);
+	gap: var(--spacing-1);
 	font-size: var(--text-xs);
 }
 .k-preview-browser-message {
