@@ -152,7 +152,7 @@ export const Preview = {
 			type: Object,
 			default: () => ({
 				responsive: {
-					icon: "expand-width",
+					icon: "expand-horizontal",
 					label: window.panel.t("preview.size.responsive"),
 					width: "100%"
 				},

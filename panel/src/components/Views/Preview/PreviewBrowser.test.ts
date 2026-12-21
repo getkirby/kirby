@@ -85,7 +85,7 @@ describe("k-preview-browser", () => {
 
 		it("shows the width of the frame for a size without viewport", async () => {
 			const wrapper = mount({
-				size: { icon: "expand-width", label: "Responsive" }
+				size: { icon: "expand-horizontal", label: "Responsive" }
 			});
 			const event = new CustomEvent("resize", { detail: { width: 1123.4 } });
 
@@ -110,7 +110,7 @@ describe("k-preview-browser", () => {
 		});
 
 		it("shows no scale without viewport", () => {
-			const wrapper = mount({ size: { icon: "expand-width" } });
+			const wrapper = mount({ size: { icon: "expand-horizontal" } });
 			expect(wrapper.find(".k-preview-browser-scale").exists()).toBe(false);
 		});
 
