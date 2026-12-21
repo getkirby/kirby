@@ -88,9 +88,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-input :value="range" @input="range = $event" name="range" type="range" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

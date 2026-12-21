@@ -30,9 +30,6 @@ function resolve(src) {
  * if it is rendered wider than the iframe.
  * Give the component a size.
  *
- * @example
- * <k-iframe src="https://getkirby.com" :viewport="1440" style="height: 30rem" />
- *
  * @since 6.1.0
  */
 export default {

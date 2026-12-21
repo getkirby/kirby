@@ -19,10 +19,10 @@ class DocTest extends TestCase
 			]
 		]);
 
-		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
-		Data::write(static::tmp() . '/panel/dist/ui/Button.json', ['sourceFile' => 'dist/Button.vue']);
-		Data::write(static::tmp() . '/panel/tmp/Box.json', ['sourceFile' => 'tmp/Box.vue']);
-		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['source' => 'dist/Box.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Button.json', ['source' => 'dist/Button.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Box.json', ['source' => 'tmp/Box.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['source' => 'tmp/Draft.vue']);
 	}
 
 	public function setDevMode(): void
@@ -66,5 +66,14 @@ class DocTest extends TestCase
 		$this->assertSame('tmp/Box.vue', Doc::factory('k-box')->source);
 		$this->assertSame('dist/Button.vue', Doc::factory('k-button')->source);
 		$this->assertSame('tmp/Draft.vue', Doc::factory('k-draft')->source);
+	}
+
+	public function testFactoryWithOutdatedFile(): void
+	{
+		$this->setDevMode();
+
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+
+		$this->assertNull(Doc::factory('k-draft'));
 	}
 }

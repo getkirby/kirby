@@ -63,9 +63,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-string-input :value="value" type="text" @input="value = $event" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     4.0.0

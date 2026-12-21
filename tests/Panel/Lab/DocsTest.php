@@ -19,8 +19,8 @@ class DocsTest extends TestCase
 			]
 		]);
 
-		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['sourceFile' => 'dist/Box.vue']);
-		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['sourceFile' => 'tmp/Draft.vue']);
+		Data::write(static::tmp() . '/panel/dist/ui/Box.json', ['source' => 'dist/Box.vue']);
+		Data::write(static::tmp() . '/panel/tmp/Draft.json', ['source' => 'tmp/Draft.vue']);
 	}
 
 	public function setDevMode(): void

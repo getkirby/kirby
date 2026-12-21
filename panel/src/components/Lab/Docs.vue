@@ -13,24 +13,20 @@
 		</section>
 
 		<k-lab-docs-description :description="description" />
-		<k-lab-docs-examples :examples="examples" />
 		<k-lab-docs-props :props="props" />
 		<k-lab-docs-slots :slots="slots" />
 		<k-lab-docs-events :events="events" />
 		<k-lab-docs-methods :methods="methods" />
-		<k-lab-docs-docblock :doc-block="docBlock" />
 	</div>
 </template>
 
 <script>
 import Warning from "./Docs/Warning.vue";
 import Desc, { props as DescProps } from "./Docs/Description.vue";
-import Examples, { props as ExamplesProps } from "./Docs/Examples.vue";
 import Props, { props as PropsProps } from "./Docs/Props.vue";
 import Slots, { props as SlotsProps } from "./Docs/Slots.vue";
 import Events, { props as EventsProps } from "./Docs/Events.vue";
 import Methods, { props as MethodsProps } from "./Docs/Methods.vue";
-import DocBlock, { props as DocBlockProps } from "./Docs/DocBlock.vue";
 
 import DocWarning from "./DocsWarning.vue";
 import DocParams from "./DocsParams.vue";
@@ -44,22 +40,12 @@ export default {
 	components: {
 		"k-lab-docs-warning": Warning,
 		"k-lab-docs-description": Desc,
-		"k-lab-docs-examples": Examples,
 		"k-lab-docs-props": Props,
 		"k-lab-docs-slots": Slots,
 		"k-lab-docs-events": Events,
-		"k-lab-docs-methods": Methods,
-		"k-lab-docs-docblock": DocBlock
+		"k-lab-docs-methods": Methods
 	},
-	mixins: [
-		DescProps,
-		ExamplesProps,
-		PropsProps,
-		SlotsProps,
-		EventsProps,
-		MethodsProps,
-		DocBlockProps
-	],
+	mixins: [DescProps, PropsProps, SlotsProps, EventsProps, MethodsProps],
 	props: {
 		component: String,
 		deprecated: String,

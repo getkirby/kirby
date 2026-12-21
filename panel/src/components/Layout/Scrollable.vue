@@ -17,9 +17,6 @@
  * edges. Use it wherever content can grow taller (or wider)
  * than its container, e.g. inside dialogs, drawers or collections.
  *
- * @example
- * <k-scrollable><!-- long content --></k-scrollable>
- *
  * @since 5.6.0
  */
 export default {

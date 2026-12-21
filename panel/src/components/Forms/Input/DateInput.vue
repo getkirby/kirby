@@ -30,18 +30,15 @@ import Input, { props as InputProps } from "@/mixins/input.js";
 export const IsoDateProps = {
 	props: {
 		/**
-		 * The last allowed date as ISO date string
-		 * @example "2025-12-31"
+		 * The last allowed date as ISO date string, e.g. `"2025-12-31"`
 		 */
 		max: String,
 		/**
-		 * The first allowed date as ISO date string
-		 * @example "2020-01-01"
+		 * The first allowed date as ISO date string, e.g. `"2020-01-01"`
 		 */
 		min: String,
 		/**
-		 * Value must be provided as ISO date string
-		 * @example "2012-12-12"
+		 * Value must be provided as ISO date string, e.g. `"2012-12-12"`
 		 */
 		value: String
 	}
@@ -51,9 +48,8 @@ export const props = {
 	mixins: [InputProps, IsoDateProps],
 	props: {
 		/**
-		 * Format to parse and display the date
+		 * Format to parse and display the date, e.g. `"MM/DD/YY"`
 		 * @values YYYY, YY, MM, M, DD, D
-		 * @example "MM/DD/YY"
 		 */
 		display: {
 			type: String,
@@ -61,9 +57,9 @@ export const props = {
 		},
 
 		/**
-		 * Rounding to the nearest step.
-		 * @value { unit: "second"|"minute"|"hour"|"date"|"month"|"year", size: number }
-		 * @example { unit: "minute", size: 30 }
+		 * Rounding to the nearest step:
+		 * `{ unit: "second"|"minute"|"hour"|"date"|"month"|"year", size: number }`,
+		 * e.g. `{ unit: "minute", size: 30 }`
 		 */
 		step: {
 			type: Object,
@@ -89,9 +85,6 @@ export const props = {
  * nearest `step` as well as keyboard interactions
  * (altering value by arrow up/down, selecting of
  * input parts via tab key).
- *
- * @example
- * <k-input :value="date" @input="date = $event" type="date" name="date" />
  *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license

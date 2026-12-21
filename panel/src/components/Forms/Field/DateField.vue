@@ -83,9 +83,6 @@ import { props as DateInput } from "../Input/DateInput.vue";
  * Have a look at `<k-field>`, `<k-input>`
  * and `<k-date-input>` for additional information.
  *
- * @example
- * <k-date-field :value="date" name="date" label="Date" @input="$emit('input', $event)" />
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */
@@ -110,7 +107,7 @@ export default {
 		/**
 		 * Time options (e.g. `display`, `icon`, `step`, `times`).
 		 * Please check docs for `k-time-input` props.
-		 * @example { display: 'HH:mm', step: { unit: "minute", size: 30 } }
+		 * Example: `{ display: 'HH:mm', step: { unit: "minute", size: 30 } }`
 		 */
 		time: {
 			type: [Boolean, Object],

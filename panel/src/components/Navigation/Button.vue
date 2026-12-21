@@ -43,9 +43,8 @@ export const props = {
 		 */
 		autofocus: Boolean,
 		/**
-		 * Display a (colored) badge on the top-right of the button
-		 * @value { text, theme }
-		 * @example { text: 5, theme: "positive" }
+		 * Display a (colored) badge on the top-right of the button:
+		 * `{ text, theme }`, e.g. `{ text: 5, theme: "positive" }`
 		 * @since 5.0.0
 		 */
 		badge: Object,
@@ -143,10 +142,6 @@ export const props = {
 };
 
 /**
- * @example
- * <k-button icon="check">Save</k-button>
- * <k-button icon="check" size="sm" variant="filled">Save</k-button>
- *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */

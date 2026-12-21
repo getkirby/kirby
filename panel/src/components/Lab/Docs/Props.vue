@@ -38,34 +38,13 @@
 								:text="prop.description"
 							/>
 
-							<k-text
-								v-if="
-									prop.value?.length ||
-									prop.values?.length ||
-									prop.example?.length
-								"
-								class="k-lab-docs-prop-values"
-							>
-								<dl v-if="prop.value?.length">
-									<dt>Value</dt>
-									<dd>
-										<code>{{ prop.value }}</code>
-									</dd>
-								</dl>
-
-								<dl v-if="prop.values?.length">
+							<k-text v-if="prop.values?.length" class="k-lab-docs-prop-values">
+								<dl>
 									<dt>Values</dt>
 									<dd>
 										<code v-for="value in prop.values" :key="value">
 											{{ value.replaceAll("`", "") }}
 										</code>
-									</dd>
-								</dl>
-
-								<dl v-if="prop.example?.length">
-									<dt>Example</dt>
-									<dd>
-										<code>{{ prop.example }}</code>
 									</dd>
 								</dl>
 							</k-text>
@@ -104,9 +83,6 @@ export default {
 }
 .k-lab-docs-prop-values dl {
 	font-weight: var(--font-bold);
-}
-.k-lab-docs-prop-values dl + dl {
-	margin-top: var(--spacing-2);
 }
 .k-lab-docs-prop-values dd {
 	display: inline-flex;
