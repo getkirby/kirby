@@ -350,6 +350,39 @@ class PageCreateDialogControllerTest extends TestCase
 		$this->assertSame('', $props['value']->title);
 	}
 
+	public function testLoadImmediatelySubmitsWithHiddenFields(): void
+	{
+		// the custom field can never show, so it isn't editable
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/default' => [
+					'create' => [
+						'title'  => 'Auto title',
+						'slug'   => 'auto-slug',
+						'fields' => ['note']
+					],
+					'fields' => [
+						'note' => [
+							'type' => 'text',
+							'when' => ['missing' => 'A']
+						]
+					]
+				]
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		try {
+			(new PageCreateDialogController())->load();
+			$this->fail('Expected Redirect exception was not thrown');
+		} catch (Redirect $e) {
+			$this->assertStringContainsString('pages/auto-slug', $e->location());
+		}
+
+		$this->assertNotNull($this->app->page('auto-slug'));
+	}
+
 	public function testLoadImmediatelySubmitsWithoutEditableFields(): void
 	{
 		// title and slug come from the blueprint, so no editable field
