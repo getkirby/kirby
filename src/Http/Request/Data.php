@@ -6,8 +6,8 @@ use Kirby\Toolkit\A;
 
 /**
  * The Data Trait is being used in
- * Query, Files, Body and Request classes
- * to provide unified get and data methods.
+ * Query, Files and Body classes to
+ * provide unified get and data methods.
  * Especially the get method is a bit more
  * complex with the option to fetch single keys
  * or entire arrays.

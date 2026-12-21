@@ -13,6 +13,8 @@ use Kirby\Content\MemoryStorage;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Form\Form;
+use Kirby\Http\Request\Body;
+use Kirby\Http\Request\Query;
 use Kirby\Panel\Field;
 use Kirby\Panel\Panel;
 use Kirby\Panel\Ui\Dialog;
@@ -175,12 +177,10 @@ class PageCreateDialogController extends ModelCreateDialogController
 
 	public static function factory(): static
 	{
-		// the dialog gets its values from the query when it loads
-		// and from the body when it is submitted
-		$request = App::instance()->request();
-		$parent  = $request->string('parent', '');
-		$parent  = $parent !== '' ? Find::parent($parent) : Find::site();
-		$field   = $request->string('field', '');
+		$input  = static::input();
+		$parent = $input->string('parent', '');
+		$parent = $parent !== '' ? Find::parent($parent) : Find::site();
+		$field  = $input->string('field', '');
 
 		if ($field !== '') {
 			$blueprints = array_column($parent->blueprints($field), 'name');
@@ -196,6 +196,21 @@ class PageCreateDialogController extends ModelCreateDialogController
 			parent:     $parent,
 			blueprints: $blueprints ?? null
 		);
+	}
+
+	/**
+	 * Returns the query when the dialog loads
+	 * and the body when it is submitted
+	 * @since 6.1.0
+	 */
+	protected static function input(): Body|Query
+	{
+		$request = App::instance()->request();
+
+		return match ($request->is('GET')) {
+			true  => $request->query(),
+			false => $request->body()
+		};
 	}
 
 	/**
@@ -247,19 +262,20 @@ class PageCreateDialogController extends ModelCreateDialogController
 			return $this->model;
 		}
 
-		$slug  = $this->request->string('slug', '');
+		$input = static::input();
+		$slug  = $input->string('slug', '');
 		$props = [
 			'slug'     => $slug !== '' ? $slug : '__temp__',
 			'template' => $this->template(),
 			'model'    => $this->template(),
 			'parent'   => $this->parent instanceof Page ? $this->parent : null,
-			'content'  => ['title' => $this->request->string('title')]
+			'content'  => ['title' => $input->string('title')]
 		];
 
 		// make sure that a UUID gets generated
 		// and added to content right away
 		if (Uuids::enabled() === true) {
-			$props['content']['uuid'] = $this->request->string('uuid') ?? Uuid::generate();
+			$props['content']['uuid'] = $input->string('uuid') ?? Uuid::generate();
 		}
 
 		$this->model = Page::factory($props);
@@ -308,7 +324,7 @@ class PageCreateDialogController extends ModelCreateDialogController
 	 */
 	public function submit(): array
 	{
-		$input  = $this->sanitize(input: $this->request->get());
+		$input  = $this->sanitize(input: static::input()->toArray());
 		$status = $this->blueprint()->create()['status'] ?? 'draft';
 
 		// validate the input before creating the page
@@ -341,7 +357,7 @@ class PageCreateDialogController extends ModelCreateDialogController
 
 	public function template(): string
 	{
-		return $this->request->string('template') ?? $this->blueprints()[0]['name'];
+		return static::input()->string('template') ?? $this->blueprints()[0]['name'];
 	}
 
 	public function validate(array $input, string $status = 'draft'): bool
@@ -369,12 +385,14 @@ class PageCreateDialogController extends ModelCreateDialogController
 
 	public function value(): array
 	{
+		$input = static::input();
+
 		return [
 			...parent::value(),
-			'parent'   => $this->request->string('parent', ''),
-			'slug'     => $this->request->string('slug', ''),
+			'parent'   => $input->string('parent', ''),
+			'slug'     => $input->string('slug', ''),
 			'template' => $this->template(),
-			'title'    => $this->request->string('title', ''),
+			'title'    => $input->string('title', ''),
 			'uuid'     => $this->model()->uuid()?->id(),
 		];
 	}

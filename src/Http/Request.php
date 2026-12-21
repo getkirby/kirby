@@ -8,7 +8,6 @@ use Kirby\Http\Request\Auth\BasicAuth;
 use Kirby\Http\Request\Auth\BearerAuth;
 use Kirby\Http\Request\Auth\SessionAuth;
 use Kirby\Http\Request\Body;
-use Kirby\Http\Request\Data;
 use Kirby\Http\Request\Files;
 use Kirby\Http\Request\Query;
 use Kirby\Toolkit\A;
@@ -24,8 +23,6 @@ use Kirby\Toolkit\Str;
  */
 class Request
 {
-	use Data;
-
 	/**
 	 * Available auth types and their classes
 	 *
