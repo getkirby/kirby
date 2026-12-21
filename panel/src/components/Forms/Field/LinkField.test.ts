@@ -139,7 +139,7 @@ describe("k-link-field", () => {
 				value: "mailto:mail@getkirby.com?subject=Hello"
 			});
 			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
-				pattern: "[^\\s,]+@[^\\s,]+\\.[^\\s,]+",
+				pattern: "[^\\s,?]+@[^\\s,?]+\\.[^\\s,?]+(\\?.*)?",
 				value: "mail@getkirby.com?subject=Hello"
 			});
 		});

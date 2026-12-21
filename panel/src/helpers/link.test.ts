@@ -113,7 +113,9 @@ describe("$helper.link", () => {
 
 		it.each([
 			"test@getkirby.com",
-			"test@getkirby.com?subject=Hallo%20Welt&body=Hello"
+			"test@getkirby.com?subject=Hallo%20Welt&body=Hello",
+			"test@getkirby.com?subject=Hallo Welt",
+			"test@getkirby.com?cc=a@getkirby.com,b@getkirby.com"
 		])("should accept %s as email link", (value) => {
 			const pattern = new RegExp(`^(?:${types().email.pattern})$`, "v");
 			expect(pattern.test(value)).toStrictEqual(true);
@@ -124,7 +126,8 @@ describe("$helper.link", () => {
 			"test@getkirby",
 			"@getkirby.com",
 			"a b@getkirby.com",
-			"a@getkirby.com,b@getkirby.com"
+			"a@getkirby.com,b@getkirby.com",
+			"test@getkirby?subject=Hallo.com"
 		])("should reject %s as email link", (value) => {
 			const pattern = new RegExp(`^(?:${types().email.pattern})$`, "v");
 			expect(pattern.test(value)).toStrictEqual(false);
