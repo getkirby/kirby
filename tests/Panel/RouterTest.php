@@ -143,7 +143,8 @@ class RouterTest extends TestCase
 	{
 		$response = $this->call('login/method/password', ['csrf' => 'test-csrf'], 'POST');
 		$this->assertSame(200, $response->code());
-		$this->assertSame('/panel/site', json_decode($response->body(), true)['redirect']);
+		$this->assertSame('/panel/', json_decode($response->body(), true)['redirect']);
+		$this->assertSame('/panel/site', $this->app->panel()->home()->url());
 	}
 
 	public function testCallWithoutCsrf(): void

@@ -36,8 +36,10 @@ class LoginRequestController extends RequestController
 
 		$result = $auth->authenticate($this->name, $email, $secret, $long);
 
+		// the home route redirects with HTTP, as the Panel would
+		// read a relative site URL like `/` as a Panel path
 		if ($result instanceof User) {
-			Panel::go($this->kirby->panel()->home()->url());
+			Panel::go();
 			return;
 		}
 
@@ -115,6 +117,6 @@ class LoginRequestController extends RequestController
 			throw $e;
 		}
 
-		Panel::go($this->kirby->panel()->home()->url());
+		Panel::go();
 	}
 }

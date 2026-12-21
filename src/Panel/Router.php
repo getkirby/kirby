@@ -227,7 +227,7 @@ class Router
 			'pattern' => 'login/(:all)',
 			'method'  => 'POST',
 			'type'    => 'request',
-			'action'  => fn () => $panel->go($panel->home()->url()),
+			'action'  => fn () => $panel->go(),
 			'auth'    => false
 		];
 

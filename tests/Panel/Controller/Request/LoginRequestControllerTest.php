@@ -134,7 +134,8 @@ class LoginRequestControllerTest extends TestCase
 		}
 
 		$this->assertInstanceOf(Redirect::class, $exception);
-		$this->assertStringEndsWith('/panel/site', $exception->location());
+		$this->assertStringEndsWith('/panel/', $exception->location());
+		$this->assertStringEndsWith('/panel/site', $this->app->panel()->home()->url());
 	}
 
 	public function testAuthenticateRedirectsToChallenge(): void
@@ -399,7 +400,8 @@ class LoginRequestControllerTest extends TestCase
 		}
 
 		$this->assertInstanceOf(Redirect::class, $exception);
-		$this->assertStringEndsWith('reset-password', $exception->location());
+		$this->assertStringEndsWith('/panel/', $exception->location());
+		$this->assertStringEndsWith('reset-password', $this->app->panel()->home()->url());
 	}
 
 	public function testVerifyRethrowsWhenCodeIsInvalid(): void
@@ -453,6 +455,7 @@ class LoginRequestControllerTest extends TestCase
 		}
 
 		$this->assertInstanceOf(Redirect::class, $exception);
-		$this->assertStringEndsWith('/panel/site', $exception->location());
+		$this->assertStringEndsWith('/panel/', $exception->location());
+		$this->assertStringEndsWith('/panel/site', $this->app->panel()->home()->url());
 	}
 }
