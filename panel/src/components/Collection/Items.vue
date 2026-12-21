@@ -171,12 +171,13 @@ export default {
 		},
 		/**
 		 * Adds a unique id to each item if it doesn't have one
-		 * to be used for `:key` in the `v-for` loop
+		 * to be used for `:key` in the `v-for` loop. It has to stay
+		 * the same between renders to keep the elements of the items.
 		 */
 		itemsWithIds() {
-			return this.list.map((item) => ({
+			return this.list.map((item, index) => ({
 				...item,
-				id: item.id ?? item.uuid ?? this.$helper.uuid()
+				id: item.id ?? item.uuid ?? `item-${index}`
 			}));
 		},
 		/**
