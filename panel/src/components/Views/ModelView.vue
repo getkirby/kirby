@@ -61,14 +61,19 @@ export default {
 		},
 		modified() {
 			return this.lock.modified;
+		},
+		unlockApi() {
+			return this.permissions.update === false ? null : this.api;
 		}
 	},
 	watch: {
-		api(newApi, oldApi) {
+		unlockApi(newApi, oldApi) {
 			// the api has changed when the editor navigated to a view
 			// with the same view component, but a different model. In this
 			// case, we need to unlock view for the old model.
-			this.unlock(oldApi);
+			if (oldApi !== this.api) {
+				this.unlock(oldApi);
+			}
 		}
 	},
 	mounted() {
@@ -92,7 +97,7 @@ export default {
 		// the view component gets discarded when a different view
 		// is being opened, so let's unlock this view.
 		if (this.isLocked === false) {
-			this.unlock(this.api);
+			this.unlock(this.unlockApi);
 		}
 	},
 	methods: {
@@ -104,7 +109,7 @@ export default {
 
 			// the window or tab is closed, so let's unlock this view.
 			if (this.isLocked === false) {
-				this.unlock(this.api);
+				this.unlock(this.unlockApi);
 			}
 		},
 		onContentSave({ api, language }) {
@@ -179,6 +184,10 @@ export default {
 			}
 		},
 		unlock(api) {
+			if (!api) {
+				return;
+			}
+
 			this.$panel.content.unlockBeaconRequest({
 				api: api,
 				language: this.$panel.language.code
