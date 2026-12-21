@@ -222,7 +222,7 @@ return [
 			'users/(:any)/roles',
 		],
 		'action'  => function (string $id) {
-			return Find::user($id)->roles();
+			return Find::user($id)->assignableRoles();
 		}
 	],
 	[

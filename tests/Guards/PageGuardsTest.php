@@ -335,6 +335,54 @@ class PageGuardsTest extends TestCase
 		$this->guards($this->app->page('test'))->ensureExecutable('delete', true);
 	}
 
+	public function testDeleteWithUndeletableChildForOtherUser(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/undeletable' => [
+					'options' => [
+						'delete' => ['admin' => true, 'editor' => false]
+					]
+				]
+			],
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'     => 'test',
+						'children' => [
+							['slug' => 'a', 'template' => 'undeletable']
+						]
+					]
+				]
+			],
+			'users' => [
+				['email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['email' => 'editor@getkirby.com', 'role' => 'editor']
+			]
+		]);
+
+		// the subpages must be checked against the user of the
+		// guards, not against the currently logged in user
+		$this->app->impersonate('admin@getkirby.com');
+
+		$guards = new PageGuards(
+			model: $this->app->page('test'),
+			user: $this->app->user('editor@getkirby.com')
+		);
+
+		// the page itself can be deleted by the editor
+		$this->assertTrue($guards->isAvailable('delete'));
+
+		$this->expectException(PermissionException::class);
+		$this->expectExceptionCode('error.page.delete.permission');
+
+		$guards->ensureExecutable('delete', true);
+	}
+
 	public function testDeleteWithUndeletableFile(): void
 	{
 		$this->app = $this->app->clone([
@@ -365,6 +413,47 @@ class PageGuardsTest extends TestCase
 		$this->expectExceptionCode('error.file.delete.permission');
 
 		$this->guards($this->app->page('test'))->ensureExecutable('delete');
+	}
+
+	public function testDeleteWithUndeletableFileForOtherUser(): void
+	{
+		$this->app = $this->app->clone([
+			'roles' => [
+				['name' => 'admin'],
+				[
+					'name'        => 'editor',
+					'permissions' => ['files' => ['delete' => false]]
+				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'test',
+						'files' => [
+							['filename' => 'a.jpg']
+						]
+					]
+				]
+			],
+			'users' => [
+				['email' => 'admin@getkirby.com', 'role' => 'admin'],
+				['email' => 'editor@getkirby.com', 'role' => 'editor']
+			]
+		]);
+
+		// the files must be checked against the user of the
+		// guards, not against the currently logged in user
+		$this->app->impersonate('admin@getkirby.com');
+
+		$guards = new PageGuards(
+			model: $this->app->page('test'),
+			user: $this->app->user('editor@getkirby.com')
+		);
+
+		$this->expectException(PermissionException::class);
+		$this->expectExceptionCode('error.file.delete.permission');
+
+		$guards->ensureExecutable('delete');
 	}
 
 	public function testEnsureToBeCreatable(): void
