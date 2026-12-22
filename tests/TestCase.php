@@ -70,8 +70,8 @@ abstract class TestCase extends BaseTestCase
 			if (
 				$file === false ||
 				(
-					str_starts_with($file, KIRBY_DIR . '/src/') === false &&
-					str_starts_with($file, KIRBY_DIR . '/tests/') === false
+					str_starts_with($file, KIRBY_DIR . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR) === false &&
+					str_starts_with($file, KIRBY_DIR . DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR) === false
 				)
 			) {
 				continue;
