@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "İçerik tuzu (content salt) varsayılan değerden farklı bir değerle yapılandırılmamış.",
 	"system.issues.cookie.key": "Çerez imzalama anahtarı varsayılan değerinden değiştirilmemiştir.",
 	"system.issues.eol.kirby": "Yüklü Kirby sürümünüz kullanım ömrünün sonuna ulaştı ve daha fazla güvenlik güncellemesi almayacak",
-	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
+	"system.issues.eol.plugin": "{ plugin } eklentisinin yüklü sürümü kullanım ömrünün sonuna gelmiştir ve artık güvenlik güncellemesi almayacaktır.",
 	"system.issues.eol.php": "Yüklü PHP sürümünüz { release } kullanım ömrünün sonuna ulaşmıştır ve başka güvenlik güncellemeleri almayacaktır",
 	"system.issues.debug": "Canlı modda hata ayıklama kapatılmalıdır",
 	"system.issues.git": ".git klasörü açığa çıkmış görünüyor",
