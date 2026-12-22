@@ -44,10 +44,15 @@ export default function focus(
 		"button"
 	];
 
-	// add a selector for a specific field
+	// add selectors for a specific field
 	// to the beginning of the selector array
 	if (field) {
-		selectors.unshift(`[name="${field}"]`);
+		// inputs with a hidden form element (e.g. writer) have
+		// no focusable element by that name, so search their field
+		const scoped = selectors.map(
+			(selector) => `.k-field-name-${field} ${selector}`
+		);
+		selectors.unshift(`[name="${field}"]`, ...scoped);
 	}
 
 	// try to find a focusable element
@@ -87,10 +92,10 @@ export function focusTarget(
 	selectors: string[]
 ): HTMLElement | null {
 	for (const selector of selectors) {
-		const element = parent.querySelector<HTMLElement>(selector);
-
-		if (isFocusable(element) === true) {
-			return element;
+		for (const element of parent.querySelectorAll<HTMLElement>(selector)) {
+			if (isFocusable(element) === true) {
+				return element;
+			}
 		}
 	}
 
@@ -112,6 +117,11 @@ export function isFocusable(element: HTMLElement | null): boolean {
 
 	// check if the element is a child of a disabled element
 	if (element.closest("[aria-disabled]") || element.closest("[disabled]")) {
+		return false;
+	}
+
+	// elements hidden from assistive technology must not get the focus
+	if (element.closest('[aria-hidden="true"]')) {
 		return false;
 	}
 
