@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Exception;
 use Kirby\Data\Data;
 use Kirby\Email\PHPMailer;
 use Kirby\Exception\InvalidArgumentException;
@@ -616,18 +617,38 @@ class AppTest extends TestCase
 						['filename' => 'test-b.jpg']
 					]
 				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'test',
+						'files' => [
+							['filename' => 'test-b.jpg']
+						]
+					]
+				],
+				'files' => [
+					['filename' => 'test-c.jpg']
+				]
 			]
 		]);
 
-		$user  = $app->user('test@getkirby.com');
-		$fileA = $user->file('test-a.jpg');
-		$fileB = $user->file('test-b.jpg');
+		$user     = $app->user('test@getkirby.com');
+		$fileA    = $user->file('test-a.jpg');
+		$fileB    = $user->file('test-b.jpg');
+		$pageFile = $app->page('test')->file('test-b.jpg');
+		$siteFile = $app->site()->file('test-c.jpg');
 
 		// with user parent
 		$this->assertSame($fileA, $app->file('test-a.jpg', $user));
+		$this->assertSame($fileA, $app->file($fileA->id(), $user));
+		$this->assertSame($pageFile, $app->file('test/test-b.jpg', $user));
+		$this->assertSame($siteFile, $app->file('test-c.jpg', $user));
 
 		// with file parent
 		$this->assertSame($fileB, $app->file('test-b.jpg', $fileA));
+		$this->assertSame($fileB, $app->file($fileB->id(), $fileA));
+		$this->assertSame($pageFile, $app->file('test/test-b.jpg', $fileA));
 	}
 
 	public function testImage(): void
@@ -895,6 +916,20 @@ class AppTest extends TestCase
 			'option4' => 'env',
 			'option5' => 'env'
 		], $app->options());
+	}
+
+	public function testOptionsFromFileWithException(): void
+	{
+		// the error handler must not replace the original exception
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Broken config');
+
+		new App([
+			'roots' => [
+				'index'  => '/dev/null',
+				'config' => static::FIXTURES . '/AppTest/options-exception'
+			]
+		]);
 	}
 
 	public function testOptionsOnReady(): void

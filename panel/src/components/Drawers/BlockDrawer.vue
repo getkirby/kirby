@@ -12,23 +12,31 @@
 		<template #options>
 			<k-button
 				v-if="hidden"
+				:title="$t('show')"
 				class="k-drawer-option"
 				icon="hidden"
 				@click="$emit('show')"
 			/>
 			<k-button
 				:disabled="!prev"
+				:title="$t('prev')"
 				class="k-drawer-option"
 				icon="angle-left"
 				@click="$emit('prev')"
 			/>
 			<k-button
 				:disabled="!next"
+				:title="$t('next')"
 				class="k-drawer-option"
 				icon="angle-right"
 				@click="$emit('next')"
 			/>
-			<k-button class="k-drawer-option" icon="trash" @click="$emit('remove')" />
+			<k-button
+				:title="$t('delete')"
+				class="k-drawer-option"
+				icon="trash"
+				@click="$emit('remove')"
+			/>
 		</template>
 	</k-form-drawer>
 </template>

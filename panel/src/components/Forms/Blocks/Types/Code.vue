@@ -14,6 +14,7 @@
 		<div v-if="languages.length" class="k-block-type-code-editor-language">
 			<k-input
 				ref="language"
+				:aria-label="field('language').label"
 				:disabled="disabled"
 				:options="languages"
 				:required="true"

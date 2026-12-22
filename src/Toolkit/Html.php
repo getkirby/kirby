@@ -543,9 +543,15 @@ class Html extends Xml
 		}
 
 		// self-hosted video file
-		$extension = F::extension($url);
-		$type      = F::extensionToType($extension);
-		$mime      = F::extensionToMime($extension);
+		$extension = F::extension(preg_split('![?#]!', $url, 2)[0]);
+
+		// the query can hold the file name, e.g. `download?file=video.mp4`
+		if (F::extensionToType($extension) !== 'video') {
+			$extension = F::extension($url);
+		}
+
+		$type = F::extensionToType($extension);
+		$mime = F::extensionToMime($extension);
 
 		if ($type !== 'video') {
 			return null;
@@ -661,8 +667,8 @@ class Html extends Xml
 			false => 'https://www.youtube.com/embed'
 		};
 
-		$isYoutubeId = static function (string|null $id = null): bool {
-			if (empty($id) === true) {
+		$isYoutubeId = static function (string|array|null $id = null): bool {
+			if (empty($id) === true || is_array($id) === true) {
 				return false;
 			}
 

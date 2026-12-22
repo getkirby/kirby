@@ -112,6 +112,7 @@
 </template>
 
 <script>
+import { computed } from "vue";
 import { props as Field } from "@/components/Forms/Field.vue";
 import batchEditing from "@/mixins/batchEditing";
 
@@ -437,8 +438,8 @@ export default {
 				props: {
 					disabled: this.disabled,
 					icon: "list-bullet",
-					next: index < this.items.length - 1,
-					prev: index > 0,
+					next: computed(() => this.findIndex(item) < this.items.length - 1),
+					prev: computed(() => this.findIndex(item) > 0),
 					tabs: {
 						content: {
 							fields: this.form(field)
@@ -451,11 +452,6 @@ export default {
 				on: {
 					input: (value) => {
 						const index = this.findIndex(item);
-
-						// update the prev/next navigation
-						// in case the updated input changed its sorting position
-						this.$panel.drawer.props.next = index < this.items.length - 1;
-						this.$panel.drawer.props.prev = index > 0;
 
 						this.items[index] = value;
 						this.save();

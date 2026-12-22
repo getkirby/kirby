@@ -539,6 +539,55 @@ class PagePickerDialogControllerTest extends TestCase
 		);
 	}
 
+	public function testParentWithQueryAndRootNotAccessible(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/forbidden' => [
+					'options' => [
+						'access' => false
+					]
+				]
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'     => 'notes',
+						'template' => 'forbidden',
+						'children' => [
+							['slug' => 'a'],
+							['slug' => 'b']
+						]
+					]
+				]
+			],
+			'roles' => [
+				['name' => 'admin'],
+				['name' => 'editor']
+			],
+			'users' => [
+				['id' => 'editor', 'role' => 'editor']
+			]
+		]);
+
+		$this->app->impersonate('editor');
+
+		$this->assertFalse($this->app->page('notes')->isAccessible());
+		$this->assertTrue($this->app->page('notes/a')->isAccessible());
+
+		$controller = new PagePickerDialogController(
+			model: $this->app->site(),
+			query: 'site.find("notes").children'
+		);
+
+		$this->assertNull($controller->parent());
+		$this->assertNull($controller->props()['parent']);
+		$this->assertSame(
+			['notes/a', 'notes/b'],
+			array_column($controller->items(), 'id')
+		);
+	}
+
 	public function testProps(): void
 	{
 		$controller = new PagePickerDialogController(

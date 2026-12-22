@@ -139,7 +139,9 @@ class PagePickerDialogController extends ModelPickerDialogController
 	 * deactivated, there will be no model available
 	 * at all. Falls back to the root when the
 	 * requested parent is missing or not accessible
-	 * for the current user.
+	 * for the current user. When the root of a query
+	 * is not accessible, there is no parent either and
+	 * the pages of the query are listed instead.
 	 *
 	 * @throws PermissionException if neither
 	 *                             the requested parent nor the root are accessible
@@ -164,6 +166,10 @@ class PagePickerDialogController extends ModelPickerDialogController
 
 			if ($root->isAccessible() === true) {
 				return $root;
+			}
+
+			if ($this->query !== null) {
+				return null;
 			}
 		} catch (NotFoundException) {
 			// fall through to throw PermissionException

@@ -46,6 +46,7 @@ Copy the sections you need from this list:
 ### 🎉 Features
 ### ✨ Enhancements
 ### 🔒 Security
+### 🤝 Accessibility
 ### 🐛 Bug fixes
 ### 🏎️ Performance
 ### ♻️ Refactored

@@ -241,6 +241,14 @@ class Imagick extends Darkroom
 	 */
 	protected function save(Image $image, string $file, array $options): bool
 	{
+		$format = strtolower($options['format'] ?? F::extension($file));
+
+		// AVIF and JPEG XL read the wand's quality, not the image's;
+		// PNG would read it as zlib level, filter and strategy
+		if ($format !== 'png') {
+			$image->setCompressionQuality($options['quality']);
+		}
+
 		// the `format:` prefix wins over the file extension
 		// when writing to the original path
 		if ($options['format'] !== null) {

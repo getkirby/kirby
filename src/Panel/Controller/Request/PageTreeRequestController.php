@@ -52,7 +52,7 @@ class PageTreeRequestController extends RequestController
 				$entry->drafts()->findBy('isListable', true) !== null,
 			'icon'        => match (true) {
 				$entry instanceof Site => 'home',
-				default                => $panel->image()['icon'] ?? null
+				default                => $panel->image('icon')['icon'] ?? null
 			},
 			'id'          => $id,
 			'open'        => false,

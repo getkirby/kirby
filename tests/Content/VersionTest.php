@@ -17,6 +17,181 @@ class VersionTest extends TestCase
 {
 	public const string TMP = KIRBY_TMP_DIR . '/Content.Version';
 
+	protected function setArticleBlueprint(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/article' => [
+					'fields' => [
+						'text' => [
+							'type' => 'textarea'
+						],
+						'category' => [
+							'type'      => 'text',
+							'translate' => false
+						]
+					]
+				]
+			]
+		]);
+	}
+
+	public function testContentChangesSecondaryLanguageMissing(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title' => 'Home',
+			'text'  => 'Hello'
+		], 'en');
+		$latest->save([
+			'title' => 'Startseite',
+			'text'  => 'Servus'
+		], 'de');
+
+		// no changes at all, just like the default language
+		$this->assertSame([], $changes->content('en')->toArray());
+		$this->assertSame([], $changes->content('de')->toArray());
+
+		// changes only in the default language
+		$changes->save([
+			'title' => 'Home',
+			'text'  => 'Hi'
+		], 'en');
+
+		$this->assertSame('Hi', $changes->content('en')->get('text')->value());
+		$this->assertSame([], $changes->content('de')->toArray());
+	}
+
+	public function testContentChangesSecondaryLanguagePrefersDefaultChanges(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title'    => 'Home',
+			'uuid'     => 'nmr3oz1rok707lxb',
+			'text'     => 'Hello',
+			'category' => 'News'
+		], 'en');
+
+		// unpublished default-language content wins over the published one
+		$changes->save([
+			'title'    => 'Home',
+			'uuid'     => 'nmr3oz1rok707lxb',
+			'text'     => 'Hello',
+			'category' => 'Sports'
+		], 'en');
+		$changes->save([
+			'title' => 'Home',
+			'text'  => 'Hallo'
+		], 'de');
+
+		$content = $changes->content('de')->toArray();
+		$this->assertSame('Hallo', $content['text']);
+		$this->assertSame('Sports', $content['category']);
+		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
+	}
+
+	public function testContentChangesSecondaryLanguageWithoutTranslation(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title'    => 'Home',
+			'uuid'     => 'nmr3oz1rok707lxb',
+			'text'     => 'Hello',
+			'category' => 'News'
+		], 'en');
+
+		// no German content file yet; saving strips
+		// uuid and untranslatable fields on write
+		$changes->save([
+			'title'    => 'Home',
+			'uuid'     => 'nmr3oz1rok707lxb',
+			'text'     => 'Hallo',
+			'category' => 'News'
+		], 'de');
+
+		$stored = $changes->read('de');
+		$this->assertArrayNotHasKey('uuid', $stored);
+		$this->assertArrayNotHasKey('category', $stored);
+		$this->assertSame('Hallo', $stored['text']);
+		$this->assertNull($changes->read('en'));
+
+		$content = $changes->content('de')->toArray();
+		$this->assertSame('Home', $content['title']);
+		$this->assertSame('Hallo', $content['text']);
+		$this->assertSame('News', $content['category']);
+		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
+		$this->assertArrayNotHasKey('lock', $content);
+	}
+
+	public function testContentChangesSecondaryLanguageWithTranslation(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title'    => 'Home',
+			'uuid'     => 'nmr3oz1rok707lxb',
+			'text'     => 'Hello',
+			'category' => 'News'
+		], 'en');
+		$latest->save([
+			'title' => 'Startseite',
+			'text'  => 'Servus'
+		], 'de');
+
+		$changes->save([
+			'title' => 'Startseite',
+			'text'  => 'Hallo'
+		], 'de');
+
+		$content = $changes->content('de')->toArray();
+		$this->assertSame('Startseite', $content['title']);
+		$this->assertSame('Hallo', $content['text']);
+		$this->assertSame('News', $content['category']);
+		$this->assertSame('nmr3oz1rok707lxb', $content['uuid']);
+	}
+
 	public function testContentFileInvalidStorage(): void
 	{
 		$this->setUpSingleLanguage();
@@ -534,6 +709,52 @@ class VersionTest extends TestCase
 
 		// changed subtitle in German
 		$this->assertFalse($a->isIdentical(VersionId::changes(), 'de'));
+	}
+
+	public function testIsIdenticalMultiLanguageWithFallback(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setArticleBlueprint();
+
+		$latest = new Version(
+			model: $this->model,
+			id: VersionId::latest()
+		);
+		$changes = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$latest->save([
+			'title'    => 'Home',
+			'text'     => 'Hello',
+			'category' => 'News'
+		], 'en');
+
+		// no German content file: default-language values are no change
+		$changes->save(['title' => 'Home', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		// clearing a field is a change
+		$changes->save(['title' => 'Home', 'text' => ''], 'de');
+		$this->assertFalse($changes->isIdentical('latest', 'de'));
+
+		// unpublished default-language changes are no change of the translation
+		$changes->save([
+			'title'    => 'Home',
+			'text'     => 'Hi',
+			'category' => 'Sports'
+		], 'en');
+		$changes->save(['title' => 'Home', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		// partial German content file
+		$latest->save(['title' => 'Startseite'], 'de');
+		$changes->save(['title' => 'Startseite', 'text' => 'Hello'], 'de');
+		$this->assertTrue($changes->isIdentical('latest', 'de'));
+
+		$changes->save(['title' => 'Startseite', 'text' => 'Hallo'], 'de');
+		$this->assertFalse($changes->isIdentical('latest', 'de'));
 	}
 
 	public function testIsIdenticalSingleLanguage(): void

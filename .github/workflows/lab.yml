@@ -30,12 +30,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: getkirby/actions/checkout@277c7a811c85b1dabba7a8e0463e2604c6de65b6 # 0.3.2
+        uses: getkirby/actions/checkout@f09d05e7238ffd049a5f1d891b40b9c3b433564a # 0.3.4
         with:
           ref: ${{ env.VERSION }}
 
       - name: Setup Node
-        uses: getkirby/actions/node@277c7a811c85b1dabba7a8e0463e2604c6de65b6 # 0.3.2
+        uses: getkirby/actions/node@f09d05e7238ffd049a5f1d891b40b9c3b433564a # 0.3.4
         with:
           working-directory: panel
 

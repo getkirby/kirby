@@ -16,6 +16,7 @@
 		<k-input
 			v-if="levels.length > 1 && !disabled"
 			ref="level"
+			:aria-label="field('level').label"
 			:options="levels"
 			:required="true"
 			:value="content.level"

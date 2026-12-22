@@ -129,9 +129,12 @@ class App
 		// register all roots to be able to load stuff afterwards
 		$this->bakeRoots($props['roots'] ?? []);
 
+		// if the config itself fails, the `debug` option is unknown:
+		// leave the error to PHP instead of registering Whoops
+		$this->optionsFromConfig();
+
 		try {
-			// stuff from config and additional options
-			$this->optionsFromConfig();
+			// additional options
 			$this->optionsFromProps($props['options'] ?? []);
 			$this->optionsFromEnvironment($props);
 		} finally {
@@ -681,16 +684,21 @@ class App
 		$id       = dirname($path);
 		$filename = basename($path);
 
-		if ($parent instanceof User) {
-			return $parent->file($filename);
-		}
-
 		if ($parent instanceof File) {
 			$parent = $parent->parent();
 		}
 
 		if ($id === '.') {
 			return $parent->file($filename) ?? $this->site()->file($filename);
+		}
+
+		if ($parent instanceof User) {
+			// users don't have child pages, only their own files
+			if ($id === $parent->id()) {
+				return $parent->file($filename);
+			}
+
+			$parent = null;
 		}
 
 		if ($page = $this->page($id, $parent, $drafts)) {

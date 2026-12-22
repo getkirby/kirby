@@ -702,6 +702,30 @@ class AppPluginsTest extends TestCase
 		$this->assertInstanceOf('TestPage', $page);
 	}
 
+	public function testPageModelFromFolderWithInheritance(): void
+	{
+		// child.php comes first, but extends models from later files
+		new App([
+			'roots' => [
+				'index'  => '/dev/null',
+				'models' => static::FIXTURES . '/models-inheritance'
+			]
+		]);
+
+		$this->assertSame('childPage', Page::$models['child']);
+		$this->assertSame('grandparentPage', Page::$models['grandparent']);
+		$this->assertSame('parentPage', Page::$models['parent']);
+		$this->assertArrayNotHasKey('helpers', Page::$models);
+
+		$page = Page::factory([
+			'slug'  => 'test',
+			'model' => 'child'
+		]);
+
+		$this->assertInstanceOf('ParentPage', $page);
+		$this->assertInstanceOf('GrandparentPage', $page);
+	}
+
 	public function testPagesMethod(): void
 	{
 		$kirby = new App([

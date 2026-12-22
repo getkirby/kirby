@@ -23,12 +23,18 @@ function lockError() {
 	});
 }
 
-function createPanel({ latest = {}, changes = {}, lock = {} } = {}) {
+function createPanel({
+	latest = {},
+	changes = {},
+	lock = {},
+	permissions = {}
+} = {}) {
 	return {
 		view: {
 			props: {
 				api: "/pages/test",
 				lock: { isLocked: false, modified: new Date("2024-01-01"), ...lock },
+				permissions,
 				versions: {
 					latest: { title: "Original", ...latest } as Record<string, unknown>,
 					changes: { title: "Original", ...changes } as Record<string, unknown>
@@ -648,6 +654,26 @@ describe("panel.content", () => {
 			const content = Content(panel);
 			await content.unlock({ api: "/pages/other" });
 			expect(endpoints(panel)).toStrictEqual(["/pages/other/changes/unlock"]);
+		});
+
+		it("sends no requests without update permission", async () => {
+			const panel = createPanel({
+				changes: { title: "Updated" },
+				permissions: { update: false }
+			});
+			const content = Content(panel);
+			await expect(content.unlock()).resolves.toBe(true);
+			expect(endpoints(panel)).toStrictEqual([]);
+		});
+
+		it("sends no requests when the view is locked", async () => {
+			const panel = createPanel({
+				changes: { title: "Updated" },
+				lock: { isLocked: true }
+			});
+			const content = Content(panel);
+			await expect(content.unlock()).resolves.toBe(true);
+			expect(endpoints(panel)).toStrictEqual([]);
 		});
 	});
 

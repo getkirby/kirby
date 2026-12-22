@@ -638,6 +638,22 @@ class PluginTest extends TestCase
 		));
 	}
 
+	public function testUpdateStatusWithKirbyOption(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'updates' => ['kirby' => 'security']
+			]
+		]);
+
+		$plugin = new Plugin(
+			name: 'getkirby/public',
+			root: static::FIXTURES . '/plugin-version'
+		);
+
+		$this->assertInstanceOf(UpdateStatus::class, $plugin->updateStatus());
+	}
+
 	public function testUpdateStatusWithoutVersion(): void
 	{
 		$plugin = new Plugin(
