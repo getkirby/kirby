@@ -30,8 +30,10 @@ class FileIsTest extends ModelTestCase
 	 * Creates a page with a real file on disk,
 	 * so that the file can be compared with an upload
 	 */
-	protected function pageWithFile(string $template): Page
-	{
+	protected function pageWithFile(
+		string $template,
+		string $filename = 'test.jpg'
+	): Page {
 		$this->app = $this->app->clone([
 			'site' => [
 				'children' => [
@@ -39,7 +41,7 @@ class FileIsTest extends ModelTestCase
 						'slug'  => 'test',
 						'files' => [
 							[
-								'filename' => 'test.jpg',
+								'filename' => $filename,
 								'content'  => ['template' => $template]
 							]
 						]
@@ -50,8 +52,8 @@ class FileIsTest extends ModelTestCase
 
 		$page = $this->app->page('test');
 
-		F::copy(static::FIXTURES . '/test.jpg', $page->root() . '/test.jpg');
-		F::write($page->root() . '/test.jpg.txt', 'Template: ' . $template);
+		F::copy(static::FIXTURES . '/test.jpg', $page->root() . '/' . $filename);
+		F::write($page->root() . '/' . $filename . '.txt', 'Template: ' . $template);
 
 		return $page;
 	}
@@ -124,6 +126,20 @@ class FileIsTest extends ModelTestCase
 		]);
 
 		$this->assertTrue($file->isIdentical($upload));
+	}
+
+	public function testIsIdenticalWithDifferentCase(): void
+	{
+		$page   = $this->pageWithFile(template: 'test', filename: 'Test.jpg');
+		$upload = new FilesystemFile(root: static::FIXTURES . '/test.jpg');
+
+		$file = new File([
+			'filename' => 'test.jpg',
+			'parent'   => $page,
+			'content'  => ['template' => 'test']
+		]);
+
+		$this->assertFalse($file->isIdentical($upload));
 	}
 
 	public function testIsIdenticalWithDifferentTemplate(): void

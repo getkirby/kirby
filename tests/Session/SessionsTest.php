@@ -235,8 +235,8 @@ class SessionsTest extends TestCase
 
 		$session2 = $sessions->find('9999999999.valid2.' . $this->store->validKey, 'header');
 		$this->assertSame($session1, $session2);
-		$session1->data()->set('someKey', 'someValue');
-		$this->assertSame('someValue', $session2->data()->get('someKey'));
+		$session1->set('someKey', 'someValue');
+		$this->assertSame('someValue', $session2->get('someKey'));
 	}
 
 	public function testFindInvalid(): void
@@ -301,7 +301,7 @@ class SessionsTest extends TestCase
 		$session = $sessions->get();
 		$this->assertNull($session->token());
 		$this->assertSame('cookie', $session->mode());
-		$session->data()->set('someKey', 'someValue');
+		$session->set('someKey', 'someValue');
 		$this->assertNotNull($session->token());
 		$session = $sessions->get(['createMode' => 'manual']);
 		$this->assertNotNull($session->token());
@@ -323,11 +323,11 @@ class SessionsTest extends TestCase
 		$session = $sessions->get();
 		$this->assertSame(7200, $session->duration());
 		$this->assertSame(1800, $session->timeout());
-		$session->data()->set('id', 'awesome session');
+		$session->set('id', 'awesome session');
 		$session->commit();
 		Cookie::set('kirby_session', $session->token());
 		$session = $sessions->get(['long' => true]);
-		$this->assertSame('awesome session', $session->data()->get('id'));
+		$this->assertSame('awesome session', $session->get('id'));
 		$this->assertSame(1209600, $session->duration());
 		$this->assertFalse($session->timeout());
 		Cookie::remove('kirby_session');
@@ -362,14 +362,14 @@ class SessionsTest extends TestCase
 		$session = $sessions->get();
 		$this->assertSame(7200, $session->duration());
 		$this->assertSame(1800, $session->timeout());
-		$session->data()->set('id', 'awesome session');
+		$session->set('id', 'awesome session');
 		$session->commit();
 		Cookie::set('kirby_session', $session->token());
 
 		// lower values: shouldn't change anything
 		$sessions = Sessions::factory($this->store, ['durationNormal' => 7100, 'timeout' => 1000]);
 		$session = $sessions->get();
-		$this->assertSame('awesome session', $session->data()->get('id'));
+		$this->assertSame('awesome session', $session->get('id'));
 		$this->assertSame(7200, $session->duration());
 		$this->assertSame(1800, $session->timeout());
 		$session->commit();
@@ -377,7 +377,7 @@ class SessionsTest extends TestCase
 		// higher values: should update
 		$sessions = Sessions::factory($this->store, ['durationNormal' => 7300, 'timeout' => 1900]);
 		$session = $sessions->get();
-		$this->assertSame('awesome session', $session->data()->get('id'));
+		$this->assertSame('awesome session', $session->get('id'));
 		$this->assertSame(7300, $session->duration());
 		$this->assertSame(1900, $session->timeout());
 		$session->commit();
@@ -385,7 +385,7 @@ class SessionsTest extends TestCase
 		// remove timeout: should update
 		$sessions = Sessions::factory($this->store, ['timeout' => false]);
 		$session = $sessions->get();
-		$this->assertSame('awesome session', $session->data()->get('id'));
+		$this->assertSame('awesome session', $session->get('id'));
 		$this->assertSame(7300, $session->duration());
 		$this->assertFalse($session->timeout());
 		Cookie::remove('kirby_session');
@@ -395,11 +395,11 @@ class SessionsTest extends TestCase
 		$session = $sessions->get(['long' => true]);
 		$this->assertSame(1209600, $session->duration());
 		$this->assertFalse($session->timeout());
-		$session->data()->set('id', 'awesome session');
+		$session->set('id', 'awesome session');
 		$session->commit();
 		Cookie::set('kirby_session', $session->token());
 		$session = $sessions->get();
-		$this->assertSame('awesome session', $session->data()->get('id'));
+		$this->assertSame('awesome session', $session->get('id'));
 		$this->assertSame(1209600, $session->duration());
 		$this->assertFalse($session->timeout());
 		$session->commit();

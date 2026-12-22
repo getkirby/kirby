@@ -636,7 +636,7 @@ class AuthTest extends TestCase
 
 		$this->auth->logout();
 
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 		$this->assertFalse(Cookie::exists('kirby_session'));
 	}
 

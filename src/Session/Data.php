@@ -12,6 +12,8 @@ use Kirby\Toolkit\A;
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
+ *
+ * @deprecated 6.1.0 Use `$session->get()`, `$session->set()` etc. instead
  */
 class Data
 {

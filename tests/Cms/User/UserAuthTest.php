@@ -129,11 +129,11 @@ class UserAuthTest extends ModelTestCase
 		$user    = $this->app->user('test@getkirby.com');
 		$session = $this->app->session();
 
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 		$user->loginPasswordless();
-		$this->assertSame(['kirby.userId' => 'testuser'], $session->data()->get());
+		$this->assertSame(['kirby.userId' => 'testuser'], $session->get());
 		$user->logout();
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 	}
 
 	public function testSessionDataWithPassword(): void
@@ -143,10 +143,10 @@ class UserAuthTest extends ModelTestCase
 		$user    = $this->app->user('test@getkirby.com');
 		$session = $this->app->session();
 
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 		$user->loginPasswordless();
-		$this->assertSame(['kirby.userId' => 'testuser', 'kirby.loginTimestamp' => 1337000000], $session->data()->get());
+		$this->assertSame(['kirby.userId' => 'testuser', 'kirby.loginTimestamp' => 1337000000], $session->get());
 		$user->logout();
-		$this->assertSame([], $session->data()->get());
+		$this->assertSame([], $session->get());
 	}
 }

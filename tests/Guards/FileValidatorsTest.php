@@ -81,6 +81,36 @@ class FileValidatorsTest extends TestCase
 		$this->assertNull($validators->validateDuplicate('a'));
 	}
 
+	public function testDuplicateWithDifferentCase(): void
+	{
+		$page = new Page([
+			'slug'  => 'test',
+			'files' => [
+				['filename' => 'a.jpg'],
+				['filename' => 'B.JPG']
+			]
+		]);
+
+		$validators = $this->validators($page->file('a.jpg'));
+
+		$this->expectException(DuplicateException::class);
+		$this->expectExceptionMessage('A file with the name "B.JPG" already exists');
+
+		$validators->validateDuplicate('b');
+	}
+
+	public function testDuplicateWithDifferentCaseOfSameFile(): void
+	{
+		$page = new Page([
+			'slug'  => 'test',
+			'files' => [['filename' => 'A.jpg']]
+		]);
+
+		$validators = $this->validators($page->file('A.jpg'));
+
+		$this->assertNull($validators->validateDuplicate('a'));
+	}
+
 	public function testDuplicateWithExistingFile(): void
 	{
 		$page = new Page([
@@ -167,6 +197,24 @@ class FileValidatorsTest extends TestCase
 		$this->expectExceptionCode('error.file.changeTemplate.invalid');
 
 		$validators->ensure('changeTemplate', 'does-not-exist');
+	}
+
+	public function testEnsureCreateWithDifferentCase(): void
+	{
+		$page = new Page([
+			'slug'  => 'test',
+			'files' => [['filename' => 'Test.jpg']]
+		]);
+
+		$file = new File([
+			'filename' => 'test.jpg',
+			'parent'   => $page
+		]);
+
+		$this->expectException(DuplicateException::class);
+		$this->expectExceptionMessage('A file with the name "Test.jpg" already exists');
+
+		$this->validators($file)->ensure('create', new FilesystemFile(root: static::FIXTURES . '/test.jpg'));
 	}
 
 	public function testEnsureReplace(): void

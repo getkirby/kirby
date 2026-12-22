@@ -2,6 +2,7 @@
 	<div class="k-block-background-dropdown">
 		<k-button
 			:dropdown="true"
+			:title="$t('field.blocks.figure.back')"
 			size="xs"
 			variant="filled"
 			@click="$refs.dropdown.toggle()"
