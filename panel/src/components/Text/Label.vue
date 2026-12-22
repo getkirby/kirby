@@ -17,6 +17,7 @@
 		<abbr v-if="required" :title="$t(type + '.required')">✶</abbr>
 		<abbr
 			:title="$t(type + '.invalid')"
+			aria-hidden="true"
 			data-theme="negative"
 			class="k-label-invalid"
 		>
@@ -129,11 +130,20 @@ export default {
 	display: inline-block;
 }
 
+/**
+ * Hidden visually only: screen readers
+ * read a field again when its name changes
+ */
 .k-field:has(:invalid)
 	> .k-field-header
 	> .k-label
 	abbr:has(+ abbr.k-label-invalid) {
-	display: none;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .k-label[data-has-diff="true"] .k-label-text {
