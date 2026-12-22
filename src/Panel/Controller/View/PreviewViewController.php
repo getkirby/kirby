@@ -265,7 +265,7 @@ class PreviewViewController extends ViewController
 		// remember them to restore them afterwards so that
 		// the Panel response itself isn't affected
 		$locale   = I18n::$locale;
-		$language = $this->kirby->language()?->code();
+		$language = $this->kirby->language()->code();
 		$query    = $this->request->query();
 
 		try {

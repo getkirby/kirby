@@ -121,6 +121,22 @@ class LanguagesRoutesTest extends TestCase
 		$response = $app->api()->call('languages');
 	}
 
+	public function testListInSingleLanguageSite(): void
+	{
+		$app = new App([
+			'options' => [
+				'api.allowImpersonation' => true,
+				'languages' => true
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$response = $app->api()->call('languages');
+
+		$this->assertSame(['en'], array_column($response['data'], 'code'));
+	}
+
 	public function testUpdate(): void
 	{
 		$app = $this->app;

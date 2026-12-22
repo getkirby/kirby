@@ -133,6 +133,17 @@ class AppLanguagesTest extends TestCase
 		$this->assertNull($app->languageCode('fr'));
 	}
 
+	public function testLanguageInSingleLanguageSite(): void
+	{
+		$app = new App();
+
+		$this->assertTrue($app->language()->isPlaceholder());
+		$this->assertTrue($app->language('default')->isPlaceholder());
+		$this->assertSame($app->defaultLanguage(), $app->currentLanguage());
+		$this->assertSame($app->defaultLanguage(), $app->language('en'));
+		$this->assertNull($app->language('de'));
+	}
+
 	public function testLanguages(): void
 	{
 		$app = new App([
@@ -152,5 +163,16 @@ class AppLanguagesTest extends TestCase
 		$this->assertTrue($app->multilang());
 		$this->assertCount(2, $app->languages());
 		$this->assertSame('en', $app->languageCode());
+	}
+
+	public function testLanguagesInSingleLanguageSite(): void
+	{
+		$app = new App();
+
+		$this->assertFalse($app->multilang());
+		$this->assertCount(1, $app->languages());
+		$this->assertSame($app->defaultLanguage(), $app->languages()->first());
+		$this->assertTrue($app->defaultLanguage()->isPlaceholder());
+		$this->assertCount(0, $app->languages(false));
 	}
 }

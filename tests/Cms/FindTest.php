@@ -141,7 +141,7 @@ class FindTest extends TestCase
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionCode('error.language.notFound');
 
-		Find::language('en');
+		Find::language('de');
 	}
 
 	public function testPage(): void
