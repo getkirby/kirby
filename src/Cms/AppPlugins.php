@@ -748,21 +748,37 @@ trait AppPlugins
 	 */
 	protected function extensionsFromFolders(): void
 	{
+		$files  = [];
 		$models = [];
 
-		foreach (glob($this->root('models') . '/*.php') as $model) {
-			$name  = F::name($model);
-			$class = str_replace(['.', '-', '_'], '', $name) . 'Page';
-
-			// load the model class
-			F::loadOnce($model, allowOutput: false);
-
-			if (class_exists($class) === true) {
-				$models[$name] = $class;
-			}
+		foreach (glob($this->root('models') . '/*.php') as $file) {
+			$name          = F::name($file);
+			$files[$name]  = $file;
+			$models[$name] = str_replace(['.', '-', '_'], '', $name) . 'Page';
 		}
 
-		$this->extendPageModels($models);
+		// lets models extend models from files later in the folder
+		$autoload = function (string $class) use ($files, $models): void {
+			foreach ($models as $name => $model) {
+				if (strcasecmp($model, $class) === 0) {
+					F::loadOnce($files[$name], allowOutput: false);
+				}
+			}
+		};
+
+		spl_autoload_register($autoload);
+
+		try {
+			foreach ($files as $file) {
+				F::loadOnce($file, allowOutput: false);
+			}
+
+		} finally {
+			spl_autoload_unregister($autoload);
+		}
+
+		// skip files that don't define their model class
+		$this->extendPageModels(array_filter($models, class_exists(...)));
 	}
 
 	/**
