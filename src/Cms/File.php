@@ -363,6 +363,7 @@ class File extends ModelWithContent
 		$existing = $this->parent()->file($this->filename());
 
 		return
+			$existing !== null &&
 			$this->sha1() === $file->sha1() &&
 			$this->template() === $existing->template();
 	}

@@ -51,6 +51,7 @@ class FileValidators extends ModelValidators
 	protected function ensureToCreate(BaseFile $upload): void
 	{
 		$this->validateDoesNotExist();
+		$this->validateDuplicate($this->model->name());
 		$this->validateUpload($upload);
 	}
 
@@ -76,7 +77,8 @@ class FileValidators extends ModelValidators
 	}
 
 	/**
-	 * Validates that no other file with the same name exists
+	 * Validates that no other file with the same name exists,
+	 * no matter if the file system is case-sensitive or not
 	 *
 	 * @param $extension If not passed, the current extension is kept
 	 */
@@ -85,9 +87,11 @@ class FileValidators extends ModelValidators
 		string|null $extension = null
 	): void {
 		$extension ??= $this->model->extension();
+		$filename    = Str::lower($name . '.' . $extension);
 		$duplicate   = $this->model->parent()->files()
 			->not($this->model)
-			->findBy('filename', $name . '.' . $extension);
+			->filter(fn (File $file) => Str::lower($file->filename()) === $filename)
+			->first();
 
 		if ($duplicate !== null) {
 			throw new DuplicateException(
