@@ -61,7 +61,7 @@ class Session
 			// (only the case for moved sessions)
 			$this->init();
 
-			if ($this->token?->isReadonly() === false) {
+			if ($this->token->isReadonly() === false) {
 				$this->autoRenew();
 			}
 
@@ -199,11 +199,8 @@ class Session
 			];
 		}
 
-		// encode the data and attach an HMAC
-		$data = serialize($data);
-		$data = hash_hmac('sha256', $data, $token->key) . "\n" . $data;
-
-		// store the data
+		// encode and store the data
+		$data = $this->encode($data, $token);
 		$this->sessions->store()->set($token->expiry, $token->id, $data);
 		$this->sessions->store()->unlock($token->expiry, $token->id);
 		$this->writeMode = false;
@@ -215,6 +212,36 @@ class Session
 	public function data(): Data
 	{
 		return $this->data;
+	}
+
+	/**
+	 * Decodes a raw session string read from the store:
+	 * verifies its HMAC and unserializes the payload
+	 *
+	 * @since 6.1.0
+	 */
+	protected function decode(string $data, Token $token): array
+	{
+		$hmac = Str::before($data, "\n");
+		$data = trim(Str::after($data, "\n"));
+
+		// verify HMAC
+		// skip if we don't have the key (only the case for moved sessions)
+		if (
+			$token->key !== null &&
+			hash_equals($this->hmac($data, $token), $hmac) !== true
+		) {
+			$this->throwInvalid();
+		}
+
+		// decode the serialized data
+		$data = @unserialize($data, ['allowed_classes' => false]);
+
+		if ($data === false) {
+			$this->throwInvalid();
+		}
+
+		return $data;
 	}
 
 	/**
@@ -282,6 +309,18 @@ class Session
 	}
 
 	/**
+	 * Serializes the session data and prepends its HMAC,
+	 * ready to be written to the store
+	 *
+	 * @since 6.1.0
+	 */
+	protected function encode(array $data, Token $token): string
+	{
+		$data = serialize($data);
+		return $this->hmac($data, $token) . "\n" . $data;
+	}
+
+	/**
 	 * Initially generates the token for new sessions
 	 * @internal
 	 */
@@ -327,12 +366,68 @@ class Session
 	}
 
 	/**
+	 * Loads the new session a moved session points to
+	 * @since 6.1.0
+	 */
+	protected function follow(array $data): void
+	{
+		// decrypt the token key if provided and we have access to
+		// the PHP `sodium` extension for decryption
+		if (
+			isset($data['newSessionKey']) === true &&
+			$crypto = $this->token->crypto()
+		) {
+			$tokenKey = $crypto->decrypt($data['newSessionKey']);
+
+			$this->token = Token::parse($data['newSession'] . '.' . $tokenKey);
+			$this->init();
+			return;
+		}
+
+		// otherwise initialize without the token key (read-only mode)
+		$this->token = Token::parse($data['newSession'], key: false);
+		$this->init();
+	}
+
+	/**
 	 * @see Data::get()
 	 * @since 6.0.0
 	 */
 	public function get(string|null $key = null, mixed $default = null): mixed
 	{
 		return $this->data()->get($key, $default);
+	}
+
+	/**
+	 * Computes the HMAC for the given serialized session data
+	 *
+	 * @since 6.1.0
+	 */
+	protected function hmac(string $data, Token $token): string
+	{
+		return hash_hmac('sha256', $data, $token->key);
+	}
+
+	/**
+	 * Sets the instance variables from the stored session data
+	 * @since 6.1.0
+	 */
+	protected function hydrate(array $data): void
+	{
+		// (re)initialize all instance variables
+		$this->startTime    = $data['startTime'];
+		$this->expiryTime   = $data['expiryTime'];
+		$this->duration     = $data['duration'];
+		$this->timeout      = $data['timeout'];
+		$this->lastActivity = $data['lastActivity'];
+		$this->renewable    = $data['renewable'];
+
+		// reload data into existing object to avoid breaking memory references
+		if (isset($this->data) === true) {
+			$this->data()->reload($data['data']);
+		} else {
+			$this->data = new Data($this, $data['data']);
+		}
 	}
 
 	/**
@@ -375,30 +470,12 @@ class Session
 			);
 		}
 
-		// get the session data from the store
+		// get and decode the session data from the store
 		$data = $this->sessions->store()->get(
 			$token->expiry,
 			$token->id
 		);
-
-		// verify HMAC
-		// skip if we don't have the key (only the case for moved sessions)
-		$hmac = Str::before($data, "\n");
-		$data = trim(Str::after($data, "\n"));
-
-		if (
-			$token->key !== null &&
-			hash_equals(hash_hmac('sha256', $data, $token->key), $hmac) !== true
-		) {
-			$this->throwInvalid();
-		}
-
-		// decode the serialized data
-		$data = @unserialize($data, ['allowed_classes' => false]);
-
-		if ($data === false) {
-			$this->throwInvalid();
-		}
+		$data = $this->decode($data, $token);
 
 		// verify start and expiry time
 		$now = time();
@@ -412,22 +489,7 @@ class Session
 
 		// follow to the new session if there is one
 		if (isset($data['newSession']) === true) {
-			// decrypt the token key if provided and we have access to
-			// the PHP `sodium` extension for decryption
-			if (
-				isset($data['newSessionKey']) === true &&
-				$crypto = $token->crypto()
-			) {
-				$tokenKey = $crypto->decrypt($data['newSessionKey']);
-
-				$this->token = Token::parse($data['newSession'] . '.' . $tokenKey);
-				$this->init();
-				return;
-			}
-
-			// otherwise initialize without the token key (read-only mode)
-			$this->token = Token::parse($data['newSession'], key: false);
-			$this->init();
+			$this->follow($data);
 			return;
 		}
 
@@ -457,20 +519,7 @@ class Session
 			}
 		}
 
-		// (re)initialize all instance variables
-		$this->startTime    = $data['startTime'];
-		$this->expiryTime   = $data['expiryTime'];
-		$this->duration     = $data['duration'];
-		$this->timeout      = $data['timeout'];
-		$this->lastActivity = $data['lastActivity'];
-		$this->renewable    = $data['renewable'];
-
-		// reload data into existing object to avoid breaking memory references
-		if (isset($this->data) === true) {
-			$this->data()->reload($data['data']);
-		} else {
-			$this->data = new Data($this, $data['data']);
-		}
+		$this->hydrate($data);
 	}
 
 	/**
