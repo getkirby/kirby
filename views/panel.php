@@ -52,6 +52,17 @@ use Kirby\Toolkit\Html;
 	}
 	</script>
 
+	<style nonce="<?= $nonce ?>">
+	/* lives here, not in the Panel styles, so that it applies
+	   before they load (in dev mode, Vite injects them via JS) */
+	:root {
+		color-scheme: light only;
+	}
+	:root[data-theme="dark"] {
+		color-scheme: dark only;
+	}
+	</style>
+
 	<?php foreach ($assets['css'] as $css): ?>
 	<link nonce="<?= $nonce ?>" rel="stylesheet" href="<?= $css ?>">
 	<?php endforeach ?>
