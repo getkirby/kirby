@@ -29,7 +29,7 @@
 		"prosemirror-model": "^1.26.0",
 		"prosemirror-schema-list": "^1.6.1",
 		"prosemirror-state": "^1.4.4",
-		"prosemirror-view": "~1.43.1",
+		"prosemirror-view": "^1.45.0",
 		"sortablejs": "^1.15.7",
 		"vue": "^3.5.48"
 	},
