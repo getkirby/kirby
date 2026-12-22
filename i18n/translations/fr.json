@@ -782,7 +782,7 @@
 	"system.issues.content.salt": "La valeur par défaut du salage du contenu n’a pas été modifiée",
 	"system.issues.cookie.key": "La valeur par défaut du cookie d'authentification n’a pas été modifiée",
 	"system.issues.eol.kirby": "La version de Kirby installée a atteint la fin de son cycle de vie et ne recevra plus de mises à jour de sécurité",
-	"system.issues.eol.plugin": "Your installed version of the { plugin } plugin has reached end-of-life and will not receive further security updates",
+	"system.issues.eol.plugin": "Votre version installée du plugin { plugin } a atteint la fin de son cycle de vie et ne recevra plus de mises à jour de sécurité",
 	"system.issues.eol.php": "Votre version de PHP installée { release } a atteint la fin de son cycle de vie et ne recevra plus de mises à jour de sécurité",
 	"system.issues.debug": "Le débogage doit être désactivé en production",
 	"system.issues.git": "Le dossier .git semble exposé",
