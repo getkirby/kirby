@@ -4,6 +4,7 @@ namespace Kirby\Content;
 
 use Kirby\Cms\Language;
 use Kirby\Data\Data;
+use Kirby\Form\Fields;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Translation::class)]
@@ -179,6 +180,40 @@ class TranslationTest extends TestCase
 		$this->assertTrue($translation->exists());
 	}
 
+	public function testFields(): void
+	{
+		$this->setUpMultiLanguage();
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/article' => [
+					'fields' => [
+						'text' => ['type' => 'text']
+					]
+				]
+			]
+		]);
+
+		$this->model = $this->app->page('a-page');
+		$this->model->version()->save(['text' => 'Hello'], 'en');
+		$this->model->version()->save(['text' => 'Hallo'], 'de');
+
+		$translation = $this->model->translation('de');
+		$fields      = $translation->fields();
+
+		$this->assertInstanceOf(Fields::class, $fields);
+		$this->assertSame('de', $fields->language()->code());
+		$this->assertSame('Hallo', $fields->field('text')->toFormValue());
+
+		// the fields object is reused
+		$fields->fill(['text' => 'Servus']);
+		$this->assertSame($fields, $translation->fields(fill: false));
+		$this->assertSame('Servus', $fields->field('text')->toFormValue());
+
+		// filling resets the fields to the translation content
+		$this->assertSame($fields, $translation->fields());
+		$this->assertSame('Hallo', $fields->field('text')->toFormValue());
+	}
+
 	public function testIsDefault(): void
 	{
 		$this->setUpMultiLanguage();
@@ -265,6 +300,19 @@ class TranslationTest extends TestCase
 		]);
 
 		$this->assertNull($translation->slug());
+	}
+
+	public function testStatus(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$translation = new Translation(
+			model: $this->model,
+			version: $this->model->version(),
+			language: Language::ensure('de')
+		);
+
+		$this->assertInstanceOf(TranslationStatus::class, $translation->status());
 	}
 
 	public function testToArray(): void
