@@ -82,7 +82,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::changes();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertCreateAndRead($versionId, $language);
 	}
@@ -102,7 +102,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertCreateAndRead($versionId, $language);
 	}
@@ -122,7 +122,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::changes();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertCreateAndDelete($versionId, $language);
 	}
@@ -142,7 +142,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertCreateAndDelete($versionId, $language);
 	}
@@ -152,7 +152,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertFalse($this->storage->exists($versionId, $language));
 
@@ -190,7 +190,7 @@ class MemoryStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		$this->assertFalse($this->storage->exists(VersionId::changes(), Language::single()));
+		$this->assertFalse($this->storage->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testExistsSingleLanguage(): void
@@ -198,7 +198,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertFalse($this->storage->exists($versionId, $language));
 
@@ -219,8 +219,8 @@ class MemoryStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		$this->assertNull($this->storage->modified(VersionId::changes(), Language::single()));
-		$this->assertNull($this->storage->modified(VersionId::latest(), Language::single()));
+		$this->assertNull($this->storage->modified(VersionId::changes(), Language::placeholder()));
+		$this->assertNull($this->storage->modified(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testModifiedSomeExistingMultiLanguage(): void
@@ -241,7 +241,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$changes  = VersionId::changes();
-		$language = Language::single();
+		$language = Language::placeholder();
 
 		$this->storage->create($changes, $language, []);
 
@@ -255,7 +255,7 @@ class MemoryStorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		// create some content to move
 		$this->storage->create($versionId, $language, $content);
@@ -280,7 +280,7 @@ class MemoryStorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 		$storage   = new MemoryStorage($this->model);
 
 		// create some content to move
@@ -323,7 +323,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::changes();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$time = time();
 
@@ -348,7 +348,7 @@ class MemoryStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::changes();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertCreateAndUpdate($versionId, $language);
 	}
