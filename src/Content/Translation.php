@@ -4,6 +4,7 @@ namespace Kirby\Content;
 
 use Kirby\Cms\Language;
 use Kirby\Cms\ModelWithContent;
+use Kirby\Form\Fields;
 use Kirby\Toolkit\BlockCollectionAccess;
 
 /**
@@ -16,6 +17,8 @@ use Kirby\Toolkit\BlockCollectionAccess;
  */
 class Translation
 {
+	protected Fields|null $fields = null;
+
 	/**
 	 * Creates a new translation object
 	 */
@@ -90,6 +93,23 @@ class Translation
 	}
 
 	/**
+	 * Returns the form fields for the translation,
+	 * filled with the translation content by default
+	 *
+	 * @since 6.1.0
+	 */
+	public function fields(bool $fill = true): Fields
+	{
+		$this->fields ??= Fields::for($this->model, $this->language);
+
+		if ($fill === true) {
+			$this->fields->reset()->fill($this->content());
+		}
+
+		return $this->fields;
+	}
+
+	/**
 	 * Returns the translation code as id
 	 */
 	public function id(): string
@@ -119,6 +139,21 @@ class Translation
 	public function slug(): string|null
 	{
 		return $this->version->read($this->language)['slug'] ?? null;
+	}
+
+	/**
+	 * Returns the translation status compared
+	 * to the default language
+	 *
+	 * @since 6.1.0
+	 */
+	public function status(): TranslationStatus
+	{
+		return new TranslationStatus(
+			model: $this->model,
+			version: $this->version,
+			language: $this->language,
+		);
 	}
 
 	/**

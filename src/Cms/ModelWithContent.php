@@ -732,13 +732,7 @@ abstract class ModelWithContent extends Model implements Identifiable
 	public function translation(
 		string|null $languageCode = null
 	): Translation {
-		$language = Language::ensure($languageCode ?? 'current');
-
-		return new Translation(
-			model: $this,
-			version: $this->version(),
-			language: $language
-		);
+		return $this->version()->translation($languageCode ?? 'current');
 	}
 
 	/**

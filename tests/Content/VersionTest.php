@@ -1712,6 +1712,28 @@ class VersionTest extends TestCase
 		$this->assertGreaterThanOrEqual($minTime, filemtime($root));
 	}
 
+	public function testTranslation(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$version = new Version(
+			model: $this->model,
+			id: VersionId::changes()
+		);
+
+		$translation = $version->translation();
+
+		$this->assertInstanceOf(Translation::class, $translation);
+		$this->assertSame('en', $translation->code());
+		$this->assertSame($version, $translation->version());
+		$this->assertSame($this->model, $translation->model());
+
+		$translation = $version->translation('de');
+
+		$this->assertSame('de', $translation->code());
+		$this->assertSame($version, $translation->version());
+	}
+
 	public function testUnlockMultiLanguageWithWildcard(): void
 	{
 		$this->setUpMultiLanguage();
