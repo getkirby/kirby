@@ -26,14 +26,6 @@ class InventoryTest extends TestCase
 		}
 	}
 
-	protected function language(): Language
-	{
-		return new Language([
-			'code'    => 'en',
-			'default' => true
-		]);
-	}
-
 	public function testChildren(): void
 	{
 		$this->create([
@@ -157,6 +149,20 @@ class InventoryTest extends TestCase
 
 	public function testForChildMultilangModels(): void
 	{
+		new App([
+			'languages' => [
+				[
+					'code'    => 'en',
+					'name'    => 'English',
+					'default' => true
+				],
+				[
+					'code'    => 'de',
+					'name'    => 'Deutsch',
+				]
+			]
+		]);
+
 		Page::$models = [
 			'a' => 'A',
 			'b' => 'A'
@@ -171,7 +177,7 @@ class InventoryTest extends TestCase
 			'child-without-model-c/c.en.txt'
 		]);
 
-		$inventory = Inventory::for(static::tmp(), 'txt', null, $this->language());
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('a', $inventory['children'][0]['model']);
 		$this->assertSame('b', $inventory['children'][1]['model']);
@@ -305,7 +311,7 @@ class InventoryTest extends TestCase
 			'article.de.txt'
 		]);
 
-		$inventory = Inventory::for(static::tmp(), 'txt', null, $this->language());
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('cover.jpg', $inventory['files']['cover.jpg']['filename']);
 		$this->assertSame('article', $inventory['template']);
@@ -313,6 +319,9 @@ class InventoryTest extends TestCase
 
 	public function testForMultilangWithoutChildren(): void
 	{
+		// the default language is only needed to match children
+		new App();
+
 		Page::$models = [
 			'article' => 'A'
 		];
@@ -321,7 +330,7 @@ class InventoryTest extends TestCase
 			'article.en.txt'
 		]);
 
-		$inventory = Inventory::for(static::tmp(), 'txt', null, $this->language());
+		$inventory = Inventory::for(static::tmp(), 'txt', null, true);
 
 		$this->assertSame([], $inventory['children']);
 		$this->assertSame('article', $inventory['template']);
@@ -336,24 +345,6 @@ class InventoryTest extends TestCase
 			'files'    => [],
 			'template' => 'default',
 		], $inventory);
-	}
-
-	public function testForPlaceholderLanguage(): void
-	{
-		Page::$models = [
-			'a' => 'A'
-		];
-
-		$this->create([
-			'article.txt',
-			'child/a.txt'
-		]);
-
-		// content files of the placeholder language carry no language code
-		$inventory = Inventory::for(static::tmp(), 'txt', null, Language::placeholder());
-
-		$this->assertSame('article', $inventory['template']);
-		$this->assertSame('a', $inventory['children'][0]['model']);
 	}
 
 	public function testForTemplateLastWins(): void
@@ -476,7 +467,7 @@ class InventoryTest extends TestCase
 			'article.de.txt'
 		]);
 
-		$inventory = new Inventory(static::tmp(), 'txt', null, $this->language());
+		$inventory = new Inventory(static::tmp(), 'txt', null, true);
 
 		$this->assertSame('article', $inventory->template());
 	}

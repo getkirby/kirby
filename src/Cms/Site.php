@@ -263,7 +263,7 @@ class Site extends ModelWithContent
 			$this->root(),
 			$kirby->contentExtension(),
 			$kirby->contentIgnore(),
-			$kirby->defaultLanguage()
+			$kirby->multilang()
 		);
 	}
 

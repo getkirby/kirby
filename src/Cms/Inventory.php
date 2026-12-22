@@ -49,14 +49,12 @@ class Inventory
 
 	/**
 	 * @since 6.0.0
-	 *
-	 * @param $language Default language of the content files
 	 */
 	public function __construct(
 		protected string $dir,
 		protected string $extension = 'txt',
 		array|null $ignore = null,
-		protected Language|null $language = null
+		protected bool $multilang = false
 	) {
 		$root = realpath($dir);
 
@@ -86,9 +84,8 @@ class Inventory
 			if ($ext === $this->extension) {
 				$filename = pathinfo($item, PATHINFO_FILENAME);
 
-				// remove the language codes from all content filenames;
-				// only the placeholder language has none
-				if ($language?->isPlaceholder() === false) {
+				// remove the language codes from all content filenames
+				if ($multilang === true) {
 					$filename = pathinfo($filename, PATHINFO_FILENAME);
 				}
 
@@ -119,10 +116,10 @@ class Inventory
 		$root      = $this->dir . '/' . $item;
 		$extension = $this->extension;
 
-		// with configured languages, the model is
+		// in multi-language setups, the model is
 		// determined by the default language's content file
-		if ($this->language?->isPlaceholder() === false && $models !== []) {
-			$extension = $this->language->code() . '.' . $extension;
+		if ($this->multilang === true && $models !== []) {
+			$extension = App::instance()->defaultLanguage()->code() . '.' . $extension;
 		}
 
 		// determine the model by looking if a content file
@@ -212,16 +209,15 @@ class Inventory
 	 * Scans the directory and analyzes files,
 	 * content, meta info and children
 	 *
-	 * @param $language Default language of the content files
 	 * @return array{children: list<array>, files: array<string, array{filename: string, extension: string, root: string}>, template: string}
 	 */
 	public static function for(
 		string $dir,
 		string $extension = 'txt',
 		array|null $ignore = null,
-		Language|null $language = null
+		bool $multilang = false
 	): array {
-		return new static($dir, $extension, $ignore, $language)->toArray();
+		return new static($dir, $extension, $ignore, $multilang)->toArray();
 	}
 
 	/**
