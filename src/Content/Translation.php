@@ -4,6 +4,7 @@ namespace Kirby\Content;
 
 use Kirby\Cms\Language;
 use Kirby\Cms\ModelWithContent;
+use Kirby\Form\Fields;
 use Kirby\Toolkit\BlockCollectionAccess;
 
 /**
@@ -16,6 +17,8 @@ use Kirby\Toolkit\BlockCollectionAccess;
  */
 class Translation
 {
+	protected Fields $fields;
+
 	/**
 	 * Creates a new translation object
 	 */
@@ -87,6 +90,23 @@ class Translation
 	public function exists(): bool
 	{
 		return $this->version->exists($this->language);
+	}
+
+	/**
+	 * Returns the form fields for the translation,
+	 * filled with the translation content by default
+	 *
+	 * @since 6.1.0
+	 */
+	public function fields(bool $fill = true): Fields
+	{
+		$this->fields ??= Fields::for($this->model, $this->language);
+
+		if ($fill === true) {
+			$this->fields->reset()->fill($this->content());
+		}
+
+		return $this->fields;
 	}
 
 	/**
