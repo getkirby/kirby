@@ -145,6 +145,19 @@ describe("panel.app", () => {
 			expect(window.location.hash).toStrictEqual("#anchor");
 		});
 
+		it("should move to the current anchor again", () => {
+			const location = new URL("http://localhost:3000/site#anchor");
+			const href = vi.spyOn(location, "href", "set");
+			vi.stubGlobal("location", location);
+			render(Panel.create(app));
+
+			clickLink({ href: "#anchor" });
+
+			// unlike the `hash` setter, the `href` setter
+			// also scrolls to an anchor that hasn't changed
+			expect(href).toHaveBeenCalledWith("http://localhost:3000/site#anchor");
+		});
+
 		it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
 			"should leave a bare anchor with the %s to the browser",
 			(key) => {

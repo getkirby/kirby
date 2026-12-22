@@ -27,7 +27,11 @@ function anchor(e?: MouseEvent): void {
 	}
 
 	e.preventDefault();
-	window.location.hash = link.hash;
+
+	// the `hash` setter would ignore the current anchor
+	const url = new URL(window.location.href);
+	url.hash = link.hash;
+	window.location.href = url.toString();
 }
 
 /**
