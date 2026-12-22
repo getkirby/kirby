@@ -56,7 +56,7 @@ class Languages extends Collection
 	 */
 	public function codes(): array
 	{
-		return App::instance()->multilang() === true ? $this->keys() : ['default'];
+		return $this->keys();
 	}
 
 	/**
@@ -75,24 +75,6 @@ class Languages extends Collection
 	public function default(): Language|null
 	{
 		return $this->findBy('isDefault', true) ?? $this->first();
-	}
-
-	/**
-	 * Provides a collection of installed languages, even
-	 * if in single-language mode. In single-language mode
-	 * `Language::placeholder()` is used to create the default language
-	 *
-	 * @unstable
-	 */
-	public static function ensure(): static
-	{
-		$kirby = App::instance();
-
-		if ($kirby->multilang() === true) {
-			return $kirby->languages();
-		}
-
-		return new static([Language::placeholder()]);
 	}
 
 	/**

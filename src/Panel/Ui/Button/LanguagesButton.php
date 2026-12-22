@@ -3,7 +3,6 @@
 namespace Kirby\Panel\Ui\Button;
 
 use Kirby\Cms\App;
-use Kirby\Cms\Languages;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Toolkit\Str;
 
@@ -45,7 +44,7 @@ class LanguagesButton extends ViewButton
 	 */
 	public function hasDiff(): bool
 	{
-		foreach (Languages::ensure() as $language) {
+		foreach ($this->kirby->languages() as $language) {
 			if ($this->kirby->language()->code() !== $language->code()) {
 				if ($this->model->version('changes')->exists($language) === true) {
 					return true;

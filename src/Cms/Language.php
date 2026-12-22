@@ -292,15 +292,8 @@ class Language extends Model
 			return $code;
 		}
 
-		$kirby = App::instance();
-
-		// single language
-		if ($kirby->multilang() === false) {
-			return static::placeholder();
-		}
-
 		// look up the actual language object if possible
-		if ($language = $kirby->language($code)) {
+		if ($language = App::instance()->language($code)) {
 			return $language;
 		}
 

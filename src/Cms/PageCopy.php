@@ -35,7 +35,7 @@ class PageCopy
 	 * Re-generate UUIDs for each child recursively
 	 * and merge with the tracked changed UUIDs
 	 */
-	protected function convertChildrenUuids(Language|null $language): void
+	protected function convertChildrenUuids(Language $language): void
 	{
 		// re-generate UUIDs and track changes
 		if ($this->withChildren === true) {
@@ -68,7 +68,7 @@ class PageCopy
 	/**
 	 * Re-generate UUID for each file and track the change
 	 */
-	protected function convertFileUuids(Language|null $language): void
+	protected function convertFileUuids(Language $language): void
 	{
 		// re-generate UUIDs and track changes
 		if ($this->withFiles === true) {
@@ -79,7 +79,7 @@ class PageCopy
 				// re-generate UUID for the file
 				$file = $file->save(
 					['uuid' => Uuid::generate()],
-					$language?->code()
+					$language->code()
 				);
 
 				// track UUID change
@@ -102,16 +102,13 @@ class PageCopy
 	 * replacing the old UUID with a newly generated one
 	 * for all newly generated pages and files
 	 */
-	public function convertUuids(Language|null $language): void
+	public function convertUuids(Language $language): void
 	{
 		if (Uuids::enabled() === false) {
 			return;
 		}
 
-		if (
-			$language instanceof Language &&
-			$language->isDefault() === false
-		) {
+		if ($language->isDefault() === false) {
 			return;
 		}
 
@@ -122,7 +119,7 @@ class PageCopy
 		// re-generate UUID for the page
 		$this->copy = $this->copy->save(
 			['uuid' => Uuid::generate()],
-			$language?->code()
+			$language->code()
 		);
 
 		// track UUID change
@@ -132,24 +129,6 @@ class PageCopy
 
 		$this->convertFileUuids($language);
 		$this->convertChildrenUuids($language);
-	}
-
-	/**
-	 * Returns all languages to adapt
-	 *
-	 * @todo Refactor once single-lang mode also works with a language object
-	 *
-	 * @return Languages|array{null}
-	 */
-	public function languages(): Languages|iterable
-	{
-		$kirby = App::instance();
-
-		if ($kirby->multilang() === true) {
-			return $kirby->languages();
-		}
-
-		return [null];
 	}
 
 	/**
@@ -166,7 +145,7 @@ class PageCopy
 
 		// loop through all languages to remove slug from non-default
 		// languages and re-generate UUIDs (and track changes)
-		foreach ($converter->languages() as $language) {
+		foreach ($copy->kirby()->languages() as $language) {
 			$converter->removeSlug($language);
 			$converter->convertUuids($language);
 		}
@@ -207,13 +186,8 @@ class PageCopy
 	 * This is needed to avoid translated slug
 	 * collisions with the original page.
 	 */
-	public function removeSlug(Language|null $language): void
+	public function removeSlug(Language $language): void
 	{
-		// single lang setup
-		if ($language === null) {
-			return;
-		}
-
 		// don't remove slug from default language
 		if ($language->isDefault() === true) {
 			return;
