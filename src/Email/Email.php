@@ -3,11 +3,17 @@
 namespace Kirby\Email;
 
 use Closure;
+use Kirby\Cms\App;
+use Kirby\Cms\File;
+use Kirby\Cms\Files;
+use Kirby\Cms\User;
+use Kirby\Cms\Users;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Toolkit\V;
+use Kirby\Exception\NotFoundException;
+use Kirby\Toolkit\A;
 
 /**
- * Wrapper for email libraries
+ * Email with its sender, recipients, content and attachments
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
@@ -28,73 +34,98 @@ class Email
 	 */
 	public static array $emails = [];
 
-	protected array $attachments;
+	/**
+	 * @var list<string>
+	 */
+	protected array $attachments = [];
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $bcc;
 	protected Closure|null $beforeSend;
 	protected Body $body;
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $cc;
-	protected string $from;
-	protected string|null $fromName;
+	protected Address $from;
 	protected bool $isSent = false;
-	protected string $replyTo;
-	protected string|null $replyToName;
-	protected string $subject;
+	protected Address|null $replyTo = null;
 
 	/**
-	 * @var array<string, string|null>
+	 * @var list<Address>
 	 */
 	protected array $to;
-	protected array|null $transport;
 
 	/**
-	 * @throws InvalidArgumentException If a required property is missing
+	 * @param $attachments Absolute file paths or file objects
+	 * @param $beforeSend Defaults to the `email.beforeSend` option
+	 * @param $data Data for the template
+	 * @param $fromName Overrides the name of the `$from` address
+	 * @param $replyToName Overrides the name of the `$replyTo` address
+	 * @param $template Name of the `emails/*` templates that render the body
+	 *
+	 * @throws InvalidArgumentException If an address or attachment is invalid or neither body nor template are passed
+	 * @throws NotFoundException If the template does not exist
 	 */
-	public function __construct(array $props = [], bool $debug = false)
-	{
-		foreach (['body', 'from', 'to', 'subject'] as $required) {
-			if (isset($props[$required]) === false) {
-				throw new InvalidArgumentException(
-					message: 'The property "' . $required . '" is required'
-				);
-			}
+	public function __construct(
+		Address|User|Users|array|string $from,
+		Address|User|Users|array|string $to,
+		protected string $subject,
+		File|Files|array|string|null $attachments = null,
+		Address|User|Users|array|string|null $bcc = null,
+		Closure|null $beforeSend = null,
+		Body|array|string|null $body = null,
+		Address|User|Users|array|string|null $cc = null,
+		array|null $data = null,
+		string|null $fromName = null,
+		Address|User|Users|array|string|null $replyTo = null,
+		string|null $replyToName = null,
+		string|null $template = null
+	) {
+		if (is_iterable($attachments) === false) {
+			$attachments = $attachments === null ? [] : [$attachments];
 		}
 
-		if (is_string($props['body']) === true) {
-			$props['body'] = ['text' => $props['body']];
+		foreach ($attachments as $file) {
+			$this->attachments[] = match (true) {
+				$file instanceof File => $file->root() ?? '',
+				is_string($file)      => $file,
+				default               => throw new InvalidArgumentException(
+					message: 'Attachments must be file paths or file objects'
+				)
+			};
 		}
 
-		$this->attachments = $props['attachments'] ?? [];
-		$this->bcc         = $this->resolveEmail($props['bcc'] ?? null);
-		$this->beforeSend  = $props['beforeSend'] ?? null;
-		$this->body        = new Body($props['body']);
-		$this->cc          = $this->resolveEmail($props['cc'] ?? null);
-		$this->from        = $this->resolveEmail($props['from'], false);
-		$this->fromName    = $props['fromName'] ?? null;
-		$this->replyTo     = $this->resolveEmail($props['replyTo'] ?? null, false);
-		$this->replyToName = $props['replyToName'] ?? null;
-		$this->subject     = $props['subject'];
-		$this->to          = $this->resolveEmail($props['to']);
-		$this->transport   = $props['transport'] ?? null;
+		$this->bcc        = Address::list($bcc);
+		$this->beforeSend = $beforeSend ?? App::instance(lazy: true)?->option('email.beforeSend');
+		$this->cc         = Address::list($cc);
+		$this->from       = Address::factory($from, $fromName);
+		$this->to         = Address::list($to);
 
-		// @codeCoverageIgnoreStart
-		if (static::$debug === false && $debug === false) {
-			$this->send();
-		} elseif (static::$debug === true) {
-			static::$emails[] = $this;
+		$replyTo = Address::list($replyTo)[0] ?? null;
+
+		if ($replyTo !== null) {
+			$this->replyTo = Address::factory($replyTo, $replyToName);
 		}
-		// @codeCoverageIgnoreEnd
+
+		$this->body = match (true) {
+			$template !== null    => Body::template($template, $data ?? []),
+			$body instanceof Body => $body,
+			is_string($body)      => new Body(text: $body),
+			is_array($body)       => new Body(...$body),
+			default               => throw new InvalidArgumentException(
+				message: 'Either "body" or "template" is required'
+			)
+		};
 	}
 
 	/**
 	 * Returns the email attachments
+	 *
+	 * @return list<string>
 	 */
 	public function attachments(): array
 	{
@@ -104,7 +135,7 @@ class Email
 	/**
 	 * Returns "bcc" recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function bcc(): array
 	{
@@ -112,8 +143,8 @@ class Email
 	}
 
 	/**
-	 * Returns the beforeSend callback closure,
-	 * which has access to the PHPMailer instance
+	 * Returns the callback that the sender calls with its
+	 * library object (PHPMailer by default) right before sending
 	 */
 	public function beforeSend(): Closure|null
 	{
@@ -131,7 +162,7 @@ class Email
 	/**
 	 * Returns "cc" recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function cc(): array
 	{
@@ -139,31 +170,11 @@ class Email
 	}
 
 	/**
-	 * Returns default transport settings
-	 *
-	 * @return array{type: 'mail'}
-	 */
-	protected function defaultTransport(): array
-	{
-		return [
-			'type' => 'mail'
-		];
-	}
-
-	/**
 	 * Returns the "from" email address
 	 */
-	public function from(): string
+	public function from(): Address
 	{
 		return $this->from;
-	}
-
-	/**
-	 * Returns the "from" name
-	 */
-	public function fromName(): string|null
-	{
-		return $this->fromName;
 	}
 
 	/**
@@ -171,7 +182,7 @@ class Email
 	 */
 	public function isHtml(): bool
 	{
-		return $this->body()->html() !== '';
+		return $this->body()->isHtml();
 	}
 
 	/**
@@ -185,66 +196,25 @@ class Email
 	/**
 	 * Returns the "reply to" email address
 	 */
-	public function replyTo(): string
+	public function replyTo(): Address|null
 	{
 		return $this->replyTo;
 	}
 
 	/**
-	 * Returns the "reply to" name
-	 */
-	public function replyToName(): string|null
-	{
-		return $this->replyToName;
-	}
-
-	/**
-	 * Converts single or multiple email addresses to a sanitized format
-	 *
-	 * @return ($multiple is true ? array<string, string|null> : string)
-	 * @throws InvalidArgumentException If an address is not valid
-	 */
-	protected function resolveEmail(
-		string|array|null $email = null,
-		bool $multiple = true
-	): array|string {
-		if ($email === null) {
-			return $multiple === true ? [] : '';
-		}
-
-		if (is_array($email) === false) {
-			$email = [$email => null];
-		}
-
-		$result = [];
-
-		foreach ($email as $address => $name) {
-			// convert simple email arrays to associative arrays
-			if (is_int($address) === true) {
-				// the value is the address, there is no name
-				$address = $name;
-				$result[$address] = null;
-			} else {
-				$result[$address] = $name;
-			}
-
-			// ensure that the address is valid
-			if (V::email($address) === false) {
-				throw new InvalidArgumentException(
-					message: '"' . $address . '" is not a valid email address'
-				);
-			}
-		}
-
-		return $multiple === true ? $result : array_keys($result)[0];
-	}
-
-	/**
-	 * Sends the email
+	 * Sends the email via the `email` component or,
+	 * in debug mode, adds it to `Email::$emails`
 	 */
 	public function send(): bool
 	{
-		return $this->isSent = true;
+		if (static::$debug === true) {
+			static::$emails[] = $this;
+			return $this->isSent = true;
+		}
+
+		$kirby = App::instance();
+
+		return $this->isSent = ($kirby->component('email'))($kirby, $this) === true;
 	}
 
 	/**
@@ -258,7 +228,7 @@ class Email
 	/**
 	 * Returns the email recipients
 	 *
-	 * @return array<string, string|null>
+	 * @return list<Address>
 	 */
 	public function to(): array
 	{
@@ -267,31 +237,25 @@ class Email
 
 	/**
 	 * @since 4.0.0
-	 */
-	public function toArray(): array
-	{
-		return [
-			'attachments' => $this->attachments(),
-			'bcc'         => $this->bcc(),
-			'body'        => $this->body()->toArray(),
-			'cc'          => $this->cc(),
-			'from'        => $this->from(),
-			'fromName'    => $this->fromName(),
-			'replyTo'     => $this->replyTo(),
-			'replyToName' => $this->replyToName(),
-			'subject'     => $this->subject(),
-			'to'          => $this->to(),
-			'transport'   => $this->transport()
-		];
-	}
-
-	/**
-	 * Returns the email transports settings
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function transport(): array
+	public function toArray(): array
 	{
-		return $this->transport ?? $this->defaultTransport();
+		$addresses = fn (array $addresses) => A::map(
+			$addresses,
+			fn (Address $address) => $address->toArray()
+		);
+
+		return [
+			'attachments' => $this->attachments,
+			'bcc'         => $addresses($this->bcc),
+			'body'        => $this->body->toArray(),
+			'cc'          => $addresses($this->cc),
+			'from'        => $this->from->toArray(),
+			'replyTo'     => $this->replyTo?->toArray(),
+			'subject'     => $this->subject,
+			'to'          => $addresses($this->to)
+		];
 	}
 }
