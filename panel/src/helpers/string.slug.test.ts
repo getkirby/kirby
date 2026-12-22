@@ -37,6 +37,11 @@ describe("$helper.string.slug()", () => {
 		expect(result).toBe("");
 	});
 
+	it("should remove non-ascii characters between others", () => {
+		const result = slug("ab日本cd");
+		expect(result).toBe("abcd");
+	});
+
 	it("should remove double seperators", () => {
 		const result = slug("a--b  c");
 		expect(result).toBe("a-b-c");

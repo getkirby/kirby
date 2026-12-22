@@ -311,7 +311,7 @@ export function slug(
 	}
 
 	// remove all other non-ASCII characters
-	str = str.replace("/[^\x09\x0A\x0D\x20-\x7E]/", "");
+	str = str.replace(/[^\t\n\r\x20-\x7E]/g, "");
 
 	// replace non-allowed characters (e.g. spaces) with separator
 	str = str.replace(new RegExp("[^" + allowed + "]", "ig"), separator);
