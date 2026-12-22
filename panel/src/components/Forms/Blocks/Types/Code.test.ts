@@ -15,7 +15,7 @@ const fieldset = {
 		content: {
 			fields: {
 				code: { placeholder: "Your code …" },
-				language: { options: languages }
+				language: { label: "Language", options: languages }
 			}
 		}
 	}
@@ -71,6 +71,7 @@ describe("k-block-type-code", () => {
 				value: "php"
 			});
 			expect(wrapper.findComponent(SelectInput).props()).toMatchObject({
+				ariaLabel: "Language",
 				options: languages,
 				required: true
 			});

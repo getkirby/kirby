@@ -11,7 +11,12 @@
 
 		<nav class="k-drawer-options">
 			<slot />
-			<k-button class="k-drawer-option" icon="check" type="submit" />
+			<k-button
+				:title="$t('confirm')"
+				class="k-drawer-option"
+				icon="check"
+				type="submit"
+			/>
 		</nav>
 	</header>
 </template>
