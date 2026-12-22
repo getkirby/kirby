@@ -29,19 +29,21 @@
 		<nav v-if="!disabled" class="k-layout-toolbar">
 			<k-sort-handle />
 
-			<k-button
-				v-if="settings"
-				:title="$t('settings')"
-				class="k-layout-toolbar-button"
-				icon="settings"
-				@click="openSettings"
-			/>
+			<div class="k-layout-toolbar-buttons">
+				<k-button
+					v-if="settings"
+					:title="$t('settings')"
+					class="k-layout-toolbar-button"
+					icon="settings"
+					@click="openSettings"
+				/>
 
-			<k-button
-				class="k-layout-toolbar-button"
-				icon="angle-down"
-				@click="$refs.options.toggle()"
-			/>
+				<k-button
+					class="k-layout-toolbar-button"
+					icon="angle-down"
+					@click="$refs.options.toggle()"
+				/>
+			</div>
 
 			<k-dropdown ref="options" :options="options" align-x="end" />
 		</nav>
@@ -232,6 +234,13 @@ export default {
 }
 .k-layout-toolbar:is(:hover, :has(:focus-visible)) {
 	color: light-dark(var(--color-black), var(--color-white));
+}
+.k-layout-toolbar-buttons {
+	position: sticky;
+	top: var(--header-sticky-offset);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
 }
 .k-layout-toolbar-button {
 	width: var(--layout-toolbar-width);
