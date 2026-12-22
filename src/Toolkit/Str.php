@@ -1671,7 +1671,7 @@ class Str
 		);
 
 		if ($masked === null) {
-			return $string;
+			return $string; // @codeCoverageIgnore
 		}
 
 		// Replace space between last word and punctuation
