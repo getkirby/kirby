@@ -49,12 +49,14 @@ class Inventory
 
 	/**
 	 * @since 6.0.0
+	 *
+	 * @param $language Default language of the content files
 	 */
 	public function __construct(
 		protected string $dir,
 		protected string $extension = 'txt',
 		array|null $ignore = null,
-		protected bool $multilang = false
+		protected Language|null $language = null
 	) {
 		$root = realpath($dir);
 
@@ -84,8 +86,9 @@ class Inventory
 			if ($ext === $this->extension) {
 				$filename = pathinfo($item, PATHINFO_FILENAME);
 
-				// remove the language codes from all content filenames
-				if ($multilang === true) {
+				// remove the language codes from all content filenames;
+				// only the placeholder language has none
+				if ($language?->isPlaceholder() === false) {
 					$filename = pathinfo($filename, PATHINFO_FILENAME);
 				}
 
@@ -116,10 +119,10 @@ class Inventory
 		$root      = $this->dir . '/' . $item;
 		$extension = $this->extension;
 
-		// in multi-language setups, the model is
+		// with configured languages, the model is
 		// determined by the default language's content file
-		if ($this->multilang === true && $models !== []) {
-			$extension = App::instance()->defaultLanguage()->code() . '.' . $extension;
+		if ($this->language?->isPlaceholder() === false && $models !== []) {
+			$extension = $this->language->code() . '.' . $extension;
 		}
 
 		// determine the model by looking if a content file
@@ -209,15 +212,16 @@ class Inventory
 	 * Scans the directory and analyzes files,
 	 * content, meta info and children
 	 *
+	 * @param $language Default language of the content files
 	 * @return array{children: list<array>, files: array<string, array{filename: string, extension: string, root: string}>, template: string}
 	 */
 	public static function for(
 		string $dir,
 		string $extension = 'txt',
 		array|null $ignore = null,
-		bool $multilang = false
+		Language|null $language = null
 	): array {
-		return new static($dir, $extension, $ignore, $multilang)->toArray();
+		return new static($dir, $extension, $ignore, $language)->toArray();
 	}
 
 	/**

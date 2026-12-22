@@ -91,7 +91,7 @@ trait HasChildren
 			$this->root() . '/_drafts',
 			$kirby->contentExtension(),
 			$kirby->contentIgnore(),
-			$kirby->multilang()
+			$kirby->defaultLanguage()
 		);
 
 		return $this->drafts = Pages::factory($inventory->children(), $this, true);
