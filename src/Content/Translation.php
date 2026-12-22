@@ -142,6 +142,21 @@ class Translation
 	}
 
 	/**
+	 * Returns the translation status compared
+	 * to the default language
+	 *
+	 * @since 6.1.0
+	 */
+	public function status(): TranslationStatus
+	{
+		return new TranslationStatus(
+			model: $this->model,
+			version: $this->version,
+			language: $this->language,
+		);
+	}
+
+	/**
 	 * Converts the most important translation
 	 * props to an array
 	 */
