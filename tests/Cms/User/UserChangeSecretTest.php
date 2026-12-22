@@ -64,7 +64,7 @@ class UserChangeSecretTest extends ModelTestCase
 
 		$session   = $this->app->session();
 		$token     = $session->token();
-		$timestamp = $session->data()->get('kirby.loginTimestamp');
+		$timestamp = $session->get('kirby.loginTimestamp');
 		$this->assertSame(MockTime::$time, $timestamp);
 
 		MockTime::$time += 60;

@@ -475,10 +475,10 @@ class User extends ModelWithContent
 		);
 
 		$session->regenerateToken(); // privilege change
-		$session->data()->set('kirby.userId', $this->id());
+		$session->set('kirby.userId', $this->id());
 
 		if ($this->passwordTimestamp() !== null) {
-			$session->data()->set('kirby.loginTimestamp', time());
+			$session->set('kirby.loginTimestamp', time());
 		}
 
 		$kirby->auth()->setUser($this);
@@ -503,13 +503,13 @@ class User extends ModelWithContent
 		$kirby->trigger('user.logout:before', ['user' => $this, 'session' => $session]);
 
 		// remove the user from the session for future requests
-		$session->data()->remove('kirby.userId');
-		$session->data()->remove('kirby.loginTimestamp');
+		$session->remove('kirby.userId');
+		$session->remove('kirby.loginTimestamp');
 
 		// clear the cached user object from the app state of the current request
 		$this->kirby()->auth()->flush();
 
-		if ($session->data()->get() === []) {
+		if ($session->get() === []) {
 			// session is now empty, we might as well destroy it
 			$session->destroy();
 

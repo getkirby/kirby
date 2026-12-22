@@ -82,7 +82,7 @@ class User
 		Session|array|null $session = null
 	): CmsUser|null {
 		$session = $this->kirby->auth()->session($session);
-		$id      = $session->data()->get('kirby.userId');
+		$id      = $session->get('kirby.userId');
 
 		// if no user is logged in, return immediately
 		if (is_string($id) !== true) {
@@ -97,7 +97,7 @@ class User
 		}
 
 		if ($password = $user->passwordTimestamp()) {
-			$login = $session->data()->get('kirby.loginTimestamp');
+			$login = $session->get('kirby.loginTimestamp');
 
 			// invalidate the session if the password changed since
 			// the login, or if no login timestamp is set
