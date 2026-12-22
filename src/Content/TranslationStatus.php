@@ -16,7 +16,7 @@ use Kirby\Cms\ModelWithContent;
  */
 class TranslationStatus
 {
-	protected array $status;
+	protected array|null $status = null;
 
 	public function __construct(
 		protected ModelWithContent $model,
@@ -27,7 +27,7 @@ class TranslationStatus
 
 	protected function compare(): array
 	{
-		if (isset($this->status) === true) {
+		if ($this->status !== null) {
 			return $this->status;
 		}
 

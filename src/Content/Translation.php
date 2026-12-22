@@ -17,7 +17,7 @@ use Kirby\Toolkit\BlockCollectionAccess;
  */
 class Translation
 {
-	protected Fields $fields;
+	protected Fields|null $fields = null;
 
 	/**
 	 * Creates a new translation object
