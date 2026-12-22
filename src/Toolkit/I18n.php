@@ -236,7 +236,7 @@ class I18n
 		// (2) array|null $key with entries per locale
 
 		// language code, e.g. `es` for `es_ES` locale
-		$language = Str::before($locale, '_');
+		$language = Locale::language($locale) ?? $locale;
 
 		// try entry for long and short locale
 		$result =
@@ -365,7 +365,7 @@ class I18n
 		}
 
 		// try to use language code, e.g. `es` when locale is `es_ES`
-		return static::$translations[Str::before($locale, '_')] ?? [];
+		return static::$translations[Locale::language($locale) ?? $locale] ?? [];
 	}
 
 	/**
