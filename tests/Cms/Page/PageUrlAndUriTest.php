@@ -119,6 +119,19 @@ class PageUrlAndUriTest extends ModelTestCase
 		$this->assertSame('test', $page->uri());
 	}
 
+	public function testSetUrlInMultiLanguageMode(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$page = new Page([
+			'slug' => 'test',
+			'url'  => 'https://getkirby.com/test'
+		]);
+
+		$this->assertSame('https://getkirby.com/test', $page->url());
+		$this->assertSame('https://getkirby.com/test', $page->url('de'));
+	}
+
 	public function testSetUrlWithInvalidValue(): void
 	{
 		$this->expectException(TypeError::class);
@@ -154,6 +167,22 @@ class PageUrlAndUriTest extends ModelTestCase
 		$page = new Page(['slug' => 'test']);
 		$this->assertSame('/test', $page->url());
 		$this->assertSame('test', $page->uri());
+	}
+
+	public function testUrlAndUriWithLanguageAtRoot(): void
+	{
+		$this->app = new App([
+			'languages' => [
+				[
+					'code'    => 'en',
+					'default' => true,
+					'url'     => '/'
+				]
+			]
+		]);
+
+		$page = new Page(['slug' => 'test']);
+		$this->assertSame('/test', $page->url());
 	}
 
 	public function testUrlAndUriWithNestedPagesInMultiLanguageMode(): void

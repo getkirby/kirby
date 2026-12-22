@@ -154,8 +154,8 @@ class SiteTest extends ModelTestCase
 
 	public function testToString(): void
 	{
-		$site   = new Site(['url' => 'https://getkirby.com']);
-		$string = $site->toString('{{ site.url }}');
+		$app    = new App(['urls' => ['index' => 'https://getkirby.com']]);
+		$string = $app->site()->toString('{{ site.url }}');
 		$this->assertSame('https://getkirby.com', $string);
 	}
 }

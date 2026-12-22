@@ -254,6 +254,31 @@ class RouterTest extends TestCase
 		$app->call('/');
 	}
 
+	public function testMultiLangHomeFolderRoute(): void
+	{
+		$app = $this->app->clone([
+			'site' => [
+				'children' => [
+					['slug' => 'home']
+				]
+			],
+			'languages' => [
+				[
+					'code'    => 'en',
+					'default' => true
+				],
+				[
+					'code' => 'de'
+				]
+			]
+		]);
+
+		$response = $app->call('de/home');
+		$this->assertInstanceOf(Responder::class, $response);
+		$this->assertSame(302, $response->code());
+		$this->assertSame('/de', $response->header('Location'));
+	}
+
 	public function testMultiLangHomeRoute(): void
 	{
 		$app = $this->app->clone([

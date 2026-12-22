@@ -22,9 +22,13 @@ class SiteUrlTest extends ModelTestCase
 
 	public function testUrlInSingleLanguageMode(): void
 	{
-		$site = new Site([
-			'url' => $url = 'https://getkirby.com'
+		$app = new App([
+			'urls' => [
+				'index' => $url = 'https://getkirby.com'
+			]
 		]);
+
+		$site = $app->site();
 
 		$this->assertSame($url, $site->url());
 		$this->assertSame($url, $site->__toString());

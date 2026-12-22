@@ -76,11 +76,6 @@ class Site extends ModelWithContent
 	protected string|null $root = null;
 
 	/**
-	 * The page url
-	 */
-	protected string|null $url;
-
-	/**
 	 * Creates a new Site object
 	 *
 	 * @param array<string, mixed> $props
@@ -90,7 +85,6 @@ class Site extends ModelWithContent
 		$this->errorPageId = $props['errorPageId'] ?? 'error';
 		$this->homePageId  = $props['homePageId'] ?? 'home';
 		$this->page        = $props['page'] ?? null;
-		$this->url         = $props['url'] ?? null;
 
 		// Set blueprint before setting content
 		// or translations in the parent constructor.
@@ -473,12 +467,7 @@ class Site extends ModelWithContent
 	 */
 	public function url(string|null $language = null): string
 	{
-		if ($language !== null || $this->kirby()->multilang() === true) {
-			return $this->urlForLanguage($language);
-		}
-
-		/** @var string */
-		return $this->url ?? $this->kirby()->url();
+		return $this->urlForLanguage($language);
 	}
 
 	/**
