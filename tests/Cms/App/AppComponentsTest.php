@@ -115,7 +115,7 @@ class AppComponentsTest extends TestCase
 			'markdown' => [
 				'inline' => true
 			]
-		], true));
+		]));
 	}
 
 	public function testKirbytextWithLanguage(): void
