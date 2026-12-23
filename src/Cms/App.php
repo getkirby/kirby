@@ -925,6 +925,8 @@ class App
 
 	/**
 	 * Parses KirbyTags first and Markdown afterwards
+	 *
+	 * @param array{markdown?: array<string, mixed>, smartypants?: array{language?: Language|string|null}, ...<string, mixed>} $options
 	 */
 	public function kirbytext(
 		string|null $text = null,
@@ -935,7 +937,10 @@ class App
 		$text = $this->markdown($text, $options['markdown'] ?? []);
 
 		if ($this->option('smartypants', false) !== false) {
-			$text = $this->smartypants($text);
+			$text = $this->smartypants(
+				$text,
+				$options['smartypants']['language'] ?? null
+			);
 		}
 
 		$text = $this->apply('kirbytext:after', compact('text'));
@@ -1552,9 +1557,13 @@ class App
 
 	/**
 	 * Applies the smartypants rule on the text
+	 *
+	 * @param $language Language or locale for the rules, `null` for the current language
 	 */
-	public function smartypants(string|null $text = null): string
-	{
+	public function smartypants(
+		string|null $text = null,
+		Language|string|null $language = null
+	): string {
 		$options = $this->option('smartypants', []);
 		$text  ??= '';
 
@@ -1567,11 +1576,14 @@ class App
 		}
 
 		if ($this->multilang() === true) {
-			$languageSmartypants = $this->language()->smartypants();
-
-			if ($languageSmartypants !== []) {
-				$options = [...$options, ...$languageSmartypants];
+			if (is_string($language) === true) {
+				$language =
+					$this->languages()->findByLocale($language) ??
+					$this->defaultLanguage();
 			}
+
+			$language ??= $this->language();
+			$options    = [...$options, ...$language->smartypants()];
 		}
 
 		return ($this->component('smartypants'))($this, $text, $options);

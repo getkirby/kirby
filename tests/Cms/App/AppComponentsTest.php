@@ -118,6 +118,39 @@ class AppComponentsTest extends TestCase
 		], true));
 	}
 
+	public function testKirbytextWithLanguage(): void
+	{
+		$this->app = $this->app->clone([
+			'languages' => [
+				[
+					'code'        => 'en',
+					'default'     => true,
+					'smartypants' => [
+						'doublequote.open'  => '<',
+						'doublequote.close' => '>'
+					]
+				],
+				[
+					'code'        => 'de',
+					'smartypants' => [
+						'doublequote.open'  => '[',
+						'doublequote.close' => ']'
+					]
+				]
+			],
+			'options' => [
+				'smartypants' => true
+			]
+		]);
+
+		$language = $this->app->language('de');
+
+		$this->assertSame('<p><Test></p>', $this->app->kirbytext('"Test"'));
+		$this->assertSame('<p>[Test]</p>', $this->app->kirbytext('"Test"', [
+			'smartypants' => ['language' => $language]
+		]));
+	}
+
 	public function testKirbytextWithSafeMode(): void
 	{
 		$text     = '<h1>**Test**</h1>';
@@ -314,6 +347,63 @@ class AppComponentsTest extends TestCase
 		$expected = '<Test>';
 
 		$this->assertSame($expected, $this->app->smartypants($text));
+	}
+
+	public function testSmartypantsWithLanguage(): void
+	{
+		$this->app = $this->app->clone([
+			'languages' => [
+				[
+					'code'        => 'en',
+					'default'     => true,
+					'smartypants' => [
+						'doublequote.open'  => '<',
+						'doublequote.close' => '>'
+					]
+				],
+				[
+					'code'        => 'de',
+					'smartypants' => [
+						'doublequote.open'  => '[',
+						'doublequote.close' => ']'
+					]
+				]
+			],
+			'options' => [
+				'smartypants' => true
+			]
+		]);
+
+		$language = $this->app->language('de');
+
+		$this->assertSame('<Test>', $this->app->smartypants('"Test"'));
+		$this->assertSame('[Test]', $this->app->smartypants('"Test"', language: $language));
+	}
+
+	public function testSmartypantsWithLocale(): void
+	{
+		$language = fn (string $code) => [
+			'code'        => $code,
+			'default'     => $code === 'en',
+			'smartypants' => ['doublequote.open' => $code . ':']
+		];
+
+		$this->app = $this->app->clone([
+			'languages' => array_map($language, ['en', 'fr', 'sv']),
+			'options'   => ['smartypants' => true]
+		]);
+
+		$this->app->setCurrentLanguage('fr');
+
+		$this->assertSame('sv:Test”', $this->app->smartypants('"Test"', 'sv_SE'));
+
+		// the default language is the fallback
+		$this->assertSame('en:Test”', $this->app->smartypants('"Test"', 'de'));
+	}
+
+	public function testSmartypantsWithLocaleOnSingleLanguageSite(): void
+	{
+		$this->assertSame('“Test”', $this->app->smartypants('"Test"', 'fr'));
 	}
 
 	public function testSnippet(): void
