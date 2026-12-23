@@ -505,6 +505,7 @@ export default {
 /* Table Layout */
 .k-table {
 	position: relative;
+	isolation: isolate;
 	background: var(--table-color-back);
 	box-shadow: var(--shadow);
 	border-radius: var(--rounded);
