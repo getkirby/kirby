@@ -92,4 +92,22 @@ class ResponseTest extends TestCase
 		$this->assertSame(301, $response->code());
 		$this->assertEquals(['Location' => 'https://getkirby.test/uri'], $response->headers()); // cannot use strict assertion (Uri object)
 	}
+
+	public function testRedirectWithRootRelativeUrl(): void
+	{
+		$this->kirby([
+			'options'   => ['url' => '/'],
+			'languages' => [
+				['code' => 'en', 'default' => true],
+				['code' => 'de']
+			],
+			'site' => [
+				'children' => [['slug' => 'a']]
+			]
+		]);
+
+		// must still be resolved to the page, not to another host
+		$response = Response::redirect('//a');
+		$this->assertSame('/en/a', (string)$response->header('Location'));
+	}
 }

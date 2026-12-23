@@ -25,16 +25,7 @@ class Response extends \Kirby\Http\Response
 		int $code = 302,
 		bool $inherit = false
 	): static {
-		// a relative base URL (e.g. `/subfolder`) is already
-		// part of model URLs and must not be added twice
-		$base = App::instance()->url();
-
-		if (
-			str_starts_with($base, '/') === false ||
-			preg_match('!^' . preg_quote($base, '!') . '([/?#]|$)!', $location) !== 1
-		) {
-			$location = Url::to($location);
-		}
+		$location = Url::to($location);
 
 		if ($inherit === true) {
 			$current  = App::instance()->request()->url();
