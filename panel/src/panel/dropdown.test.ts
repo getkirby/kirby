@@ -81,6 +81,20 @@ describe("panel.dropdown", () => {
 			expect(panel.dropdown.options()).toStrictEqual(options);
 		});
 
+		it("should not add a double slash to paths with a leading slash", async () => {
+			const panel = Panel.create(app);
+			let openedUrl: unknown;
+
+			panel.open = async (url: unknown) => {
+				openedUrl = url;
+			};
+
+			const dropdown = Dropdown(panel);
+			await dropdown.open("/users/editor");
+
+			expect(String(openedUrl)).toStrictEqual("/dropdowns/users/editor");
+		});
+
 		it("should prefix string with /dropdowns/", async () => {
 			const panel = Panel.create(app);
 			let openedUrl: unknown;

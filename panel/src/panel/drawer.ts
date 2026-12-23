@@ -107,8 +107,9 @@ export default function Drawer(panel: Panel) {
 			}
 
 			// prefix URLs
+			// (without doubling the slash of paths like `/users/editor`)
 			if (typeof drawer === "string") {
-				drawer = `/drawers/${drawer}`;
+				drawer = `/drawers/${drawer.replace(/^\/+/, "")}`;
 			}
 
 			await parent.open.call(this, drawer, options);

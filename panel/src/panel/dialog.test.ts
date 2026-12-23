@@ -152,6 +152,20 @@ describe("panel.dialog", () => {
 			expect(dialog.component).toStrictEqual("k-second-dialog");
 		});
 
+		it("should not add a double slash to paths with a leading slash", async () => {
+			const panel = Panel.create(app);
+			const dialog = Dialog(panel);
+			const load = vi.spyOn(dialog, "load").mockResolvedValue(dialog.state());
+
+			await dialog.open("/some/dialog");
+			await dialog.open({ url: "/some/dialog" });
+
+			expect(load.mock.calls.map(([url]) => url)).toStrictEqual([
+				"/dialogs/some/dialog",
+				"/dialogs/some/dialog"
+			]);
+		});
+
 		it("should prefix string paths with /dialogs/", async () => {
 			const panel = Panel.create(app);
 			const dialog = Dialog(panel);

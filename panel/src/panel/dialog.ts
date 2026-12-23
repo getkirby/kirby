@@ -88,8 +88,9 @@ export default function Dialog(panel: Panel) {
 			}
 
 			// prefix URLs
+			// (without doubling the slash of paths like `/users/editor`)
 			if (typeof dialog === "string") {
-				dialog = `/dialogs/${dialog}`;
+				dialog = `/dialogs/${dialog.replace(/^\/+/, "")}`;
 			}
 
 			const state = await parent.open.call(this, dialog, options);

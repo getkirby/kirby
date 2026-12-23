@@ -220,6 +220,20 @@ describe("panel.drawer", () => {
 			expect(drawer.component).toStrictEqual("k-second-drawer");
 		});
 
+		it("should not add a double slash to paths with a leading slash", async () => {
+			const panel = Panel.create(app);
+			const drawer = Drawer(panel);
+			const load = vi.spyOn(drawer, "load").mockResolvedValue(drawer.state());
+
+			await drawer.open("/some/drawer");
+			await drawer.open({ url: "/some/drawer" });
+
+			expect(load.mock.calls.map(([url]) => url)).toStrictEqual([
+				"/drawers/some/drawer",
+				"/drawers/some/drawer"
+			]);
+		});
+
 		it("should prefix string paths with /drawers/", async () => {
 			const panel = Panel.create(app);
 			const drawer = Drawer(panel);

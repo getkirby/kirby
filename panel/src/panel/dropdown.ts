@@ -26,8 +26,9 @@ export default function Dropdown(panel: Panel) {
 			options: Partial<Prettify<DropdownState>> | Listener = {}
 		): Promise<Prettify<DropdownState>> {
 			// prefix URLs
+			// (without doubling the slash of paths like `/users/editor`)
 			if (typeof dropdown === "string") {
-				dropdown = `/dropdowns/${dropdown}`;
+				dropdown = `/dropdowns/${dropdown.replace(/^\/+/, "")}`;
 			}
 
 			return parent.open.call(this, dropdown, options);
