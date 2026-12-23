@@ -215,7 +215,11 @@ class Collection extends BaseCollection
 	public function has($key): bool
 	{
 		if (is_object($key) === true) {
-			$key = $key->id();
+			$key = $this->keyOf($key);
+
+			if ($key === false) {
+				return false;
+			}
 		}
 
 		return parent::has($key);
@@ -234,7 +238,39 @@ class Collection extends BaseCollection
 			return array_search($needle, $this->keys());
 		}
 
-		return array_search($needle->id(), $this->keys());
+		$key = $this->keyOf($needle);
+
+		if ($key === false) {
+			return false;
+		}
+
+		return array_search($key, $this->keys());
+	}
+
+	/**
+	 * Returns the id of an object or, for objects without
+	 * an id (e.g. fields), its key in the collection
+	 *
+	 * @param TValue $needle
+	 */
+	public function keyOf(mixed $needle): int|string|false
+	{
+		if (is_object($needle) === false) {
+			return parent::keyOf($needle);
+		}
+
+		try {
+			$id = $needle->id();
+		} catch (Throwable) {
+			$id = null;
+		}
+
+		if ($id !== null) {
+			return (string)$id;
+		}
+
+		// strict, as different items can have equal values
+		return array_search($needle, $this->data, true);
 	}
 
 	/**
@@ -317,7 +353,14 @@ class Collection extends BaseCollection
 				is_object($args[0]) === true &&
 				is_callable([$args[0], 'id']) === true
 			) {
-				return parent::prepend($args[0]->id(), $args[0]);
+				try {
+					$id = $args[0]->id();
+				} catch (Throwable) {
+					// see `::append()`
+					return parent::prepend($args[0]);
+				}
+
+				return parent::prepend($id, $args[0]);
 			}
 
 			return parent::prepend($args[0]);
@@ -366,10 +409,14 @@ class Collection extends BaseCollection
 	public function remove(string|object $key): static
 	{
 		if (is_object($key) === true) {
-			$key = $key->id();
+			$key = $this->keyOf($key);
+
+			if ($key === false) {
+				return $this;
+			}
 		}
 
-		return parent::remove($key);
+		return parent::remove((string)$key);
 	}
 
 	/**
@@ -404,7 +451,14 @@ class Collection extends BaseCollection
 	public function update(string|object $key, $object = null): static
 	{
 		if (is_object($key) === true) {
-			return $this->update($key->id(), $key);
+			$object = $key;
+			$key    = $this->keyOf($object);
+
+			if ($key === false) {
+				return $this;
+			}
+
+			$key = (string)$key;
 		}
 
 		return $this->set($key, $object);
