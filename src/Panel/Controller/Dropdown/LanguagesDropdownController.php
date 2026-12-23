@@ -75,7 +75,7 @@ class LanguagesDropdownController extends DropdownController
 		return [
 			'text'    => $language->name(),
 			'code'    => $language->code(),
-			'current' => $language->code() === $this->kirby->language()?->code(),
+			'current' => $language->code() === $this->kirby->language()->code(),
 			'default' => $language->isDefault(),
 			'changes' => $this->changes->exists($language),
 			'lock'    => $this->changes->isLocked('*')

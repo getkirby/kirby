@@ -28,6 +28,16 @@ class LanguageAbilities extends ModelAbilities
 		}
 	}
 
+	/**
+	 * @since 7.0.0
+	 */
+	protected function ensureToUpdate(): void
+	{
+		if ($this->model->isPlaceholder() === true) {
+			$this->error(key: 'update.placeholder');
+		}
+	}
+
 	protected function error(
 		string $key,
 		array $data = [],

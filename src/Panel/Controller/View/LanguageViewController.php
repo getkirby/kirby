@@ -119,7 +119,7 @@ class LanguageViewController extends ViewController
 	public function translations(): array
 	{
 		$strings      = [];
-		$foundation   = $this->kirby->defaultLanguage()?->translations() ?? [];
+		$foundation   = $this->kirby->defaultLanguage()->translations();
 		$translations = $this->language->translations();
 
 		// TODO: update following line and adapt for update and

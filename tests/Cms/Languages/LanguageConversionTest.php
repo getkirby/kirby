@@ -63,7 +63,7 @@ class LanguageConversionTest extends TestCase
 		$this->assertFileExists($page->root() . '/test.txt');
 
 		// meanwhile, Kirby should have been switched to single language mode
-		$this->assertCount(0, $app->languages());
+		$this->assertTrue($app->defaultLanguage()->isPlaceholder());
 		$this->assertFalse($app->multilang());
 
 		// the page should still load the english content
@@ -80,7 +80,7 @@ class LanguageConversionTest extends TestCase
 			'title' => 'Title'
 		]);
 
-		$this->assertCount(0, $app->languages());
+		$this->assertTrue($app->defaultLanguage()->isPlaceholder());
 		$this->assertFalse($app->multilang());
 
 		// get the page model

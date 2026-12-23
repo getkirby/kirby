@@ -24,7 +24,7 @@ class LanguagesViewController extends ViewController
 
 	public function languages(): array
 	{
-		return $this->kirby->languages()->values(
+		return $this->kirby->languages()->filter('isPlaceholder', false)->values(
 			fn (Language $language) => new LanguageItem($language)->props()
 		);
 	}

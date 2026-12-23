@@ -123,7 +123,7 @@ class SystemRoutesTest extends TestCase
 		$this->assertSame('en', $data['defaultLanguage']);
 		$this->assertFalse($data['isLocal']);
 		$this->assertTrue($data['kirbytext']);
-		$this->assertSame([], $data['languages']);
+		$this->assertSame(['en'], array_column($data['languages'], 'code'));
 		$this->assertArrayHasKey('license', $data);
 		$this->assertArrayHasKey('locales', $data);
 		$this->assertFalse($data['multilang']);
