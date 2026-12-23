@@ -160,6 +160,7 @@ return array(
     'Kirby\\Cms\\Translation' => $baseDir . '/src/Cms/Translation.php',
     'Kirby\\Cms\\Translations' => $baseDir . '/src/Cms/Translations.php',
     'Kirby\\Cms\\Updates' => $baseDir . '/src/Cms/Updates.php',
+    'Kirby\\Cms\\Updates\\Compatibility' => $baseDir . '/src/Cms/Updates/Compatibility.php',
     'Kirby\\Cms\\Updates\\Feed' => $baseDir . '/src/Cms/Updates/Feed.php',
     'Kirby\\Cms\\Updates\\Release' => $baseDir . '/src/Cms/Updates/Release.php',
     'Kirby\\Cms\\Updates\\Status' => $baseDir . '/src/Cms/Updates/Status.php',
