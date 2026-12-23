@@ -186,6 +186,23 @@ describe("k-slug-input", () => {
 		});
 	});
 
+	describe("onCompositionEnd()", () => {
+		it("waits for the composed character", async () => {
+			const wrapper = mount();
+			const input = wrapper.find("input");
+
+			await input.trigger("compositionstart");
+			await input.setValue("k¨");
+			expect(wrapper.element.value).toBe("k¨");
+			expect(wrapper.emitted("input")).toBeUndefined();
+
+			wrapper.element.value = "kö";
+			await input.trigger("compositionend");
+			expect(wrapper.element.value).toBe("koe");
+			expect(wrapper.emitted("input")).toStrictEqual([["koe"]]);
+		});
+	});
+
 	describe("onInput()", () => {
 		it("emits the slug of the value", async () => {
 			const wrapper = mount();

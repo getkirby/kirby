@@ -7,6 +7,8 @@
 		:value="slug"
 		autocomplete="off"
 		@blur="onBlur"
+		@compositionend="onCompositionEnd"
+		@compositionstart="composing = true"
 		@input="onInput"
 	/>
 </template>
@@ -54,6 +56,7 @@ export default {
 	emits: ["input"],
 	data() {
 		return {
+			composing: false,
 			slug: "",
 			slugs: this.$helper.object.isEmpty(this.$panel.language.rules)
 				? this.$panel.system.slugs
@@ -107,7 +110,16 @@ export default {
 			// trim what was kept at the edges while typing
 			this.slug = this.sluggify(this.slug);
 		},
+		onCompositionEnd(event) {
+			this.composing = false;
+			this.onInput(event.target.value);
+		},
 		onInput(value) {
+			// changing the input would break dead keys and IMEs
+			if (this.composing === true) {
+				return;
+			}
+
 			// don't trim while typing, otherwise separators and
 			// allowed characters could never be typed at the end
 			const slug = this.sluggify(value, false);
