@@ -6,6 +6,7 @@ use Kirby\Data\Data;
 use Kirby\Exception\DuplicateException;
 use Kirby\Filesystem\Dir;
 use Kirby\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class LanguagesTest extends TestCase
 {
@@ -98,6 +99,28 @@ class LanguagesTest extends TestCase
 
 		$this->assertCount(1, $languages);
 		$this->assertSame('en', $languages->first()->code());
+	}
+
+	public static function localeProvider(): array
+	{
+		return [
+			'exact code'         => ['fr', 'fr'],
+			'exact before first' => ['pt-br', 'pt-br'],
+			'with region'        => ['sv_SE', 'sv'],
+			'without region'     => ['pt', 'pt-pt'],
+			'unknown'            => ['de', null],
+		];
+	}
+
+	#[DataProvider('localeProvider')]
+	public function testFindByLocale(string $locale, string|null $expected): void
+	{
+		$languages = new Languages(array_map(
+			fn (string $code) => new Language(['code' => $code]),
+			['en', 'fr', 'sv', 'pt-pt', 'pt-br']
+		));
+
+		$this->assertSame($expected, $languages->findByLocale($locale)?->code());
 	}
 
 	public function testFindByPath(): void
