@@ -62,12 +62,12 @@ class PageCopyTest extends ModelTestCase
 		$page = $app->page('test');
 
 		$copy = new PageCopy($page);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame(['page://a'], array_keys($copy->uuids));
 
 		// with children (and their files)
 		$copy = new PageCopy($page, withChildren: true);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame([
 			'page://a',
 			'page://aa',
@@ -79,7 +79,7 @@ class PageCopyTest extends ModelTestCase
 
 		// with files and children
 		$copy = new PageCopy($page, withFiles: true, withChildren: true);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame([
 			'page://a',
 			'file://file-a',
@@ -100,7 +100,7 @@ class PageCopyTest extends ModelTestCase
 		// UUIDs disabled
 		$app = $app->clone(['options' => ['content' => ['uuid' => false]]]);
 		$copy = new PageCopy($page, withFiles: true, withChildren: true);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame([], array_keys($copy->uuids));
 	}
 
@@ -145,7 +145,7 @@ class PageCopyTest extends ModelTestCase
 		$original = $app->page('original');
 
 		$copy = new PageCopy($page, $original);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame([
 			'page://a',
 			'page://aa',
@@ -190,7 +190,7 @@ class PageCopyTest extends ModelTestCase
 		$original = $app->page('original');
 
 		$copy = new PageCopy($page, $original);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame([
 			'page://a',
 			'file://file-a',
@@ -198,29 +198,6 @@ class PageCopyTest extends ModelTestCase
 		], array_keys($copy->uuids));
 		$this->assertSame('', $copy->uuids['file://file-a']);
 		$this->assertSame('', $copy->uuids['file://file-b']);
-	}
-
-	public function testLanguagesInMultiLanguageMode(): void
-	{
-		$this->setupMultiLanguage();
-		$this->app->impersonate('kirby');
-
-		$page = Page::create([
-			'slug' => 'test',
-		]);
-
-		$copy = new PageCopy($page);
-		$this->assertCount(2, $copy->languages());
-	}
-
-	public function testLanguagesInSingleLanguageMode(): void
-	{
-		$page = Page::create([
-			'slug' => 'test',
-		]);
-
-		$copy = new PageCopy($page);
-		$this->assertSame([null], $copy->languages());
 	}
 
 	public function testProcess(): void
@@ -367,9 +344,6 @@ class PageCopyTest extends ModelTestCase
 		$page = $app->page('test');
 		$copy = new PageCopy($page);
 
-		$copy->removeSlug(null);
-		$this->assertSame('taest', $app->page('test')->slug('de'));
-
 		$copy->removeSlug($app->language('en'));
 		$this->assertSame('taest', $app->page('test')->slug('de'));
 
@@ -418,7 +392,7 @@ class PageCopyTest extends ModelTestCase
 		$original = $app->page('original');
 
 		$copy = new PageCopy($page, $original, withChildren: true);
-		$copy->convertUuids(null);
+		$copy->convertUuids(App::instance()->language());
 		$this->assertSame($content, $copy->copy->text()->value());
 
 		// UUIDs disabled

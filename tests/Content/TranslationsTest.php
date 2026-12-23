@@ -49,8 +49,26 @@ class TranslationsTest extends TestCase
 					'content' => [
 						'title' => 'Title English'
 					]
-				],
-				// should be ignored because the matching language is not installed
+				]
+			]
+		);
+
+		$this->assertCount(1, $translations);
+		$this->assertSame('en', $translations->first()->language()->code());
+		$this->assertTrue($translations->first()->language()->isPlaceholder());
+	}
+
+	public function testCreateSingleLanguageWithUnknownLanguage(): void
+	{
+		$this->setUpSingleLanguage();
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessageIs('Invalid language: de');
+
+		Translations::create(
+			model: $this->model,
+			version: $this->model->version(),
+			translations: [
 				[
 					'code' 	  => 'de',
 					'content' => [
@@ -59,10 +77,6 @@ class TranslationsTest extends TestCase
 				]
 			]
 		);
-
-		$this->assertCount(1, $translations);
-		$this->assertSame('en', $translations->first()->language()->code());
-		$this->assertTrue($translations->first()->language()->isPlaceholder());
 	}
 
 	public function testFindByKeyMultiLanguage(): void

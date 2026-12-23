@@ -6,6 +6,7 @@ use Kirby\Data\Data;
 use Kirby\Exception\AbilityException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
+use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
@@ -312,6 +313,13 @@ class LanguageTest extends TestCase
 		$language = Language::ensure();
 
 		$this->assertSame('en', $language->code());
+		$this->assertSame($language, Language::ensure('en'));
+		$this->assertSame($language, Language::ensure('default'));
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessageIs('Invalid language: de');
+
+		Language::ensure('de');
 	}
 
 	public function testExists(): void
