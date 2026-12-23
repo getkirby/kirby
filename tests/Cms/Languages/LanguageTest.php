@@ -47,6 +47,14 @@ class LanguageTest extends TestCase
 		$this->assertSame($expected, $language->baseUrl());
 	}
 
+	public function testCloneWithPlaceholderLanguage(): void
+	{
+		$language = Language::placeholder()->clone(['name' => 'English']);
+
+		$this->assertTrue($language->isPlaceholder());
+		$this->assertSame('English', $language->name());
+	}
+
 	public function testCodeAndId(): void
 	{
 		$language = new Language(['code' => 'en']);
@@ -451,10 +459,7 @@ class LanguageTest extends TestCase
 
 	public function testIsDeletableWithSingleLanguage(): void
 	{
-		$language = new Language([
-			'code'   => 'en',
-			'single' => true
-		]);
+		$language = Language::placeholder();
 
 		$this->assertFalse($language->isDeletable());
 	}
@@ -505,22 +510,19 @@ class LanguageTest extends TestCase
 		$this->assertFalse($this->app->language('de')->isLastLanguage());
 	}
 
-	public function testIsSingle(): void
+	public function testIsPlaceholder(): void
 	{
 		// default
 		$language = new Language([
 			'code' => 'en'
 		]);
 
-		$this->assertFalse($language->isSingle());
+		$this->assertFalse($language->isPlaceholder());
 
 		// true
-		$language = new Language([
-			'code'   => 'en',
-			'single' => true
-		]);
+		$language = Language::placeholder();
 
-		$this->assertTrue($language->isSingle());
+		$this->assertTrue($language->isPlaceholder());
 	}
 
 	public function testLocale(): void
@@ -677,6 +679,42 @@ class LanguageTest extends TestCase
 		$this->assertSame($expected, $language->pattern());
 	}
 
+	public function testPlaceholder(): void
+	{
+		$language = Language::placeholder();
+
+		$this->assertSame('en', $language->code());
+		$this->assertSame('en', $language->name());
+	}
+
+	public static function placeholderCodeProvider(): array
+	{
+		return [
+			['de_DE.utf-8', 'de'],
+			['de_AT', 'de'],
+			['fr', 'fr'],
+			['FR_fr', 'fr'],
+			['sr_RS@latin', 'sr'],
+			['fil_PH.UTF-8', 'fil'],
+			['C', 'en'],
+			['POSIX', 'en'],
+			[['LC_ALL' => 'it_IT.UTF-8', 'LC_CTYPE' => 'de_DE.UTF-8'], 'it'],
+			[['LC_CTYPE' => 'de_DE.UTF-8'], 'en'],
+		];
+	}
+
+	#[DataProvider('placeholderCodeProvider')]
+	public function testPlaceholderCodeFromLocale(string|array $locale, string $expected): void
+	{
+		new App([
+			'options' => [
+				'locale' => $locale
+			]
+		]);
+
+		$this->assertSame($expected, Language::placeholder()->code());
+	}
+
 	public function testRoot(): void
 	{
 		$app = new App();
@@ -775,14 +813,6 @@ class LanguageTest extends TestCase
 		$data = include $file;
 
 		$this->assertSame('test', $data['custom']);
-	}
-
-	public function testSingle(): void
-	{
-		$language = Language::single();
-
-		$this->assertSame('en', $language->code());
-		$this->assertSame('en', $language->name());
 	}
 
 	public function testToArrayAndDebuginfo(): void

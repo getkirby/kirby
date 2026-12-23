@@ -80,7 +80,7 @@ class Languages extends Collection
 	/**
 	 * Provides a collection of installed languages, even
 	 * if in single-language mode. In single-language mode
-	 * `Language::single()` is used to create the default language
+	 * `Language::placeholder()` is used to create the default language
 	 *
 	 * @unstable
 	 */
@@ -92,7 +92,7 @@ class Languages extends Collection
 			return $kirby->languages();
 		}
 
-		return new static([Language::single()]);
+		return new static([Language::placeholder()]);
 	}
 
 	/**
