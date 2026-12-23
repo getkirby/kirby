@@ -106,10 +106,6 @@ export default {
 	box-shadow: var(--drawer-shadow);
 	container-type: inline-size;
 }
-.k-drawer:not([aria-current="true"]) {
-	display: none;
-	pointer-events: none;
-}
 
 /* Sizes */
 .k-drawer[data-size="tiny"] {
