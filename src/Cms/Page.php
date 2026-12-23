@@ -107,9 +107,16 @@ class Page extends ModelWithContent
 	protected Template|null $template = null;
 
 	/**
-	 * The page url
+	 * Custom page url, used for all languages
 	 */
 	protected string|null $url;
+
+	/**
+	 * The generated page urls by language code
+	 *
+	 * @var array<string, string>
+	 */
+	protected array $urls = [];
 
 	/**
 	 * Creates a new page object
@@ -1289,35 +1296,11 @@ class Page extends ModelWithContent
 	 */
 	public function url($options = null): string
 	{
-		if ($this->kirby()->multilang() === true) {
-			if (is_string($options) === true) {
-				return $this->urlForLanguage($options);
-			}
-
-			return $this->urlForLanguage(null, $options);
+		if (is_string($options) === true) {
+			return $this->urlForLanguage($options);
 		}
 
-		if ($options !== null) {
-			return Url::to($this->url(), $options);
-		}
-
-		if (is_string($this->url) === true) {
-			return $this->url;
-		}
-
-		if ($this->isHomePage() === true) {
-			return $this->url = $this->site()->url();
-		}
-
-		if ($parent = $this->parent()) {
-			if ($parent->isHomePage() === true) {
-				return $this->url = $this->kirby()->url('base') . '/' . $parent->uid() . '/' . $this->uid();
-			}
-
-			return $this->url = $parent->url() . '/' . $this->uid();
-		}
-
-		return $this->url = $this->kirby()->url('base') . '/' . $this->uid();
+		return $this->urlForLanguage(null, $options);
 	}
 
 	/**
@@ -1335,18 +1318,33 @@ class Page extends ModelWithContent
 			return Url::to($this->urlForLanguage($language), $options);
 		}
 
-		if ($this->isHomePage() === true) {
-			return $this->url = $this->site()->urlForLanguage($language);
+		// a custom URL is used for all languages
+		if ($this->url !== null) {
+			return $this->url;
 		}
+
+		$code = $language ?? $this->kirby()->languageCode();
+
+		if (isset($this->urls[$code]) === true) {
+			return $this->urls[$code];
+		}
+
+		$base = $this->site()->urlForLanguage($language);
+
+		if ($this->isHomePage() === true) {
+			return $this->urls[$code] = $base;
+		}
+
+		$base = rtrim($base, '/');
 
 		if ($parent = $this->parent()) {
 			if ($parent->isHomePage() === true) {
-				return $this->url = $this->site()->urlForLanguage($language) . '/' . $parent->slug($language) . '/' . $this->slug($language);
+				return $this->urls[$code] = $base . '/' . $parent->slug($language) . '/' . $this->slug($language);
 			}
 
-			return $this->url = $parent->urlForLanguage($language) . '/' . $this->slug($language);
+			return $this->urls[$code] = $parent->urlForLanguage($language) . '/' . $this->slug($language);
 		}
 
-		return $this->url = $this->site()->urlForLanguage($language) . '/' . $this->slug($language);
+		return $this->urls[$code] = $base . '/' . $this->slug($language);
 	}
 }

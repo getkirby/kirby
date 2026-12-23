@@ -179,42 +179,7 @@ return function (App $kirby) {
 		],
 	];
 
-	// Multi-language setup
-	if ($kirby->multilang() === true) {
-		$after = LanguageRoutes::create($kirby);
-	} else {
-		// Single-language home
-		$after[] = [
-			'pattern' => '',
-			'method'  => 'ALL',
-			'env'     => 'site',
-			'action'  => function () use ($kirby) {
-				return $kirby->resolve();
-			}
-		];
-
-		// redirect the home page folder to the real homepage
-		$after[] = [
-			'pattern' => $kirby->option('home', 'home'),
-			'method'  => 'ALL',
-			'env'     => 'site',
-			'action'  => function () use ($kirby) {
-				return $kirby
-					->response()
-					->redirect($kirby->site()->url(), inherit: true);
-			}
-		];
-
-		// Single-language subpages
-		$after[] = [
-			'pattern' => '(:all)',
-			'method'  => 'ALL',
-			'env'     => 'site',
-			'action'  => function (string $path) use ($kirby) {
-				return $kirby->resolve($path);
-			}
-		];
-	}
+	$after = LanguageRoutes::create($kirby);
 
 	return [
 		'before' => $before,

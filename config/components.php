@@ -458,12 +458,9 @@ return [
 		// get a language url for the linked page, if the page can be found;
 		// absolute urls never point to a page, unlike UUIDs and `//path`
 		if (
-			$kirby->multilang() === true &&
-			(
-				Url::isAbsolute($path) === false ||
-				str_starts_with($path, '//') === true ||
-				Uuid::is($path) === true
-			)
+			Url::isAbsolute($path) === false ||
+			str_starts_with($path, '//') === true ||
+			Uuid::is($path) === true
 		) {
 			$parts = Str::split($path, '#');
 
@@ -473,7 +470,7 @@ return [
 				// get the extension of the url, if there is one, to add it back later
 				$extension = F::extension($parts[0]);
 			} else {
-				$page = $kirby->site()->page();
+				$page = $kirby->site()->homePage();
 			}
 
 			if ($page) {

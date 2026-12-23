@@ -6,7 +6,7 @@ use Kirby\Filesystem\F;
 use Kirby\Http\Route;
 
 /**
- * Generates multi-language routes for the Kirby router
+ * Generates the language routes for the Kirby router
  *
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
@@ -14,7 +14,7 @@ use Kirby\Http\Route;
 class LanguageRoutes
 {
 	/**
-	 * Creates all multi-language routes
+	 * Creates the routes for all languages
 	 *
 	 * @return list<array<string, mixed>>
 	 */
@@ -31,6 +31,16 @@ class LanguageRoutes
 			if ($language->baseUrl() !== $baseurl) {
 				continue;
 			}
+
+			// redirect the home page folder to the home page
+			$routes[] = [
+				'pattern' => ltrim($language->path() . '/' . $kirby->option('home', 'home'), '/'),
+				'method'  => 'ALL',
+				'env'     => 'site',
+				'action'  => fn () => $kirby
+					->response()
+					->redirect($language->url(), inherit: true)
+			];
 
 			$routes[] = [
 				'pattern' => $language->pattern(),
@@ -123,7 +133,7 @@ class LanguageRoutes
 	}
 
 	/**
-	 * Create the multi-language home page route
+	 * Create the home page route
 	 *
 	 * @return array<string, mixed>
 	 */

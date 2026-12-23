@@ -141,6 +141,21 @@ class LanguageRoutesTest extends TestCase
 		);
 	}
 
+	public function testLanguageScopedRouteInSingleLanguageSite(): void
+	{
+		$app = new App([
+			'routes' => [
+				[
+					'pattern'  => 'foo',
+					'language' => '*',
+					'action'   => fn (Language $language) => 'foo:' . $language->code()
+				]
+			]
+		]);
+
+		$this->assertSame('foo:en', $app->call('foo'));
+	}
+
 	public function testNotNextWhenFalsyReturn(): void
 	{
 		$a = $b = $c = $d = $e = 0;

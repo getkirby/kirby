@@ -539,6 +539,56 @@ class AppComponentsTest extends TestCase
 		$this->assertSame('tel:+49123456', url('tel:+49123456'));
 	}
 
+	public function testUrlWithoutPath(): void
+	{
+		$app = $this->app->clone([
+			'urls' => [
+				'index' => 'https://getkirby.com'
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'home'],
+					['slug' => 'blog']
+				]
+			]
+		]);
+
+		$app->site()->visit('blog');
+
+		$this->assertSame('https://getkirby.com', url());
+	}
+
+	public function testUrlWithoutPathOnMultilangSite(): void
+	{
+		$app = $this->app->clone([
+			'urls' => [
+				'index' => 'https://getkirby.com'
+			],
+			'languages' => [
+				[
+					'code'    => 'en',
+					'default' => true,
+					'url'     => '/'
+				],
+				[
+					'code'    => 'de',
+					'url'     => '/de'
+				]
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'home'],
+					['slug' => 'blog']
+				]
+			]
+		]);
+
+		$app->site()->visit('blog', 'de');
+
+		$this->assertSame('https://getkirby.com/de', url());
+		$this->assertSame('https://getkirby.com', url(null, 'en'));
+	}
+
 	public function testUrlWithUuidAndProtocolRelativePathOnMultilangSite(): void
 	{
 		$app = $this->app->clone([

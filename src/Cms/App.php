@@ -1359,11 +1359,10 @@ class App
 
 		$routes = $this->routes();
 
-		if ($this->multilang() === true) {
-			foreach ($routes as $index => $route) {
-				if (empty($route['language']) === false) {
-					unset($routes[$index]);
-				}
+		// language-scoped routes are handled by the language router
+		foreach ($routes as $index => $route) {
+			if (empty($route['language']) === false) {
+				unset($routes[$index]);
 			}
 		}
 
@@ -1541,7 +1540,6 @@ class App
 		return $this->site ??= new Site([
 			'errorPageId' => $this->options['error'] ?? 'error',
 			'homePageId'  => $this->options['home']  ?? 'home',
-			'url'         => $this->url('index'),
 		]);
 	}
 

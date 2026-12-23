@@ -206,10 +206,12 @@ class SiteModelTest extends TestCase
 
 	public function testUrl(): void
 	{
-		$site = new Site([
-			'url' => 'https://getkirby.com'
+		$app = new App([
+			'urls' => [
+				'index' => 'https://getkirby.com'
+			]
 		]);
 
-		$this->assertAttr($site, 'url', 'https://getkirby.com');
+		$this->assertAttr($app->site(), 'url', 'https://getkirby.com');
 	}
 }
