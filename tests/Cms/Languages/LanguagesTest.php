@@ -106,6 +106,7 @@ class LanguagesTest extends TestCase
 		return [
 			'exact code'         => ['fr', 'fr'],
 			'exact before first' => ['pt-br', 'pt-br'],
+			'other notation'     => ['pt_BR', 'pt-br'],
 			'with region'        => ['sv_SE', 'sv'],
 			'without region'     => ['pt', 'pt-pt'],
 			'unknown'            => ['de', null],

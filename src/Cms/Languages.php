@@ -106,7 +106,10 @@ class Languages extends Collection
 		$related = fn (Language $language) =>
 			Locale::language($language->code()) === Locale::language($locale);
 
-		return $this->findByKey($locale) ?? $this->filter($related)->first();
+		return
+			$this->findByKey($locale) ??
+			$this->findByKey(str_replace('_', '-', $locale)) ??
+			$this->filter($related)->first();
 	}
 
 	/**
