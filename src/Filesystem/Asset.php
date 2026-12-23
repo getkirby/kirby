@@ -152,10 +152,13 @@ class Asset extends File
 	 */
 	public function versionedUrl(): string
 	{
+		/** @var string */
+		$url = $this->url();
+
 		if ($this->exists() === false) {
-			return $this->url();
+			return $url;
 		}
 
-		return $this->url() . '?' . $this->modified();
+		return $url . '?' . $this->modified();
 	}
 }
