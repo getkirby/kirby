@@ -36,16 +36,27 @@ class LoginRequestController extends RequestController
 
 		$result = $auth->authenticate($this->name, $email, $secret, $long);
 
-		// the home route redirects with HTTP, as the Panel would
-		// read a relative site URL like `/` as a Panel path
 		if ($result instanceof User) {
-			Panel::go();
+			$this->home();
 			return;
 		}
 
 		// Challenge was created → navigate to the challenge route
 		// so the URL reflects the new state and the challenge form renders
 		Panel::go('login/challenge/' . $result->challenge());
+	}
+
+	/**
+	 * Redirects to the Panel home after a login
+	 */
+	protected function home(): void
+	{
+		$panel = $this->kirby->panel();
+		$url   = $panel->home()->url();
+
+		// the home route redirects to URLs outside of the Panel, as
+		// the Panel would read a relative URL like `/` as its own path
+		Panel::go($panel->isPanelUrl($url) === true ? $url : null);
 	}
 
 	public function load(): array
@@ -117,6 +128,6 @@ class LoginRequestController extends RequestController
 			throw $e;
 		}
 
-		Panel::go();
+		$this->home();
 	}
 }
