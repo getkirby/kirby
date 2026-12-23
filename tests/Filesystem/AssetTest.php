@@ -124,4 +124,23 @@ class AssetTest extends TestCase
 		$asset = $this->createAsset();
 		$this->assertSame('<img alt="" src="https://getkirby.com/images/logo.svg">', $asset->__toString());
 	}
+
+	public function testVersionedUrl(): void
+	{
+		$this->app = $this->app->clone([
+			'roots' => ['index' => __DIR__ . '/fixtures']
+		]);
+
+		$asset = $this->createAsset('files/test.js');
+		$this->assertSame(
+			'https://getkirby.com/files/test.js?' . filemtime($asset->root()),
+			$asset->versionedUrl()
+		);
+	}
+
+	public function testVersionedUrlWithMissingFile(): void
+	{
+		$asset = $this->createAsset();
+		$this->assertSame('https://getkirby.com/images/logo.svg', $asset->versionedUrl());
+	}
 }
