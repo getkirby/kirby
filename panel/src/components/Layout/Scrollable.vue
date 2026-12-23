@@ -57,6 +57,7 @@ export default {
 .k-scrollable {
 	--k-scrollable-fade: var(--spacing-6);
 
+	position: relative;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overscroll-behavior: contain;
