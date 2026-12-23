@@ -87,6 +87,14 @@ function dialog(open: MockInstance) {
 	return open.mock.calls.at(-1)?.[0] as DialogState;
 }
 
+// moves the focus to a button outside of the field
+function elsewhere() {
+	const button = document.createElement("button");
+	document.body.append(button);
+	button.focus();
+	onTestFinished(() => button.remove());
+}
+
 describe("k-blocks", () => {
 	beforeEach(() => {
 		get = vi
@@ -498,6 +506,31 @@ describe("k-blocks", () => {
 		});
 	});
 
+	describe("isEventTarget()", () => {
+		it("is true while a block of the field has focus", () => {
+			const wrapper = mount();
+			items(wrapper)[2].element.focus();
+			expect(wrapper.vm.isEventTarget()).toBe(true);
+		});
+
+		it("is false while a nested field has focus", () => {
+			const wrapper = mount();
+			const nested = document.createElement("div");
+			const button = document.createElement("button");
+			nested.classList.add("k-blocks");
+			nested.append(button);
+			items(wrapper)[2].element.append(nested);
+			button.focus();
+			expect(wrapper.vm.isEventTarget()).toBe(false);
+		});
+
+		it("is false while the focus is outside the field", () => {
+			const wrapper = mount();
+			elsewhere();
+			expect(wrapper.vm.isEventTarget()).toBe(false);
+		});
+	});
+
 	describe("merge()", () => {
 		it("merges the selected blocks into the first one", async () => {
 			const wrapper = mount();
@@ -581,6 +614,28 @@ describe("k-blocks", () => {
 		});
 	});
 
+	describe("onCopy()", () => {
+		// Firefox targets the text selection or body, not the focused block
+		const event = { target: document.body } as unknown as ClipboardEvent;
+
+		it("copies while a block of the field has focus", () => {
+			const wrapper = mount();
+			const copy = vi.spyOn(wrapper.vm, "copy").mockReturnValue(undefined);
+			items(wrapper)[2].element.focus();
+			wrapper.vm.onCopy(event);
+			expect(copy).toHaveBeenCalledWith(event);
+		});
+
+		it("copies nothing while the focus is outside the field", () => {
+			const wrapper = mount();
+			const copy = vi.spyOn(wrapper.vm, "copy");
+			elsewhere();
+			selection(wrapper, ["c"]);
+			expect(wrapper.vm.onCopy(event)).toBe(false);
+			expect(copy).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("onFocus()", () => {
 		it("selects the focused block", () => {
 			const wrapper = mount();
@@ -609,6 +664,28 @@ describe("k-blocks", () => {
 			selection(wrapper, ["b", "c"]);
 			await wrapper.vm.onKey(new KeyboardEvent("keydown", { code: "Escape" }));
 			expect(wrapper.vm.selected).toStrictEqual(["b"]);
+		});
+	});
+
+	describe("onPaste()", () => {
+		// Firefox targets the text selection or body, not the focused block
+		const event = { target: document.body } as unknown as ClipboardEvent;
+
+		it("pastes while a block of the field has focus", () => {
+			const wrapper = mount();
+			const paste = vi.spyOn(wrapper.vm, "paste").mockResolvedValue(undefined);
+			items(wrapper)[2].element.focus();
+			wrapper.vm.onPaste(event);
+			expect(paste).toHaveBeenCalledWith(event);
+		});
+
+		it("pastes nothing while the focus is outside the field", () => {
+			const wrapper = mount();
+			const paste = vi.spyOn(wrapper.vm, "paste");
+			elsewhere();
+			selection(wrapper, ["c"]);
+			expect(wrapper.vm.onPaste(event)).toBe(false);
+			expect(paste).not.toHaveBeenCalled();
 		});
 	});
 
