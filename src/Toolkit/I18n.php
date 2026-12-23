@@ -238,9 +238,13 @@ class I18n
 		// language code, e.g. `es` for `es_ES` locale
 		$language = Locale::language($locale) ?? $locale;
 
+		// site language notation, e.g. `pt-br` for `pt_BR` locale
+		$code = strtolower(str_replace('_', '-', $locale));
+
 		// try entry for long and short locale
 		$result =
 			static::entry($key, $locale) ??
+			static::entry($key, $code) ??
 			static::entry($key, $language);
 
 		if ($result !== null) {
@@ -265,6 +269,7 @@ class I18n
 		// check with long and short locale if we find a matching entry
 		$result =
 			static::entry($fallback, $locale) ??
+			static::entry($fallback, $code) ??
 			static::entry($fallback, $language);
 
 		if ($result !== null) {

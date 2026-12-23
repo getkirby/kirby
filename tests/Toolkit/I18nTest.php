@@ -189,6 +189,24 @@ class I18nTest extends TestCase
 		);
 	}
 
+	public function testTranslateArrayLanguageCode(): void
+	{
+		I18n::$locale = 'pt_BR';
+
+		$translations = [
+			'en'    => 'Hello',
+			'pt'    => 'Olá',
+			'pt-br' => 'Oi'
+		];
+
+		$this->assertSame('Oi', I18n::translate($translations));
+		$this->assertSame('Oi', I18n::translate(null, $translations));
+
+		// exact locale wins
+		$translations['pt_BR'] = 'E aí';
+		$this->assertSame('E aí', I18n::translate($translations));
+	}
+
 	public function testTranslateArrayShortLocale(): void
 	{
 		I18n::$locale = 'es_ES';
