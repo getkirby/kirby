@@ -166,7 +166,10 @@ class LinkField extends InputField
 
 			if ($options['validate']($link) === false) {
 				throw new InvalidArgumentException(
-					key: 'validation.' . $type
+					key: match ($type) {
+						'file', 'page' => 'validation.uuid',
+						default        => 'validation.' . $type
+					}
 				);
 			}
 		}
