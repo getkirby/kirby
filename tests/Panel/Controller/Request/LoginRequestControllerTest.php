@@ -137,6 +137,53 @@ class LoginRequestControllerTest extends TestCase
 		$this->assertStringEndsWith('/panel/site', $exception->location());
 	}
 
+	public function testAuthenticateRedirectsOutsideOfPanel(): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'users/editor' => [
+					'name' => 'editor',
+					'permissions' => [
+						'access' => [
+							'panel' => false
+						]
+					]
+				]
+			],
+			'request' => [
+				'query' => [
+					'csrf'     => 'test-csrf',
+					'email'    => 'editor@example.com',
+					'password' => 'secret123',
+				]
+			],
+			'urls' => [
+				'index' => '/'
+			],
+			'users' => [
+				[
+					'email'    => 'editor@example.com',
+					'role'     => 'editor',
+					'password' => static::$password
+				]
+			]
+		]);
+
+		$exception = null;
+
+		try {
+			$controller = new LoginRequestController('method', 'password');
+			$controller->load();
+		} catch (Redirect $e) {
+			$exception = $e;
+		}
+
+		// the home route takes over from here
+		$this->assertInstanceOf(Redirect::class, $exception);
+		$this->assertSame('/panel/', $exception->location());
+		$this->assertSame('/', $this->app->panel()->home()->url());
+	}
+
 	public function testAuthenticateRedirectsToChallenge(): void
 	{
 		$this->app = $this->app->clone([

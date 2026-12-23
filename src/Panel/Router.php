@@ -217,7 +217,9 @@ class Router
 		// to main Panel view as fallbacks
 		$routes[] = [
 			'pattern' => ['/', 'installation', 'login', 'login/(:all)'],
-			'action'  => fn () => $panel->go($panel->home()->url()),
+			// the home URL is final: `Panel::go()` would turn
+			// a relative site URL like `/` into a Panel URL
+			'action'  => fn () => throw new Redirect($panel->home()->url()),
 			'auth'    => false
 		];
 
@@ -225,7 +227,7 @@ class Router
 			'pattern' => 'login/(:all)',
 			'method'  => 'POST',
 			'type'    => 'request',
-			'action'  => fn () => $panel->go($panel->home()->url()),
+			'action'  => fn () => $panel->go(),
 			'auth'    => false
 		];
 

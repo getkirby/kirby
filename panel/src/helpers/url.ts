@@ -159,9 +159,20 @@ export function makeAbsolute(
 	}
 
 	const originStr = String(origin ?? base()).replaceAll(/\/$/g, "");
-	const pathStr = String(path).replaceAll(/^\//g, "");
+	const pathStr = String(path);
+	const root = new URL(originStr);
+	const prefix = root.pathname.replace(/\/$/, "");
 
-	return originStr + "/" + pathStr;
+	// root-relative URLs that already start with the origin's path,
+	// e.g. `/panel/site` from the backend with a relative `url` option
+	if (
+		prefix !== "" &&
+		(pathStr === prefix || pathStr.startsWith(prefix + "/") === true)
+	) {
+		return root.origin + pathStr;
+	}
+
+	return originStr + "/" + pathStr.replaceAll(/^\//g, "");
 }
 
 /**
