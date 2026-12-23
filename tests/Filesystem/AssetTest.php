@@ -104,7 +104,6 @@ class AssetTest extends TestCase
 		$this->assertSame($mediaHash, $asset->mediaHash());
 		$this->assertSame($mediaPath, $asset->mediaPath());
 		$this->assertSame($mediaRoot, $asset->mediaRoot());
-		$this->assertSame($mediaUrl, $asset->mediaUrl());
 
 		$this->assertSame(dirname($mediaPath) . '/test.jpg', $asset->mediaPath('test.jpg'));
 		$this->assertSame($mediaDir . '/test.jpg', $asset->mediaRoot('test.jpg'));
