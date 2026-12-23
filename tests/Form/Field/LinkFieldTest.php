@@ -160,4 +160,16 @@ class LinkFieldTest extends TestCase
 
 		$this->assertSame([], $field->errors());
 	}
+
+	public function testValidationsInvalidUuid(): void
+	{
+		foreach (['file://', 'page://'] as $value) {
+			$field = $this->field('link', ['value' => $value]);
+
+			$this->assertSame(
+				['option' => 'Please enter a valid UUID'],
+				$field->errors()
+			);
+		}
+	}
 }
