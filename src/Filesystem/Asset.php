@@ -143,4 +143,18 @@ class Asset extends File
 	{
 		return $this->path;
 	}
+
+	/**
+	 * Returns the absolute Url with the modification time
+	 * as query, so that browsers load changed files again
+	 * @since 7.0.0
+	 */
+	public function versionedUrl(): string
+	{
+		if ($this->exists() === false) {
+			return $this->url();
+		}
+
+		return $this->url() . '?' . $this->modified();
+	}
 }
