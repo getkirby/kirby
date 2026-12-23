@@ -574,7 +574,7 @@ export default {
 	position: sticky;
 	top: var(--header-sticky-offset);
 	inset-inline: 0;
-	z-index: 1;
+	z-index: 2;
 }
 
 /* Table Body */
@@ -602,6 +602,8 @@ export default {
 
 /* Sortable tables */
 .k-table-row-ghost {
+	position: relative;
+	z-index: 1;
 	background: var(--table-color-back);
 	outline: var(--outline);
 	border-radius: var(--rounded);
