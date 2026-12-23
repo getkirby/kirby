@@ -86,7 +86,7 @@ class Assets
 				$asset = new Asset($path);
 
 				if ($asset->exists() === true) {
-					$customs['custom-' . $index] =  $asset->url() . '?' . $asset->modified();
+					$customs['custom-' . $index] = $asset->versionedUrl();
 				}
 			}
 		}
