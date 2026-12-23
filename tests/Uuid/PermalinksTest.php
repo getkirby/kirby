@@ -31,4 +31,15 @@ class PermalinksTest extends TestCase
 		$this->assertSame(302, $response->code());
 		$this->assertSame('https://getkirby.com/page-a', $response->header('Location'));
 	}
+
+	public function testRoutingWithRelativeUrl(): void
+	{
+		$app = $this->app->clone([
+			'urls' => ['index' => '/subfolder']
+		]);
+
+		$app->page('page-a')->uuid()->populate();
+		$response = $app->call('/@/page/my-page')->send();
+		$this->assertSame('/subfolder/page-a', $response->header('Location'));
+	}
 }
