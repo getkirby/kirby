@@ -2,6 +2,8 @@
 
 namespace Kirby\Cms;
 
+use WeakMap;
+
 /**
  * The ModelState class is used to update app-wide model states.
  * It's mainly used in the `ModelCommit` class to update the
@@ -13,6 +15,45 @@ namespace Kirby\Cms;
  */
 class ModelState
 {
+	/**
+	 * The models that replaced their outdated counterparts
+	 *
+	 * @var WeakMap<ModelWithContent, ModelWithContent>|null
+	 */
+	protected static WeakMap|null $next = null;
+
+	/**
+	 * Follows all tracked changes of the given
+	 * model and returns its current state
+	 */
+	public static function follow(ModelWithContent $model): ModelWithContent
+	{
+		while ($next = static::$next[$model] ?? null) {
+			$model = $next;
+		}
+
+		return $model;
+	}
+
+	/**
+	 * Keeps track of the model that replaces the given one
+	 */
+	public static function track(
+		ModelWithContent $current,
+		ModelWithContent $next
+	): void {
+		if ($current === $next) {
+			return;
+		}
+
+		static::$next ??= new WeakMap();
+		static::$next[$current] = $next;
+
+		// the next model is up to date again, even if it had
+		// been replaced before; this also avoids endless loops
+		unset(static::$next[$next]);
+	}
+
 	/**
 	 * Updates the state of the given model.
 	 *
@@ -36,6 +77,10 @@ class ModelState
 
 		if ($method === false) {
 			return;
+		}
+
+		if ($next instanceof ModelWithContent) {
+			static::track($current, $next);
 		}
 
 		match (true) {

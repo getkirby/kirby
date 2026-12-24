@@ -266,18 +266,14 @@ class Event implements Stringable
 				$state = $storage->nextModel();
 			}
 
-			// status changes move the page without a reference to its clone,
-			// but the parent always knows the current page
+			// other changes (e.g. a new slug or status)
+			// don't leave a reference in the storage
 			if (
-				$state instanceof Page &&
-				$this->type === 'page' &&
+				$state instanceof ModelWithContent &&
+				$this->type === $state::CLASS_ALIAS &&
 				$this->state === 'after'
 			) {
-				$current = $state->parentModel()->childrenAndDrafts()->get($state->id());
-
-				if ($current !== null && $current->diruri() !== $state->diruri()) {
-					$state = $current;
-				}
+				$state = ModelState::follow($state);
 			}
 
 			$this->arguments[$name] = $state;
