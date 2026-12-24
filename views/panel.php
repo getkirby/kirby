@@ -38,6 +38,31 @@ use Kirby\Toolkit\Html;
 	}
 	</script>
 
+	<script nonce="<?= $nonce ?>">
+	// set the theme before the first paint,
+	// resolved like `current` in panel/src/panel/theme.ts
+	{
+		let theme = localStorage.getItem("kirby$theme") ?? <?= json_encode($state['config']['theme'] ?? 'system', JSON_HEX_TAG) ?>;
+
+		if (theme === "system") {
+			theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+		}
+
+		document.documentElement.dataset.theme = theme;
+	}
+	</script>
+
+	<style nonce="<?= $nonce ?>">
+	/* lives here, not in the Panel styles, so that it applies
+	   before they load (in dev mode, Vite injects them via JS) */
+	:root {
+		color-scheme: light only;
+	}
+	:root[data-theme="dark"] {
+		color-scheme: dark only;
+	}
+	</style>
+
 	<?php foreach ($assets['css'] as $css): ?>
 	<link nonce="<?= $nonce ?>" rel="stylesheet" href="<?= $css ?>">
 	<?php endforeach ?>

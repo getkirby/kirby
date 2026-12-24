@@ -12,7 +12,7 @@
 		rgba(0, 0, 0, 0.1) -2px 0 5px, var(--shadow), var(--shadow-xl);
 }
 
-:root:has(.k-panel[data-theme="dark"]) {
+:root[data-theme="dark"] {
 	--shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.2), 0 1px 2px 0 rgba(0, 0, 0, 0.125);
 	--shadow-xl:
 		0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.35);
