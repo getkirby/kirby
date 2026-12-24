@@ -266,6 +266,20 @@ class Event implements Stringable
 				$state = $storage->nextModel();
 			}
 
+			// status changes move the page without a reference to its clone,
+			// but the parent always knows the current page
+			if (
+				$state instanceof Page &&
+				$this->type === 'page' &&
+				$this->state === 'after'
+			) {
+				$current = $state->parentModel()->childrenAndDrafts()->get($state->id());
+
+				if ($current !== null && $current->diruri() !== $state->diruri()) {
+					$state = $current;
+				}
+			}
+
 			$this->arguments[$name] = $state;
 			return;
 		}
