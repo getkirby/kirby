@@ -17,7 +17,7 @@ function mockPanel(responder: (query: Record<string, unknown>) => unknown) {
 }
 
 function echo(query: Record<string, unknown>) {
-	const ids = String(query.items).split(",");
+	const ids = query.items as string[];
 	return { items: ids.map((id) => (id === "missing" ? null : { id })) };
 }
 
@@ -36,7 +36,7 @@ describe("$helper.items()", () => {
 		]);
 
 		expect(get).toHaveBeenCalledTimes(1);
-		expect(get.mock.calls[0][1].query.items).toBe("a,b,c");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual(["a", "b", "c"]);
 		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }, { id: "c" }]);
 	});
 
@@ -45,8 +45,23 @@ describe("$helper.items()", () => {
 
 		const results = await items("items/files", ["file://a", "page://b"]);
 
-		expect(get.mock.calls[0][1].query.items).toBe("/@/file/a,page://b");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual([
+			"/@/file/a",
+			"page://b"
+		]);
 		expect(results).toStrictEqual([{ id: "a" }, { id: "b" }]);
+	});
+
+	it("should keep an id with a comma as a single id", async () => {
+		const get = mockPanel(echo);
+
+		const results = await items("items/files", ["a,b.jpg", "c.jpg"]);
+
+		expect(get.mock.calls[0][1].query.items).toStrictEqual([
+			"a,b.jpg",
+			"c.jpg"
+		]);
+		expect(results).toStrictEqual([{ id: "a,b.jpg" }, { id: "c.jpg" }]);
 	});
 
 	it("should keep calls with different options apart", async () => {
@@ -61,7 +76,7 @@ describe("$helper.items()", () => {
 		expect(get).toHaveBeenCalledTimes(2);
 
 		const batched = get.mock.calls.map((call) => call[1].query.items).sort();
-		expect(batched).toStrictEqual(["a,c", "b"]);
+		expect(batched).toStrictEqual([["a", "c"], ["b"]]);
 	});
 
 	it("should keep calls for different endpoints apart", async () => {
@@ -106,8 +121,8 @@ describe("$helper.items()", () => {
 		expect(await first).toStrictEqual({ id: "a" });
 		expect(await second).toStrictEqual({ id: "b" });
 		expect(get).toHaveBeenCalledTimes(2);
-		expect(get.mock.calls[0][1].query.items).toBe("a");
-		expect(get.mock.calls[1][1].query.items).toBe("b");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual(["a"]);
+		expect(get.mock.calls[1][1].query.items).toStrictEqual(["b"]);
 	});
 
 	it("should pass the query along to the endpoint", async () => {
@@ -118,7 +133,7 @@ describe("$helper.items()", () => {
 		expect(get.mock.calls[0][1].query).toStrictEqual({
 			layout: "auto",
 			image: "{}",
-			items: "a"
+			items: ["a"]
 		});
 	});
 
@@ -165,7 +180,11 @@ describe("$helper.items()", () => {
 		const results = await items("items/files", ["a", "missing", "c"]);
 
 		expect(get).toHaveBeenCalledTimes(1);
-		expect(get.mock.calls[0][1].query.items).toBe("a,missing,c");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual([
+			"a",
+			"missing",
+			"c"
+		]);
 		expect(results).toStrictEqual([{ id: "a" }, undefined, { id: "c" }]);
 	});
 
@@ -176,12 +195,12 @@ describe("$helper.items()", () => {
 		expect(get).not.toHaveBeenCalled();
 	});
 
-	it("should never send a blank id, as it would shift the response", async () => {
+	it("should never send a blank id", async () => {
 		const get = mockPanel(echo);
 
 		const results = await items("items/files", ["a", "", "  ", "b"]);
 
-		expect(get.mock.calls[0][1].query.items).toBe("a,b");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual(["a", "b"]);
 		expect(results).toStrictEqual([
 			{ id: "a" },
 			undefined,
@@ -200,7 +219,7 @@ describe("$helper.items()", () => {
 		]);
 
 		expect(get).toHaveBeenCalledTimes(1);
-		expect(get.mock.calls[0][1].query.items).toBe("a,b");
+		expect(get.mock.calls[0][1].query.items).toStrictEqual(["a", "b"]);
 		expect(results).toStrictEqual([
 			{ id: "a" },
 			[{ id: "a" }, { id: "b" }],
@@ -217,7 +236,7 @@ describe("$helper.items()", () => {
 		expect(get).toHaveBeenCalledTimes(3);
 
 		const chunks = get.mock.calls.map(
-			(call) => String(call[1].query.items).split(",").length
+			(call) => (call[1].query.items as string[]).length
 		);
 		expect(chunks).toStrictEqual([100, 100, 50]);
 		expect(results).toStrictEqual(ids.map((id) => ({ id })));
@@ -293,7 +312,7 @@ describe("$helper.items()", () => {
 
 	it("should only resolve the ids of a failed chunk to undefined", async () => {
 		const get = mockPanel((query) => {
-			const ids = String(query.items).split(",");
+			const ids = query.items as string[];
 
 			if (ids.includes("id-100") === true) {
 				throw new Error("nope");

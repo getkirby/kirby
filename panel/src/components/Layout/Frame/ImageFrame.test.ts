@@ -77,7 +77,7 @@ describe("k-image-frame", () => {
 				query: {
 					layout: "auto",
 					image: JSON.stringify({ ratio: "16/9", cover: true }),
-					items: "/@/file/cat"
+					items: ["/@/file/cat"]
 				}
 			});
 		});
