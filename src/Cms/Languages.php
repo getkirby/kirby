@@ -5,6 +5,7 @@ namespace Kirby\Cms;
 use Closure;
 use Kirby\Exception\DuplicateException;
 use Kirby\Filesystem\F;
+use Kirby\Toolkit\Locale;
 use Kirby\Toolkit\Str;
 
 /**
@@ -93,6 +94,22 @@ class Languages extends Collection
 		}
 
 		return new static([Language::single()]);
+	}
+
+	/**
+	 * Returns the language with the locale as code or else
+	 * the first related one (e.g. `sv` for `sv_SE`)
+	 * @since 6.1.0
+	 */
+	public function findByLocale(string $locale): Language|null
+	{
+		$related = fn (Language $language) =>
+			Locale::language($language->code()) === Locale::language($locale);
+
+		return
+			$this->findByKey($locale) ??
+			$this->findByKey(str_replace('_', '-', $locale)) ??
+			$this->filter($related)->first();
 	}
 
 	/**
