@@ -343,7 +343,8 @@ export default function Upload(panel: Panel) {
 			}
 
 			// prepare the abort controller
-			this.abort = new AbortController();
+			const abort = new AbortController();
+			this.abort = abort;
 
 			// gather upload tasks for all files
 			const files = [];
@@ -383,6 +384,11 @@ export default function Upload(panel: Panel) {
 			}
 
 			await queue(files, panel.config.uploads);
+
+			// `cancel()` already cleaned up and closed the dialog
+			if (abort.signal.aborted === true) {
+				return;
+			}
 
 			// if no uncompleted files are left, be done
 			if (this.files.length === this.completed.length) {
