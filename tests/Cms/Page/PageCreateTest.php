@@ -404,6 +404,44 @@ class PageCreateTest extends ModelTestCase
 		$this->assertTrue($site->children()->has($page));
 	}
 
+	public static function listedPageInvalidProvider(): array
+	{
+		$fields = ['headline' => ['type' => 'text', 'required' => true]];
+		$status = ['draft' => true, 'unlisted' => true];
+
+		return [
+			'incomplete content, draft'     => [['fields' => $fields], true],
+			'incomplete content, non-draft' => [['fields' => $fields], false],
+			'missing status, draft'         => [['status' => $status], true],
+			'missing status, non-draft'     => [['status' => $status], false],
+		];
+	}
+
+	#[DataProvider('listedPageInvalidProvider')]
+	public function testCreateListedPageInvalid(
+		array $blueprint,
+		bool $draft
+	): void {
+		$this->app = $this->app->clone([
+			'blueprints' => ['pages/default' => $blueprint]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		try {
+			Page::create([
+				'slug'  => 'new-page',
+				'num'   => 1,
+				'draft' => $draft
+			]);
+
+			$this->fail('The page should not be created');
+		} catch (InvalidArgumentException) {
+			$this->assertCount(0, $this->app->site()->childrenAndDrafts());
+			$this->assertSame([], Dir::index(static::TMP . '/content', true));
+		}
+	}
+
 	public static function listedPageSortingProvider(): array
 	{
 		return [
