@@ -3,6 +3,9 @@
 namespace Kirby\Cache;
 
 use Closure;
+use Kirby\Cms\App;
+use Kirby\Cms\Event;
+use Kirby\Toolkit\Controller;
 
 /**
  * Cache foundation
@@ -156,6 +159,30 @@ abstract class Cache
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Invalidates the cache after an event, e.g. a model action.
+	 * Runs the closure from the `invalidate` option with the event
+	 * arguments, or flushes the entire cache. Drivers may override
+	 * this to drop only the affected items.
+	 * @since 6.1.0
+	 */
+	public function invalidate(Event $event): void
+	{
+		$invalidate = $this->options['invalidate'] ?? null;
+
+		if ($invalidate instanceof Closure) {
+			(new Controller($invalidate))->call(App::instance(), [
+				...$event->arguments(),
+				'cache' => $this,
+				'event' => $event
+			]);
+
+			return;
+		}
+
+		$this->flush();
 	}
 
 	/**
