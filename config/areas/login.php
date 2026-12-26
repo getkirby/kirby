@@ -21,7 +21,7 @@ return function ($kirby) {
 			'login' => [
 				'pattern' => 'login',
 				'auth'    => false,
-				'action'  => function () use ($kirby) {
+				'action'  => function () use ($kirby): void {
 					$method = $kirby->auth()->methods()->firstEnabled();
 					$query  = $kirby->request()->query();
 					$path   = 'login/method/' . $method->type();
@@ -43,7 +43,7 @@ return function ($kirby) {
 			'login.fallback' => [
 				'pattern' => '(:all)',
 				'auth'    => false,
-				'action'  => function ($path) use ($kirby) {
+				'action'  => function ($path) use ($kirby): void {
 					/**
 					 * Store the current path in the session
 					 * Once the user is logged in, the path will

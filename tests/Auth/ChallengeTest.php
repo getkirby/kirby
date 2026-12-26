@@ -71,7 +71,7 @@ class ChallengeTest extends TestCase
 		$this->challenge()->attempt(
 			input:      'ok',
 			pending:    new Pending(),
-			invalidate: function () use (&$invalidated) {
+			invalidate: function () use (&$invalidated): void {
 				$invalidated = true;
 			}
 		);
@@ -87,7 +87,7 @@ class ChallengeTest extends TestCase
 			$this->challenge()->attempt(
 				input:      'nope',
 				pending:    new Pending(),
-				invalidate: function () use (&$invalidated) {
+				invalidate: function () use (&$invalidated): void {
 					$invalidated = true;
 				}
 			);
@@ -112,7 +112,7 @@ class ChallengeTest extends TestCase
 			$this->challenge()->attempt(
 				input:      'nope',
 				pending:    new Pending(),
-				invalidate: function () use (&$invalidated) {
+				invalidate: function () use (&$invalidated): void {
 					$invalidated = true;
 				}
 			);
@@ -135,7 +135,7 @@ class ChallengeTest extends TestCase
 			$this->challenge()->attempt(
 				input:      'ok',
 				pending:    new Pending(),
-				invalidate: function () use (&$invalidated) {
+				invalidate: function () use (&$invalidated): void {
 					$invalidated = true;
 				}
 			);
@@ -160,7 +160,7 @@ class ChallengeTest extends TestCase
 			$this->challenge()->attempt(
 				input:      'ok',
 				pending:    new Pending(),
-				invalidate: function () use (&$invalidated) {
+				invalidate: function () use (&$invalidated): void {
 					$invalidated = true;
 				}
 			);

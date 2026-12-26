@@ -1157,7 +1157,7 @@ class Collection extends Iterator implements Stringable
 		$args = Str::split($sort, ' ');
 
 		// fill in PHP constants
-		array_walk($args, function (string &$value) {
+		array_walk($args, function (string &$value): void {
 			if (
 				Str::startsWith($value, 'SORT_') === true &&
 				defined($value) === true

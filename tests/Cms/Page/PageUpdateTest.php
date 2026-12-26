@@ -71,7 +71,7 @@ class PageUpdateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.update:before' => function (Page $page, $values, $strings) use (&$calls, $phpunit) {
+				'page.update:before' => function (Page $page, $values, $strings) use (&$calls, $phpunit): void {
 					$calls++;
 					// the value is not updated yet
 					$phpunit->assertSame('foo', $page->category()->value());
@@ -82,7 +82,7 @@ class PageUpdateTest extends ModelTestCase
 					$phpunit->assertSame('foo', $page->parent()->children()->pluck('category')[0]->toString());
 					$phpunit->assertSame('bar', $page->parent()->children()->pluck('category')[1]->toString());
 				},
-				'page.update:after' => function (Page $newPage, Page $oldPage) use (&$calls, $phpunit) {
+				'page.update:after' => function (Page $newPage, Page $oldPage) use (&$calls, $phpunit): void {
 					$calls++;
 					// the value should now be updated
 					$phpunit->assertSame('homer', $newPage->category()->value());

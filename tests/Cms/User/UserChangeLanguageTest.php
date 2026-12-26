@@ -22,12 +22,12 @@ class UserChangeLanguageTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changeLanguage:before' => function (User $user, $language) use ($phpunit, &$calls) {
+				'user.changeLanguage:before' => function (User $user, $language) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('en', $user->language());
 					$phpunit->assertSame('de', $language);
 					$calls++;
 				},
-				'user.changeLanguage:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changeLanguage:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('de', $newUser->language());
 					$phpunit->assertSame('en', $oldUser->language());
 					$calls++;

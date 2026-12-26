@@ -210,13 +210,13 @@ class PageDuplicateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.duplicate:before' => function (Page $originalPage, $input, $options) use ($phpunit, &$calls) {
+				'page.duplicate:before' => function (Page $originalPage, $input, $options) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $originalPage->slug());
 					$phpunit->assertSame('test-copy', $input);
 					$phpunit->assertSame([], $options);
 					$calls++;
 				},
-				'page.duplicate:after' => function (Page $duplicatePage, Page $originalPage) use ($phpunit, &$calls) {
+				'page.duplicate:after' => function (Page $duplicatePage, Page $originalPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test-copy', $duplicatePage->slug());
 					$phpunit->assertSame('test', $originalPage->slug());
 					$calls++;

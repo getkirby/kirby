@@ -41,7 +41,7 @@ class RouterTest extends TestCase
 	public function testBeforeEach(): void
 	{
 		$hooks = [
-			'beforeEach' => function ($route, $path, $method) {
+			'beforeEach' => function ($route, $path, $method): void {
 				$this->assertInstanceOf(Route::class, $route);
 				$this->assertSame('/', $path);
 				$this->assertSame('GET', $method);
@@ -52,7 +52,7 @@ class RouterTest extends TestCase
 			[
 				[
 					'pattern' => '/',
-					'action'  => function () {
+					'action'  => function (): void {
 					}
 				]
 			],
@@ -67,7 +67,7 @@ class RouterTest extends TestCase
 		$router = new Router([
 			[
 				'pattern' => '(:any)',
-				'action'  => function ($slug) {
+				'action'  => function ($slug): void {
 					// does not really get called
 				}
 			],
@@ -161,7 +161,7 @@ class RouterTest extends TestCase
 		$numFinal = 0;
 
 		$hooks = [
-			'afterEach' => function ($route, $path, $method, $result, $final) use (&$numTotal, &$numFinal) {
+			'afterEach' => function ($route, $path, $method, $result, $final) use (&$numTotal, &$numFinal): void {
 				$numTotal++;
 
 				if ($final === true) {
@@ -174,7 +174,7 @@ class RouterTest extends TestCase
 			[
 				[
 					'pattern' => 'a',
-					'action'  => function () {
+					'action'  => function (): void {
 						/** @var Route $this */
 						$this->next();
 					}
@@ -215,13 +215,13 @@ class RouterTest extends TestCase
 			[
 				'pattern' => 'a',
 				'method'  => 'GET',
-				'action'  => function () {
+				'action'  => function (): void {
 				}
 			],
 			[
 				'pattern' => 'b',
 				'method'  => 'POST',
-				'action'  => function () {
+				'action'  => function (): void {
 				}
 			]
 		]);
@@ -244,7 +244,7 @@ class RouterTest extends TestCase
 			[
 				'pattern' => '/',
 				'method'  => 'GET',
-				'action'  => function () {
+				'action'  => function (): void {
 				}
 			]
 		]);

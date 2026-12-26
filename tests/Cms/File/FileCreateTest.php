@@ -105,10 +105,10 @@ class FileCreateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.create:before' => function (File $file, BaseFile $upload) use (&$before) {
+				'file.create:before' => function (File $file, BaseFile $upload) use (&$before): void {
 					$before = true;
 				},
-				'file.create:after' => function (File $file) use (&$after, $phpunit) {
+				'file.create:after' => function (File $file) use (&$after, $phpunit): void {
 					$phpunit->assertTrue($file->siblings(true)->has($file));
 					$phpunit->assertTrue($file->parent()->files()->has($file));
 					$phpunit->assertSame('test.md', $file->filename());

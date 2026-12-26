@@ -221,7 +221,7 @@ class ResponseTest extends TestCase
 		$this->expectExceptionMessage('Disallowed output, possible accidental whitespace?');
 		$this->expectOutputString(' ');
 
-		Response::guardAgainstOutput(function () {
+		Response::guardAgainstOutput(function (): void {
 			echo ' ';
 		});
 	}
@@ -243,7 +243,7 @@ class ResponseTest extends TestCase
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessage('Disallowed output from file file.php:123, possible accidental whitespace?');
 
-		Response::guardAgainstOutput(function () {
+		Response::guardAgainstOutput(function (): void {
 			HeadersSent::$value = true;
 		});
 	}

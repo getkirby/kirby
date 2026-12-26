@@ -37,7 +37,7 @@ class UuidsTest extends TestCase
 	public function testEach(): void
 	{
 		$models = 0;
-		Uuids::each(function ($model) use (&$models) {
+		Uuids::each(function ($model) use (&$models): void {
 			$models++;
 		});
 		$this->assertSame(7, $models);

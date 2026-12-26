@@ -174,7 +174,7 @@ class FilesTest extends TestCase
 	{
 		$app = new App([
 			'hooks' => [
-				'file.delete:before' => function () {
+				'file.delete:before' => function (): void {
 					throw new Exception('blocked');
 				}
 			],

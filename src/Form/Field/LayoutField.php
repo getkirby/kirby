@@ -154,15 +154,15 @@ class LayoutField extends BlocksField
 
 		// set id for layouts, columns and blocks within layout if not exists
 		if (is_array($default) === true) {
-			array_walk($default, function (&$layout) {
+			array_walk($default, function (&$layout): void {
 				$layout['id'] ??= Str::uuid();
 
 				if (isset($layout['columns']) === true) {
-					array_walk($layout['columns'], function (&$column) {
+					array_walk($layout['columns'], function (&$column): void {
 						$column['id'] ??= Str::uuid();
 
 						if (isset($column['blocks']) === true) {
-							array_walk($column['blocks'], function (&$block) {
+							array_walk($column['blocks'], function (&$block): void {
 								$block['id'] ??= Str::uuid();
 							});
 						}
@@ -262,7 +262,7 @@ class LayoutField extends BlocksField
 			$layout['id']      ??= Str::uuid();
 			$layout['columns'] ??= [];
 
-			array_walk($layout['columns'], function (&$column) {
+			array_walk($layout['columns'], function (&$column): void {
 				$column['id']   ??= Str::uuid();
 				$column['blocks'] = $this->blocksToValues($column['blocks'] ?? []);
 			});
@@ -291,10 +291,10 @@ class LayoutField extends BlocksField
 				continue;
 			}
 
-			array_walk($layout['columns'], function (&$column) {
+			array_walk($layout['columns'], function (&$column): void {
 				$column['id'] = Str::uuid();
 
-				array_walk($column['blocks'], function (&$block, $index) use ($column) {
+				array_walk($column['blocks'], function (&$block, $index) use ($column): void {
 					$block['id'] = Str::uuid();
 
 					// remove the block if it's not available

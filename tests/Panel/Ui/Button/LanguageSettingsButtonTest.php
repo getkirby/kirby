@@ -52,13 +52,13 @@ class LanguageSettingsButtonTest extends TestCase
 		$this->assertTrue($button->disabled);
 
 		// with permission
-		$app->impersonate('editor@getkirby.com', function () use ($language) {
+		$app->impersonate('editor@getkirby.com', function () use ($language): void {
 			$button = new LanguageSettingsButton($language);
 			$this->assertFalse($button->disabled);
 		});
 
 		// without permission
-		$app->impersonate('user@getkirby.com', function () use ($language) {
+		$app->impersonate('user@getkirby.com', function () use ($language): void {
 			$button = new LanguageSettingsButton($language);
 			$this->assertTrue($button->disabled);
 		});

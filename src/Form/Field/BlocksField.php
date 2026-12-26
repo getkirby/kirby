@@ -181,7 +181,7 @@ class BlocksField extends InputField implements ProvidesAcceptedFileBlueprints
 			return null;
 		}
 
-		array_walk($default, function (&$block) {
+		array_walk($default, function (&$block): void {
 			$block['id'] ??= Str::uuid();
 		});
 

@@ -11,7 +11,7 @@ return function ($kirby) {
 			'logout' => [
 				'pattern' => 'logout',
 				'auth'    => false,
-				'action'  => function () use ($kirby) {
+				'action'  => function () use ($kirby): void {
 					$kirby->auth()->logout();
 
 					// the Panel follows this redirect in place and has to

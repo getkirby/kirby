@@ -345,11 +345,11 @@ class PageChangeStatusTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.changeStatus:before' => function (Page $page, $status, $position) use ($phpunit) {
+				'page.changeStatus:before' => function (Page $page, $status, $position) use ($phpunit): void {
 					$phpunit->assertSame('draft', $status);
 					$phpunit->assertNull($position);
 				},
-				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use ($phpunit) {
+				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use ($phpunit): void {
 					$phpunit->assertSame('listed', $oldPage->status());
 					$phpunit->assertSame('draft', $newPage->status());
 				}
@@ -416,12 +416,12 @@ class PageChangeStatusTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.changeStatus:before' => function (Page $page, $status, $position) use (&$before, $phpunit) {
+				'page.changeStatus:before' => function (Page $page, $status, $position) use (&$before, $phpunit): void {
 					$phpunit->assertSame('listed', $status);
 					$phpunit->assertSame($before + 1, $position);
 					$before++;
 				},
-				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use (&$after, $phpunit) {
+				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use (&$after, $phpunit): void {
 					$phpunit->assertSame('draft', $oldPage->status());
 					$phpunit->assertSame('listed', $newPage->status());
 					$after++;
@@ -457,11 +457,11 @@ class PageChangeStatusTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.changeStatus:before' => function (Page $page, $status, $position) use ($phpunit) {
+				'page.changeStatus:before' => function (Page $page, $status, $position) use ($phpunit): void {
 					$phpunit->assertSame('unlisted', $status);
 					$phpunit->assertNull($position);
 				},
-				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use ($phpunit) {
+				'page.changeStatus:after' => function (Page $newPage, Page $oldPage) use ($phpunit): void {
 					$phpunit->assertSame('draft', $oldPage->status());
 					$phpunit->assertSame('unlisted', $newPage->status());
 				}

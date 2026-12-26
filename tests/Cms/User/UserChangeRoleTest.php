@@ -37,12 +37,12 @@ class UserChangeRoleTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changeRole:before' => function (User $user, $role) use ($phpunit, &$calls) {
+				'user.changeRole:before' => function (User $user, $role) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('editor', $user->role()->name());
 					$phpunit->assertSame('admin', $role);
 					$calls++;
 				},
-				'user.changeRole:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changeRole:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin', $newUser->role()->name());
 					$phpunit->assertSame('editor', $oldUser->role()->name());
 					$calls++;
