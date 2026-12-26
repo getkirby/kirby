@@ -34,7 +34,7 @@ describe("k-pages-field-preview", () => {
 			await flushPromises();
 
 			expect(get).toHaveBeenCalledExactlyOnceWith("items/pages", {
-				query: { items: "page://a,page://b" }
+				query: { items: ["page://a", "page://b"] }
 			});
 		});
 	});
@@ -115,7 +115,7 @@ describe("k-pages-field-preview", () => {
 			await flushPromises();
 
 			expect(get).toHaveBeenLastCalledWith("items/pages", {
-				query: { items: "page://b" }
+				query: { items: ["page://b"] }
 			});
 			expect(wrapper.vm.tags).toStrictEqual([
 				{ id: "page://b", text: "Blog" },
@@ -160,7 +160,7 @@ describe("k-pages-field-preview", () => {
 
 			expect(get).toHaveBeenCalledExactlyOnceWith(
 				"/api/pages/x/fields/items+link/items",
-				{ query: { items: "page://a,page://b" } }
+				{ query: { items: ["page://a", "page://b"] } }
 			);
 
 			// the route's stand-in for a missing page keeps its theme

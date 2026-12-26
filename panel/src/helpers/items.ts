@@ -153,7 +153,7 @@ class Batch {
 			>(this.endpoint, {
 				query: {
 					...this.query,
-					items: chunk.map((id) => getFilePermalink(id)).join(",")
+					items: chunk.map((id) => getFilePermalink(id))
 				}
 			});
 
@@ -186,9 +186,8 @@ function item(
 	id: string,
 	query: Query
 ): Promise<Item | undefined> {
-	// the backend drops blank ids when it splits the query string,
-	// which would shift the response for every id after them;
-	// checked before the batch, so that a blank id never creates one
+	// a blank id never matches a model;
+	// checked before the batch, so that it never creates one
 	if (id?.trim() === "" || id === null || id === undefined) {
 		return Promise.resolve(undefined);
 	}

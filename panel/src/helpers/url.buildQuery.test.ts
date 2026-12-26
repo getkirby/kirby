@@ -68,6 +68,32 @@ describe("$helper.url.buildQuery", () => {
 		);
 	});
 
+	it("should turn arrays into list params", () => {
+		const query = url.buildQuery({
+			items: ["a,b.jpg", "c.jpg"]
+		});
+
+		expect([...query.entries()]).toStrictEqual([
+			["items[]", "a,b.jpg"],
+			["items[]", "c.jpg"]
+		]);
+	});
+
+	it("should replace an array from origin", () => {
+		const origin = url.buildQuery({ page: 1, value: ["a.jpg", "b.jpg"] });
+
+		expect([
+			...url.buildQuery({ value: ["c.jpg"] }, `?${origin}`).entries()
+		]).toStrictEqual([
+			["page", "1"],
+			["value[]", "c.jpg"]
+		]);
+
+		expect(url.buildQuery({ value: [] }, `?${origin}`).toString()).toBe(
+			"page=1"
+		);
+	});
+
 	it("should skip undefined", () => {
 		const query = url.buildQuery({
 			search: "Test",

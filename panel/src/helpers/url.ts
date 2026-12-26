@@ -35,7 +35,8 @@ export function buildQuery(
 /**
  * Adds all entries of the given object to the params.
  * Nested objects turn into `parent[child]` keys, `null` removes
- * a param, `undefined` keeps it.
+ * a param, `undefined` keeps it. Arrays turn into `parent[]` keys
+ * and replace the previous ones.
  * @since 6.0.0
  */
 function addParams(
@@ -48,6 +49,12 @@ function addParams(
 
 		if (value === null) {
 			params.delete(name);
+		} else if (Array.isArray(value) === true) {
+			params.delete(`${name}[]`);
+
+			for (const item of value) {
+				params.append(`${name}[]`, String(item));
+			}
 		} else if (isObject(value) === true) {
 			addParams(params, value, name);
 		} else if (value !== undefined) {

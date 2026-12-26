@@ -138,6 +138,31 @@ class FileItemsRequestControllerTest extends TestCase
 		$this->assertNull($data['items'][1]);
 	}
 
+	public function testLoadWithList(): void
+	{
+		$this->app = $this->app->clone([
+			'site' => [
+				'files' => [
+					['filename' => 'a,b.jpg'],
+					['filename' => 'test.pdf']
+				]
+			],
+			'request' => [
+				'query' => [
+					'items' => ['a,b.jpg', 'test.pdf']
+				],
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$controller = new FileItemsRequestController();
+		$data       = $controller->load();
+		$this->assertCount(2, $data['items']);
+		$this->assertSame('a,b.jpg', $data['items'][0]['id']);
+		$this->assertSame('test.pdf', $data['items'][1]['id']);
+	}
+
 	public function testLoadWithPermalinks(): void
 	{
 		$this->app = $this->app->clone([

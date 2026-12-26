@@ -110,7 +110,7 @@ abstract class ModelPickerDialogController extends DialogController
 	 */
 	protected function value(): array
 	{
-		$ids = Str::split($this->request->query()->string('value', ''));
+		$ids = Str::split($this->request->query()->get('value', ''));
 		return A::map($ids, Permalink::toUuid(...));
 	}
 }
