@@ -16,7 +16,7 @@ class ModelCommitTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls) {
+				'page.test:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test-modified', $newPage->slug());
 					$phpunit->assertSame('test', $oldPage->slug());
 					$calls++;
@@ -392,7 +392,7 @@ class ModelCommitTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:before' => function (Page $page) use ($phpunit, &$calls) {
+				'page.test:before' => function (Page $page) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $page->slug());
 					$calls++;
 				}
@@ -476,7 +476,7 @@ class ModelCommitTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:after' => function () use ($phpunit) {
+				'page.test:after' => function () use ($phpunit): void {
 					$this->impersonate('kirby');
 					$phpunit->assertSame('kirby', $this->user()->id());
 				}
@@ -494,7 +494,7 @@ class ModelCommitTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:after' => function () {
+				'page.test:after' => function (): void {
 					$this->impersonate('kirby');
 					throw new LogicException('Hook failed');
 				}
@@ -518,7 +518,7 @@ class ModelCommitTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:after' => function () {
+				'page.test:after' => function (): void {
 					$this->impersonate('nobody');
 				}
 			]
@@ -592,7 +592,7 @@ class ModelCommitTest extends TestCase
 				]
 			],
 			'hooks' => [
-				'page.test:after' => function (Page $page) {
+				'page.test:after' => function (Page $page): void {
 					// This is the legacy method to modify
 					// the model directly. It should not
 					// be used anymore and the model should be
@@ -700,12 +700,12 @@ class ModelCommitTest extends TestCase
 			],
 			'hooks' => [
 				'page.test:after' => [
-					function (Page $page) {
+					function (Page $page): void {
 						$page->update([
 							'title' => 'Modified Title'
 						]);
 					},
-					function (Page $page) {
+					function (Page $page): void {
 						$page->update([
 							'subtitle' => 'Modified Subtitle'
 						]);

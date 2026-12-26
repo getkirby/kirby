@@ -67,7 +67,7 @@ class AppErrorsTest extends TestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'system.exception' => function ($exception) use (&$result) {
+				'system.exception' => function ($exception) use (&$result): void {
 					$result = $exception->getMessage();
 				}
 			]
@@ -452,7 +452,7 @@ class AppErrorsTest extends TestCase
 		$this->assertInstanceOf('Whoops\Handler\PlaintextHandler', $handlers[0]);
 		$this->assertInstanceOf('Whoops\Handler\CallbackHandler', $handlers[1]);
 
-		$setMethod->invoke($app, function () {
+		$setMethod->invoke($app, function (): void {
 			// empty callback
 		});
 		$handlers = $whoops->getHandlers();

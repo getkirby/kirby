@@ -14,7 +14,7 @@ class AppApplyTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (Event $event) use ($self) {
+				'test' => function (Event $event) use ($self): void {
 					$self->assertSame('test', $event->name());
 					$self->assertSame(['value' => 10], $event->arguments());
 				}
@@ -120,7 +120,7 @@ class AppApplyTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (int $value) {
+				'test' => function (int $value): void {
 					// don't return anything
 				}
 			]

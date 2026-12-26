@@ -84,13 +84,13 @@ class LanguageTest extends TestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'language.create:before' => function (Language $language, array $input) use ($phpunit, &$calls) {
+				'language.create:before' => function (Language $language, array $input) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $language);
 					$phpunit->assertSame('de', $input['code']);
 					$phpunit->assertTrue($input['default']);
 					$calls++;
 				},
-				'language.create:after' => function (Language $language, array $input) use ($phpunit, &$calls) {
+				'language.create:after' => function (Language $language, array $input) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $language);
 					$phpunit->assertSame('de', $input['code']);
 					$phpunit->assertTrue($input['default']);
@@ -160,13 +160,13 @@ class LanguageTest extends TestCase
 
 		$app = new App([
 			'hooks' => [
-				'language.delete:before' => function (Language $language) use ($phpunit, &$calls) {
+				'language.delete:before' => function (Language $language) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $language);
 					$phpunit->assertSame('en', $language->code());
 					$phpunit->assertSame('English', $language->name());
 					$calls++;
 				},
-				'language.delete:after' => function (Language $language) use ($phpunit, &$calls) {
+				'language.delete:after' => function (Language $language) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $language);
 					$phpunit->assertSame('en', $language->code());
 					$phpunit->assertSame('English', $language->name());
@@ -876,7 +876,7 @@ class LanguageTest extends TestCase
 
 		$app = new App([
 			'hooks' => [
-				'language.update:before' => function (Language $language, array $input) use ($phpunit, &$calls) {
+				'language.update:before' => function (Language $language, array $input) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $language);
 					$phpunit->assertSame('en', $language->code());
 					$phpunit->assertTrue($language->isDefault());
@@ -884,7 +884,7 @@ class LanguageTest extends TestCase
 					$phpunit->assertSame('en', $language->name());
 					$calls++;
 				},
-				'language.update:after' => function (Language $oldLanguage, Language $newLanguage, array $input) use ($phpunit, &$calls) {
+				'language.update:after' => function (Language $oldLanguage, Language $newLanguage, array $input) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Language::class, $oldLanguage);
 					$phpunit->assertInstanceOf(Language::class, $newLanguage);
 					$phpunit->assertSame('en', $oldLanguage->code());

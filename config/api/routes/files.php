@@ -47,7 +47,7 @@ return [
 						'filename' => $filename
 					], move: true);
 				},
-				preflight: function (string $filename, string|null $template) use ($parent) {
+				preflight: function (string $filename, string|null $template) use ($parent): void {
 					$file = new File([
 						'parent'   => $parent,
 						'filename' => $filename,
@@ -133,7 +133,7 @@ return [
 
 			return $this->upload(
 				callback: fn ($source) => $file->replace($source, move: true),
-				preflight: function () use ($file) {
+				preflight: function () use ($file): void {
 					if ($file->guards()->isAvailable('replace') !== true) {
 						throw new PermissionException(
 							message: 'The file cannot be replaced'

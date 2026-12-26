@@ -69,25 +69,25 @@ class UserAuthTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.login:before' => function ($user, $session) use ($phpunit, &$calls) {
+				'user.login:before' => function ($user, $session) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test@getkirby.com', $user->email());
 					$phpunit->assertSame($session, S::instance());
 
 					$calls += 1;
 				},
-				'user.login:after' => function ($user, $session) use ($phpunit, &$calls) {
+				'user.login:after' => function ($user, $session) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test@getkirby.com', $user->email());
 					$phpunit->assertSame($session, S::instance());
 
 					$calls += 2;
 				},
-				'user.logout:before' => function ($user, $session) use ($phpunit, &$calls) {
+				'user.logout:before' => function ($user, $session) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test@getkirby.com', $user->email());
 					$phpunit->assertSame($session, S::instance());
 
 					$calls += 4;
 				},
-				'user.logout:after' => function ($user, $session) use ($phpunit, &$calls, &$logoutSession) {
+				'user.logout:after' => function ($user, $session) use ($phpunit, &$calls, &$logoutSession): void {
 					$phpunit->assertSame('test@getkirby.com', $user->email());
 
 					if ($logoutSession === true) {

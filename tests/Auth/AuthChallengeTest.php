@@ -331,7 +331,7 @@ class AuthChallengeTest extends TestCase
 		$count = 0;
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.login:failed' => function () use (&$count) {
+				'user.login:failed' => function () use (&$count): void {
 					$count++;
 				}
 			]
@@ -371,7 +371,7 @@ class AuthChallengeTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.login:failed' => function () use (&$count) {
+				'user.login:failed' => function () use (&$count): void {
 					$count++;
 				}
 			]
@@ -437,7 +437,7 @@ class AuthChallengeTest extends TestCase
 
 		$this->app  = $this->app->clone([
 			'hooks' => [
-				'user.login:failed' => function () use (&$count) {
+				'user.login:failed' => function () use (&$count): void {
 					$count++;
 				}
 			],
@@ -500,7 +500,7 @@ class AuthChallengeTest extends TestCase
 		$count = 0;
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.login:failed' => function () use (&$count) {
+				'user.login:failed' => function () use (&$count): void {
 					$count++;
 				}
 			]

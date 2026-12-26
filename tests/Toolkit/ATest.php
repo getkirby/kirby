@@ -89,7 +89,7 @@ class ATest extends TestCase
 	public function testEvery(): void
 	{
 		// The value should be passed to the callback
-		A::every(['foo', 'bar'], function ($value) {
+		A::every(['foo', 'bar'], function ($value): void {
 			$this->assertIsString(
 				$value,
 				'The value should be passed to the callback'
@@ -97,7 +97,7 @@ class ATest extends TestCase
 		});
 
 		// The key should be passed to the callback
-		A::every(['foo' => 1, 'bar' => 2], function ($value, $key = null) {
+		A::every(['foo' => 1, 'bar' => 2], function ($value, $key = null): void {
 			$this->assertIsString(
 				$key,
 				'The key should be passed to the callback'
@@ -106,7 +106,7 @@ class ATest extends TestCase
 
 		// the array should be passed to the callback
 		$arr = ['foo'];
-		A::every($arr, function ($value, $key = null, $array = null) use ($arr) {
+		A::every($arr, function ($value, $key = null, $array = null) use ($arr): void {
 			$this->assertSame(
 				$array,
 				$arr,
@@ -277,7 +277,7 @@ class ATest extends TestCase
 
 		// The array should be passed to the callback
 		$arr = ['foo'];
-		A::find($arr, function ($value = null, $key = null, $array = null) use ($arr) {
+		A::find($arr, function ($value = null, $key = null, $array = null) use ($arr): void {
 			$this->assertSame(
 				$array,
 				$arr,
@@ -1111,18 +1111,18 @@ class ATest extends TestCase
 	public function testSome(): void
 	{
 		// The value should be passed to the callback
-		A::some(['foo', 'bar'], function ($value = null) {
+		A::some(['foo', 'bar'], function ($value = null): void {
 			$this->assertIsString($value, 'The value should be passed to the callback');
 		});
 
 		// The key should be passed to the callback
-		A::some(['foo' => 1, 'bar' => 2], function ($value = null, $key = null) {
+		A::some(['foo' => 1, 'bar' => 2], function ($value = null, $key = null): void {
 			$this->assertIsString($key, 'The key should be passed to the callback');
 		});
 
 		// the array should be passed to the callback
 		$arr = ['foo'];
-		A::some($arr, function ($value = null, $key = null, $array = null) use ($arr) {
+		A::some($arr, function ($value = null, $key = null, $array = null) use ($arr): void {
 			$this->assertSame($array, $arr, 'The array should be passed to the callback');
 		});
 

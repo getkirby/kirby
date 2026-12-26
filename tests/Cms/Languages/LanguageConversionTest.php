@@ -41,7 +41,7 @@ class LanguageConversionTest extends TestCase
 		$this->assertSame('German Title', $page->content('de')->title()->value());
 
 		// delete the first language to check file removal
-		$app->impersonate('kirby', function () use ($app) {
+		$app->impersonate('kirby', function () use ($app): void {
 			$app->language('de')->delete();
 		});
 
@@ -52,7 +52,7 @@ class LanguageConversionTest extends TestCase
 		$this->assertFileExists($page->root() . '/test.en.txt');
 
 		// delete the last language to switch to single-language mode
-		$app->impersonate('kirby', function () use ($app) {
+		$app->impersonate('kirby', function () use ($app): void {
 			$app->language('en')->delete();
 		});
 
@@ -90,7 +90,7 @@ class LanguageConversionTest extends TestCase
 		$this->assertSame('Title', $page->content()->title()->value());
 
 		// create a new Language to switch to multi-language mode
-		$app->impersonate('kirby', function () {
+		$app->impersonate('kirby', function (): void {
 			Language::create([
 				'code' => 'en',
 			]);
@@ -138,7 +138,7 @@ class LanguageConversionTest extends TestCase
 
 		// delete the language that comes last in the collection
 		// while another language still remains
-		$app->impersonate('kirby', function () use ($app) {
+		$app->impersonate('kirby', function () use ($app): void {
 			$app->language('en')->delete();
 		});
 

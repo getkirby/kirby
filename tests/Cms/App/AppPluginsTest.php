@@ -360,7 +360,7 @@ class AppPluginsTest extends TestCase
 		$kirby = new App([
 			'commands' => [
 				'test' => $command = [
-					'command' => function () {
+					'command' => function (): void {
 					}
 				]
 			],
@@ -407,13 +407,13 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'test',
-						'action'  => function () use (&$calledRoute) {
+						'action'  => function () use (&$calledRoute): void {
 							$calledRoute = true;
 						}
 					]
 				],
 				'hooks' => [
-					'type.action:state' => function () use (&$calledHook) {
+					'type.action:state' => function () use (&$calledHook): void {
 						$calledHook = true;
 					}
 				]
@@ -723,7 +723,7 @@ class AppPluginsTest extends TestCase
 				'plugins' => static::tmp() . '/site/plugins-loader'
 			],
 			'hooks' => [
-				'system.loadPlugins:after' => function () use ($phpUnit, &$executed, $tmp) {
+				'system.loadPlugins:after' => function () use ($phpUnit, &$executed, $tmp): void {
 					$plugins = $this->plugins();
 
 					if (count($plugins) === 2) {
@@ -896,12 +896,12 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'tags' => [
-				'test' => $testTag = function () {
+				'test' => $testTag = function (): void {
 				},
 			],
 			'thirdParty' => [
 				'blocks' => [
-					'test' => $testBlock = function () {
+					'test' => $testBlock = function (): void {
 					}
 				]
 			]

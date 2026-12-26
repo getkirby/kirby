@@ -63,7 +63,7 @@ class VersionIdTest extends TestCase
 		$this->assertNull(VersionId::$render);
 
 		try {
-			VersionId::render(VersionId::latest(), function () use (&$executed) {
+			VersionId::render(VersionId::latest(), function () use (&$executed): void {
 				$executed++;
 				$this->assertSame('latest', VersionId::$render->value());
 

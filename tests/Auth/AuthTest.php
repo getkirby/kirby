@@ -67,7 +67,7 @@ class AuthTest extends TestCase
 				]
 			],
 			'hooks' => [
-				'user.login:failed' => function ($email) use ($self) {
+				'user.login:failed' => function ($email) use ($self): void {
 					$self->failedEmail = $email;
 				}
 			]
@@ -307,7 +307,7 @@ class AuthTest extends TestCase
 		// tracking error instead of the original failure
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.login:failed' => function () {
+				'user.login:failed' => function (): void {
 					throw new Exception('tracking failed');
 				}
 			]

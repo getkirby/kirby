@@ -94,7 +94,7 @@ return [
 						move: true
 					)->avatar();
 				},
-				preflight: function () use ($id) {
+				preflight: function () use ($id): void {
 					$user = Find::user($id);
 
 					if ($user->guards()->isAvailable('update') !== true) {

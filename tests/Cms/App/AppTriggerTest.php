@@ -13,7 +13,7 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (Event $event) use ($self) {
+				'test' => function (Event $event) use ($self): void {
 					$self->assertSame('test', $event->name());
 					$self->assertSame(['value' => 10], $event->arguments());
 				}
@@ -29,7 +29,7 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (int $a, int $b, int $c, Event $event) use ($self) {
+				'test' => function (int $a, int $b, int $c, Event $event) use ($self): void {
 					$self->assertCount(3, $event->arguments());
 					$self->assertSame(5, $a);
 					$self->assertSame(6, $b);
@@ -47,7 +47,7 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function () use (&$calls) {
+				'test' => function () use (&$calls): void {
 					$calls++;
 
 					// should not call the same hook again
@@ -68,11 +68,11 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'a' => function () use (&$calls) {
+				'a' => function () use (&$calls): void {
 					$calls++;
 					$this->trigger('b');
 				},
-				'b' => function () use (&$calls) {
+				'b' => function () use (&$calls): void {
 					$calls++;
 				}
 			]
@@ -89,7 +89,7 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (Event $event) use ($self) {
+				'test' => function (Event $event) use ($self): void {
 					$self->assertCount(0, $event->arguments());
 				}
 			]
@@ -109,7 +109,7 @@ class AppTriggerTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (int $value, Event $event) use ($self) {
+				'test' => function (int $value, Event $event) use ($self): void {
 					$self->assertCount(1, $event->arguments());
 					$self->assertSame(5, $value);
 				}
@@ -127,23 +127,23 @@ class AppTriggerTest extends TestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'test.event:after' => [
-					function (Event $event) use ($self, &$calls) {
+					function (Event $event) use ($self, &$calls): void {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 					},
-					function (Event $event) use ($self, &$calls) {
+					function (Event $event) use ($self, &$calls): void {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 					}
 				],
 				'test.*:after' => [
-					function (Event $event) use ($self, &$calls) {
+					function (Event $event) use ($self, &$calls): void {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 					}
 				],
 				'test.event:*' => [
-					function (Event $event) use ($self, &$calls) {
+					function (Event $event) use ($self, &$calls): void {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 					}

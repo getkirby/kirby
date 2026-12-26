@@ -152,7 +152,7 @@ class EntriesField extends InputField implements ProvidesNestedForm
 	public function validations(): array
 	{
 		return [
-			'entries' => function ($value) {
+			'entries' => function ($value): void {
 				if ($this->min && count($value) < $this->min) {
 					throw new InvalidArgumentException(
 						key: match ($this->min) {

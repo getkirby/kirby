@@ -95,7 +95,7 @@ class AppUsersTest extends TestCase
 		$app->impersonate('kirby');
 		$caught = false;
 		try {
-			$app->impersonate('homer@simpsons.com', function ($user) use ($app, $self) {
+			$app->impersonate('homer@simpsons.com', function ($user) use ($app, $self): void {
 				$self->assertSame($user, $app->user());
 				$self->assertSame('homer@simpsons.com', $user->email());
 				$self->assertNull($app->user(null, false));

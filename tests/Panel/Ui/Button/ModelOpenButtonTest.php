@@ -27,7 +27,7 @@ class ModelOpenButtonTest extends TestCase
 	{
 		$test      = $this;
 		$this->app = new App();
-		$this->app->impersonate('kirby', function () use ($test) {
+		$this->app->impersonate('kirby', function () use ($test): void {
 			$page   = new Page(['slug' => 'test']);
 			$button = new ModelOpenButton(model: $page);
 			$render = $button->render();

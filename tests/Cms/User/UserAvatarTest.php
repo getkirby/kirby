@@ -49,12 +49,12 @@ class UserAvatarTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.createAvatar:before' => function (User $user, string $source, string $extension) use ($phpunit, &$calls) {
+				'user.createAvatar:before' => function (User $user, string $source, string $extension) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$phpunit->assertSame('jpg', $extension);
 					$calls++;
 				},
-				'user.createAvatar:after' => function (User $user) use ($phpunit, &$calls) {
+				'user.createAvatar:after' => function (User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$calls++;
 				}
@@ -113,11 +113,11 @@ class UserAvatarTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.deleteAvatar:before' => function (User $user) use ($phpunit, &$calls) {
+				'user.deleteAvatar:before' => function (User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$calls++;
 				},
-				'user.deleteAvatar:after' => function (bool $status, User $user) use ($phpunit, &$calls) {
+				'user.deleteAvatar:after' => function (bool $status, User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($status);
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$calls++;
@@ -193,12 +193,12 @@ class UserAvatarTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.replaceAvatar:before' => function (User $user, string $source, string $extension) use ($phpunit, &$calls) {
+				'user.replaceAvatar:before' => function (User $user, string $source, string $extension) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$phpunit->assertSame('jpg', $extension);
 					$calls++;
 				},
-				'user.replaceAvatar:after' => function (User $user) use ($phpunit, &$calls) {
+				'user.replaceAvatar:after' => function (User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('admin@getkirby.com', $user->email());
 					$calls++;
 				}

@@ -27,13 +27,13 @@ class UserUpdateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.update:before' => function (User $user, $values, $strings) use ($phpunit, $input, &$calls) {
+				'user.update:before' => function (User $user, $values, $strings) use ($phpunit, $input, &$calls): void {
 					$phpunit->assertNull($user->website()->value());
 					$phpunit->assertSame($input, $values);
 					$phpunit->assertSame($input, $strings);
 					$calls++;
 				},
-				'user.update:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.update:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('https://getkirby.com', $newUser->website()->value());
 					$phpunit->assertNull($oldUser->website()->value());
 					$calls++;
