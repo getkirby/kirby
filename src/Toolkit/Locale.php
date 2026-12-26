@@ -101,6 +101,20 @@ class Locale
 	}
 
 	/**
+	 * Returns the language part of a locale or language code,
+	 * e.g. `de` for `de_DE.utf-8` or `de-at`
+	 * @since 6.1.0
+	 */
+	public static function language(string $locale): string|null
+	{
+		if (preg_match('/^([a-z]{2,3})(?=[_.@-]|$)/i', $locale, $matches) === 1) {
+			return strtolower($matches[1]);
+		}
+
+		return null;
+	}
+
+	/**
 	 * Converts a locale string or an array with constant or
 	 * string keys to a normalized constant => value array
 	 *

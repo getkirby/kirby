@@ -403,7 +403,7 @@ class Language extends Model
 		$file  = $kirby->root('i18n:rules') . '/' . $code . '.json';
 
 		if (F::exists($file) === false) {
-			$file = $kirby->root('i18n:rules') . '/' . Str::before($code, '_') . '.json';
+			$file = $kirby->root('i18n:rules') . '/' . Locale::language($code) . '.json';
 		}
 
 		return Data::read($file, fail: false);

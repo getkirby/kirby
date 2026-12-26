@@ -67,6 +67,9 @@ class AppLanguagesTest extends TestCase
 			['fr', 'en'],
 			['en-US, en;q=0.5', 'en-us'],
 			['en-US;q=0.5, de;q=0.8, fr;q=0.9', 'de'],
+			['fi', 'suomi'],
+			['fil-PH', 'en'],
+			['fil-PH, fi;q=0.5', 'suomi'],
 		];
 	}
 
@@ -100,6 +103,12 @@ class AppLanguagesTest extends TestCase
 					'name'    => 'English',
 					'default' => false,
 					'locale'  => 'en_US'
+				],
+				[
+					'code'    => 'suomi',
+					'name'    => 'Suomi',
+					'default' => false,
+					'locale'  => 'fi_FI'
 				]
 			],
 			'options' => [

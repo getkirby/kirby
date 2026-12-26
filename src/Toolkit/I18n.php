@@ -236,11 +236,15 @@ class I18n
 		// (2) array|null $key with entries per locale
 
 		// language code, e.g. `es` for `es_ES` locale
-		$language = Str::before($locale, '_');
+		$language = Locale::language($locale) ?? $locale;
+
+		// site language notation, e.g. `pt-br` for `pt_BR` locale
+		$code = strtolower(str_replace('_', '-', $locale));
 
 		// try entry for long and short locale
 		$result =
 			static::entry($key, $locale) ??
+			static::entry($key, $code) ??
 			static::entry($key, $language);
 
 		if ($result !== null) {
@@ -265,6 +269,7 @@ class I18n
 		// check with long and short locale if we find a matching entry
 		$result =
 			static::entry($fallback, $locale) ??
+			static::entry($fallback, $code) ??
 			static::entry($fallback, $language);
 
 		if ($result !== null) {
@@ -365,7 +370,7 @@ class I18n
 		}
 
 		// try to use language code, e.g. `es` when locale is `es_ES`
-		return static::$translations[Str::before($locale, '_')] ?? [];
+		return static::$translations[Locale::language($locale) ?? $locale] ?? [];
 	}
 
 	/**
