@@ -248,8 +248,7 @@ class Collection extends BaseCollection
 	}
 
 	/**
-	 * Returns the id of an object or, for objects without
-	 * an id (e.g. fields), its key in the collection
+	 * Tries to find the key for the given element
 	 *
 	 * @param TValue $needle
 	 */
@@ -265,7 +264,7 @@ class Collection extends BaseCollection
 			$id = null;
 		}
 
-		if ($id !== null) {
+		if ($id !== null && parent::has((string)$id) === true) {
 			return (string)$id;
 		}
 
@@ -455,7 +454,7 @@ class Collection extends BaseCollection
 			$key    = $this->keyOf($object);
 
 			if ($key === false) {
-				return $this;
+				return $this->append($object);
 			}
 
 			$key = (string)$key;
