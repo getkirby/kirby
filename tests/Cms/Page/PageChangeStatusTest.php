@@ -345,6 +345,13 @@ class PageChangeStatusTest extends ModelTestCase
 	{
 		$phpunit = $this;
 
+		// create the page before the hooks are registered
+		$page = Page::create([
+			'slug'  => 'test',
+			'num'   => 1,
+			'draft' => false
+		]);
+
 		$app = $this->app->clone([
 			'hooks' => [
 				'page.changeStatus:before' => function (Page $page, $status, $position) use ($phpunit) {
@@ -360,12 +367,7 @@ class PageChangeStatusTest extends ModelTestCase
 
 		$app->impersonate('kirby');
 
-		$page = Page::create([
-			'slug'  => 'test',
-			'num'   => 1,
-			'draft' => false
-		]);
-
+		$page              = $app->page('test');
 		$children          = $app->site()->children();
 		$drafts            = $app->site()->drafts();
 		$childrenAndDrafts = $app->site()->childrenAndDrafts();
