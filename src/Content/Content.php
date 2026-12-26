@@ -122,6 +122,13 @@ class Content
 			// field name and type matches with old template
 			if ($oldField?->type() === $newField->type()) {
 				$data[$name] = $content->get($name)->value();
+
+			// value has been preserved from a previous template
+			} elseif (
+				$oldField === null &&
+				$newField->canStore($content->get($name)->value()) === true
+			) {
+				$data[$name] = $content->get($name)->value();
 			} else {
 				$data[$name] = $newField->default();
 			}

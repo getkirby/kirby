@@ -39,6 +39,16 @@ class EntriesField extends InputField implements ProvidesNestedForm
 	protected Form|null $form = null;
 	protected array $value = [];
 
+	public function canStore(mixed $value): bool
+	{
+		// plain text would be decoded as a single entry
+		if (is_string($value) === true && str_starts_with($value, '- ') === false) {
+			return false;
+		}
+
+		return parent::canStore($value);
+	}
+
 	/**
 	 * Returns the props of the field that is
 	 * used and repeated for each entry

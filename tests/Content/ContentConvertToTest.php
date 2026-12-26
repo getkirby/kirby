@@ -46,6 +46,38 @@ class ContentConvertToTest extends TestCase
 		$this->assertSame($expected, $new, 'The template should be changed in the new content array');
 	}
 
+	public function testConvertToForFileWithPreservedValues(): void
+	{
+		$app = $this->app->clone([
+			'site' => [
+				'files' => [
+					[
+						'filename' => 'test.jpg',
+						'content'  => [
+							'alt'      => 'Test',
+							'template' => 'content-b'
+						]
+					]
+				]
+			],
+			'blueprints' => [
+				'files/content-a' => [
+					'fields' => [
+						'alt' => [
+							'type' => 'text'
+						]
+					]
+				],
+				'files/content-b' => []
+			],
+		]);
+
+		$new = $app->file('test.jpg')->content()->convertTo('content-a');
+
+		$this->assertSame('Test', $new['alt']);
+		$this->assertSame('content-a', $new['template']);
+	}
+
 	public function testConvertToForPage(): void
 	{
 		$app = $this->app->clone([
@@ -147,6 +179,61 @@ class ContentConvertToTest extends TestCase
 		$new = $app->page('test')->content()->convertTo('content-b');
 
 		$this->assertSame('- page://abc', $new['related']);
+	}
+
+	public function testConvertToForPageWithPreservedValues(): void
+	{
+		$app = $this->app->clone([
+			'site' => [
+				'children' => [
+					[
+						'slug'     => 'test',
+						'template' => 'content-b',
+						'content'  => [
+							'text'    => 'A only',
+							'empty'   => '',
+							'foreign' => 'A only',
+							'changed' => 'A only'
+						]
+					]
+				]
+			],
+			'blueprints' => [
+				'pages/content-a' => [
+					'fields' => [
+						'text' => [
+							'type' => 'text'
+						],
+						'empty' => [
+							'type'    => 'text',
+							'default' => 'Default'
+						],
+						'foreign' => [
+							'type'    => 'number',
+							'default' => 5
+						],
+						'changed' => [
+							'type'    => 'text',
+							'default' => 'Default'
+						]
+					]
+				],
+				'pages/content-b' => [
+					'fields' => [
+						'changed' => [
+							'type' => 'textarea'
+						]
+					]
+				]
+			],
+		]);
+
+		$new = $app->page('test')->content()->convertTo('content-a');
+
+		$this->assertSame('A only', $new['text']);
+		$this->assertSame('Default', $new['empty']);
+		$this->assertEquals(5, $new['foreign']);
+		$this->assertSame('Default', $new['changed']);
 	}
 
 	public function testConvertToForPageWithSectionOfSameName(): void
