@@ -173,9 +173,6 @@ class FilePickerFieldTest extends TestCase
 	public function testApiItemsWithList(): void
 	{
 		$app = new App([
-			'roots' => [
-				'index' => static::TMP
-			],
 			'options' => [
 				'api.allowImpersonation' => true,
 				'content.uuid'           => false
@@ -199,16 +196,15 @@ class FilePickerFieldTest extends TestCase
 						]
 					]
 				]
-			],
-			'request' => [
-				'query' => [
-					'items' => ['test/a,b.jpg', 'test/c.jpg']
-				]
 			]
 		]);
 
 		$app->impersonate('kirby');
-		$api = $app->api()->call('pages/test/fields/gallery/items');
+		$api = $app->api()->call('pages/test/fields/gallery/items', 'GET', [
+			'query' => [
+				'items' => ['test/a,b.jpg', 'test/c.jpg']
+			]
+		]);
 
 		$this->assertCount(2, $api);
 		$this->assertSame('test/a,b.jpg', $api[0]['id']);
