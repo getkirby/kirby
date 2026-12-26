@@ -539,6 +539,112 @@ class AppComponentsTest extends TestCase
 		$this->assertSame('tel:+49123456', url('tel:+49123456'));
 	}
 
+	public function testUrlWithBaseUrlIncluded(): void
+	{
+		$app = $this->app->clone([
+			'options' => ['url' => '/subfolder'],
+			'site'    => [
+				'children' => [
+					['slug' => 'a', 'content' => ['uuid' => 'my-page']]
+				]
+			]
+		]);
+
+		$this->assertSame('/subfolder', Url::to('/subfolder'));
+		$this->assertSame('/subfolder/a', Url::to('/subfolder/a'));
+		$this->assertSame('/subfolder?foo=bar', Url::to('/subfolder?foo=bar'));
+		$this->assertSame('/subfolder/subfolder/a', Url::to('subfolder/a'));
+		$this->assertSame('/subfolder/subfolder-a', Url::to('/subfolder-a'));
+		$this->assertSame('/subfolder/a?foo=bar', $app->page('a')->url(['query' => ['foo' => 'bar']]));
+		$this->assertSame('<a href="/subfolder/a">x</a>', $app->kirbytag('link', 'page://my-page', ['text' => 'x']));
+	}
+
+	public function testUrlWithBaseUrlIncludedOnMultilangSite(): void
+	{
+		$app = $this->app->clone([
+			'options'   => ['url' => '/subfolder'],
+			'languages' => [
+				['code' => 'en', 'default' => true, 'url' => '/'],
+				['code' => 'de']
+			],
+			'site' => [
+				'children' => [
+					['slug' => 'a'],
+					['slug' => 'subfolder', 'children' => [['slug' => 'a']]]
+				]
+			]
+		]);
+
+		// must not be mistaken for the page `subfolder/a`
+		$this->assertSame('/subfolder/a', Url::to($app->page('a')->url()));
+		$this->assertSame('/subfolder/subfolder/a', Url::to('subfolder/a'));
+		$this->assertSame('/subfolder/a?foo=bar', $app->page('a')->url(['query' => ['foo' => 'bar']]));
+	}
+
+	public function testUrlWithModelsAndRelativeUrl(): void
+	{
+		$app = $this->app->clone([
+			'options' => ['url' => '/subfolder'],
+			'site'    => [
+				'children' => [
+					[
+						'slug'    => 'a',
+						'content' => ['uuid' => 'my-page'],
+						'files'   => [
+							[
+								'filename' => 'test.jpg',
+								'content'  => ['uuid' => 'my-file']
+							]
+						]
+					],
+					[
+						'slug'    => 'b',
+						'url'     => '/custom',
+						'content' => ['uuid' => 'my-custom-page']
+					]
+				]
+			]
+		]);
+
+		$file = $app->file('a/test.jpg');
+
+		$this->assertSame('/subfolder/a', Url::to('page://my-page'));
+		$this->assertSame('/subfolder/a?foo=bar', Url::to('page://my-page', ['query' => ['foo' => 'bar']]));
+		$this->assertStringStartsWith('/subfolder/media/', $file->url());
+		$this->assertSame($file->url(), Url::to('file://my-file'));
+
+		// custom model URL without the base URL
+		$this->assertSame('/subfolder/custom', Url::to('page://my-custom-page'));
+	}
+
+	public function testUrlWithModelsAndRelativeUrlOnMultilangSite(): void
+	{
+		$this->app->clone([
+			'options'   => ['url' => '/subfolder'],
+			'languages' => [
+				['code' => 'en', 'default' => true],
+				['code' => 'de']
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug'    => 'a',
+						'content' => ['uuid' => 'my-page']
+					]
+				]
+			]
+		]);
+
+		$this->assertSame('/subfolder/en/a', Url::to('/a'));
+		$this->assertSame('/subfolder/de/a', Url::to('/a', 'de'));
+		$this->assertSame('/subfolder/en/a#foo', Url::to('/a#foo'));
+		$this->assertSame('/subfolder/en/a.json', Url::to('/a.json'));
+		$this->assertSame('/subfolder/en/a', Url::to('page://my-page'));
+
+		// no page
+		$this->assertSame('/subfolder/b', Url::to('/b'));
+	}
+
 	public function testUrlWithUuidAndProtocolRelativePathOnMultilangSite(): void
 	{
 		$app = $this->app->clone([
