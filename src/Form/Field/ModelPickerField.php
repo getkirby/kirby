@@ -140,6 +140,21 @@ abstract class ModelPickerField extends InputField
 		];
 	}
 
+	public function canStore(mixed $value): bool
+	{
+		if (parent::canStore($value) === false) {
+			return false;
+		}
+
+		// missing models are fine as long as they are referenced by UUID
+		return A::every(
+			Data::decode($value, 'yaml'),
+			fn ($id) =>
+				$this->isUuid($id) === true ||
+				$this->toModel($id) !== null
+		);
+	}
+
 	public function default(): array
 	{
 		if ($this->default === false) {
