@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Panel from "./panel";
-import View from "./view";
+import View, { isCurrent } from "./view";
 
 describe("panel.view", () => {
 	beforeEach(() => {
@@ -101,6 +101,56 @@ describe("panel.view", () => {
 			view.set({ path: window.location.toString(), title: "Site" });
 
 			expect(pushState).not.toHaveBeenCalled();
+		});
+
+		it("should keep the anchor when the view stays", async () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const pushState = vi.spyOn(window.history, "pushState");
+			const scrollTo = vi
+				.spyOn(window, "scrollTo")
+				.mockImplementation(() => {});
+			const panel = Panel.create(app);
+			const view = View(panel);
+
+			view.set({ path: "/site", title: "Site" });
+
+			expect(pushState).not.toHaveBeenCalled();
+			expect(scrollTo).not.toHaveBeenCalled();
+		});
+
+		it("should drop the anchor when the view changes", async () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const pushState = vi.spyOn(window.history, "pushState");
+			const panel = Panel.create(app);
+			const view = View(panel);
+
+			view.set({ path: "/pages/a", title: "A" });
+
+			expect(pushState).toHaveBeenCalledWith(
+				null,
+				"",
+				"http://localhost:3000/pages/a"
+			);
+		});
+	});
+
+	describe("isCurrent()", () => {
+		it("should ignore the hash of the location", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const url = new URL("http://localhost:3000/site");
+			expect(isCurrent(url)).toStrictEqual(true);
+		});
+
+		it("should not match another path", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site#anchor"));
+			const url = new URL("http://localhost:3000/pages/a");
+			expect(isCurrent(url)).toStrictEqual(false);
+		});
+
+		it("should not match another query", () => {
+			vi.stubGlobal("location", new URL("http://localhost:3000/site?tab=seo"));
+			const url = new URL("http://localhost:3000/site");
+			expect(isCurrent(url)).toStrictEqual(false);
 		});
 	});
 });
