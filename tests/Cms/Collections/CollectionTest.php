@@ -479,6 +479,7 @@ class CollectionTest extends TestCase
 		$this->assertSame('a', $collection->keyOf($a));
 		$this->assertSame('b', $collection->keyOf($b));
 		$this->assertFalse($collection->not($b)->keyOf($b));
+		$this->assertFalse($collection->keyOf('c'));
 	}
 
 	public function testKeyOfWithCustomKey(): void
