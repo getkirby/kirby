@@ -738,11 +738,9 @@ class Dom
 
 		// allow valid email addresses
 		if (Str::startsWith($url, 'mailto:') === true) {
-			$address = Str::after($url, 'mailto:');
-
 			if (
-				$address === '' ||
-				V::email($address) === true
+				$url === 'mailto:' ||
+				V::mailto($url) === true
 			) {
 				return true;
 			}
