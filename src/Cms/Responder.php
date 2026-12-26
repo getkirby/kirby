@@ -5,7 +5,6 @@ namespace Kirby\Cms;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\Mime;
 use Kirby\Http\Response as HttpResponse;
-use Kirby\Http\Uri;
 use Kirby\Http\Vary;
 use Kirby\Http\VolatileHeaders;
 use Kirby\Toolkit\Str;
@@ -344,14 +343,10 @@ class Responder implements Stringable
 		int|null $code = null,
 		bool $inherit = false
 	): static {
-		$location = Url::to($location ?? '/');
-
-		if ($inherit === true) {
-			$current  = App::instance()->request()->url();
-			$location = new Uri($location)->inherit($current)->toString();
-		}
-
-		$location = Url::unIdn($location);
+		$location = Response::redirect(
+			$location ?? '/',
+			inherit: $inherit
+		)->header('Location');
 
 		return $this
 			->header('Location', (string)$location)

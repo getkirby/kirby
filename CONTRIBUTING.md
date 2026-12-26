@@ -52,6 +52,10 @@ We try to bundle features in our major releases, e.g. `6.0`. That is why we migh
 
 We are really happy about any help with translations. Please do not directly translate JSON files, though. We use a service called Transifex to handle [all translations](https://translation.getkirby.com/). Create an account there and send us a request to join our translator group. Additionally, also send an email to <support@getkirby.com>. Unfortunately, we don't get notified properly about new translator requests.
 
+### AI tools
+
+You may use AI tools, but you need to understand, test and submit the change yourself and answer review questions personally. We close PRs that were submitted by autonomous agents.
+
 ## How we write code
 
 ### Development setup

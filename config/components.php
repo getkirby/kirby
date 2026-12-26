@@ -455,10 +455,20 @@ return [
 			unset($options['language']);
 		}
 
+		// a relative base URL (e.g. `/subfolder`) is already
+		// part of model URLs and must not be added twice
+		$base    = $kirby->url();
+		$prefix  = rtrim($base, '/');
+		$hasBase = fn (string|null $path): bool =>
+			$path !== null &&
+			$prefix !== '' &&
+			preg_match('!^' . preg_quote($prefix, '!') . '([/?#]|$)!', $path) === 1;
+
 		// get a language url for the linked page, if the page can be found;
 		// absolute urls never point to a page, unlike UUIDs and `//path`
 		if (
 			$kirby->multilang() === true &&
+			$hasBase($path) === false &&
 			(
 				Url::isAbsolute($path) === false ||
 				str_starts_with($path, '//') === true ||
@@ -517,7 +527,11 @@ return [
 			$path = $model->url();
 		}
 
-		$url = Url::makeAbsolute($path, $kirby->url());
+		$url = $path;
+
+		if ($url === null || $hasBase($url) === false) {
+			$url = Url::makeAbsolute($url, $base);
+		}
 
 		if ($options === null) {
 			return $url;
