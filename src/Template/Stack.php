@@ -83,11 +83,7 @@ class Stack
 	 */
 	public static function close(): void
 	{
-		$start = array_pop(static::$cycles);
-
-		if ($start === null) {
-			return;
-		}
+		$start = array_pop(static::$cycles) ?? 0;
 
 		// `Tpl::load()` has ended the buffer of the innermost capture,
 		// so one buffer of the template is left over for each
