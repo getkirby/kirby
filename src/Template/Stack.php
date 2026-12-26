@@ -59,9 +59,7 @@ class Stack
 	}
 
 	/**
-	 * Throws if the current render cycle left captures open;
-	 * `Tpl::load()` has ended the buffer of the innermost one,
-	 * so one buffer of the template is left over for each
+	 * Throws if the current render cycle left captures open
 	 * @internal
 	 * @since 6.0.5
 	 *
@@ -70,27 +68,32 @@ class Stack
 	public static function check(): void
 	{
 		$start = static::$cycles === [] ? 0 : end(static::$cycles);
-		$open  = array_splice(static::$active, $start);
+		$open  = static::$active[$start] ?? null;
 
-		if ($open === []) {
-			return;
+		if ($open !== null) {
+			throw new LogicException(
+				message: 'The "' . $open['name'] . '" stack has not been closed with `endpush()`'
+			);
 		}
-
-		foreach ($open as $capture) {
-			ob_end_clean();
-		}
-
-		throw new LogicException(
-			message: 'The "' . $open[0]['name'] . '" stack has not been closed with `endpush()`'
-		);
 	}
 
 	/**
-	 * Marks the end of a render cycle
+	 * Marks the end of a render cycle and discards
+	 * captures it left open, e.g. after an exception
 	 */
 	public static function close(): void
 	{
-		array_pop(static::$cycles);
+		$start = array_pop(static::$cycles);
+
+		if ($start === null) {
+			return;
+		}
+
+		// `Tpl::load()` has ended the buffer of the innermost capture,
+		// so one buffer of the template is left over for each
+		foreach (array_splice(static::$active, $start) as $capture) {
+			ob_end_clean();
+		}
 	}
 
 	/**

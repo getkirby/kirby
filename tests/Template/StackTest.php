@@ -2,6 +2,7 @@
 
 namespace Kirby\Template;
 
+use Exception;
 use Kirby\Cms\App;
 use Kirby\Exception\LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -72,6 +73,30 @@ class StackTest extends TestCase
 
 		$this->assertSame('Outer', Stack::render('outer'));
 		$this->assertSame('Simple output', trim($output));
+	}
+
+	public function testCloseAfterException(): void
+	{
+		// creating the app resets all stacks
+		new App(['roots' => ['index' => '/dev/null']]);
+
+		$level = ob_get_level();
+
+		Stack::open();
+
+		try {
+			Snippet::load(static::FIXTURES . '/push-exception.php');
+			$this->fail('The exception should not be swallowed');
+		} catch (Exception $e) {
+			$this->assertSame('Test', $e->getMessage());
+		}
+
+		// the outer template can go on
+		$this->assertSame($level, ob_get_level());
+		Stack::check();
+		Stack::close();
+
+		$this->assertSame('', Stack::render('head'));
 	}
 
 	public function testDeferredRendering(): void
