@@ -764,6 +764,15 @@ class FieldMethodsTest extends FieldTest
 		$this->assertSame('12.12.2012', $entries->first()->toDate('d.m.Y'));
 	}
 
+	public function testToEntriesDuplicateValues(): void
+	{
+		$entries = $this->field(Data::encode(['a', 'b', 'a'], 'yaml'))->toEntries();
+		$last    = $entries->last();
+
+		$this->assertSame(2, $entries->indexOf($last));
+		$this->assertSame([0, 1], $entries->not($last)->keys());
+	}
+
 	public function testToEntriesEmptyValue(): void
 	{
 		$field   = $this->field();

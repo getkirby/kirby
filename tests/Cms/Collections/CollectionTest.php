@@ -397,6 +397,48 @@ class CollectionTest extends TestCase
 		$collection->group('group');
 	}
 
+	public function testHasWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertTrue($collection->has($a));
+		$this->assertTrue($collection->has($b));
+		$this->assertFalse($collection->has($c));
+	}
+
+	public function testIndexOfWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertSame(0, $collection->indexOf($a));
+		$this->assertSame(1, $collection->indexOf($b));
+		$this->assertFalse($collection->indexOf($c));
+
+		// position differs from the key
+		$this->assertSame(0, $collection->offset(1)->indexOf($b));
+	}
+
+	public function testIndexOfWithNullId(): void
+	{
+		$a = new Obj(['name' => 'A']);
+		$b = new Obj(['name' => 'A']);
+
+		$collection = new Collection();
+		$collection->set('a', $a);
+		$collection->set('b', $b);
+
+		$this->assertSame(1, $collection->indexOf($b));
+		$this->assertSame(['a'], $collection->not($b)->keys());
+	}
+
 	public function testIndexOfWithObject(): void
 	{
 		$collection = new Collection([
@@ -425,6 +467,45 @@ class CollectionTest extends TestCase
 		$this->assertSame(1, $collection->indexOf('b'));
 		$this->assertSame(2, $collection->indexOf('c'));
 		$this->assertFalse($collection->indexOf('d'));
+	}
+
+	public function testKeyOf(): void
+	{
+		$a = new MockObject(['id' => 'a']);
+		$b = new MockObject(['id' => 'b']);
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertSame('a', $collection->keyOf($a));
+		$this->assertSame('b', $collection->keyOf($b));
+		$this->assertFalse($collection->not($b)->keyOf($b));
+		$this->assertFalse($collection->keyOf('c'));
+	}
+
+	public function testKeyOfWithCustomKey(): void
+	{
+		$a = new MockObject(['id' => 'a']);
+
+		$collection = new Collection();
+		$collection->set('custom', $a);
+
+		$this->assertSame('custom', $collection->keyOf($a));
+		$this->assertTrue($collection->has($a));
+		$this->assertSame(0, $collection->indexOf($a));
+		$this->assertSame([], $collection->not($a)->keys());
+	}
+
+	public function testNotWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertSame([1 => $b], $collection->not($a)->data());
+		$this->assertSame([$a, $b], $collection->not($c)->data());
+		$this->assertSame([$a, $b], $collection->data());
 	}
 
 	public function testNotWithCollection(): void
@@ -661,6 +742,19 @@ class CollectionTest extends TestCase
 		$this->assertSame(['a simple string', $d, $c, $b, $a], $collection->values());
 	}
 
+	public function testPrependWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+		$collection->prepend($c);
+
+		$this->assertSame([$c, $a, $b], $collection->data());
+		$this->assertSame(1, $collection->indexOf($a));
+	}
+
 	public function testQueryPagination(): void
 	{
 		$collection = new Collection([
@@ -703,6 +797,18 @@ class CollectionTest extends TestCase
 
 		$this->assertCount(1, $result);
 		$this->assertSame('project-b', $result->first()->id());
+	}
+
+	public function testRemoveWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertSame([$a, $b], $collection->remove($c)->data());
+		$this->assertSame([1 => $b], $collection->remove($a)->data());
 	}
 
 	public function testToArray(): void
@@ -760,6 +866,22 @@ class CollectionTest extends TestCase
 
 		$this->assertSame('a', $collection->first()->group());
 		$this->assertSame('b', $collection->last()->group());
+
+		// adds missing objects
+		$collection->update(new MockObject(['id' => 'c']));
+		$this->assertSame(['a', 'b', 'c'], $collection->keys());
+	}
+
+	public function testUpdateWith__CallException(): void
+	{
+		$a = new MockObjectWith__CallException();
+		$b = new MockObjectWith__CallException();
+		$c = new MockObjectWith__CallException();
+
+		$collection = new Collection([$a, $b]);
+
+		$this->assertSame([$a, $b], $collection->update($b)->data());
+		$this->assertSame([$a, $b, $c], $collection->update($c)->data());
 	}
 
 	public function testWithArray(): void
