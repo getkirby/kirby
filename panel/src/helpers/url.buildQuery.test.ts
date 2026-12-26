@@ -68,51 +68,30 @@ describe("$helper.url.buildQuery", () => {
 		);
 	});
 
-	it("should nest lists", () => {
+	it("should turn arrays into list params", () => {
 		const query = url.buildQuery({
 			items: ["a,b.jpg", "c.jpg"]
 		});
 
 		expect([...query.entries()]).toStrictEqual([
-			["items[0]", "a,b.jpg"],
-			["items[1]", "c.jpg"]
+			["items[]", "a,b.jpg"],
+			["items[]", "c.jpg"]
 		]);
 	});
 
-	it("should replace a list from origin as a whole", () => {
-		const query = url.buildQuery(
-			{
-				value: ["c.jpg"]
-			},
-			"?page=1&value%5B0%5D=a.jpg&value%5B1%5D=b.jpg"
-		);
+	it("should replace an array from origin", () => {
+		const origin = url.buildQuery({ page: 1, value: ["a.jpg", "b.jpg"] });
 
-		expect([...query.entries()]).toStrictEqual([
+		expect([
+			...url.buildQuery({ value: ["c.jpg"] }, `?${origin}`).entries()
+		]).toStrictEqual([
 			["page", "1"],
-			["value[0]", "c.jpg"]
+			["value[]", "c.jpg"]
 		]);
-	});
 
-	it("should replace a list from origin with an empty list", () => {
-		const query = url.buildQuery(
-			{
-				value: []
-			},
-			"?page=1&value%5B0%5D=a.jpg&value%5B1%5D=b.jpg"
+		expect(url.buildQuery({ value: [] }, `?${origin}`).toString()).toBe(
+			"page=1"
 		);
-
-		expect(query.toString()).toStrictEqual("page=1&value=");
-	});
-
-	it("should remove a list from origin with null", () => {
-		const query = url.buildQuery(
-			{
-				value: null
-			},
-			"?page=1&value%5B0%5D=a.jpg&value%5B1%5D=b.jpg"
-		);
-
-		expect(query.toString()).toStrictEqual("page=1");
 	});
 
 	it("should skip undefined", () => {

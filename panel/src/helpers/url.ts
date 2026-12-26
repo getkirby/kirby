@@ -35,8 +35,8 @@ export function buildQuery(
 /**
  * Adds all entries of the given object to the params.
  * Nested objects turn into `parent[child]` keys, `null` removes
- * a param, `undefined` keeps it. Lists turn into `parent[0]` keys
- * and replace the previous list as a whole.
+ * a param, `undefined` keeps it. Arrays turn into `parent[]` keys
+ * and replace the previous ones.
  * @since 6.0.0
  */
 function addParams(
@@ -48,32 +48,17 @@ function addParams(
 		const name = prefix ? `${prefix}[${key}]` : key;
 
 		if (value === null) {
-			removeParam(params, name);
+			params.delete(name);
 		} else if (Array.isArray(value) === true) {
-			removeParam(params, name);
+			params.delete(`${name}[]`);
 
-			// keep an empty list in the query as an empty value
-			if (value.length === 0) {
-				params.set(name, "");
+			for (const item of value) {
+				params.append(`${name}[]`, String(item));
 			}
-
-			addParams(params, { ...value }, name);
 		} else if (isObject(value) === true) {
 			addParams(params, value, name);
 		} else if (value !== undefined) {
 			params.set(name, String(value));
-		}
-	}
-}
-
-/**
- * Removes a param together with all its nested `name[child]` keys
- * @since 6.0.5
- */
-function removeParam(params: URLSearchParams, name: string): void {
-	for (const key of [...params.keys()]) {
-		if (key === name || key.startsWith(name + "[") === true) {
-			params.delete(key);
 		}
 	}
 }
