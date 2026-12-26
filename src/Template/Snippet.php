@@ -250,6 +250,9 @@ class Snippet extends Tpl
 				data: $scope
 			);
 
+			// stack captures must not be left open
+			Stack::check();
+
 			// if last `endsnippet()` inside the current template
 			// has been omitted (= snippet was used as layout snippet),
 			// `Snippet::$current` will point to a snippet that was

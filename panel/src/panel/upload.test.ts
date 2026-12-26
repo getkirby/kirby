@@ -471,6 +471,27 @@ describe("panel.upload", () => {
 			expect(panel.dialog.isOpen).toStrictEqual(true);
 			expect(panel.dialog.component).toStrictEqual("k-text-dialog");
 		});
+
+		it("should go back to the previous dialog when cancelling a running upload", async () => {
+			const panel = createPanel();
+			const upload = Upload(panel);
+			const requests = fakeRequests();
+
+			await panel.dialog.open({ component: "k-text-dialog" });
+			upload.open(makeFileList(makeFile("a.jpg")), {
+				url: "/api/pages/test/files"
+			});
+			await flush();
+
+			const submitting = panel.dialog.submit();
+			await panel.dialog.cancel();
+			await submitting;
+			await flush();
+
+			expect(requests).toHaveLength(1);
+			expect(panel.dialog.isOpen).toStrictEqual(true);
+			expect(panel.dialog.component).toStrictEqual("k-text-dialog");
+		});
 	});
 
 	describe("pick()", () => {

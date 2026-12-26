@@ -23,9 +23,12 @@ class Stack
 	protected static array $active = [];
 
 	/**
-	 * Render depth counter
+	 * Number of active captures at the start
+	 * of each render cycle that is open
+	 *
+	 * @var list<int>
 	 */
-	protected static int $depth = 0;
+	protected static array $cycles = [];
 
 	/**
 	 * Deferred stack placeholders by their token
@@ -56,12 +59,36 @@ class Stack
 	}
 
 	/**
-	 * Marks the end of a render cycle
+	 * Throws if the current render cycle left captures open
+	 * @internal
+	 * @since 6.0.5
+	 *
+	 * @throws LogicException
+	 */
+	public static function check(): void
+	{
+		$start = static::$cycles === [] ? 0 : end(static::$cycles);
+		$open  = static::$active[$start] ?? null;
+
+		if ($open !== null) {
+			throw new LogicException(
+				message: 'The "' . $open['name'] . '" stack has not been closed with `endpush()`'
+			);
+		}
+	}
+
+	/**
+	 * Marks the end of a render cycle and discards
+	 * captures it left open, e.g. after an exception
 	 */
 	public static function close(): void
 	{
-		if (static::$depth > 0) {
-			static::$depth--;
+		$start = array_pop(static::$cycles) ?? 0;
+
+		// `Tpl::load()` has ended the buffer of the innermost capture,
+		// so one buffer of the template is left over for each
+		foreach (array_splice(static::$active, $start) as $capture) {
+			ob_end_clean();
 		}
 	}
 
@@ -101,7 +128,7 @@ class Stack
 	 */
 	public static function isRendering(): bool
 	{
-		return static::$depth > 0;
+		return static::$cycles !== [];
 	}
 
 	/**
@@ -109,7 +136,7 @@ class Stack
 	 */
 	public static function open(): void
 	{
-		static::$depth++;
+		static::$cycles[] = count(static::$active);
 	}
 
 	/**
@@ -196,7 +223,7 @@ class Stack
 	public static function reset(): void
 	{
 		static::$active       = [];
-		static::$depth        = 0;
+		static::$cycles       = [];
 		static::$placeholders = [];
 		static::$stacks       = [];
 	}
