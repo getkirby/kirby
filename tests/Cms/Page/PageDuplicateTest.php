@@ -203,6 +203,27 @@ class PageDuplicateTest extends ModelTestCase
 		$this->assertSame($copy->files()->find('foo.jpg')->uuid()->id(), $copyFile->uuid()->id());
 	}
 
+	public function testDuplicateHookChangeStatus(): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.duplicate:after' => function (Page $duplicatePage) {
+					$duplicatePage->changeStatus('listed');
+				}
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+		$copy = $page->duplicate('test-copy')->update(['headline' => 'Test']);
+
+		$this->assertTrue($copy->isListed());
+		$this->assertSame('Test', $copy->headline()->value());
+		$this->assertDirectoryExists(static::tmp() . '/content/1_test-copy');
+		$this->assertDirectoryDoesNotExist(static::tmp() . '/content/_drafts/test-copy');
+	}
+
 	public function testDuplicateHooks(): void
 	{
 		$calls = 0;

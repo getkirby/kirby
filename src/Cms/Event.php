@@ -266,6 +266,16 @@ class Event implements Stringable
 				$state = $storage->nextModel();
 			}
 
+			// other changes (e.g. a new slug or status)
+			// don't leave a reference in the storage
+			if (
+				$state instanceof ModelWithContent &&
+				$this->type === $state::CLASS_ALIAS &&
+				$this->state === 'after'
+			) {
+				$state = ModelState::follow($state);
+			}
+
 			$this->arguments[$name] = $state;
 			return;
 		}

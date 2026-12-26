@@ -3,6 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Exception\LogicException;
+use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -62,6 +63,30 @@ class PageUpdateTest extends ModelTestCase
 			$this->assertDirectoryExists(static::tmp() . '/content/3_b');
 			$this->assertFileDoesNotExist(static::tmp() . '/content/2_b/default.txt');
 		}
+	}
+
+	public function testUpdateHookChangeStatus(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'page.update:after' => function (Page $newPage) {
+					$newPage->changeStatus('listed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+		$page = $page->update(['headline' => 'First']);
+
+		$this->assertTrue($page->isListed());
+		$this->assertTrue($page->exists());
+
+		$page = $page->update(['headline' => 'Second']);
+
+		$this->assertSame('Second', $page->headline()->value());
+		$this->assertSame(['1_test'], Dir::dirs(static::tmp() . '/content'));
 	}
 
 	public function testUpdateHooks(): void

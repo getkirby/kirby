@@ -5,6 +5,7 @@ namespace Kirby\Cms;
 use Kirby\Content\ImmutableMemoryStorage;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Event::class)]
 class EventTest extends TestCase
@@ -208,6 +209,65 @@ class EventTest extends TestCase
 		$event = new Event('page.create:after', ['arg1' => 'Arg1', 'arg2' => 123]);
 
 		$event->updateArgument('arg3', 'New Arg3');
+	}
+
+	public function testUpdateArgumentWithChangedStatus(): void
+	{
+		$app = $this->app->clone([
+			'site' => ['children' => [['slug' => 'test']]]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page  = $app->page('test');
+		$event = new Event('page.test:after', ['page' => $page]);
+
+		$listed = $page->changeStatus('listed');
+		$event->updateArgument('page', null);
+
+		$this->assertSame($listed, $event->argument('page'));
+	}
+
+	public static function eventWithoutStatusChangeProvider(): array
+	{
+		return [
+			['page.test:before'],
+			['route:after'],
+		];
+	}
+
+	#[DataProvider('eventWithoutStatusChangeProvider')]
+	public function testUpdateArgumentWithChangedStatusInOtherEvents(string $name): void
+	{
+		$app = $this->app->clone([
+			'site' => ['children' => [['slug' => 'test']]]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page  = $app->page('test');
+		$event = new Event($name, ['page' => $page]);
+
+		$page->changeStatus('listed');
+		$event->updateArgument('page', null);
+
+		$this->assertSame($page, $event->argument('page'));
+	}
+
+	public function testUpdateArgumentWithClone(): void
+	{
+		$app = $this->app->clone([
+			'site' => ['children' => [['slug' => 'test']]]
+		]);
+
+		$clone = $app->page('test')->clone([
+			'content' => ['title' => 'Clone']
+		]);
+
+		$event = new Event('page.test:after', ['page' => $clone]);
+		$event->updateArgument('page', null);
+
+		$this->assertSame($clone, $event->argument('page'));
 	}
 
 	public function testUpdateArgumentWithNextModel(): void

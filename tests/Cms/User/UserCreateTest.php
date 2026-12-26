@@ -53,6 +53,25 @@ class UserCreateTest extends ModelTestCase
 		$this->assertSame('editor', $user->role()->name());
 	}
 
+	public function testCreateHookChangeEmail(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'user.create:after' => function (User $user) {
+					$user->changeEmail('changed@domain.com');
+				}
+			]
+		]);
+
+		$user = User::create([
+			'email' => 'new@domain.com',
+			'role'  => 'admin',
+		]);
+
+		$this->assertSame('changed@domain.com', $user->email());
+		$this->assertSame($this->app->user('changed@domain.com'), $user);
+	}
+
 	public function testCreateHooks(): void
 	{
 		$calls = 0;

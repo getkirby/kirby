@@ -394,6 +394,8 @@ trait FileActions
 
 		$file = $this->clone();
 
+		ModelState::track($this, $file);
+
 		// change the file extension if format option configured
 		if ($format = $options['format'] ?? null) {
 			$file = $file->changeExtension($file, $format);
