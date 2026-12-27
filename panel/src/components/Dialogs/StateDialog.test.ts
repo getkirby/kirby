@@ -29,15 +29,6 @@ describe("k-state-dialog", () => {
 			});
 		});
 
-		it("adds its class to the one of the dialog", async () => {
-			window.panel.dialog.props.class = "test";
-			const wrapper = mount();
-			expect(wrapper.findComponent(FormDialog).classes()).toStrictEqual([
-				"test",
-				"k-state-modal"
-			]);
-		});
-
 		it("keeps the dialog when its props change", async () => {
 			const wrapper = mount();
 			const previous = wrapper.findComponent(FormDialog).element;

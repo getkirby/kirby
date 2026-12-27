@@ -30,15 +30,6 @@ describe("k-state-drawer", () => {
 			});
 		});
 
-		it("adds its class to the one of the drawer", async () => {
-			window.panel.drawer.props.class = "test";
-			const wrapper = mount();
-			expect(wrapper.findComponent(FormDrawer).classes()).toStrictEqual([
-				"test",
-				"k-state-modal"
-			]);
-		});
-
 		it("keeps the drawer when its props change", async () => {
 			const wrapper = mount();
 			const previous = wrapper.findComponent(FormDrawer).element;

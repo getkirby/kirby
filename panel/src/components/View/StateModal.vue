@@ -5,7 +5,6 @@
 		:key="modal.id"
 		v-bind="props(modal)"
 		:visible="true"
-		class="k-state-modal"
 		v-on="listeners(modal)"
 	/>
 </template>
@@ -49,9 +48,3 @@ export default {
 	}
 };
 </script>
-
-<style>
-.k-state-modal:not(:last-child) {
-	display: none;
-}
-</style>

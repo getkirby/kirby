@@ -174,6 +174,11 @@ export default {
 	overflow: auto;
 }
 
+/* Previous modals stay mounted below a nested one */
+.k-overlay > .k-portal > :not(:last-child) {
+	display: none;
+}
+
 .k-overlay[open][data-type="dialog"] > .k-portal {
 	display: inline-flex;
 }
