@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Kirby\Content\Changes;
 use Kirby\Content\Translation;
+use Kirby\Data\Data;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -36,6 +37,18 @@ class PageDuplicateTest extends ModelTestCase
 		$newUuid = $copy->content()->get('uuid')->value();
 		$this->assertIsString($newUuid);
 		$this->assertNotSame($oldUuid, $newUuid);
+	}
+
+	public function testDuplicateAfterParentUpdate(): void
+	{
+		$parent = Page::create(['slug' => 'parent']);
+		$child  = $parent->createChild(['slug' => 'child', 'template' => 'default']);
+
+		$parent = $parent->update(['headline' => 'Test']);
+		$child->duplicate('child-copy');
+
+		$this->assertFileExists($parent->version()->contentFile());
+		$this->assertSame('Test', Data::read($parent->version()->contentFile())['headline']);
 	}
 
 	public function testDuplicateChildren(): void

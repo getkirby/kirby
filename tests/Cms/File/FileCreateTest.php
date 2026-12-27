@@ -2,6 +2,8 @@
 
 namespace Kirby\Cms;
 
+use Closure;
+use Kirby\Data\Data;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
@@ -9,12 +11,47 @@ use Kirby\Filesystem\F;
 use Kirby\Filesystem\File as BaseFile;
 use Kirby\Image\Image;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(File::class)]
 class FileCreateTest extends ModelTestCase
 {
 	public const string FIXTURES = __DIR__ . '/fixtures/files';
 	public const string TMP = KIRBY_TMP_DIR . '/Cms.FileCreate';
+
+	protected function setUpBeforeHook(Closure $change, bool $return): void
+	{
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'files/a' => [
+					'fields' => [
+						'alt'     => ['type' => 'text'],
+						'caption' => ['type' => 'text']
+					]
+				],
+				'files/b' => [
+					'fields' => [
+						'alt'     => ['type' => 'text'],
+						'caption' => ['type' => 'text']
+					]
+				],
+				'pages/test' => [
+					'fields' => [
+						'a' => ['type' => 'filelist', 'blueprint' => 'a'],
+						'b' => ['type' => 'filelist', 'blueprint' => 'b']
+					]
+				]
+			],
+			'hooks' => [
+				'file.create:before' => function (File $file) use ($change, $return) {
+					$file = $change($file);
+					return $return ? $file : null;
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+	}
 
 	public function testCreate(): void
 	{
@@ -314,6 +351,66 @@ class FileCreateTest extends ModelTestCase
 				]
 			]
 		]);
+	}
+
+	public static function beforeHookProvider(): array
+	{
+		$changeSort     = fn (File $file) => $file->changeSort(3);
+		$changeTemplate = fn (File $file) => $file->changeTemplate('b');
+		$update         = fn (File $file) => $file->update(['caption' => 'Test']);
+
+		return [
+			'changeSort'                    => [$changeSort, true],
+			'changeSort without return'     => [$changeSort, false],
+			'changeTemplate'                => [$changeTemplate, true],
+			'changeTemplate without return' => [$changeTemplate, false],
+			'update'                        => [$update, true],
+			'update without return'         => [$update, false],
+		];
+	}
+
+	#[DataProvider('beforeHookProvider')]
+	public function testCreateWithChangesInBeforeHook(Closure $change, bool $return): void
+	{
+		$this->setUpBeforeHook($change, $return);
+
+		$file = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => new Page(['slug' => 'test', 'template' => 'test']),
+			'template' => 'a',
+			'content'  => ['alt' => 'Test', 'uuid' => 'test-uuid']
+		]);
+
+		$content = Data::read($file->version()->contentFile());
+
+		$this->assertSame('Test', $content['alt']);
+		$this->assertSame('test-uuid', $content['uuid']);
+	}
+
+	#[DataProvider('beforeHookProvider')]
+	public function testCreateWithChangesInBeforeHookMultiLang(Closure $change, bool $return): void
+	{
+		$this->setUpMultiLanguage();
+		$this->setUpBeforeHook($change, $return);
+
+		$file = File::create([
+			'filename'     => 'test.jpg',
+			'source'       => static::FIXTURES . '/test.jpg',
+			'parent'       => new Page(['slug' => 'test', 'template' => 'test']),
+			'template'     => 'a',
+			'translations' => [
+				['code' => 'en', 'content' => ['alt' => 'Test EN', 'uuid' => 'test-uuid']],
+				['code' => 'de', 'content' => ['alt' => 'Test DE']]
+			]
+		]);
+
+		$contentEN = Data::read($file->version()->contentFile('en'));
+		$contentDE = Data::read($file->version()->contentFile('de'));
+
+		$this->assertSame('Test EN', $contentEN['alt']);
+		$this->assertSame('test-uuid', $contentEN['uuid']);
+		$this->assertSame('Test DE', $contentDE['alt']);
 	}
 
 	public function testCreateWithDefaults(): void

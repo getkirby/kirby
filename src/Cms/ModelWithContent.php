@@ -175,17 +175,23 @@ abstract class ModelWithContent extends Model implements Identifiable
 		$props = array_replace_recursive($this->propertyData, $props);
 		$clone = new static($props);
 
-		// Move the clone to a new instance of the same storage class
+		if (
+			isset($props['content']) === true ||
+			isset($props['translations']) === true
+		) {
+			return $clone;
+		}
+
+		// Create a new instance of the same storage class for the clone.
 		// The storage classes might need to rely on the model instance
 		// and thus we need to make sure that the cloned object is
 		// passed on to the new storage instance
-		$storage = match (true) {
-			isset($props['content']),
-			isset($props['translations']) => $clone->storage()::class,
-			default                       => $this->storage()::class
-		};
+		$storage        = $this->storage();
+		$clone->storage = new ($storage::class)($clone);
 
-		$clone->changeStorage($storage);
+		if ($storage instanceof MemoryStorage) {
+			$storage->copyAll(to: $clone->storage);
+		}
 
 		return $clone;
 	}
