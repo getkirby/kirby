@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(File::class)]
 class FileUpdateTest extends ModelTestCase
 {
+	public const string FIXTURES = __DIR__ . '/fixtures/files';
+
 	public function testUpdate(): void
 	{
 		$file = new File([
@@ -25,6 +27,34 @@ class FileUpdateTest extends ModelTestCase
 
 		$this->assertSame($caption, $file->caption()->value());
 		$this->assertSame($template, $file->template());
+	}
+
+	public function testUpdateBeforeHookChangeName(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.update:before' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$file = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => $this->app->site()
+		]);
+
+		$file = $file->update(['caption' => 'Test']);
+
+		$this->assertSame('renamed.jpg', $file->filename());
+		$this->assertSame('Test', $file->caption()->value());
+		$this->assertSame(
+			['renamed.jpg', 'renamed.jpg.txt'],
+			Dir::files($this->app->site()->root(), ['site.txt'])
+		);
 	}
 
 	public function testUpdateHooks(): void

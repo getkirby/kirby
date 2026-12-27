@@ -3,6 +3,7 @@
 namespace Kirby\Content;
 
 use Kirby\Cms\Language;
+use Kirby\Cms\ModelState;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Exception\LogicException;
 
@@ -14,9 +15,13 @@ class ImmutableMemoryStorage extends MemoryStorage
 {
 	public function __construct(
 		protected ModelWithContent $model,
-		protected ModelWithContent|null $nextModel = null
+		ModelWithContent|null $nextModel = null
 	) {
 		parent::__construct($model);
+
+		if ($nextModel !== null) {
+			ModelState::track($model, $nextModel);
+		}
 	}
 
 	/**
@@ -45,12 +50,14 @@ class ImmutableMemoryStorage extends MemoryStorage
 	}
 
 	/**
-	 * Returns the next state of the model if the
-	 * reference is given
+	 * Returns the current state of the model
+	 * if it has been replaced
 	 */
 	public function nextModel(): ModelWithContent|null
 	{
-		return $this->nextModel;
+		$next = ModelState::follow($this->model);
+
+		return $next === $this->model ? null : $next;
 	}
 
 	/**

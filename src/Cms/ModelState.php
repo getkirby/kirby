@@ -47,11 +47,14 @@ class ModelState
 		}
 
 		static::$next ??= new WeakMap();
-		static::$next[$current] = $next;
+		unset(static::$next[$current]);
 
-		// the next model is up to date again, even if it had
-		// been replaced before; this also avoids endless loops
-		unset(static::$next[$next]);
+		// avoid endless loops if an older model is used again
+		if (static::follow($next) === $current) {
+			unset(static::$next[$next]);
+		}
+
+		static::$next[$current] = $next;
 	}
 
 	/**

@@ -25,6 +25,26 @@ class PageUpdateTest extends ModelTestCase
 		$this->assertSame($modified, $childrenAndDrafts->find('test'));
 	}
 
+	public function testUpdateBeforeHookChangeSlug(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'page.update:before' => function (Page $page) {
+					$page->changeSlug('new');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+		$page = $page->update(['headline' => 'Test']);
+
+		$this->assertSame('new', $page->slug());
+		$this->assertSame('Test', $page->headline()->value());
+		$this->assertSame(['new'], Dir::dirs(static::tmp() . '/content/_drafts'));
+	}
+
 	public function testUpdateFailsForStalePageAfterConcurrentMove(): void
 	{
 		Page::create([

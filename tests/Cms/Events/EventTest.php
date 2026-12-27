@@ -211,33 +211,18 @@ class EventTest extends TestCase
 		$event->updateArgument('arg3', 'New Arg3');
 	}
 
-	public function testUpdateArgumentWithChangedStatus(): void
-	{
-		$app = $this->app->clone([
-			'site' => ['children' => [['slug' => 'test']]]
-		]);
-
-		$app->impersonate('kirby');
-
-		$page  = $app->page('test');
-		$event = new Event('page.test:after', ['page' => $page]);
-
-		$listed = $page->changeStatus('listed');
-		$event->updateArgument('page', null);
-
-		$this->assertSame($listed, $event->argument('page'));
-	}
-
-	public static function eventWithoutStatusChangeProvider(): array
+	public static function eventProvider(): array
 	{
 		return [
 			['page.test:before'],
+			['page.test:after'],
 			['route:after'],
+			['test.custom'],
 		];
 	}
 
-	#[DataProvider('eventWithoutStatusChangeProvider')]
-	public function testUpdateArgumentWithChangedStatusInOtherEvents(string $name): void
+	#[DataProvider('eventProvider')]
+	public function testUpdateArgumentWithChangedStatus(string $name): void
 	{
 		$app = $this->app->clone([
 			'site' => ['children' => [['slug' => 'test']]]
@@ -248,10 +233,10 @@ class EventTest extends TestCase
 		$page  = $app->page('test');
 		$event = new Event($name, ['page' => $page]);
 
-		$page->changeStatus('listed');
+		$listed = $page->changeStatus('listed');
 		$event->updateArgument('page', null);
 
-		$this->assertSame($page, $event->argument('page'));
+		$this->assertSame($listed, $event->argument('page'));
 	}
 
 	public function testUpdateArgumentWithClone(): void
