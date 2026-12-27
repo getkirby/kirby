@@ -212,6 +212,25 @@ export default function Modal<T extends ModalState>(
 		},
 
 		/**
+		 * Reloads the props and keeps them in the history,
+		 * to be restored when a nested modal gets closed
+		 */
+		async refresh(
+			options: Partial<T> & { url?: string | URL } = {}
+		): Promise<T | undefined> {
+			const state = await parent.refresh.call(this, options);
+			const milestone = this.history.milestones.find(
+				(milestone) => milestone.id === this.id
+			);
+
+			if (state !== undefined && milestone !== undefined) {
+				milestone.props = this.props;
+			}
+
+			return state;
+		},
+
+		/**
 		 * If the feature has a path, it can be reloaded
 		 * with this method to replace the current modal
 		 *

@@ -276,6 +276,50 @@ describe("panel.modal", () => {
 		});
 	});
 
+	describe("refresh()", () => {
+		it("should keep the new props when a nested modal is closed", async () => {
+			const panel = Panel.create(app);
+			const { dialog } = panel;
+
+			await dialog.open({ component: "k-a", props: { template: "a" } });
+
+			vi.spyOn(panel, "get").mockResolvedValue({
+				dialog: { component: "k-a", props: { template: "b" } }
+			});
+			await dialog.refresh();
+			dialog.input({ title: "Test" });
+
+			await dialog.open({ component: "k-b" });
+			await dialog.close();
+
+			expect(dialog.props).toStrictEqual({
+				template: "b",
+				value: { title: "Test" }
+			});
+		});
+
+		it("should not change another modal", async () => {
+			const panel = Panel.create(app);
+			const { dialog } = panel;
+
+			let respond!: (response: Record<string, unknown>) => void;
+			vi.spyOn(panel, "get").mockReturnValue(
+				new Promise((resolve) => (respond = resolve))
+			);
+
+			await dialog.open({ component: "k-a", props: { value: { a: 1 } } });
+			await dialog.open({ component: "k-a", props: { value: { b: 1 } } });
+			const refresh = dialog.refresh();
+			await dialog.close();
+
+			respond({ dialog: { component: "k-a", props: { value: { b: 2 } } } });
+			await refresh;
+
+			expect(dialog.value).toStrictEqual({ a: 1 });
+			expect(dialog.history.last()?.props).toStrictEqual({ value: { a: 1 } });
+		});
+	});
+
 	describe("reload()", () => {
 		it("should return false when no path is set", async () => {
 			const panel = Panel.create(app);
