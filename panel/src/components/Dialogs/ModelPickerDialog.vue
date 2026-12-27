@@ -111,7 +111,7 @@ export default {
 			default: () => ({})
 		}
 	},
-	emits: ["cancel", "drop", "submit"],
+	emits: ["cancel", "drop", "input", "submit"],
 	data() {
 		return {
 			models: {},
@@ -211,6 +211,7 @@ export default {
 		},
 		select(ids) {
 			this.selected = ids;
+			this.$emit("input", ids);
 		},
 		submit() {
 			this.$emit("submit", {

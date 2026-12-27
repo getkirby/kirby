@@ -167,18 +167,35 @@ describe("k-filepicker-field", () => {
 			expect(wrapper.emitted("input")).toStrictEqual([[["file://b"]]]);
 		});
 
-		it("refreshes an open picker dialog", async () => {
+		it("refreshes an open picker dialog with its unsaved selection", async () => {
 			vi.spyOn(window.panel.content, "update").mockResolvedValue(true);
 			const refresh = vi
 				.spyOn(window.panel.dialog, "refresh")
 				.mockResolvedValue({} as never);
-			window.panel.dialog.isOpen = true;
-			window.panel.dialog.query = { page: 2 };
-			const wrapper = mount({ uploads: {} });
+			await window.panel.dialog.open({
+				component: "k-model-picker-dialog",
+				props: { value: ["file://a"] },
+				query: { page: 2 }
+			});
+			const wrapper = mount({ multiple: true, uploads: {} });
 			await wrapper.vm.uploadOptions.on.done([{ id: "b", uuid: "file://b" }]);
 			expect(refresh).toHaveBeenCalledWith({
-				query: { page: 2, value: ["/@/file/b"] }
+				query: { page: 2, value: ["/@/file/a", "/@/file/b"] }
 			});
+			await window.panel.dialog.close(true);
+		});
+
+		it("does not refresh other dialogs", async () => {
+			vi.spyOn(window.panel.content, "update").mockResolvedValue(true);
+			const refresh = vi.spyOn(window.panel.dialog, "refresh");
+			await window.panel.dialog.open({
+				component: "k-form-dialog",
+				props: { value: { title: "Test" } }
+			});
+			const wrapper = mount({ multiple: true, uploads: {} });
+			await wrapper.vm.uploadOptions.on.done([{ id: "b", uuid: "file://b" }]);
+			expect(refresh).not.toHaveBeenCalled();
+			await window.panel.dialog.close(true);
 		});
 	});
 
@@ -246,6 +263,32 @@ describe("k-filepicker-field", () => {
 			const wrapper = mount({ value: ["file://a"] });
 			wrapper.vm.onDelete({ event: "file.delete", redirect: null });
 			expect(wrapper.emitted("input")).toBeUndefined();
+		});
+	});
+
+	describe("mergeUploads()", () => {
+		it.each([
+			["adds", { multiple: true }, ["a", "b"], ["c"], ["a", "b", "c"]],
+			["does not repeat", { multiple: true }, ["a", "b"], ["b"], ["a", "b"]],
+			[
+				"makes room for",
+				{ max: 3, multiple: true },
+				["a", "b", "c"],
+				["d"],
+				["a", "b", "d"]
+			],
+			[
+				"replaces the pick with a max of 1 with",
+				{ max: 1, multiple: true },
+				["a"],
+				["b"],
+				["b"]
+			],
+			["replaces a single pick with", { multiple: false }, ["a"], ["b"], ["b"]]
+		])("%s uploads", (_, props, picked, uploads, expected) => {
+			const wrapper = mount({ uploads: {}, ...props });
+			const files = uploads.map((id) => ({ id }));
+			expect(wrapper.vm.mergeUploads(picked, files)).toStrictEqual(expected);
 		});
 	});
 });
