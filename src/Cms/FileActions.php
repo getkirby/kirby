@@ -81,6 +81,8 @@ trait FileActions
 				$oldFile->unpublish();
 
 				if ($oldFile->exists() === false) {
+					$oldFile->storage()->moveAll(to: $newFile->storage());
+
 					return $newFile;
 				}
 

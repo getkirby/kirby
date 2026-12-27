@@ -25,6 +25,7 @@ class ModelState
 	/**
 	 * Follows all tracked changes of the given
 	 * model and returns its current state
+	 * @since 6.1.0
 	 */
 	public static function follow(ModelWithContent $model): ModelWithContent
 	{
@@ -37,6 +38,7 @@ class ModelState
 
 	/**
 	 * Keeps track of the model that replaces the given one
+	 * @since 6.1.0
 	 */
 	public static function track(
 		ModelWithContent $current,

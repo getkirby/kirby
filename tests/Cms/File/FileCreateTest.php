@@ -41,6 +41,62 @@ class FileCreateTest extends ModelTestCase
 		$this->assertIsString($result->content()->get('uuid')->value());
 	}
 
+	public function testCreateBeforeHookRename(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:before' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$result = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => new Page(['slug' => 'test']),
+			'content'  => $content = [
+				'alt'  => 'Test',
+				'uuid' => 'test-uuid'
+			]
+		]);
+
+		$this->assertSame('renamed.jpg', $result->filename());
+		$this->assertTrue($result->exists());
+		$this->assertSame($content, $result->content()->toArray());
+	}
+
+	public function testCreateBeforeHookRenameMultiLang(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:before' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$result = File::create([
+			'filename'     => 'test.jpg',
+			'source'       => static::FIXTURES . '/test.jpg',
+			'parent'       => new Page(['slug' => 'test']),
+			'translations' => [
+				['code' => 'en', 'content' => ['alt' => 'Test EN']],
+				['code' => 'de', 'content' => ['alt' => 'Test DE']]
+			]
+		]);
+
+		$this->assertSame('renamed.jpg', $result->filename());
+		$this->assertSame('Test EN', $result->content('en')->alt()->value());
+		$this->assertSame('Test DE', $result->content('de')->alt()->value());
+	}
+
 	public function testCreateDuplicate(): void
 	{
 		$parent = new Page(['slug' => 'test']);
