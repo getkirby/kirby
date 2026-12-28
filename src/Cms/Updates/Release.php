@@ -16,7 +16,8 @@ readonly class Release
 		protected string|null $status = null,
 		protected string|null $latest = null,
 		protected int|null $initialRelease = null,
-		protected string|null $link = null
+		protected string|null $link = null,
+		protected string|null $php = null
 	) {
 	}
 
@@ -30,12 +31,14 @@ readonly class Release
 		$initial = $entry['initialRelease'] ?? null;
 		$initial = is_string($initial) === true ? strtotime($initial) : false;
 		$link    = $entry['status-link'] ?? null;
+		$php     = $entry['php'] ?? null;
 
 		return new static(
 			status:         is_string($status) === true ? $status : null,
 			latest:         is_string($latest) === true ? $latest : null,
 			initialRelease: $initial === false ? null : $initial,
-			link:           is_string($link) === true ? $link : null
+			link:           is_string($link) === true ? $link : null,
+			php:            is_string($php) === true ? $php : null
 		);
 	}
 
@@ -77,5 +80,13 @@ readonly class Release
 	public function link(): string|null
 	{
 		return $this->link;
+	}
+
+	/**
+	 * Returns the constraint of the supported PHP versions
+	 */
+	public function php(): string|null
+	{
+		return $this->php;
 	}
 }
