@@ -274,17 +274,20 @@ export function sanitizeHTML(
  * @example
  * slug("Hello World") // "hello-world"
  * slug("Hello World", [], "a-z0-9", "_") // "hello_world"
+ * slug("Hello World ", [], "a-z0-9", "-", false) // "hello-world-"
  *
  * @param string - string to be converted
  * @param rules - ruleset to convert non-ASCII characters
  * @param allowed - list of allowed characters (default: a-z0-9)
  * @param separator - character used to replace non-allowed characters
+ * @param trim - whether to trim leading and trailing non-alphanumeric characters
  */
 export function slug(
 	string: unknown,
 	rules: Record<string, string>[] = [],
 	allowed: string = "",
-	separator: string = "-"
+	separator: string = "-",
+	trim: boolean = true
 ): string {
 	if (!string) {
 		return "";
@@ -294,7 +297,7 @@ export function slug(
 		allowed = "a-z0-9";
 	}
 
-	let str = String(string).trim().toLowerCase();
+	let str = String(string).toLowerCase();
 
 	// replace according to language and ascii rules,
 	// whose keys list characters separated by `|` (like `Str::ascii()`)
@@ -326,9 +329,11 @@ export function slug(
 	// replace slashes with dashes
 	str = str.replace("/", separator);
 
-	// trim leading and trailing non-word-chars
-	str = str.replace(new RegExp("^[^a-z0-9]+", "g"), "");
-	str = str.replace(new RegExp("[^a-z0-9]+$", "g"), "");
+	// trim leading and trailing non-alphanumeric characters
+	if (trim === true) {
+		str = str.replace(new RegExp("^[^a-z0-9]+", "g"), "");
+		str = str.replace(new RegExp("[^a-z0-9]+$", "g"), "");
+	}
 
 	return str;
 }

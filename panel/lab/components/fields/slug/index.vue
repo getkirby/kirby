@@ -74,6 +74,16 @@
 				/>
 			</k-lab-example>
 
+			<k-lab-example label="Allow">
+				<k-slug-field
+					:value="underscores"
+					allow="a-z0-9_"
+					help="Allowed characters: a-z0-9_"
+					label="slug"
+					@input="underscores = $event"
+				/>
+			</k-lab-example>
+
 			<k-lab-example label="Wizard">
 				<k-slug-field
 					:form-data="{
@@ -100,6 +110,7 @@
 export default {
 	data() {
 		return {
+			underscores: null,
 			value: null
 		};
 	}

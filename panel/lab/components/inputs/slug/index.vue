@@ -33,6 +33,14 @@
 			<k-lab-example label="Disabled">
 				<k-slug-input :disabled="true" :value="value" @input="value = $event" />
 			</k-lab-example>
+
+			<k-lab-example label="Allow">
+				<k-slug-input
+					:value="underscores"
+					allow="a-z0-9_"
+					@input="underscores = $event"
+				/>
+			</k-lab-example>
 		</k-lab-examples>
 	</k-lab-form>
 </template>
@@ -41,6 +49,7 @@
 export default {
 	data() {
 		return {
+			underscores: null,
 			value: null
 		};
 	}

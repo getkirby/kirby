@@ -97,6 +97,31 @@ describe("$helper.string.slug()", () => {
 		expect(result).toBe("what-a-view@2x.png");
 	});
 
+	it("should keep allowed characters", () => {
+		const result = slug("foo_bar", [], "a-z0-9_");
+		expect(result).toBe("foo_bar");
+	});
+
+	it("should trim allowed non-alphanumeric characters at the edges", () => {
+		const result = slug("_foo_bar_", [], "a-z0-9_");
+		expect(result).toBe("foo_bar");
+	});
+
+	it("should not trim when disabled", () => {
+		const result = slug("-foo bar-", [], "", "-", false);
+		expect(result).toBe("-foo-bar-");
+	});
+
+	it("should keep allowed characters at the edges when not trimming", () => {
+		const result = slug("foo_", [], "a-z0-9_", "-", false);
+		expect(result).toBe("foo_");
+	});
+
+	it("should still collapse separators when not trimming", () => {
+		const result = slug("foo  ", [], "", "-", false);
+		expect(result).toBe("foo-");
+	});
+
 	it("should return empty string when undefined param sent", () => {
 		const result = slug(undefined);
 		expect(result).toBe("");

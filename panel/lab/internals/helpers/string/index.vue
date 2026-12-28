@@ -234,7 +234,7 @@
 				<p>Convert string to ASCII slug:</p>
 
 				<!-- prettier-ignore -->
-				<k-code language="javascript">this.$helper.string.slug(string, rules, allowed, separator): string</k-code>
+				<k-code language="javascript">this.$helper.string.slug(string, rules, allowed, separator, trim): string</k-code>
 
 				<ul>
 					<li>
@@ -248,6 +248,10 @@
 					<li>
 						<code>separator</code> (string): Separator for the slug, default is
 						<code>-</code>
+					</li>
+					<li>
+						<code>trim</code> (boolean): Whether to trim leading and trailing
+						non-alphanumeric characters, default is <code>true</code>
 					</li>
 				</ul>
 			</k-text>
