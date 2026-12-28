@@ -86,10 +86,7 @@ export default {
 	}
 }
 .k-layout-selector-option {
-	--color-border: light-dark(
-		hsla(var(--color-gray-hs), 0%, 6%),
-		hsla(var(--color-gray-hs), 60%, 10%)
-	);
+	--color-line: var(--color-gray-650);
 	--color-back: light-dark(var(--color-white), var(--color-gray-950));
 	border-radius: var(--rounded);
 }
@@ -102,7 +99,8 @@ export default {
 	gap: 1px;
 	grid-template-columns: repeat(var(--columns), 1fr);
 	cursor: pointer;
-	background: var(--color-border);
+	background: var(--color-line);
+	background-clip: padding-box;
 	border-radius: var(--rounded);
 	overflow: hidden;
 	box-shadow: var(--shadow);
@@ -114,11 +112,13 @@ export default {
 	height: 100%;
 }
 .k-layout-selector-option:is(:hover, :focus-visible) {
-	--color-border: light-dark(var(--color-gray-500), var(--color-gray-800));
+	--color-border: light-dark(var(--color-gray-500), var(--color-gray-600));
+	--color-line: light-dark(var(--color-gray-800), var(--color-gray-400));
 	--color-back: light-dark(var(--color-gray-100), var(--color-gray-900));
 }
 .k-layout-selector-option[aria-current="true"] {
 	--color-border: var(--color-focus);
+	--color-line: var(--color-blue-700);
 	--color-back: var(--color-blue-300);
 }
 </style>
