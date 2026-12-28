@@ -2,6 +2,7 @@
 
 namespace Kirby\Form\Field;
 
+use Kirby\Cms\App;
 use Kirby\Cms\Page;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -69,6 +70,44 @@ class InfoFieldTest extends TestCase
 		]);
 
 		$this->assertSame('<p>Test</p>', (string)$field->text());
+	}
+
+	public function testTextAndHelpWithUserLanguage(): void
+	{
+		$language = fn (string $code) => [
+			'code'        => $code,
+			'default'     => $code === 'en',
+			'smartypants' => [
+				'doublequote.open'  => $code . '(',
+				'doublequote.close' => ')' . $code
+			]
+		];
+
+		$app = new App([
+			'languages' => [$language('en'), $language('fr')],
+			'options'   => ['smartypants' => true],
+			'site'      => ['children' => [['slug' => 'test']]],
+			'urls'      => ['index' => 'https://getkirby.com']
+		]);
+
+		$app->setCurrentTranslation('fr');
+		$app->setCurrentLanguage('en');
+
+		$text  = [
+			'en' => 'A "(link: test text: pretty)" dream',
+			'fr' => 'Un "(link: test text: joli)" rêve'
+		];
+		$field = $this->field('info', [
+			'help'  => $text,
+			'model' => $app->page('test'),
+			'text'  => $text
+		]);
+
+		// link URLs keep the content language
+		$expected = '<p>Un fr(<a href="https://getkirby.com/en/test">joli</a>)fr rêve</p>';
+
+		$this->assertSame($expected, (string)$field->help());
+		$this->assertSame($expected, (string)$field->text());
 	}
 
 	public function testTheme(): void
