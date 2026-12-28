@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import webauthn from "./webauthn";
 
 /**
@@ -80,6 +81,21 @@ describe("webauthn", () => {
 			expect(onError).toHaveBeenCalledWith("invalid");
 		});
 
+		it("passes cloneable options when they are reactive", async () => {
+			const calls = stubCredentials("create", {});
+
+			await webauthn.create(
+				reactive({
+					challenge: "AQID",
+					rp: { id: "example.com" },
+					pubKeyCredParams: [{ type: "public-key", alg: -7 }]
+				}) as never,
+				() => {}
+			);
+
+			expect(() => structuredClone(calls[0])).not.toThrow();
+		});
+
 		it("maps a failed ceremony to a message and skips onComplete", async () => {
 			stubRejection("create", new Error("boom"));
 
@@ -148,6 +164,20 @@ describe("webauthn", () => {
 
 			expect(get).not.toHaveBeenCalled();
 			expect(onError).toHaveBeenCalledWith("invalid");
+		});
+
+		it("passes cloneable options when they are reactive", async () => {
+			const calls = stubCredentials("get", {});
+
+			await webauthn.get(
+				reactive({
+					challenge: "AQID",
+					allowCredentials: [{ id: "AQID", transports: ["internal"] }]
+				}) as never,
+				() => {}
+			);
+
+			expect(() => structuredClone(calls[0])).not.toThrow();
 		});
 
 		it("maps a failed ceremony to a message and skips onComplete", async () => {

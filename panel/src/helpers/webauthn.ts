@@ -16,6 +16,8 @@
  * @license   https://opensource.org/licenses/MIT
  */
 
+import { clone } from "@/helpers/object";
+
 /**
  * Creates a new passkey: parses the server options, prompts the
  * authenticator through `navigator.credentials.create()` and hands
@@ -32,7 +34,10 @@ async function create(
 ): Promise<void> {
 	try {
 		const credential = await navigator.credentials.create({
-			publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(publicKey)
+			// password manager extensions can't clone reactive options
+			publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(
+				clone(publicKey)
+			)
 		});
 
 		await onComplete(
@@ -82,7 +87,10 @@ async function get(
 ): Promise<void> {
 	try {
 		const credential = await navigator.credentials.get({
-			publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(publicKey)
+			// password manager extensions can't clone reactive options
+			publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(
+				clone(publicKey)
+			)
 		});
 
 		await onComplete(
