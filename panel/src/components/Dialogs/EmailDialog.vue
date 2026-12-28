@@ -3,7 +3,7 @@
 		v-bind="$props"
 		:value="values"
 		@cancel="$emit('cancel')"
-		@input="values = $event"
+		@input="input"
 		@submit="submit"
 	/>
 </template>
@@ -57,6 +57,12 @@ export default {
 		};
 	},
 	methods: {
+		/**
+		 * @since 6.1.0
+		 */
+		input(values) {
+			this.values = { ...values, href: values.href?.trim() };
+		},
 		submit() {
 			this.$emit("submit", this.values);
 		}

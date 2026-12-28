@@ -26,4 +26,19 @@ describe("k-email-dialog", () => {
 			});
 		});
 	});
+
+	// methods
+	describe("input()", () => {
+		it("trims the email", async () => {
+			const wrapper = mount();
+			const dialog = wrapper.findComponent(FormDialog);
+			await dialog.vm.$emit("input", {
+				href: " mail@getkirby.com ",
+				title: null
+			});
+			expect(dialog.props()).toMatchObject({
+				value: { href: "mail@getkirby.com", title: null }
+			});
+		});
+	});
 });
