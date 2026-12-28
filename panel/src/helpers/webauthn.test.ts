@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import webauthn, {
 	type SerializedAssertion,
 	type SerializedAttestation
@@ -116,6 +117,25 @@ describe("webauthn", () => {
 				new Uint8Array([1, 2, 3])
 			);
 			expect(excludeCredentials[0].transports).toEqual(["internal"]);
+		});
+
+		it("passes cloneable options when they are reactive", async () => {
+			const calls = stubCredentials("create", {
+				id: "cred-1",
+				rawId: buffer(1),
+				response: { clientDataJSON: buffer(1), attestationObject: buffer(1) }
+			});
+
+			await webauthn.create(
+				reactive({
+					challenge: "AQID",
+					rp: { id: "example.com" },
+					pubKeyCredParams: [{ type: "public-key", alg: -7 }]
+				}),
+				() => {}
+			);
+
+			expect(() => structuredClone(calls[0])).not.toThrow();
 		});
 
 		it("maps a failed ceremony to a message and skips onComplete", async () => {
@@ -292,6 +312,20 @@ describe("webauthn", () => {
 				new Uint8Array([1, 2, 3])
 			);
 			expect(allowCredentials[0].transports).toEqual(["internal"]);
+		});
+
+		it("passes cloneable options when they are reactive", async () => {
+			const calls = stubCredentials("get", ASSERTION);
+
+			await webauthn.get(
+				reactive({
+					challenge: "AQID",
+					allowCredentials: [{ id: "AQID", transports: ["internal"] }]
+				}),
+				() => {}
+			);
+
+			expect(() => structuredClone(calls[0])).not.toThrow();
 		});
 
 		it("does not mutate the caller's options", async () => {
