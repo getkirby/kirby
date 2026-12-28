@@ -9,6 +9,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(EntriesField::class)]
 class EntriesFieldTest extends TestCase
 {
+	public function testCanStore(): void
+	{
+		$field = $this->field('entries');
+
+		$this->assertTrue($field->canStore("- One\n- Two"));
+		$this->assertTrue($field->canStore(['One', 'Two']));
+		$this->assertFalse($field->canStore('Some text'));
+		$this->assertFalse($field->canStore("- \n  title: One"));
+	}
+
 	public function testDefault(): void
 	{
 		$field = $this->field('entries', [

@@ -215,6 +215,16 @@ class PagePickerFieldTest extends TestCase
 		$this->assertFalse($api[1]['link']);
 	}
 
+	public function testCanStore(): void
+	{
+		$field = $this->field('pagepicker', ['model' => $this->model()]);
+
+		$this->assertTrue($field->canStore('- page://my-b'));
+		$this->assertTrue($field->canStore('- page://missing'));
+		$this->assertFalse($field->canStore('Some text'));
+		$this->assertFalse($field->canStore('- Some text'));
+	}
+
 	public function testDefaultWithString(): void
 	{
 		$field = $this->field('pagepicker', [

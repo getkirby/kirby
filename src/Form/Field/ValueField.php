@@ -3,9 +3,12 @@
 namespace Kirby\Form\Field;
 
 use Kirby\Cms\Language;
+use Kirby\Data\Data;
 use Kirby\Form\Field;
 use Kirby\Toolkit\BlockCollectionAccess;
+use Kirby\Toolkit\Str;
 use ReflectionProperty;
+use Throwable;
 
 /**
  * Base class for fields that hold a value
@@ -22,6 +25,38 @@ use ReflectionProperty;
  */
 abstract class ValueField extends Field
 {
+	/**
+	 * Checks if a stored value of unknown origin is valid
+	 * for the field and would be stored again unchanged
+	 * @since 6.2.0
+	 */
+	public function canStore(mixed $value): bool
+	{
+		if ($this->isEmptyValue($value) === true) {
+			return false;
+		}
+
+		try {
+			$field  = (clone $this)->fill($value);
+			$stored = $field->toStoredValue();
+
+			// e.g. a YAML comment that is lost when decoded
+			if ($this->isEmptyValue($stored) === true) {
+				return false;
+			}
+
+			$isSame = match (true) {
+				is_array($stored) => $stored == Data::decode($value, 'yaml'),
+				is_float($stored) => Str::float($stored) === (string)$value,
+				default           => $stored === $value
+			};
+
+			return $isSame === true && $field->errors() === [];
+		} catch (Throwable) {
+			return false;
+		}
+	}
+
 	/**
 	 * Returns the fallback value when the field should be empty
 	 */
