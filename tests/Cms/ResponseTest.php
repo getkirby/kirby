@@ -81,7 +81,7 @@ class ResponseTest extends TestCase
 		$response = Response::redirect($location);
 		$this->assertSame($expected, (string)$response->header('Location'));
 
-		$responder = (new Responder())->redirect($location);
+		$responder = new Responder()->redirect($location);
 		$this->assertSame($expected, $responder->header('Location'));
 	}
 
