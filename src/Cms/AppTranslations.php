@@ -3,6 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Toolkit\I18n;
+use Kirby\Toolkit\Locale;
 use Kirby\Toolkit\Str;
 
 /**
@@ -103,8 +104,10 @@ trait AppTranslations
 
 				// if the default language is specified with a country code
 				// (e.g. `en-us`), also try with just the language code
-				if (preg_match('/^([a-z]{2})-[a-z]+$/i', $defaultCode, $matches) === 1) {
-					$fallback[] = $matches[1];
+				$language = Locale::language($defaultCode);
+
+				if ($language !== null && $language !== $defaultCode) {
+					$fallback[] = $language;
 				}
 
 				// fall back to the complete English translation

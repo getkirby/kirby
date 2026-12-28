@@ -710,6 +710,18 @@ class LanguageTest extends TestCase
 		$this->assertSame(Language::loadRules('de'), $rules);
 	}
 
+	public function testRulesWithRegionInCode(): void
+	{
+		$language = new Language([
+			'code' => 'de-at'
+		]);
+
+		$rules = $language->rules();
+
+		$this->assertSame('ae', $rules['ä']);
+		$this->assertSame(Language::loadRules('de'), $rules);
+	}
+
 	public function testSave(): void
 	{
 		$app = new App([

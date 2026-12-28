@@ -622,12 +622,12 @@ class App
 			$code   = $accepted->code();
 			$locale = $accepted->locale();
 
-			$match = fn (Language $language, int $precision) =>
-				Str::substr($language->locale(LC_ALL), 0, $precision) ===
-				Str::substr($locale, 0, $precision);
+			$exact = fn (Language $language) =>
+				Str::substr($language->locale(LC_ALL), 0, 5) ===
+				Str::substr($locale, 0, 5);
 
 			// Find exact locale matches (e.g. en_GB => en_GB)
-			if ($language = $languages->filter(fn ($language) => $match($language, 5))->first()) {
+			if ($language = $languages->filter($exact)->first()) {
 				return $language;
 			}
 
@@ -636,8 +636,12 @@ class App
 				return $language;
 			}
 
+			$broad = fn (Language $language) =>
+				$code !== null &&
+				Locale::language($language->locale(LC_ALL) ?? '') === $code;
+
 			// Find broad locale matches (e.g. en_GB => en)
-			if ($language = $languages->filter(fn ($language) => $match($language, 2))->first()) {
+			if ($language = $languages->filter($broad)->first()) {
 				return $language;
 			}
 		}

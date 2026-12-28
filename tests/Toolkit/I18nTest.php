@@ -189,10 +189,31 @@ class I18nTest extends TestCase
 		);
 	}
 
+	public function testTranslateArrayLanguageCode(): void
+	{
+		I18n::$locale = 'pt_BR';
+
+		$translations = [
+			'en'    => 'Hello',
+			'pt'    => 'Olá',
+			'pt-br' => 'Oi'
+		];
+
+		$this->assertSame('Oi', I18n::translate($translations));
+		$this->assertSame('Oi', I18n::translate(null, $translations));
+
+		// exact locale wins
+		$translations['pt_BR'] = 'E aí';
+		$this->assertSame('E aí', I18n::translate($translations));
+	}
+
 	public function testTranslateArrayShortLocale(): void
 	{
 		I18n::$locale = 'es_ES';
 		$this->assertSame('Vamos', I18n::translate(['es' => 'Vamos']));
+
+		I18n::$locale = 'es-mx';
+		$this->assertSame('Vamos', I18n::translate(['en' => 'Let\'s go', 'es' => 'Vamos']));
 	}
 
 	public function testTranslateArrayWildcard(): void
@@ -472,6 +493,9 @@ class I18nTest extends TestCase
 		$this->assertSame('juhu', I18n::translate('test'));
 
 		I18n::$locale = 'es_ES';
+		$this->assertSame('vamos', I18n::translate('test'));
+
+		I18n::$locale = 'es-mx';
 		$this->assertSame('vamos', I18n::translate('test'));
 
 		I18n::$locale = 'fr';
