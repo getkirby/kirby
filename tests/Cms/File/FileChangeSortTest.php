@@ -14,13 +14,13 @@ class FileChangeSortTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.changeSort:before' => function (File $file, $position) use ($phpunit, &$calls) {
+				'file.changeSort:before' => function (File $file, $position) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(File::class, $file);
 					$phpunit->assertSame(3, $position);
 					$phpunit->assertSame(1, $file->sort()->value());
 					$calls++;
 				},
-				'file.changeSort:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
+				'file.changeSort:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(File::class, $newFile);
 					$phpunit->assertInstanceOf(File::class, $oldFile);
 					$phpunit->assertSame(3, $newFile->sort()->value());
@@ -144,7 +144,7 @@ class FileChangeSortTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.changeSort:before' => function () use (&$calls) {
+				'file.changeSort:before' => function () use (&$calls): void {
 					$calls++;
 				}
 			]

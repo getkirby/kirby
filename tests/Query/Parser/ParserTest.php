@@ -433,7 +433,7 @@ class ParserTest extends TestCase
 	public function testGroupingEmpty(): void
 	{
 		// fail with a parser error, not a PHP warning
-		set_error_handler(function (int $no, string $message) {
+		set_error_handler(function (int $no, string $message): void {
 			throw new ErrorException($message, 0, $no);
 		});
 

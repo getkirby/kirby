@@ -1369,7 +1369,7 @@ class App
 		}
 
 		$hooks = [
-			'beforeEach' => function ($route, $path, $method) {
+			'beforeEach' => function ($route, $path, $method): void {
 				$this->trigger('route:before', compact('route', 'path', 'method'));
 			},
 			'afterEach' => function ($route, $path, $method, $result, $final) {

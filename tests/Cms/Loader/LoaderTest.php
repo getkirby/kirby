@@ -129,7 +129,7 @@ class LoaderTest extends TestCase
 	{
 		$resolved = $this->loader->resolveArea([
 			'dropdowns' => [
-				'test' => function () {
+				'test' => function (): void {
 				}
 			]
 		]);

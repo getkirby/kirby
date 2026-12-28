@@ -1018,7 +1018,7 @@ class FTest extends TestCase
 		$this->hasErrorHandler = true;
 
 		$called = false;
-		set_error_handler(function (int $errno, string $errstr) use (&$called) {
+		set_error_handler(function (int $errno, string $errstr) use (&$called): void {
 			$called = true;
 
 			$this->assertSame(E_WARNING, $errno);

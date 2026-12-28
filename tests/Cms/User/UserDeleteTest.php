@@ -38,11 +38,11 @@ class UserDeleteTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.delete:before' => function (User $user) use ($phpunit, &$calls) {
+				'user.delete:before' => function (User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('editor@domain.com', $user->email());
 					$calls++;
 				},
-				'user.delete:after' => function ($status, User $user) use ($phpunit, &$calls) {
+				'user.delete:after' => function ($status, User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($status);
 					$phpunit->assertSame('editor@domain.com', $user->email());
 					$calls++;
@@ -63,7 +63,7 @@ class UserDeleteTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.delete:after' => function ($status, User $user) use ($phpunit, &$uuid) {
+				'user.delete:after' => function ($status, User $user) use ($phpunit, &$uuid): void {
 					$phpunit->assertSame($uuid, $user->uuid()->id());
 				}
 			]

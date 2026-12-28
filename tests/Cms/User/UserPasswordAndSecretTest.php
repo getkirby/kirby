@@ -87,7 +87,7 @@ class UserPasswordAndSecretTest extends ModelTestCase
 	public function testUpdateSecret(): void
 	{
 		$calls = 0;
-		$hook  = function () use (&$calls) {
+		$hook  = function () use (&$calls): void {
 			$calls++;
 		};
 

@@ -27,13 +27,13 @@ class SiteUpdateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'site.update:before' => function (Site $site, $values, $strings) use ($phpunit, $input, &$calls) {
+				'site.update:before' => function (Site $site, $values, $strings) use ($phpunit, $input, &$calls): void {
 					$phpunit->assertNull($site->copyright()->value());
 					$phpunit->assertSame($input, $values);
 					$phpunit->assertSame($input, $strings);
 					$calls++;
 				},
-				'site.update:after' => function (Site $newSite, Site $oldSite) use ($phpunit, &$calls) {
+				'site.update:after' => function (Site $newSite, Site $oldSite) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('Kirby', $newSite->copyright()->value());
 					$phpunit->assertNull($oldSite->copyright()->value());
 					$calls++;

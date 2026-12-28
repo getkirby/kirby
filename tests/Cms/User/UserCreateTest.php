@@ -65,13 +65,13 @@ class UserCreateTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.create:before' => function (User $user, $input) use ($phpunit, $userInput, &$calls) {
+				'user.create:before' => function (User $user, $input) use ($phpunit, $userInput, &$calls): void {
 					$phpunit->assertSame('new@domain.com', $user->email());
 					$phpunit->assertSame('admin', $user->role()->name());
 					$phpunit->assertSame($userInput, $input);
 					$calls++;
 				},
-				'user.create:after' => function (User $user) use ($phpunit, &$calls) {
+				'user.create:after' => function (User $user) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('new@domain.com', $user->email());
 					$phpunit->assertSame('admin', $user->role()->name());
 					$calls++;

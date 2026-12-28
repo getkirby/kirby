@@ -347,7 +347,7 @@ class SnippetTest extends TestCase
 
 	public function testScope(): void
 	{
-		$closure = function ($scope) use (&$data) {
+		$closure = function ($scope) use (&$data): void {
 			$this->assertArrayHasKey('slots', $scope);
 			$this->assertArrayHasKey('slot', $scope);
 			$this->assertArrayHasKey('closure', $scope);
@@ -372,7 +372,7 @@ class SnippetTest extends TestCase
 
 	public function testScopeWithDefaultSlot(): void
 	{
-		$closure = function ($scope) use (&$data, &$slot) {
+		$closure = function ($scope) use (&$data, &$slot): void {
 			$this->assertArrayHasKey('closure', $scope);
 			$this->assertArrayHasKey('slots', $scope);
 			$this->assertArrayHasKey('slot', $scope);
@@ -427,7 +427,7 @@ class SnippetTest extends TestCase
 
 		$slots = null;
 
-		$closure = function ($scope) use (&$data, &$slots) {
+		$closure = function ($scope) use (&$data, &$slots): void {
 			$this->assertArrayHasKey('slots', $scope);
 			$this->assertArrayHasKey('slot', $scope);
 			$this->assertArrayHasKey('closure', $scope);

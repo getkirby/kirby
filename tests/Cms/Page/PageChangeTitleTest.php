@@ -35,7 +35,7 @@ class PageChangeTitleTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls) {
+				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $page->title()->value);
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertNull($languageCode);
@@ -64,7 +64,7 @@ class PageChangeTitleTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls) {
+				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $page->title()->value);
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertSame('de', $languageCode);
@@ -92,13 +92,13 @@ class PageChangeTitleTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls) {
+				'page.changeTitle:before' => function (Page $page, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $page->title()->value());
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertNull($languageCode);
 					$calls++;
 				},
-				'page.changeTitle:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls) {
+				'page.changeTitle:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('New Title', $newPage->title()->value());
 					$phpunit->assertSame('test', $oldPage->title()->value());
 					$calls++;

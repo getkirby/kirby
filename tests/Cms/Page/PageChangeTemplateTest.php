@@ -49,12 +49,12 @@ class PageChangeTemplateTest extends ModelTestCase
 				]
 			],
 			'hooks' => [
-				'page.changeTemplate:before' => function (Page $page, $template) use ($phpunit, &$calls) {
+				'page.changeTemplate:before' => function (Page $page, $template) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('video', $page->intendedTemplate()->name());
 					$phpunit->assertSame('article', $template);
 					$calls++;
 				},
-				'page.changeTemplate:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls) {
+				'page.changeTemplate:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('article', $newPage->intendedTemplate()->name());
 					$phpunit->assertSame('video', $oldPage->intendedTemplate()->name());
 					$calls++;
@@ -209,12 +209,12 @@ class PageChangeTemplateTest extends ModelTestCase
 				]
 			],
 			'hooks' => [
-				'page.changeTemplate:before' => function (Page $page, $template) use ($phpunit, &$calls) {
+				'page.changeTemplate:before' => function (Page $page, $template) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('video', $page->intendedTemplate()->name());
 					$phpunit->assertSame('article', $template);
 					$calls++;
 				},
-				'page.changeTemplate:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls) {
+				'page.changeTemplate:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('article', $newPage->intendedTemplate()->name());
 					$phpunit->assertSame('video', $oldPage->intendedTemplate()->name());
 					$calls++;

@@ -14,14 +14,14 @@ class RouteTest extends TestCase
 		return new Route(
 			'a',
 			'GET',
-			function () {
+			function (): void {
 			}
 		);
 	}
 
 	public function testAttributes(): void
 	{
-		$route = new Route('a', 'GET', function () {
+		$route = new Route('a', 'GET', function (): void {
 		}, $attributes = [
 			'a' => 'a',
 			'b' => 'b'
@@ -32,7 +32,7 @@ class RouteTest extends TestCase
 
 	public function testAttributesGetter(): void
 	{
-		$route = new Route('a', 'GET', function () {
+		$route = new Route('a', 'GET', function (): void {
 		}, [
 			'a' => 'a'
 		]);
@@ -59,7 +59,7 @@ class RouteTest extends TestCase
 
 	public function testName(): void
 	{
-		$route = new Route('a', 'GET', function () {
+		$route = new Route('a', 'GET', function (): void {
 		}, [
 			'name' => 'test'
 		]);

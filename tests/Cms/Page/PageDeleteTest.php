@@ -45,13 +45,13 @@ class PageDeleteTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.delete:before' => function ($page, $force) use ($phpunit, &$calls) {
+				'page.delete:before' => function ($page, $force) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertFalse($force);
 					$phpunit->assertFileExists($page->root());
 					$calls++;
 				},
-				'page.delete:after' => function ($status, $page) use ($phpunit, &$calls) {
+				'page.delete:after' => function ($status, $page) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($status);
 					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertFileDoesNotExist($page->root());
@@ -78,7 +78,7 @@ class PageDeleteTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.delete:after' => function ($status, Page $page) use ($phpunit, &$uuid) {
+				'page.delete:after' => function ($status, Page $page) use ($phpunit, &$uuid): void {
 					$phpunit->assertSame($uuid, $page->uuid()->id());
 				}
 			]
@@ -176,7 +176,7 @@ class PageDeleteTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.delete:before' => function () {
+				'file.delete:before' => function (): void {
 					throw new Exception('The file could not be deleted');
 				}
 			]

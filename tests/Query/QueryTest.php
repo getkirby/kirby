@@ -218,7 +218,7 @@ class QueryTest extends TestCase
 	public function testResolveWithInterceptorOfEachQuery(): void
 	{
 		$log    = [];
-		$logger = function (string $name) use (&$log) {
+		$logger = function (string $name) use (&$log): void {
 			$log[] = $name;
 		};
 

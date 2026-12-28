@@ -22,7 +22,7 @@ class PasswordMethodTest extends TestCase
 		$login = [];
 		$user  = $this->createStub(User::class);
 		$user->method('loginPasswordless')
-			->willReturnCallback(function ($options) use (&$login) {
+			->willReturnCallback(function ($options) use (&$login): void {
 				$login[] = $options;
 			});
 
@@ -34,7 +34,7 @@ class PasswordMethodTest extends TestCase
 				return $user;
 			});
 		$auth->method('createChallenge')
-			->willReturnCallback(function () {
+			->willReturnCallback(function (): void {
 				throw new RuntimeException('createChallenge should not be called');
 			});
 
@@ -103,7 +103,7 @@ class PasswordMethodTest extends TestCase
 		$login = [];
 		$user  = $this->createStub(User::class);
 		$user->method('loginPasswordless')
-			->willReturnCallback(function ($options) use (&$login) {
+			->willReturnCallback(function ($options) use (&$login): void {
 				$login[] = $options;
 			});
 
@@ -119,7 +119,7 @@ class PasswordMethodTest extends TestCase
 			});
 		$auth->method('challenges')->willReturn($challenges);
 		$auth->method('createChallenge')
-			->willReturnCallback(function () {
+			->willReturnCallback(function (): void {
 				throw new RuntimeException('createChallenge should not be called');
 			});
 

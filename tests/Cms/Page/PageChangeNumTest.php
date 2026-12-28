@@ -49,10 +49,10 @@ class PageChangeNumTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.changeNum:before' => function ($page, $num) use ($phpunit) {
+				'page.changeNum:before' => function ($page, $num) use ($phpunit): void {
 					$phpunit->assertSame(2, $num);
 				},
-				'page.changeNum:after' => function ($newPage, $oldPage) use ($phpunit) {
+				'page.changeNum:after' => function ($newPage, $oldPage) use ($phpunit): void {
 					$phpunit->assertSame(1, $oldPage->num());
 					$phpunit->assertSame(2, $newPage->num());
 				}
@@ -82,7 +82,7 @@ class PageChangeNumTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.changeNum:before' => function () {
+				'page.changeNum:before' => function (): void {
 					throw new Exception('This should not be called');
 				}
 			]
