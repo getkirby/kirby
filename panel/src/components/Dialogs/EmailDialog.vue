@@ -9,6 +9,7 @@
 </template>
 
 <script>
+import { types } from "@/helpers/link";
 import Dialog from "@/mixins/dialog.js";
 import { props as FieldsProps } from "./Elements/Fields.vue";
 
@@ -24,8 +25,10 @@ export default {
 			default: () => ({
 				href: {
 					label: window.panel.t("email"),
-					type: "email",
-					icon: "email"
+					type: "text",
+					icon: "email",
+					pattern: types().email.pattern,
+					placeholder: types().email.placeholder
 				},
 				title: {
 					label: window.panel.t("title"),
