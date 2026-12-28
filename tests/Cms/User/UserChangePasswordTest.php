@@ -22,20 +22,20 @@ class UserChangePasswordTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changePassword:before' => function (User $user, $password) use ($phpunit, &$calls) {
+				'user.changePassword:before' => function (User $user, $password) use ($phpunit, &$calls): void {
 					$phpunit->assertEmpty($user->password());
 					$phpunit->assertSame('topsecret2018', $password);
 					$calls++;
 				},
-				'user.changePassword:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changePassword:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($newUser->validatePassword('topsecret2018'));
 					$phpunit->assertEmpty($oldUser->password());
 					$calls += 2;
 				},
-				'user.login:before' => function () use (&$calls) {
+				'user.login:before' => function () use (&$calls): void {
 					$calls += 4;
 				},
-				'user.login:after' => function () use (&$calls) {
+				'user.login:after' => function () use (&$calls): void {
 					$calls += 8;
 				},
 			]
@@ -56,20 +56,20 @@ class UserChangePasswordTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changePassword:before' => function (User $user, $password) use ($phpunit, &$calls) {
+				'user.changePassword:before' => function (User $user, $password) use ($phpunit, &$calls): void {
 					$phpunit->assertEmpty($user->password());
 					$phpunit->assertSame('topsecret2018', $password);
 					$calls++;
 				},
-				'user.changePassword:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changePassword:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($newUser->validatePassword('topsecret2018'));
 					$phpunit->assertEmpty($oldUser->password());
 					$calls += 2;
 				},
-				'user.login:before' => function () use (&$calls) {
+				'user.login:before' => function () use (&$calls): void {
 					$calls += 4;
 				},
-				'user.login:after' => function () use (&$calls) {
+				'user.login:after' => function () use (&$calls): void {
 					$calls += 8;
 				},
 			]

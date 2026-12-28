@@ -91,7 +91,7 @@ class HelpersTest extends TestCase
 
 		try {
 			Helpers::handleErrors(
-				function () {
+				function (): void {
 					$this->assertSame('C', setlocale(LC_MESSAGES, 0));
 					throw new Exception(message: 'Exception inside the action');
 				},
@@ -116,7 +116,7 @@ class HelpersTest extends TestCase
 		$this->activeErrorHandlers++;
 
 		$called = false;
-		set_error_handler(function (int $errno, string $errstr) use (&$called) {
+		set_error_handler(function (int $errno, string $errstr) use (&$called): void {
 			$called = true;
 		});
 
@@ -139,7 +139,7 @@ class HelpersTest extends TestCase
 		$this->activeErrorHandlers++;
 
 		$called = false;
-		set_error_handler(function (int $errno, string $errstr) use (&$called) {
+		set_error_handler(function (int $errno, string $errstr) use (&$called): void {
 			$called = true;
 
 			$this->assertSame(E_USER_WARNING, $errno);
@@ -175,7 +175,7 @@ class HelpersTest extends TestCase
 		$this->assertError(
 			E_USER_WARNING,
 			'Some warning',
-			function () {
+			function (): void {
 				Helpers::handleErrors(
 					fn () => trigger_error('Some warning', E_USER_WARNING),
 					function (int $errno, string $errstr) {

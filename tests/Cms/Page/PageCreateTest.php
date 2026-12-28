@@ -36,7 +36,7 @@ class PageCreateTest extends ModelTestCase
 	{
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.create:after' => function (Page $page) {
+				'page.create:after' => function (Page $page): void {
 					$page->changeStatus('listed');
 				}
 			]
@@ -64,7 +64,7 @@ class PageCreateTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.create:after' => function (Page $page) use (&$uuidWasCachedInAfterHook) {
+				'page.create:after' => function (Page $page) use (&$uuidWasCachedInAfterHook): void {
 					$uuidWasCachedInAfterHook = $page->uuid()->isCached();
 					$page->changeStatus('listed');
 				}
@@ -346,7 +346,7 @@ class PageCreateTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.create:before' => function (Page $page, $input) use ($phpunit, &$calls) {
+				'page.create:before' => function (Page $page, $input) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertSame('test', $input['slug']);
 					$phpunit->assertSame('default', $input['model']);
@@ -355,7 +355,7 @@ class PageCreateTest extends ModelTestCase
 					$phpunit->assertArrayHasKey('uuid', $input['content']);
 					$calls++;
 				},
-				'page.create:after' => function (Page $page) use ($phpunit, &$calls) {
+				'page.create:after' => function (Page $page) use ($phpunit, &$calls): void {
 					$phpunit->assertInstanceOf(Page::class, $page);
 					$phpunit->assertSame('test', $page->slug());
 					$calls++;

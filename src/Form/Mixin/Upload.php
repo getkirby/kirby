@@ -103,7 +103,7 @@ trait Upload
 			template: $params['blueprint'] ?? null,
 			// authorize every request before any (chunk) data
 			// is persisted to the temporary uploads directory
-			preflight: function (string $filename, string|null $template) use ($parent) {
+			preflight: function (string $filename, string|null $template) use ($parent): void {
 				$file = new File([
 					'parent'   => $parent,
 					'filename' => $filename,

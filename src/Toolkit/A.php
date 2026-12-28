@@ -40,7 +40,7 @@ class A
 	 */
 	public static function apply(array $array, mixed ...$args): array
 	{
-		array_walk_recursive($array, function (&$item) use ($args) {
+		array_walk_recursive($array, function (&$item) use ($args): void {
 			if ($item instanceof Closure) {
 				$item = $item(...$args);
 			}

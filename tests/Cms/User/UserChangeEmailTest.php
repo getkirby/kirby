@@ -27,12 +27,12 @@ class UserChangeEmailTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changeEmail:before' => function (User $user, $email) use ($phpunit, &$calls) {
+				'user.changeEmail:before' => function (User $user, $email) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('editor@domain.com', $user->email());
 					$phpunit->assertSame('another@domain.com', $email);
 					$calls++;
 				},
-				'user.changeEmail:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changeEmail:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('another@domain.com', $newUser->email());
 					$phpunit->assertSame('editor@domain.com', $oldUser->email());
 					$calls++;

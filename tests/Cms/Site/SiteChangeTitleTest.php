@@ -32,7 +32,7 @@ class SiteChangeTitleTest extends ModelTestCase
 				]
 			],
 			'hooks' => [
-				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls) {
+				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertNull($site->title()->value());
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertNull($languageCode);
@@ -67,7 +67,7 @@ class SiteChangeTitleTest extends ModelTestCase
 				]
 			],
 			'hooks' => [
-				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls) {
+				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertNull($site->title()->value());
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertSame('de', $languageCode);
@@ -91,13 +91,13 @@ class SiteChangeTitleTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls) {
+				'site.changeTitle:before' => function (Site $site, $title, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertNull($site->title()->value());
 					$phpunit->assertSame('New Title', $title);
 					$phpunit->assertNull($languageCode);
 					$calls++;
 				},
-				'site.changeTitle:after' => function (Site $newSite, Site $oldSite) use ($phpunit, &$calls) {
+				'site.changeTitle:after' => function (Site $newSite, Site $oldSite) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('New Title', $newSite->title()->value());
 					$phpunit->assertNull($oldSite->title()->value());
 					$calls++;

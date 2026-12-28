@@ -66,12 +66,12 @@ class FileChangeTemplateTest extends ModelTestCase
 				]
 			],
 			'hooks' => [
-				'file.changeTemplate:before' => function (File $file, $template) use ($phpunit, &$calls) {
+				'file.changeTemplate:before' => function (File $file, $template) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('a', $file->template());
 					$phpunit->assertSame('b', $template);
 					$calls++;
 				},
-				'file.changeTemplate:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
+				'file.changeTemplate:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('b', $newFile->template());
 					$phpunit->assertSame('a', $oldFile->template());
 					$calls++;
@@ -376,12 +376,12 @@ class FileChangeTemplateTest extends ModelTestCase
 				],
 			],
 			'hooks' => [
-				'file.changeTemplate:before' => function (File $file, $template) use ($phpunit, &$calls) {
+				'file.changeTemplate:before' => function (File $file, $template) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('a', $file->template());
 					$phpunit->assertSame('b', $template);
 					$calls++;
 				},
-				'file.changeTemplate:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls) {
+				'file.changeTemplate:after' => function (File $newFile, File $oldFile) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('b', $newFile->template());
 					$phpunit->assertSame('a', $oldFile->template());
 					$calls++;

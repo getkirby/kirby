@@ -15,13 +15,13 @@ class PageChangeSlugTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'page.changeSlug:before' => function (Page $page, $slug, $languageCode) use ($phpunit, &$calls) {
+				'page.changeSlug:before' => function (Page $page, $slug, $languageCode) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('test', $page->slug());
 					$phpunit->assertSame('new-test', $slug);
 					$phpunit->assertNull($languageCode);
 					$calls++;
 				},
-				'page.changeSlug:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls) {
+				'page.changeSlug:after' => function (Page $newPage, Page $oldPage) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('new-test', $newPage->slug());
 					$phpunit->assertSame('test', $oldPage->slug());
 					$calls++;

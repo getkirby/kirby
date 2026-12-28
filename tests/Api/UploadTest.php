@@ -344,7 +344,7 @@ class UploadTest extends TestCase
 		], true, true);
 
 		// move_uploaded_file error
-		$data = $upload->process(function ($source) {
+		$data = $upload->process(function ($source): void {
 		});
 
 		$this->assertSame([
@@ -374,7 +374,7 @@ class UploadTest extends TestCase
 		$this->assertTrue(F::exists($tmp));
 
 		// move_uploaded_file error
-		$data = $upload->process(function ($source) {
+		$data = $upload->process(function ($source): void {
 			// empty closure
 		});
 
@@ -443,7 +443,7 @@ class UploadTest extends TestCase
 			]
 		]);
 
-		$data = $upload->process(function ($source) {
+		$data = $upload->process(function ($source): void {
 			throw new Exception('Rejected');
 		});
 
@@ -548,7 +548,7 @@ class UploadTest extends TestCase
 		$this->assertSame([
 			'status' => 'ok',
 			'data'   => null
-		], $upload->process(function () {
+		], $upload->process(function (): void {
 		}));
 		$this->assertFileDoesNotExist($dir . '/test.md');
 		$this->assertFileExists($dir . '/abcd-test.md');
@@ -580,7 +580,7 @@ class UploadTest extends TestCase
 			],
 			single: false,
 			debug: true,
-			preflight: function () {
+			preflight: function (): void {
 				throw new PermissionException(message: 'The file cannot be created');
 			}
 		);
@@ -589,7 +589,7 @@ class UploadTest extends TestCase
 
 		// the preflight denial must abort before any chunk
 		// bytes are written to the cache dir
-		$response = $upload->process(function () {
+		$response = $upload->process(function (): void {
 		});
 
 		$this->assertSame([
@@ -622,7 +622,7 @@ class UploadTest extends TestCase
 						]
 					]
 				]
-			])->process(function () {
+			])->process(function (): void {
 				throw new Exception('Rejected');
 			});
 		};
@@ -1005,7 +1005,7 @@ class UploadTest extends TestCase
 		$this->expectExceptionMessage('No files were uploaded');
 
 		$upload = $this->upload();
-		$upload->process(function () {
+		$upload->process(function (): void {
 		});
 	}
 
@@ -1018,7 +1018,7 @@ class UploadTest extends TestCase
 		$this->expectExceptionMessage('No files were uploaded');
 
 		$upload = $this->upload();
-		$upload->process(function () {
+		$upload->process(function (): void {
 		});
 	}
 

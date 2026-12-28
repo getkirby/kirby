@@ -59,7 +59,7 @@ class DefaultRunnerTest extends TestCase
 
 		$cacheSpy
 			->method('offsetSet')
-			->willReturnCallback(function ($key, $val) use (&$cache) {
+			->willReturnCallback(function ($key, $val) use (&$cache): void {
 				$cache[$key] = $val;
 			});
 

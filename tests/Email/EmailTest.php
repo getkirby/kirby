@@ -74,7 +74,7 @@ class EmailTest extends TestCase
 		// valid without return $mailer instance
 		$mail = $this->createEmail([
 			'transport'  => $transport,
-			'beforeSend' => $beforeSend = function ($mailer) use ($phpunit, $smtpOptions) {
+			'beforeSend' => $beforeSend = function ($mailer) use ($phpunit, $smtpOptions): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 
 				$mailer->SMTPOptions = $smtpOptions;

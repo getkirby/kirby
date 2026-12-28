@@ -97,7 +97,7 @@ class ApiTest extends TestCase
 			'data' => [
 				'foo' => 'bar'
 			],
-			'authentication' => $callback = function () use ($phpunit) {
+			'authentication' => $callback = function () use ($phpunit): void {
 				$phpunit->assertSame('bar', $this->foo());
 			}
 		]);
@@ -1022,7 +1022,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new Exception('nope at ' . __FILE__);
 					}
 				]
@@ -1051,7 +1051,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new Exception('nope');
 					}
 				]
@@ -1095,7 +1095,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new Exception('nope');
 					}
 				]
@@ -1137,7 +1137,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () use ($path) {
+					'action'  => function () use ($path): void {
 						throw new Exception('Could not open ' . $path);
 					}
 				]
@@ -1166,7 +1166,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						// the exception message leaks an absolute path
 						throw new Exception('Could not open ' . __FILE__);
 					}
@@ -1221,7 +1221,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new NotFoundException(
 							key: 'test',
 							fallback: 'Test',
@@ -1254,7 +1254,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new NotFoundException(
 							key: 'test',
 							fallback: 'Test',
@@ -1378,7 +1378,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => function () {
+					'action'  => function (): void {
 						throw new Exception('nope', 1000);
 					}
 				]
@@ -1613,7 +1613,7 @@ class ApiTest extends TestCase
 		$api->authenticate();
 
 		// move_uploaded_file error
-		$data = $api->upload(function ($source) {
+		$data = $api->upload(function ($source): void {
 			// empty closure
 		});
 

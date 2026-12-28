@@ -23,12 +23,12 @@ class UserChangeNameTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'user.changeName:before' => function (User $user, $name) use ($phpunit, &$calls) {
+				'user.changeName:before' => function (User $user, $name) use ($phpunit, &$calls): void {
 					$phpunit->assertNull($user->name()->value());
 					$phpunit->assertSame('Edith Thor', $name);
 					$calls++;
 				},
-				'user.changeName:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls) {
+				'user.changeName:after' => function (User $newUser, User $oldUser) use ($phpunit, &$calls): void {
 					$phpunit->assertSame('Edith Thor', $newUser->name()->value());
 					$phpunit->assertNull($oldUser->name()->value());
 					$calls++;

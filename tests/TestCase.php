@@ -161,7 +161,7 @@ abstract class TestCase extends BaseTestCase
 		$called = false;
 
 		set_error_handler(
-			function (int $errno, string $errstr) use ($expectedErrorType, $expectedErrorMessage, &$called) {
+			function (int $errno, string $errstr) use ($expectedErrorType, $expectedErrorMessage, &$called): void {
 				$called = true;
 				$this->assertSame($expectedErrorType, $errno);
 				$this->assertSame($expectedErrorMessage, $errstr);

@@ -72,7 +72,7 @@ class ValidatedField extends TestField
 	{
 		return [
 			'minlength',
-			'custom' => function ($value) {
+			'custom' => function ($value): void {
 				if ($value !== 'a') {
 					throw new Exception('Please enter an a');
 				}

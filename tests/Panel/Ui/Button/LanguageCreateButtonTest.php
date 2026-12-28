@@ -49,13 +49,13 @@ class LanguageCreateButtonTest extends TestCase
 		$this->assertTrue($button->disabled);
 
 		// with permission
-		$app->impersonate('editor@getkirby.com', function () {
+		$app->impersonate('editor@getkirby.com', function (): void {
 			$button = new LanguageCreateButton();
 			$this->assertFalse($button->disabled);
 		});
 
 		// without permission
-		$app->impersonate('user@getkirby.com', function () {
+		$app->impersonate('user@getkirby.com', function (): void {
 			$button = new LanguageCreateButton();
 			$this->assertTrue($button->disabled);
 		});

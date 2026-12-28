@@ -18,7 +18,7 @@ abstract class TestCase extends BaseTestCase
 		$triggered = 0;
 
 		foreach ($hooks as $name => $callback) {
-			$hooks[$name] = function (...$arguments) use ($callback, $phpUnit, &$triggered) {
+			$hooks[$name] = function (...$arguments) use ($callback, $phpUnit, &$triggered): void {
 				$callback->call($phpUnit, ...$arguments);
 				$triggered++;
 			};

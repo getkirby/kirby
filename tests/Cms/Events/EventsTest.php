@@ -37,7 +37,7 @@ class EventsTest extends TestCase
 		$count  = 0;
 		$events = $this->events([
 			'test' => [
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 					throw new Exception('blocked');
 				}
@@ -212,7 +212,7 @@ class EventsTest extends TestCase
 		$count = 0;
 		$events = $this->events([
 			'test' => [
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 				}
 			]
@@ -228,13 +228,13 @@ class EventsTest extends TestCase
 		$b      = 0;
 		$events = $this->events([
 			'a' => [
-				function () use (&$a) {
+				function () use (&$a): void {
 					$a++;
 					throw new Exception('blocked');
 				}
 			],
 			'b' => [
-				function () use (&$b) {
+				function () use (&$b): void {
 					$b++;
 				}
 			]
@@ -260,13 +260,13 @@ class EventsTest extends TestCase
 		$message = '';
 		$events = $this->events([
 			'a' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'a';
 					$this->trigger('b');
 				}
 			],
 			'b' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'b';
 				}
 			]
@@ -281,14 +281,14 @@ class EventsTest extends TestCase
 		$message = '';
 		$app     = $this->app([
 			'a' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'a';
 					$this->trigger('b');
 					$this->trigger('b');
 				}
 			],
 			'b' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'b';
 				}
 			]
@@ -303,10 +303,10 @@ class EventsTest extends TestCase
 		$message = '';
 		$app     = $this->app([
 			'a' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= '1';
 				},
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= '2';
 					$this->trigger('a');
 				}
@@ -324,7 +324,7 @@ class EventsTest extends TestCase
 		$self   = $this;
 		$events = $this->events([
 			'test' => [
-				function () use ($self) {
+				function () use ($self): void {
 					$self->assertInstanceOf(App::class, $this);
 				}
 			]
@@ -339,7 +339,7 @@ class EventsTest extends TestCase
 		// may impersonate for the rest of the request
 		$app = $this->app([
 			'test' => [
-				function () {
+				function (): void {
 					$this->impersonate('kirby');
 				}
 			]
@@ -355,7 +355,7 @@ class EventsTest extends TestCase
 		$count = 0;
 		$app   = $this->app([
 			'test' => [
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 					$this->trigger('test');
 				}
@@ -371,10 +371,10 @@ class EventsTest extends TestCase
 		$count = 0;
 		$events = $this->events([
 			'test' => [
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 				},
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 				}
 			]
@@ -390,13 +390,13 @@ class EventsTest extends TestCase
 		$message = '';
 		$app     = $this->app([
 			'a' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'a';
 					$this->trigger('b');
 				}
 			],
 			'b' => [
-				function () use (&$message) {
+				function () use (&$message): void {
 					$message .= 'b';
 					$this->trigger('a');
 				}
@@ -412,7 +412,7 @@ class EventsTest extends TestCase
 		$count  = 0;
 		$events = $this->events([
 			'test.*' => [
-				function () use (&$count) {
+				function () use (&$count): void {
 					$count++;
 				}
 			]

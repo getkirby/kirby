@@ -59,7 +59,7 @@ class PHPMailerTest extends TestCase
 			'attachments' => [
 				static::FIXTURES . '/test.jpg'
 			],
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend, $fixtures) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend, $fixtures): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 				$phpunit->assertSame('mail', $mailer->Mailer);
 				$phpunit->assertSame('no-reply@supercompany.com', $mailer->From);
@@ -123,7 +123,7 @@ class PHPMailerTest extends TestCase
 			],
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 				$phpunit->assertSame('smtp', $mailer->Mailer);
 				$phpunit->assertNull($mailer->Host);
@@ -156,7 +156,7 @@ class PHPMailerTest extends TestCase
 			],
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 				$phpunit->assertSame('smtp', $mailer->Mailer);
 				$phpunit->assertSame('tls', $mailer->SMTPSecure);
@@ -186,7 +186,7 @@ class PHPMailerTest extends TestCase
 			],
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 				$phpunit->assertSame('smtp', $mailer->Mailer);
 				$phpunit->assertSame('tls', $mailer->SMTPSecure);
@@ -216,7 +216,7 @@ class PHPMailerTest extends TestCase
 			],
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) use ($phpunit, &$beforeSend): void {
 				$phpunit->assertInstanceOf('PHPMailer\PHPMailer\PHPMailer', $mailer);
 				$phpunit->assertSame('smtp', $mailer->Mailer);
 				$phpunit->assertSame('ssl', $mailer->SMTPSecure);

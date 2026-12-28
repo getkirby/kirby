@@ -161,7 +161,7 @@ class PreviewViewControllerTest extends TestCase
 		$model     = $this->app->page('test');
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'route:before' => function (string $path) use (&$routes) {
+				'route:before' => function (string $path) use (&$routes): void {
 					$routes[] = $path;
 				}
 			],
@@ -194,7 +194,7 @@ class PreviewViewControllerTest extends TestCase
 		$model     = $this->app->page('test');
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'route:before' => function (string $path) use (&$routes) {
+				'route:before' => function (string $path) use (&$routes): void {
 					$routes[] = $path;
 				}
 			],
@@ -386,7 +386,7 @@ class PreviewViewControllerTest extends TestCase
 		$model     = $this->app->page('test');
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'route:before' => function (string $path) use (&$routes) {
+				'route:before' => function (string $path) use (&$routes): void {
 					$routes[] = $path;
 				}
 			],
@@ -709,7 +709,7 @@ class PreviewViewControllerTest extends TestCase
 		$model     = $this->app->page('test');
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'route:before' => function (string $path) use (&$routes) {
+				'route:before' => function (string $path) use (&$routes): void {
 					$routes[] = $path;
 				}
 			],

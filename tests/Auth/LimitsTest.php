@@ -23,7 +23,7 @@ class LimitsTest extends TestCase
 				['email' => 'test@exämple.com']
 			],
 			'hooks' => [
-				'user.login:failed' => function ($email) use ($self) {
+				'user.login:failed' => function ($email) use ($self): void {
 					$self->failedEmail = $email;
 				}
 			]

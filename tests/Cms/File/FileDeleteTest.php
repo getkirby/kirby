@@ -52,12 +52,12 @@ class FileDeleteTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.delete:before' => function (File $file) use ($phpunit, &$calls) {
+				'file.delete:before' => function (File $file) use ($phpunit, &$calls): void {
 					$phpunit->assertFileExists($file->root());
 					$phpunit->assertSame('test.md', $file->filename());
 					$calls++;
 				},
-				'file.delete:after' => function ($status, File $file) use ($phpunit, &$calls) {
+				'file.delete:after' => function ($status, File $file) use ($phpunit, &$calls): void {
 					$phpunit->assertTrue($status);
 					$phpunit->assertFileDoesNotExist($file->root());
 					$phpunit->assertSame('test.md', $file->filename());
@@ -81,7 +81,7 @@ class FileDeleteTest extends ModelTestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'file.delete:after' => function ($status, File $file) use ($phpunit, &$uuid) {
+				'file.delete:after' => function ($status, File $file) use ($phpunit, &$uuid): void {
 					$phpunit->assertSame($uuid, $file->uuid()->id());
 				}
 			]

@@ -345,7 +345,7 @@ class PagesTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.delete:before' => function () {
+				'page.delete:before' => function (): void {
 					throw new Exception('blocked');
 				}
 			]
