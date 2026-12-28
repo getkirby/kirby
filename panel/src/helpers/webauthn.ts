@@ -166,7 +166,7 @@ function decode(options: ServerOptions): CredentialOptions {
 	}
 
 	if (decoded.user && typeof decoded.user.id === "string") {
-		decoded.user = { ...decoded.user, id: buffer(decoded.user.id) };
+		decoded.user.id = buffer(decoded.user.id);
 	}
 
 	for (const key of ["excludeCredentials", "allowCredentials"] as const) {
