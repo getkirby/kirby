@@ -16,6 +16,8 @@
  * @license   https://opensource.org/licenses/MIT
  */
 
+import { clone } from "@/helpers/object";
+
 // Passkey credentials narrowed to the response the DOM only
 // types as the base `AuthenticatorResponse`: an attestation
 // after registration, an assertion after login
@@ -157,14 +159,14 @@ async function create(
  * await navigator.credentials.get(options);
  */
 function decode(options: ServerOptions): CredentialOptions {
-	const decoded: ServerOptions = { ...options };
+	const decoded = clone(options);
 
 	if (typeof decoded.challenge === "string") {
 		decoded.challenge = buffer(decoded.challenge);
 	}
 
 	if (decoded.user && typeof decoded.user.id === "string") {
-		decoded.user = { ...decoded.user, id: buffer(decoded.user.id) };
+		decoded.user.id = buffer(decoded.user.id);
 	}
 
 	for (const key of ["excludeCredentials", "allowCredentials"] as const) {
