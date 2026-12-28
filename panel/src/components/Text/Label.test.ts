@@ -19,6 +19,13 @@ describe("k-label", () => {
 		it.rendersAs(component, "LABEL", "k-label");
 		it.acceptsClass(component);
 		it.acceptsStyle(component);
+
+		it("hides the invalid marker from screen readers", () => {
+			const wrapper = mount();
+			expect(wrapper.find(".k-label-invalid").attributes("aria-hidden")).toBe(
+				"true"
+			);
+		});
 	});
 
 	// props
@@ -76,6 +83,12 @@ describe("k-label", () => {
 		it("shows required marker when true", () => {
 			const wrapper = mount({ required: true });
 			expect(wrapper.find("abbr[title='field.required']").exists()).toBe(true);
+		});
+
+		it("keeps the required marker for screen readers", () => {
+			const wrapper = mount({ required: true });
+			const abbr = wrapper.find("abbr[title='field.required']");
+			expect(abbr.attributes("aria-hidden")).toBeUndefined();
 		});
 
 		it("hides required marker when false", () => {
