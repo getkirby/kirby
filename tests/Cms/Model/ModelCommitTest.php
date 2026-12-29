@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Cache\Cache;
 use Kirby\Exception\LogicException;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -383,6 +384,97 @@ class ModelCommitTest extends TestCase
 			'newUser' => $newUser,
 			'oldUser' => $oldUser
 		], $args);
+	}
+
+	public function testAfterInvalidatesCache(): void
+	{
+		$calls = [];
+
+		$this->app = $this->app->clone([
+			'options' => [
+				'cache' => [
+					'pages' => [
+						'invalidate' => function (Event $event, Cache $cache, Page $page) use (&$calls) {
+							$calls[] = [$this, $event, $cache, $page];
+						}
+					]
+				]
+			]
+		]);
+
+		$page  = new Page(['slug' => 'test']);
+		$cache = $this->app->cache('pages');
+		$cache->set('test', 'test');
+
+		$commit = new ModelCommit(
+			model: $page,
+			action: 'delete'
+		);
+
+		$commit->after(true);
+
+		$this->assertCount(1, $calls);
+		$this->assertSame($this->app, $calls[0][0]);
+		$this->assertSame('page.delete:after', $calls[0][1]->name());
+		$this->assertSame($cache, $calls[0][2]);
+		$this->assertSame($page, $calls[0][3]);
+
+		// the custom closure replaces the flush
+		$this->assertSame('test', $cache->get('test'));
+	}
+
+	public function testAfterInvalidatesCacheOnlyWhenActive(): void
+	{
+		$calls = 0;
+
+		$this->app = $this->app->clone([
+			'options' => [
+				'cache' => [
+					'pages' => [
+						'active'     => false,
+						'invalidate' => function () use (&$calls) {
+							$calls++;
+						}
+					]
+				]
+			]
+		]);
+
+		$commit = new ModelCommit(
+			model: new Page(['slug' => 'test']),
+			action: 'delete'
+		);
+
+		$commit->after(true);
+
+		$this->assertSame(0, $calls);
+	}
+
+	public function testAfterTriggersCacheInvalidateHook(): void
+	{
+		$calls = [];
+
+		// the pages cache stays inactive
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'cache.invalidate' => function (Event $source) use (&$calls) {
+					$calls[] = [$this, $source];
+				}
+			]
+		]);
+
+		$page   = new Page(['slug' => 'test']);
+		$commit = new ModelCommit(
+			model: $page,
+			action: 'delete'
+		);
+
+		$commit->after(true);
+
+		$this->assertCount(1, $calls);
+		$this->assertSame($this->app, $calls[0][0]);
+		$this->assertSame('page.delete:after', $calls[0][1]->name());
+		$this->assertSame($page, $calls[0][1]->argument('page'));
 	}
 
 	public function testBefore(): void

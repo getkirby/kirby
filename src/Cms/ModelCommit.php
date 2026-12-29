@@ -34,9 +34,15 @@ class ModelCommit
 	{
 		$arguments = $this->afterHookArguments($state);
 		$hook      = $this->hook('after', $arguments);
+		$event     = new Event(
+			$this->prefix . '.' . $this->action . ':after',
+			$hook['arguments']
+		);
 
-		// flush the page cache after any model action
-		$this->kirby->cache('pages')->flush();
+		// invalidate the pages cache after any model action
+		// and let plugins follow with their own caches
+		$this->kirby->cache('pages')->invalidate($event);
+		$this->kirby->trigger('cache.invalidate', ['source' => $event]);
 
 		return $hook['result'];
 	}
