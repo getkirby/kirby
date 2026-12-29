@@ -642,6 +642,21 @@ class Version
 	}
 
 	/**
+	 * Returns the translation of this version
+	 * for the given language
+	 *
+	 * @since 6.1.0
+	 */
+	public function translation(Language|string $language = 'default'): Translation
+	{
+		return new Translation(
+			model: $this->model,
+			version: $this,
+			language: Language::ensure($language)
+		);
+	}
+
+	/**
 	 * Removes the lock from the changes version without discarding changes.
 	 * With `$force`, the lock is removed even if the current user doesn't hold it.
 	 */
