@@ -247,7 +247,7 @@ class AuthTest extends TestCase
 		// and records no failure
 		$result = $this->auth->guard(
 			'marge@simpsons.com',
-			fn () => 'success'
+			fn (): string => 'success'
 		);
 
 		$this->assertSame('success', $result);
@@ -322,7 +322,7 @@ class AuthTest extends TestCase
 
 		$this->auth->guard(
 			'marge@simpsons.com',
-			fn () => throw new InvalidArgumentException(message: 'real reason')
+			fn (): never => throw new InvalidArgumentException(message: 'real reason')
 		);
 	}
 
@@ -337,7 +337,7 @@ class AuthTest extends TestCase
 		try {
 			$this->auth->guard(
 				'marge@simpsons.com',
-				fn () => throw new InvalidArgumentException(message: 'real reason'),
+				fn (): never => throw new InvalidArgumentException(message: 'real reason'),
 				new PermissionException(message: 'hidden fallback')
 			);
 		} catch (InvalidArgumentException $e) {
@@ -363,7 +363,7 @@ class AuthTest extends TestCase
 		// and guard() resolves to null
 		$result = $this->auth->guard(
 			'marge@simpsons.com',
-			fn () => throw new InvalidArgumentException(message: 'real reason')
+			fn (): never => throw new InvalidArgumentException(message: 'real reason')
 		);
 
 		$this->assertNull($result);
@@ -388,7 +388,7 @@ class AuthTest extends TestCase
 		try {
 			$this->auth->guard(
 				'marge@simpsons.com',
-				fn () => throw new InvalidArgumentException(message: 'real reason'),
+				fn (): never => throw new InvalidArgumentException(message: 'real reason'),
 				new PermissionException(message: 'hidden fallback')
 			);
 		} catch (PermissionException $e) {

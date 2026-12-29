@@ -309,7 +309,7 @@ class PageUpdateTest extends ModelTestCase
 			'fields' => [
 				'test-array-based' => [
 					'props' => [
-						'value' => fn (string|null $value = null) => $value
+						'value' => fn (string|null $value = null): string|null => $value
 					]
 				]
 			]

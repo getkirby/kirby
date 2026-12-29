@@ -217,7 +217,7 @@ class Fieldset extends Item
 				return [
 					...$tab,
 					'fields' => $fields
-						->filter(fn ($field) => in_array($field->name(), $names, true))
+						->filter(fn ($field): bool => in_array($field->name(), $names, true))
 						->toProps(defaults: true)
 				];
 			},

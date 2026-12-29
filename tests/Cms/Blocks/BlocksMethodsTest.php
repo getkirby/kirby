@@ -10,7 +10,7 @@ class BlocksMethodsTest extends TestCase
 	{
 		$this->app = new App([
 			'blocksMethods' => [
-				'test' => fn () => 'blocks method'
+				'test' => fn (): string => 'blocks method'
 			]
 		]);
 	}

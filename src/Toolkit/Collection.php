@@ -918,7 +918,7 @@ class Collection extends Iterator implements Stringable
 			...$paginate,
 			'limit' => filter_var($paginate['limit'] ?? null, FILTER_VALIDATE_INT, $options),
 			'page'  => filter_var($paginate['page'] ?? null, FILTER_VALIDATE_INT, $options)
-		], fn ($value) => $value !== null);
+		], fn ($value): bool => $value !== null);
 	}
 
 	/**
@@ -1307,7 +1307,7 @@ Collection::$filters['!='] = function (
  * In Filter
  */
 Collection::$filters['in'] = [
-	'validator' => fn ($value, $test) => in_array($value, $test) === true,
+	'validator' => fn ($value, $test): bool => in_array($value, $test) === true,
 	'strict'    => false
 ];
 
@@ -1315,14 +1315,14 @@ Collection::$filters['in'] = [
  * Not In Filter
  */
 Collection::$filters['not in'] = [
-	'validator' => fn ($value, $test) => in_array($value, $test) === false
+	'validator' => fn ($value, $test): bool => in_array($value, $test) === false
 ];
 
 /**
  * Contains Filter
  */
 Collection::$filters['*='] = [
-	'validator' => fn ($value, $test) => $value !== null && str_contains($value, $test) === true,
+	'validator' => fn ($value, $test): bool => $value !== null && str_contains($value, $test) === true,
 	'strict'    => false
 ];
 
@@ -1330,35 +1330,35 @@ Collection::$filters['*='] = [
  * Not Contains Filter
  */
 Collection::$filters['!*='] = [
-	'validator' => fn ($value, $test) => $value === null || str_contains($value, $test) === false
+	'validator' => fn ($value, $test): bool => $value === null || str_contains($value, $test) === false
 ];
 
 /**
  * More Filter
  */
 Collection::$filters['>'] = [
-	'validator' => fn ($value, $test) => $value > $test
+	'validator' => fn ($value, $test): bool => $value > $test
 ];
 
 /**
  * Min Filter
  */
 Collection::$filters['>='] = [
-	'validator' => fn ($value, $test) => $value >= $test
+	'validator' => fn ($value, $test): bool => $value >= $test
 ];
 
 /**
  * Less Filter
  */
 Collection::$filters['<'] = [
-	'validator' => fn ($value, $test) => $value < $test
+	'validator' => fn ($value, $test): bool => $value < $test
 ];
 
 /**
  * Max Filter
  */
 Collection::$filters['<='] = [
-	'validator' => fn ($value, $test) => $value <= $test
+	'validator' => fn ($value, $test): bool => $value <= $test
 ];
 
 /**
@@ -1373,7 +1373,7 @@ Collection::$filters['$='] = [
  * Not Ends With Filter
  */
 Collection::$filters['!$='] = [
-	'validator' => fn ($value, $test) => V::endsWith($value, $test) === false
+	'validator' => fn ($value, $test): bool => V::endsWith($value, $test) === false
 ];
 
 /**
@@ -1388,14 +1388,14 @@ Collection::$filters['^='] = [
  * Not Starts With Filter
  */
 Collection::$filters['!^='] = [
-	'validator' => fn ($value, $test) => V::startsWith($value, $test) === false
+	'validator' => fn ($value, $test): bool => V::startsWith($value, $test) === false
 ];
 
 /**
  * Between Filter
  */
 Collection::$filters['between'] = Collection::$filters['..'] = [
-	'validator' => fn ($value, $test) => V::between($value, ...$test) === true,
+	'validator' => fn ($value, $test): bool => V::between($value, ...$test) === true,
 	'strict'    => false
 ];
 
@@ -1411,7 +1411,7 @@ Collection::$filters['*'] = [
  * Not Match Filter
  */
 Collection::$filters['!*'] = [
-	'validator' => fn ($value, $test) => V::match($value, $test) === false
+	'validator' => fn ($value, $test): bool => V::match($value, $test) === false
 ];
 
 /**
@@ -1446,49 +1446,49 @@ Collection::$filters['minwords'] = [
  * Date Equals Filter
  */
 Collection::$filters['date =='] = [
-	'validator' => fn ($value, $test) => V::date($value, '==', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '==', $test)
 ];
 
 /**
  * Date Not Equals Filter
  */
 Collection::$filters['date !='] = [
-	'validator' => fn ($value, $test) => V::date($value, '!=', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '!=', $test)
 ];
 
 /**
  * Date More Filter
  */
 Collection::$filters['date >'] = [
-	'validator' => fn ($value, $test) => V::date($value, '>', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '>', $test)
 ];
 
 /**
  * Date Min Filter
  */
 Collection::$filters['date >='] = [
-	'validator' => fn ($value, $test) => V::date($value, '>=', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '>=', $test)
 ];
 
 /**
  * Date Less Filter
  */
 Collection::$filters['date <'] = [
-	'validator' => fn ($value, $test) => V::date($value, '<', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '<', $test)
 ];
 
 /**
  * Date Max Filter
  */
 Collection::$filters['date <='] = [
-	'validator' => fn ($value, $test) => V::date($value, '<=', $test)
+	'validator' => fn ($value, $test): bool => V::date($value, '<=', $test)
 ];
 
 /**
  * Date Between Filter
  */
 Collection::$filters['date between'] = Collection::$filters['date ..'] = [
-	'validator' => fn ($value, $test) =>
+	'validator' => fn ($value, $test): bool =>
 			V::date($value, '>=', $test[0]) &&
 			V::date($value, '<=', $test[1])
 ];

@@ -44,8 +44,8 @@ class VolatileHeaders
 			return;
 		}
 
-		$values = A::map($values, static fn ($value) => strtolower(trim($value)));
-		$values = A::filter($values, static fn (string $value) => $value !== '');
+		$values = A::map($values, static fn ($value): string => strtolower(trim($value)));
+		$values = A::filter($values, static fn (string $value): bool => $value !== '');
 
 		if ($values === []) {
 			return;

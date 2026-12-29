@@ -90,7 +90,7 @@ class FileValidators extends ModelValidators
 		$filename    = Str::lower($name . '.' . $extension);
 		$duplicate   = $this->model->parent()->files()
 			->not($this->model)
-			->filter(fn (File $file) => Str::lower($file->filename()) === $filename)
+			->filter(fn (File $file): bool => Str::lower($file->filename()) === $filename)
 			->first();
 
 		if ($duplicate !== null) {

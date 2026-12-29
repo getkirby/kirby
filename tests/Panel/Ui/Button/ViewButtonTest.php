@@ -58,7 +58,7 @@ class ViewButtonTest extends AreaTestCase
 	public function testFactoryFromClosure(): void
 	{
 		$button = ViewButton::factory(
-			button: fn (string $name) => [
+			button: fn (string $name): array => [
 				'component' => 'k-' . $name . '-view-button'
 			],
 			view: 'test',
@@ -84,7 +84,7 @@ class ViewButtonTest extends AreaTestCase
 	{
 		$app = $this->app->clone([
 			'areas' => [
-				'test' => fn () => [
+				'test' => fn (): array => [
 					'buttons' => [
 						'test' => ['component' => 'result'],
 						'foo'  => fn () => null
@@ -125,7 +125,7 @@ class ViewButtonTest extends AreaTestCase
 	{
 		$app = $this->app->clone([
 			'areas' => [
-				'test' => fn () => [
+				'test' => fn (): array => [
 					'buttons' => [
 						'test.a' => ['component' => 'result-a'],
 						'b'      => ['component' => 'result-b']
@@ -154,7 +154,7 @@ class ViewButtonTest extends AreaTestCase
 	{
 		$app = $this->app->clone([
 			'areas' => [
-				'test' => fn () => [
+				'test' => fn (): array => [
 					'buttons' => [
 						'a' => ['component' => 'result-a']
 					]

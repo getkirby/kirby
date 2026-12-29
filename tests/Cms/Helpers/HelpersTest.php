@@ -76,10 +76,10 @@ class HelpersTest extends TestCase
 		$this->expectExceptionMessage('Exception inside the action');
 
 		Helpers::handleErrors(
-			fn () => throw new Exception(
+			fn (): never => throw new Exception(
 				message: 'Exception inside the action'
 			),
-			fn () => $this->fail(
+			fn (): never => $this->fail(
 				'Condition handler should not be called because no warning was triggered'
 			)
 		);
@@ -95,7 +95,7 @@ class HelpersTest extends TestCase
 					$this->assertSame('C', setlocale(LC_MESSAGES, 0));
 					throw new Exception(message: 'Exception inside the action');
 				},
-				fn () => $this->fail('Condition handler should not be called because no warning was triggered')
+				fn (): never => $this->fail('Condition handler should not be called because no warning was triggered')
 			);
 		} catch (Exception $e) {
 			$this->assertSame('Exception inside the action', $e->getMessage());
@@ -106,8 +106,8 @@ class HelpersTest extends TestCase
 	public function testHandleErrorsNoWarning(): void
 	{
 		$this->assertSame('return', Helpers::handleErrors(
-			fn () => 'return',
-			fn () => $this->fail('Condition handler should not be called because no warning was triggered')
+			fn (): string => 'return',
+			fn (): never => $this->fail('Condition handler should not be called because no warning was triggered')
 		));
 	}
 
@@ -166,7 +166,7 @@ class HelpersTest extends TestCase
 		$this->assertSame('handled', Helpers::handleErrors(
 			fn () => trigger_error('Some warning', E_USER_WARNING),
 			fn (int $errno, string $errstr) => true,
-			fn () => 'handled'
+			fn (): string => 'handled'
 		));
 	}
 

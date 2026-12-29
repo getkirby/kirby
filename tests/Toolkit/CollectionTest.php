@@ -201,7 +201,7 @@ class CollectionTest extends TestCase
 	public function testFilter(): void
 	{
 		$filtered = $this->collection->filter(
-			fn ($element) => $element === 'My second element'
+			fn ($element): bool => $element === 'My second element'
 		);
 
 		$this->assertSame('My second element', $filtered->first());
@@ -288,7 +288,7 @@ class CollectionTest extends TestCase
 
 	public function testGetAttributeFromObjectViaHasMethods(): void
 	{
-		HasMethodsObject::$methods['custom'] = fn () => 'custom value';
+		HasMethodsObject::$methods['custom'] = fn (): string => 'custom value';
 		$obj        = new HasMethodsObject();
 		$collection = new Collection([$obj]);
 		$this->assertSame('custom value', $collection->getAttribute($obj, 'custom'));
@@ -366,7 +366,7 @@ class CollectionTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('You cannot group by arrays or objects');
 
-		$collection->group(fn ($item) => ['a' => 'b']);
+		$collection->group(fn ($item): array => ['a' => 'b']);
 	}
 
 	public function testGroupBy(): void
@@ -452,7 +452,7 @@ class CollectionTest extends TestCase
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('You cannot group by arrays or objects');
 
-		$collection->group(fn ($item) => new Obj(['a' => 'b']));
+		$collection->group(fn ($item): Obj => new Obj(['a' => 'b']));
 	}
 
 	public function testGroupStringObject(): void
@@ -650,7 +650,7 @@ class CollectionTest extends TestCase
 	public function testMap(): void
 	{
 		$collection = new Collection(['a' => 1, 'b' => 2]);
-		$result     = $collection->map(fn ($item) => $item * 2);
+		$result     = $collection->map(fn ($item): int|float => $item * 2);
 		$this->assertSame(['a' => 2, 'b' => 4], $result->data());
 		$this->assertSame(['a' => 1, 'b' => 2], $collection->data());
 	}
@@ -973,7 +973,7 @@ class CollectionTest extends TestCase
 
 		// with mapping
 		$collection = new Collection(['a' => 1, 'b' => 2]);
-		$this->assertSame(['a' => 2, 'b' => 4], $collection->toArray(fn ($item) => $item * 2));
+		$this->assertSame(['a' => 2, 'b' => 4], $collection->toArray(fn ($item): int|float => $item * 2));
 	}
 
 	public function testToJson(): void
@@ -1017,7 +1017,7 @@ class CollectionTest extends TestCase
 	public function testValuesMap(): void
 	{
 		$values = $this->collection->values(
-			fn ($item) => Str::after($item, 'My ')
+			fn ($item): string => Str::after($item, 'My ')
 		);
 
 		$this->assertSame([

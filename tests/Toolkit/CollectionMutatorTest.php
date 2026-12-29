@@ -76,7 +76,7 @@ class CollectionMutatorTest extends TestCase
 		]);
 
 		$this->assertSame('zwei', $collection->two());
-		$result = $collection->map(fn ($item) => $item . '-ish');
+		$result = $collection->map(fn ($item): string => $item . '-ish');
 		$this->assertSame('zwei-ish', $result->two());
 		$this->assertSame('zwei', $collection->two());
 	}

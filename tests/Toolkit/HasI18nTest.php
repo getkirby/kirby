@@ -26,7 +26,7 @@ class HasI18nTest extends TestCase
 		$this->assertNull($class->translate(null));
 		$this->assertSame('Hello', $class->translate('Hello'));
 		$this->assertSame('Hello', $class->translate('Hello', ['data' => 'data']));
-		$this->assertSame('Hello', $class->translate(fn () => 'Hello'));
+		$this->assertSame('Hello', $class->translate(fn (): string => 'Hello'));
 		$this->assertSame('Hello', $class->translate(['Hello']));
 		$this->assertSame('Hello', $class->translate(['Hello', 'World']));
 
@@ -61,7 +61,7 @@ class HasI18nTest extends TestCase
 		);
 		$this->assertSame(
 			'My <b>translation</b>',
-			(string)$class->translate(fn () => 'my.key')
+			(string)$class->translate(fn (): string => 'my.key')
 		);
 		$this->assertSame(
 			'My <b>text</b>',

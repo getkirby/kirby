@@ -11,7 +11,7 @@ class FileMethodsTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'fileMethods' => [
-				'test' => fn () => 'file method for: ' . $this->filename()
+				'test' => fn (): string => 'file method for: ' . $this->filename()
 			]
 		]);
 

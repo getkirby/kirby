@@ -348,7 +348,7 @@ class PageValidators extends ModelValidators
 		$base  = $this->model->kirby()->url('index', true)->path()->toString();
 		$paths = A::map(
 			['api', 'assets', 'media', 'panel'],
-			fn ($url) => Str::afterStart(
+			fn ($url): string => Str::afterStart(
 				$this->model->kirby()->url($url, true)->path()->toString(),
 				$base . '/'
 			)

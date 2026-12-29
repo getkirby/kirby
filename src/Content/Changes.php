@@ -198,7 +198,7 @@ class Changes
 		// remove the model from the list of changes
 		$changes = A::filter(
 			$this->read($key),
-			fn ($id) => $id !== (string)($model->uuid() ?? $model->id())
+			fn ($id): bool => $id !== (string)($model->uuid() ?? $model->id())
 		);
 
 		$this->update($key, $changes);

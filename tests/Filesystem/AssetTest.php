@@ -21,7 +21,7 @@ class AssetTest extends TestCase
 				'index' => 'https://getkirby.com'
 			],
 			'assetMethods' => [
-				'test' => fn () => 'asset method'
+				'test' => fn (): string => 'asset method'
 			]
 		]);
 	}

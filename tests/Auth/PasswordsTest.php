@@ -36,7 +36,7 @@ class PasswordsTest extends TestCase
 		$app = new App([
 			'options' => [
 				'auth' => [
-					'passwords' => fn ($password) => str_contains($password, 'lizard')
+					'passwords' => fn ($password): bool => str_contains($password, 'lizard')
 				]
 			]
 		]);
@@ -231,7 +231,7 @@ class PasswordsTest extends TestCase
 
 	public function testValidateCallback(): void
 	{
-		$policy = new Passwords(rules: fn ($password) => str_contains($password, 'lizard'));
+		$policy = new Passwords(rules: fn ($password): bool => str_contains($password, 'lizard'));
 
 		$this->assertValid($policy, 'lizard12');
 		$this->assertInvalid($policy, 'abcdefgh', 'user.password.policy');

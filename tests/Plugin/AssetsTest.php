@@ -129,7 +129,7 @@ class AssetsTest extends TestCase
 		$plugin = new Plugin(
 			name: 'getkirby/test-plugin',
 			extends: [
-				'assets' => fn () => [
+				'assets' => fn (): array => [
 					static::FIXTURES . '/a.css',
 					static::FIXTURES . '/foo/b.css'
 				]

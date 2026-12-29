@@ -599,7 +599,7 @@ class Feed
 			}
 		}
 
-		usort($vulnerabilities, fn ($a, $b) => $b->severity() <=> $a->severity());
+		usort($vulnerabilities, fn ($a, $b): int => $b->severity() <=> $a->severity());
 
 		return $vulnerabilities;
 	}

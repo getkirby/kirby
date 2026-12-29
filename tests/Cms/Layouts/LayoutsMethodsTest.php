@@ -10,7 +10,7 @@ class LayoutsMethodsTest extends TestCase
 	{
 		$this->app = new App([
 			'layoutsMethods' => [
-				'test' => fn () => 'layouts method'
+				'test' => fn (): string => 'layouts method'
 			]
 		]);
 	}

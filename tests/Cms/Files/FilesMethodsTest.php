@@ -11,7 +11,7 @@ class FilesMethodsTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'filesMethods' => [
-				'test' => fn () => 'files method'
+				'test' => fn (): string => 'files method'
 			]
 		]);
 

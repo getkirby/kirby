@@ -25,23 +25,23 @@ class RouterTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'areas' => [
-				'test' => fn () => [
+				'test' => fn (): array => [
 					'dialogs' => [
 						'test' => [
-							'load'   => fn () => ['component' => 'k-test-dialog'],
+							'load'   => fn (): array => ['component' => 'k-test-dialog'],
 							'submit' => fn () => $test->submitted = true
 						]
 					],
 					'requests' => [
 						'test' => [
 							'pattern' => 'test/request',
-							'action'  => fn () => ['message' => 'Done']
+							'action'  => fn (): array => ['message' => 'Done']
 						]
 					],
 					'views' => [
 						'test' => [
 							'pattern' => 'test/view',
-							'action'  => fn () => ['component' => 'k-test-view']
+							'action'  => fn (): array => ['component' => 'k-test-view']
 						]
 					]
 				]

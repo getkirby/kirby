@@ -270,7 +270,7 @@ abstract class Sql
 		foreach ($inner['keys'] as $key => $columns) {
 			// quote each column name and make a list string out of the column names
 			$columns = implode(', ', array_map(
-				fn (string $name) => $this->quoteIdentifier($name),
+				fn (string $name): string => $this->quoteIdentifier($name),
 				$columns
 			));
 

@@ -38,7 +38,7 @@ class Html extends BaseHtml
 		}
 
 		if (is_array($url) === true) {
-			$links = A::map($url, fn ($url) => static::css($url, $options));
+			$links = A::map($url, fn ($url): string|null => static::css($url, $options));
 			return implode(PHP_EOL, $links);
 		}
 
@@ -89,7 +89,7 @@ class Html extends BaseHtml
 		}
 
 		if (is_array($url) === true) {
-			$scripts = A::map($url, fn ($url) => static::js($url, $options));
+			$scripts = A::map($url, fn ($url): string|null => static::js($url, $options));
 			return implode(PHP_EOL, $scripts);
 		}
 

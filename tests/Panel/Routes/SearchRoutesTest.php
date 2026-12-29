@@ -34,7 +34,7 @@ class SearchRoutesTest extends TestCase
 
 		$routes = new SearchRoutes($this->area, [
 			'foo' => [
-				'query' => fn (string $query, int $limit, int $page) => ['test']
+				'query' => fn (string $query, int $limit, int $page): array => ['test']
 			]
 		]);
 
@@ -59,7 +59,7 @@ class SearchRoutesTest extends TestCase
 
 		$routes = new SearchRoutes($this->area, [
 			'foo' => [
-				'query' => fn (string $query, int $limit, int $page) => [$limit, $page]
+				'query' => fn (string $query, int $limit, int $page): array => [$limit, $page]
 			]
 		]);
 

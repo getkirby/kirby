@@ -37,7 +37,7 @@ class Languages extends Collection
 	) {
 		$defaults = array_filter(
 			$objects,
-			fn ($language) => $language->isDefault() === true
+			fn ($language): bool => $language->isDefault() === true
 		);
 
 		if (count($defaults) > 1) {

@@ -46,7 +46,7 @@ class LoaderTest extends TestCase
 			'areas' => [
 				'site' => [
 					'dropdowns' => [
-						'page' => fn () => 'foo'
+						'page' => fn (): string => 'foo'
 					]
 				]
 			]
@@ -151,7 +151,7 @@ class LoaderTest extends TestCase
 
 	public function testResolveClosure(): void
 	{
-		$resolved = $this->loader->resolve(fn () => [
+		$resolved = $this->loader->resolve(fn (): array => [
 			'test' => 'Test'
 		]);
 

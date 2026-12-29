@@ -10,7 +10,7 @@ class PageMethodsTest extends ModelTestCase
 	public function testPageMethod(): void
 	{
 		Page::$methods = [
-			'test' => fn () => 'page method for: ' . $this->slug()
+			'test' => fn (): string => 'page method for: ' . $this->slug()
 		];
 
 		$page = new Page([

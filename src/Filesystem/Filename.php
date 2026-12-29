@@ -85,7 +85,7 @@ class Filename implements Stringable
 
 		$array = array_filter(
 			$array,
-			fn ($item) => $item !== null && $item !== false && $item !== ''
+			fn ($item): bool => $item !== null && $item !== false && $item !== ''
 		);
 
 		return $array;

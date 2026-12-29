@@ -25,7 +25,7 @@ class FilePreviewUrlTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'components' => [
-				'file::url' => fn ($kirby, $file, array $options = []) => 'https://getkirby.com/' . $file->filename()
+				'file::url' => fn ($kirby, $file, array $options = []): string => 'https://getkirby.com/' . $file->filename()
 			],
 			'users' => [
 				[
@@ -144,7 +144,7 @@ class FilePreviewUrlTest extends ModelTestCase
 			],
 			'options' => [
 				'content' => [
-					'fileRedirects' => fn (File $file) => $file->filename() === 'allowed.pdf'
+					'fileRedirects' => fn (File $file): bool => $file->filename() === 'allowed.pdf'
 				]
 			]
 		]);

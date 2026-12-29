@@ -71,7 +71,7 @@ class KirbyTagsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'hooks' => [
-				'kirbytags:before' => fn ($text, $data, $options) => 'before'
+				'kirbytags:before' => fn ($text, $data, $options): string => 'before'
 			]
 		]);
 
@@ -79,7 +79,7 @@ class KirbyTagsTest extends TestCase
 
 		$app = $app->clone([
 			'hooks' => [
-				'kirbytags:after' => fn ($text, $data, $options) => 'after'
+				'kirbytags:after' => fn ($text, $data, $options): string => 'after'
 			]
 		]);
 
@@ -90,7 +90,7 @@ class KirbyTagsTest extends TestCase
 	{
 		KirbyTag::$types = [
 			'test' => [
-				'html' => fn () => 'test'
+				'html' => fn (): string => 'test'
 			]
 		];
 
@@ -105,7 +105,7 @@ class KirbyTagsTest extends TestCase
 		KirbyTag::$types = [
 			'test' => [
 				'attr' => ['a'],
-				'html' => fn ($tag) => $tag->value . '|' . $tag->a
+				'html' => fn ($tag): string => $tag->value . '|' . $tag->a
 			]
 		];
 
@@ -145,15 +145,15 @@ class KirbyTagsTest extends TestCase
 	{
 		KirbyTag::$types = [
 			'test' => [
-				'html' => fn () => throw new Exception('Just for fun')
+				'html' => fn (): never => throw new Exception('Just for fun')
 			],
 			'invalidargument' => [
-				'html' => fn () => throw new InvalidArgumentException(
+				'html' => fn (): never => throw new InvalidArgumentException(
 					message: 'Just for fun'
 				)
 			],
 			'undefined' => [
-				'html' => fn () => throw new InvalidArgumentException(
+				'html' => fn (): never => throw new InvalidArgumentException(
 					message: 'Undefined tag type: undefined'
 				)
 			]
@@ -179,7 +179,7 @@ class KirbyTagsTest extends TestCase
 
 		KirbyTag::$types = [
 			'test' => [
-				'html' => fn () => throw new Exception('Just for fun')
+				'html' => fn (): never => throw new Exception('Just for fun')
 			]
 		];
 
@@ -193,7 +193,7 @@ class KirbyTagsTest extends TestCase
 
 		KirbyTag::$types = [
 			'invalidargument' => [
-				'html' => fn () => throw new InvalidArgumentException('Just for fun')
+				'html' => fn (): never => throw new InvalidArgumentException('Just for fun')
 			]
 		];
 
@@ -204,7 +204,7 @@ class KirbyTagsTest extends TestCase
 	{
 		KirbyTag::$types = [
 			'undefined' => [
-				'html' => fn () => throw new InvalidArgumentException(
+				'html' => fn (): never => throw new InvalidArgumentException(
 					message: 'Undefined tag type: undefined'
 				)
 			]

@@ -21,16 +21,16 @@ class DropdownRoutesTest extends TestCase
 		$routes = new DropdownRoutes($this->area, []);
 
 		$params = $routes->params([
-			'action' => fn () => 'a'
+			'action' => fn (): string => 'a'
 		]);
 		$this->assertSame('a', $params['action']());
 
 		$params = $routes->params([
-			'options' => fn () => 'b'
+			'options' => fn (): string => 'b'
 		], 'options');
 		$this->assertSame('b', $params['action']());
 
-		$params = $routes->params(fn () => 'c');
+		$params = $routes->params(fn (): string => 'c');
 		$this->assertSame('c', $params['action']());
 	}
 

@@ -92,11 +92,11 @@ class AreaTest extends TestCase
 		$area = new Area(
 			id: 'test',
 			dialogs:  [
-				'todos'    => ['load' => fn () => []],
+				'todos'    => ['load' => fn (): array => []],
 				'archived' => false
 			],
 			searches: [
-				'todos'    => ['query' => fn () => []],
+				'todos'    => ['query' => fn (): array => []],
 				'archived' => false
 			]
 		);

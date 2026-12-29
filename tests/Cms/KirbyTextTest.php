@@ -10,7 +10,7 @@ class KirbyTextTest extends TestCase
 	{
 		$app = new App([
 			'hooks' => [
-				'kirbytext:after' => fn ($text) => strip_tags($text)
+				'kirbytext:after' => fn ($text): string => strip_tags($text)
 			]
 		]);
 
@@ -23,7 +23,7 @@ class KirbyTextTest extends TestCase
 	{
 		$app = new App([
 			'hooks' => [
-				'kirbytext:before' => fn ($text) => strtolower($text)
+				'kirbytext:before' => fn ($text): string => strtolower($text)
 			]
 		]);
 

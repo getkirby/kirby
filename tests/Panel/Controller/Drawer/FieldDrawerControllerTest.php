@@ -20,13 +20,13 @@ class FieldDrawerControllerTest extends TestCase
 				return [
 					[
 						'pattern' => 'a',
-						'load'    => fn () => ['drawer-a' => 'load'],
-						'submit'  => fn () => ['drawer-a' => 'submit'],
+						'load'    => fn (): array => ['drawer-a' => 'load'],
+						'submit'  => fn (): array => ['drawer-a' => 'submit'],
 					],
 					[
 						'pattern' => 'b',
-						'load'    => fn () => ['drawer-b' => 'load'],
-						'submit'  => fn () => ['drawer-b' => 'submit'],
+						'load'    => fn (): array => ['drawer-b' => 'load'],
+						'submit'  => fn (): array => ['drawer-b' => 'submit'],
 					]
 				];
 			}

@@ -45,7 +45,7 @@ class HomeTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'areas' => [
-				'todos' => fn () => [
+				'todos' => fn (): array => [
 					'dialog' => 'todos/create',
 					'label'  => 'Todos',
 					'link'   => 'todos',

@@ -18,7 +18,7 @@ class LazyValueTest extends TestCase
 		$value    = LazyValue::unwrap($expected);
 		$this->assertSame($expected, $value);
 
-		$lazy  = new LazyValue(fn () => 'a');
+		$lazy  = new LazyValue(fn (): string => 'a');
 		$value = LazyValue::unwrap($lazy);
 		$this->assertSame('a', $value);
 
@@ -37,7 +37,7 @@ class LazyValueTest extends TestCase
 		LazyValue::unwrap([$lazy], 'a', 'b');
 		$this->assertSame(['a', 'b'], $captured);
 
-		$lazy = new LazyValue(fn (string $prefix) => $prefix . '-resolved');
+		$lazy = new LazyValue(fn (string $prefix): string => $prefix . '-resolved');
 
 		$result = LazyValue::unwrap([[$lazy, 'plain']], 'deep');
 		$this->assertSame([['deep-resolved', 'plain']], $result);
@@ -46,7 +46,7 @@ class LazyValueTest extends TestCase
 	public function testValue(): void
 	{
 		$expected = 'test';
-		$value    = new LazyValue(fn () => $expected);
+		$value    = new LazyValue(fn (): string => $expected);
 		$this->assertInstanceOf(LazyValue::class, $value);
 		$this->assertNotInstanceOf(Closure::class, $value);
 		$this->assertIsNotCallable($value);

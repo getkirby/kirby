@@ -79,7 +79,7 @@ class Assets extends Collection
 	 */
 	public function css(): static
 	{
-		return $this->filter(fn ($asset) => $asset->extension() === 'css');
+		return $this->filter(fn ($asset): bool => $asset->extension() === 'css');
 	}
 
 	/**
@@ -133,7 +133,7 @@ class Assets extends Collection
 	 */
 	public function js(): static
 	{
-		return $this->filter(fn ($asset) => $asset->extension() === 'js');
+		return $this->filter(fn ($asset): bool => $asset->extension() === 'js');
 	}
 
 	public function plugin(): Plugin

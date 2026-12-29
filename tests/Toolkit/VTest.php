@@ -97,8 +97,8 @@ class VTest extends TestCase
 
 	public function testCallback(): void
 	{
-		$this->assertTrue(V::callback('foo', fn ($value) => $value === 'foo'));
-		$this->assertFalse(V::callback('bar', fn ($value) => $value === 'foo'));
+		$this->assertTrue(V::callback('foo', fn ($value): bool => $value === 'foo'));
+		$this->assertFalse(V::callback('bar', fn ($value): bool => $value === 'foo'));
 	}
 
 	public function testCallCustomValidator(): void

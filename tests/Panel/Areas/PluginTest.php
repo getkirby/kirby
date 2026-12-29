@@ -14,7 +14,7 @@ class PluginTest extends AreaTestCase
 					'views' => [
 						[
 							'pattern' => 'foo',
-							'action'  => fn () => [
+							'action'  => fn (): array => [
 								'component' => 'k-foo-view'
 							]
 						]
@@ -39,14 +39,14 @@ class PluginTest extends AreaTestCase
 						[
 							'pattern' => 'foo',
 							'when'    => fn () => true,
-							'action'  => fn () => [
+							'action'  => fn (): array => [
 								'component' => 'k-foo-view',
 							]
 						],
 						[
 							'pattern' => 'bar',
 							'when'    => fn () => false,
-							'action'  => fn () => [
+							'action'  => fn (): array => [
 								'component' => 'k-bar-view',
 							]
 						]

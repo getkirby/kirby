@@ -480,7 +480,7 @@ readonly class Updates
 		}
 
 		return array_map(
-			fn (Vulnerability $vulnerability) => $vulnerability->toArray(),
+			fn (Vulnerability $vulnerability): array => $vulnerability->toArray(),
 			$this->vulnerabilities
 		);
 	}

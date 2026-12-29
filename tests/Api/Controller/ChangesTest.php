@@ -100,7 +100,7 @@ class ChangesTest extends TestCase
 			'fields' => [
 				'test-array-based' => [
 					'props' => [
-						'value' => fn (string|null $value = null) => $value
+						'value' => fn (string|null $value = null): string|null => $value
 					]
 				]
 			],

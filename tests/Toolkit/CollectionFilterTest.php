@@ -684,11 +684,11 @@ class CollectionFilterTest extends TestCase
 			]
 		];
 
-		$result = $collection->filter(fn ($item) => $item['role'] === 'founder');
+		$result = $collection->filter(fn ($item): bool => $item['role'] === 'founder');
 		$this->assertInstanceOf(Collection::class, $result);
 		$this->assertSame($expected, $result->data());
 
-		$result = $collection->filterBy(fn ($item) => $item['role'] === 'founder');
+		$result = $collection->filterBy(fn ($item): bool => $item['role'] === 'founder');
 		$this->assertInstanceOf(Collection::class, $result);
 		$this->assertSame($expected, $result->data());
 	}

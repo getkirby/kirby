@@ -148,10 +148,10 @@ class ModelWithContentTest extends TestCase
 	public static function modelsProvider(): array
 	{
 		return [
-			[fn (App $app) => $app->site()],
-			[fn (App $app) => $app->page('foo')],
+			[fn (App $app): Site => $app->site()],
+			[fn (App $app): Page|null => $app->page('foo')],
 			[fn (App $app) => $app->site()->files()->first()],
-			[fn (App $app) => $app->user('test@getkirby.com')]
+			[fn (App $app): User|null => $app->user('test@getkirby.com')]
 		];
 	}
 

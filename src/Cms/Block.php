@@ -170,7 +170,7 @@ class Block extends Item implements Stringable
 		$isHidden = $this->isHidden();
 
 		return $this->siblings->filter(
-			fn ($block) => $block->isHidden() === $isHidden
+			fn ($block): bool => $block->isHidden() === $isHidden
 		);
 	}
 

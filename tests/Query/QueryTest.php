@@ -113,7 +113,7 @@ class QueryTest extends TestCase
 			],
 			[
 				'user callback',
-				['user callback' => fn () => 'homer'],
+				['user callback' => fn (): string => 'homer'],
 				'homer'
 			],
 			// global this keyword
@@ -124,7 +124,7 @@ class QueryTest extends TestCase
 			],
 			[
 				'this["user callback"]',
-				['user callback' => fn () => 'homer'],
+				['user callback' => fn (): string => 'homer'],
 				'homer'
 			],
 			// comparison

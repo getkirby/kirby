@@ -23,7 +23,7 @@ class CollectionConverterTest extends TestCase
 		$this->assertSame([
 			'one'   => 'einsy',
 			'two'   => 'zweiy'
-		], $collection->toArray(fn ($item) => $item . 'y'));
+		], $collection->toArray(fn ($item): string => $item . 'y'));
 	}
 
 	public function testToJson(): void

@@ -47,12 +47,12 @@ class LanguageRouterTest extends TestCase
 				[
 					'pattern'  => '(:any)',
 					'language' => 'en',
-					'action'   => fn (Language $langauge, $slug) => 'en'
+					'action'   => fn (Language $langauge, $slug): string => 'en'
 				],
 				[
 					'pattern'  => '(:any)',
 					'language' => 'de',
-					'action'   => fn (Language $langauge, $slug) => 'de'
+					'action'   => fn (Language $langauge, $slug): string => 'de'
 				]
 			]
 		]);

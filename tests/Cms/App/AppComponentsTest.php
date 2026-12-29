@@ -33,7 +33,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app->clone([
 			'components' => [
-				'css' => fn ($kirby, $url, $options) => '/test.css'
+				'css' => fn ($kirby, $url, $options): string => '/test.css'
 			]
 		]);
 
@@ -74,7 +74,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app->clone([
 			'components' => [
-				'js' => fn ($kirby, $url, $options) => '/test.js'
+				'js' => fn ($kirby, $url, $options): string => '/test.js'
 			]
 		]);
 
@@ -419,7 +419,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app->clone([
 			'components' => [
-				'url' => fn ($kirby, $path, $options) => 'test'
+				'url' => fn ($kirby, $path, $options): string => 'test'
 			]
 		]);
 

@@ -10,7 +10,7 @@ class StructureObjectMethodsTest extends TestCase
 	{
 		$this->app = new App([
 			'structureObjectMethods' => [
-				'test' => fn () => 'structure object method'
+				'test' => fn (): string => 'structure object method'
 			]
 		]);
 	}

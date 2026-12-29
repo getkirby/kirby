@@ -12,7 +12,7 @@ class ScopeTest extends TestCase
 	{
 		$array  = [
 			'bar' => 'bar',
-			'bax' => fn (string $string = 'bax') => $string
+			'bax' => fn (string $string = 'bax'): string => $string
 		];
 
 		$result = Scope::access($array, 'bar');
@@ -95,8 +95,8 @@ class ScopeTest extends TestCase
 
 	public function testGet(): void
 	{
-		$context   = ['foo' => 'bar', 'qox' => fn () => 'bax'];
-		$functions = ['fox' => fn () => 'fax'];
+		$context   = ['foo' => 'bar', 'qox' => fn (): string => 'bax'];
+		$functions = ['fox' => fn (): string => 'fax'];
 
 		$result = Scope::get('foo', $context);
 		$this->assertSame('bar', $result);
@@ -113,7 +113,7 @@ class ScopeTest extends TestCase
 
 	public function testGetWithNullInContext(): void
 	{
-		$functions = ['fox' => fn () => 'fax'];
+		$functions = ['fox' => fn (): string => 'fax'];
 
 		// a context entry wins over a global function,
 		// even if its value is null

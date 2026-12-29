@@ -163,7 +163,7 @@ class PageRenderTest extends ModelTestCase
 		$app = $this->app->clone([
 			'options' => [
 				'cache.pages' => [
-					'ignore' => fn ($page) => $page->id() === 'default'
+					'ignore' => fn ($page): bool => $page->id() === 'default'
 				]
 			]
 		]);

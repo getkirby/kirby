@@ -130,7 +130,7 @@ class RouterTest extends TestCase
 			'routes' => [
 				[
 					'pattern' => $pattern,
-					'action'  => fn () => 'test'
+					'action'  => fn (): string => 'test'
 				]
 			]
 		]);

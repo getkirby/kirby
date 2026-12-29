@@ -48,7 +48,7 @@ class ATest extends TestCase
 		$array = [
 			'level' => [
 				'foo'   => 'bar',
-				'homer' => fn () => 'simpson'
+				'homer' => fn (): string => 'simpson'
 			],
 			'a' => fn ($b) => $b
 		];
@@ -64,7 +64,7 @@ class ATest extends TestCase
 		$this->assertSame($expected, A::apply($array, 'b'));
 		$this->assertSame($expected, A::apply($array, 'b', 'c'));
 
-		$array['a']    = fn ($b, $c) => $b . ' or ' . $c;
+		$array['a']    = fn ($b, $c): string => $b . ' or ' . $c;
 		$expected['a'] = 'b or c';
 		$this->assertSame($expected, A::apply($array, 'b', 'c'));
 	}
@@ -116,7 +116,7 @@ class ATest extends TestCase
 
 		// It should return false if any callback returns false
 		$this->assertFalse(
-			A::every(['foo', 'bar'], fn ($value) => $value === 'foo'),
+			A::every(['foo', 'bar'], fn ($value): bool => $value === 'foo'),
 			'It should return false if any callback returns false'
 		);
 
@@ -218,10 +218,10 @@ class ATest extends TestCase
 			'elephant',
 			'elephant',
 			'elephant'
-		], A::fill($array, 6, fn () => 'elephant'));
+		], A::fill($array, 6, fn (): string => 'elephant'));
 
 		// Callable with Closure
-		$this->assertSame([1, 2, 3], A::fill([], 3, fn (int $i) => $i + 1));
+		$this->assertSame([1, 2, 3], A::fill([], 3, fn (int $i): int => $i + 1));
 
 		// callable with callable
 		$this->assertSame([false, true, false], A::fill([], 3, [V::class, 'accepted']));
@@ -237,23 +237,23 @@ class ATest extends TestCase
 
 		$result = A::filter(
 			$associativeArray,
-			fn ($value, $key) => in_array($key, ['cat', 'dog'])
+			fn ($value, $key): bool => in_array($key, ['cat', 'dog'])
 		);
 		$this->assertSame(['cat'  => 'miao', 'dog'  => 'wuff'], $result);
 
 		$result = A::filter(
 			$associativeArray,
-			fn ($value) => in_array($value, ['miao', 'tweet'])
+			fn ($value): bool => in_array($value, ['miao', 'tweet'])
 		);
 		$this->assertSame(['cat'  => 'miao', 'bird' => 'tweet'], $result);
 
 		$result = A::filter(
 			$associativeArray,
-			fn ($value, $key) => $key === 'cat' || $value === 'tweet'
+			fn ($value, $key): bool => $key === 'cat' || $value === 'tweet'
 		);
 		$this->assertSame(['cat'  => 'miao', 'bird' => 'tweet'], $result);
 
-		$result = A::filter($indexedArray, fn ($value, $key) => $key > 0);
+		$result = A::filter($indexedArray, fn ($value, $key): bool => $key > 0);
 		$this->assertSame([1 => 'dog', 2 => 'bird'], $result);
 	}
 
@@ -264,14 +264,14 @@ class ATest extends TestCase
 		// The value should be passed to the callback
 		$this->assertSame(
 			'miao',
-			A::find($array, fn ($value) => $value === 'miao'),
+			A::find($array, fn ($value): bool => $value === 'miao'),
 			'It should return the first value that matches the callback'
 		);
 
 		// The key should be passed to the callback
 		$this->assertSame(
 			'miao',
-			A::find($array, fn ($value = null, $key = null) => $key === 'cat'),
+			A::find($array, fn ($value = null, $key = null): bool => $key === 'cat'),
 			'It should pass the key to the callback'
 		);
 
@@ -287,7 +287,7 @@ class ATest extends TestCase
 
 		// It should return null if no value matches the callback
 		$this->assertNull(
-			A::find($array, fn ($value) => $value === 'MISSING'),
+			A::find($array, fn ($value): bool => $value === 'MISSING'),
 			'It should return null if no value matches the callback'
 		);
 
@@ -542,7 +542,7 @@ class ATest extends TestCase
 		$this->assertSame($array_by_name, A::keyBy($array, 'username'));
 		$this->assertSame(
 			$array_by_cb,
-			A::keyBy($array, fn ($item) => $item['username'] . '-' . $item['id'])
+			A::keyBy($array, fn ($item): string => $item['username'] . '-' . $item['id'])
 		);
 
 		// test with associative array
@@ -600,7 +600,7 @@ class ATest extends TestCase
 
 		$this->assertSame(
 			$expected,
-			A::map($array, fn ($name) => ['name' => $name])
+			A::map($array, fn ($name): array => ['name' => $name])
 		);
 	}
 
@@ -1073,7 +1073,7 @@ class ATest extends TestCase
 	{
 		$array = $this->createArray();
 
-		$reduced = A::reduce($array, fn ($carry, $item) => $carry . $item, '');
+		$reduced = A::reduce($array, fn ($carry, $item): string => $carry . $item, '');
 		$this->assertSame('miaowufftweet', $reduced);
 
 		$reduced = A::reduce(
@@ -1134,7 +1134,7 @@ class ATest extends TestCase
 
 		// It should return true if any callback returns true
 		$this->assertTrue(
-			A::some(['foo', 'bar'], fn ($value) => $value === 'foo'),
+			A::some(['foo', 'bar'], fn ($value): bool => $value === 'foo'),
 			'It should return true if any callback returns true'
 		);
 
@@ -1239,7 +1239,7 @@ class ATest extends TestCase
 		// callback
 		$this->assertSame(
 			$updated,
-			A::update($array, ['cat' => fn ($value) => 'meow'])
+			A::update($array, ['cat' => fn ($value): string => 'meow'])
 		);
 	}
 

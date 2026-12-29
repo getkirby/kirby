@@ -117,7 +117,7 @@ trait FieldMethods
 	 */
 	public function escape(string $context = 'html'): static
 	{
-		return $this->value(fn ($value) => Str::esc($value ?? '', $context));
+		return $this->value(fn ($value): string => Str::esc($value ?? '', $context));
 	}
 
 	/**
@@ -158,7 +158,7 @@ trait FieldMethods
 	 */
 	public function html(): static
 	{
-		return $this->value(fn ($value) => Html::encode($value));
+		return $this->value(fn ($value): string => Html::encode($value));
 	}
 
 	/**
@@ -175,7 +175,7 @@ trait FieldMethods
 		// been excluded for safety reasons and as they are most likely not
 		// needed in most cases.
 		return $this->value(
-			fn ($value) => strip_tags($value ?? '', Html::$inlineList)
+			fn ($value): string => strip_tags($value ?? '', Html::$inlineList)
 		);
 	}
 
@@ -325,7 +325,7 @@ trait FieldMethods
 	 */
 	public function lower(): static
 	{
-		return $this->value(fn ($value) => Str::lower($value));
+		return $this->value(fn ($value): string => Str::lower($value));
 	}
 
 	/**
@@ -352,7 +352,7 @@ trait FieldMethods
 	 */
 	public function nl2br(): static
 	{
-		return $this->value(fn ($value) => nl2br($value ?? '', false));
+		return $this->value(fn ($value): string => nl2br($value ?? '', false));
 	}
 
 	/**
@@ -392,7 +392,7 @@ trait FieldMethods
 		if ($field->isNotEmpty() === true) {
 			$dom        = new Dom($field->value);
 			$attributes = ['href', 'src'];
-			$elements   = $dom->query('//*[' . implode(' | ', A::map($attributes, fn ($attribute) => '@' . $attribute)) . ']');
+			$elements   = $dom->query('//*[' . implode(' | ', A::map($attributes, fn ($attribute): string => '@' . $attribute)) . ']');
 
 			foreach ($elements as $element) {
 				if ($element instanceof DOMElement === true) {
@@ -459,7 +459,7 @@ trait FieldMethods
 			));
 		}
 
-		return $this->value(fn ($value) => Str::template(
+		return $this->value(fn ($value): string => Str::template(
 			$value,
 			[
 				'kirby' => $app = $this->kirby(),
@@ -483,7 +483,7 @@ trait FieldMethods
 		string $appendix = '…'
 	): static {
 		return $this->value(
-			fn ($value) => Str::short($value, $length, $appendix)
+			fn ($value): string => Str::short($value, $length, $appendix)
 		);
 	}
 
@@ -492,7 +492,7 @@ trait FieldMethods
 	 */
 	public function slug(): static
 	{
-		return $this->value(fn ($value) => Str::slug($value));
+		return $this->value(fn ($value): string => Str::slug($value));
 	}
 
 	/**
@@ -828,7 +828,7 @@ trait FieldMethods
 	 */
 	public function upper(): static
 	{
-		return $this->value(fn ($value) => Str::upper($value));
+		return $this->value(fn ($value): string => Str::upper($value));
 	}
 
 	/**
@@ -845,7 +845,7 @@ trait FieldMethods
 	 */
 	public function widont(): static
 	{
-		return $this->value(fn ($value) => Str::widont($value));
+		return $this->value(fn ($value): string => Str::widont($value));
 	}
 
 	/**
@@ -870,7 +870,7 @@ trait FieldMethods
 	 */
 	public function xml(): static
 	{
-		return $this->value(fn ($value) => Xml::encode($value));
+		return $this->value(fn ($value): string => Xml::encode($value));
 	}
 
 	/**

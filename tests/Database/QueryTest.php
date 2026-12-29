@@ -221,7 +221,7 @@ class QueryTest extends TestCase
 
 	public function testCountAllColumns(): void
 	{
-		$users = fn () => $this->database->table('users')->join('roles', 'roles.id = users.role_id');
+		$users = fn (): Query => $this->database->table('users')->join('roles', 'roles.id = users.role_id');
 
 		// `*` must not end up in the counted subquery,
 		// where MySQL rejects the repeated `id` column
@@ -251,7 +251,7 @@ class QueryTest extends TestCase
 
 	public function testCountGrouped(): void
 	{
-		$users = fn () => $this->database->table('users');
+		$users = fn (): Query => $this->database->table('users');
 
 		// one row per role, not the rows of the first role
 		$this->assertSame(4, $users()->group('role_id')->count());
@@ -411,7 +411,7 @@ class QueryTest extends TestCase
 			->table('users')
 			->where(['username' => 'john']);
 
-		$x = fn ($row, $key) => $row['fname'] . ' ' . $row['lname'];
+		$x = fn ($row, $key): string => $row['fname'] . ' ' . $row['lname'];
 
 		$this->assertSame('John Lennon', (clone $query)->fetch($x)->first());
 		$this->assertSame('John Lennon', (clone $query)->fetch([$this, 'fetchTestCallable'])->first());

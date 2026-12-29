@@ -89,7 +89,7 @@ class RoutesTest extends TestCase
 	{
 		$routes = new TestRoutes($this->area, []);
 		$params = $routes->controller([
-			'action' => fn () => ['component' => 'k-test'],
+			'action' => fn (): array => ['component' => 'k-test'],
 		]);
 
 		$this->assertSame('k-test', $params['action']()['component']);
@@ -144,7 +144,7 @@ class RoutesTest extends TestCase
 	{
 		$routes = new TestRoutes($this->area, []);
 		$params = $routes->controller([
-			'action' => fn () => new TestController(),
+			'action' => fn (): TestController => new TestController(),
 		]);
 
 		$this->assertSame(['bar'], $params['load']());
@@ -167,11 +167,11 @@ class RoutesTest extends TestCase
 	public function testParams(): void
 	{
 		$routes = new TestRoutes($this->area, []);
-		$params = $routes->params(fn () => 'test');
+		$params = $routes->params(fn (): string => 'test');
 		$this->assertSame('test', $params['action']());
 
 		$params = $routes->params(
-			params: ['query' => fn () => 'test'],
+			params: ['query' => fn (): string => 'test'],
 			action: 'query'
 		);
 		$this->assertSame('test', $params['action']());

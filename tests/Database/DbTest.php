@@ -71,7 +71,7 @@ class DbTest extends TestCase
 			'prefix'   => 'myprefix_'
 		]);
 
-		Db::$queries['test'] = fn ($test) => $test . ' test';
+		Db::$queries['test'] = fn ($test): string => $test . ' test';
 		$this->assertSame('This is a test', Db::test('This is a'));
 		unset(Db::$queries['test']);
 

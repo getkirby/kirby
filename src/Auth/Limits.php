@@ -47,9 +47,9 @@ class Limits
 
 		return A::map(
 			$log,
-			fn ($category) => A::filter(
+			fn ($category): array => A::filter(
 				$category,
-				fn ($entry) => $entry['time'] > $time
+				fn ($entry): bool => $entry['time'] > $time
 			)
 		);
 	}

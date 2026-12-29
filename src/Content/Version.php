@@ -377,7 +377,7 @@ class Version
 		$fields = $this->convertFieldNamesToLowerCase($fields);
 
 		// ignore all fields with null values
-		return array_filter($fields, fn ($field) => $field !== null);
+		return array_filter($fields, fn ($field): bool => $field !== null);
 	}
 
 	/**

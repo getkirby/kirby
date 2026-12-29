@@ -1,3 +1,3 @@
 <?php
 
-return fn () => 'a';
+return fn (): string => 'a';

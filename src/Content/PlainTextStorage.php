@@ -120,7 +120,7 @@ class PlainTextStorage extends Storage
 	{
 		if ($this->model->kirby()->multilang() === true) {
 			return $this->model->kirby()->languages()->values(
-				fn ($language) => $this->contentFile($versionId, $language)
+				fn ($language): string => $this->contentFile($versionId, $language)
 			);
 		}
 
@@ -348,7 +348,7 @@ class PlainTextStorage extends Storage
 	protected function write(VersionId $versionId, Language $language, array $fields): void
 	{
 		// only store non-null value fields
-		$fields = array_filter($fields, fn ($field) => $field !== null);
+		$fields = array_filter($fields, fn ($field): bool => $field !== null);
 
 		// Content for files is only stored when there are any fields.
 		// Otherwise, the storage handler will take care here of cleaning up

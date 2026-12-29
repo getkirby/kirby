@@ -299,7 +299,7 @@ class File implements Stringable
 			// once any pattern matches, `$carry` is `true` and the rest is skipped
 			$matches = array_reduce(
 				$rules['mime'],
-				fn ($carry, $pattern) => $carry || Mime::matches($mime, $pattern),
+				fn ($carry, $pattern): bool => $carry || Mime::matches($mime, $pattern),
 				false
 			);
 

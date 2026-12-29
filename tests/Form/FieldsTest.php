@@ -453,7 +453,7 @@ class FieldsTest extends TestCase
 		);
 
 		$fields->fill([
-			'a' => fn ($value) => $value . ' updated'
+			'a' => fn ($value): string => $value . ' updated'
 		]);
 
 		$this->assertSame([
@@ -787,7 +787,7 @@ class FieldsTest extends TestCase
 		], $fields->toFormValues());
 
 		$fields->passthrough([
-			'test' => fn ($value) => $value . ' updated'
+			'test' => fn ($value): string => $value . ' updated'
 		]);
 
 		$this->assertSame([
@@ -1052,7 +1052,7 @@ class FieldsTest extends TestCase
 		);
 
 		$fields->submit([
-			'a' => fn ($value) => $value . ' updated'
+			'a' => fn ($value): string => $value . ' updated'
 		]);
 
 		$this->assertSame([
@@ -1446,7 +1446,7 @@ class FieldsTest extends TestCase
 			model: $this->model
 		);
 
-		$props = $fields->filter(fn ($field) => $field->name() === 'b')->toProps();
+		$props = $fields->filter(fn ($field): bool => $field->name() === 'b')->toProps();
 
 		$this->assertSame(['a' => 'A'], $props['b']['when']);
 		$this->assertFalse($props['b']['hidden']);

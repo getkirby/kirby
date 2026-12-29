@@ -385,7 +385,7 @@ class ExceptionTest extends TestCase
 		I18n::$locale = 'test';
 		I18n::$translations = [
 			'test' => [
-				'error.general' => fn () => 'Some general error',
+				'error.general' => fn (): string => 'Some general error',
 				'error.plural'  => [
 					'one'  => 'One error',
 					'many' => 'Many errors'

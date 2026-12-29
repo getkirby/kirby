@@ -20,13 +20,13 @@ class FieldDialogControllerTest extends TestCase
 				return [
 					[
 						'pattern' => 'a',
-						'load'    => fn () => ['dialog-a' => 'load'],
-						'submit'  => fn () => ['dialog-a' => 'submit'],
+						'load'    => fn (): array => ['dialog-a' => 'load'],
+						'submit'  => fn (): array => ['dialog-a' => 'submit'],
 					],
 					[
 						'pattern' => 'b',
-						'load'    => fn () => ['dialog-b' => 'load'],
-						'submit'  => fn () => ['dialog-b' => 'submit'],
+						'load'    => fn (): array => ['dialog-b' => 'load'],
+						'submit'  => fn (): array => ['dialog-b' => 'submit'],
 					]
 				];
 			}

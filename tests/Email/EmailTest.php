@@ -96,7 +96,7 @@ class EmailTest extends TestCase
 		// invalid
 		$mail = $this->createEmail([
 			'transport'  => $transport,
-			'beforeSend' => $beforeSend = fn ($mailer) => 'string'
+			'beforeSend' => $beforeSend = fn ($mailer): string => 'string'
 		], PHPMailer::class);
 
 		$this->expectException(InvalidArgumentException::class);

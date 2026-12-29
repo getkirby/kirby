@@ -114,7 +114,7 @@ class LanguageRouter
 				// prefix all patterns with the page slug
 				$patterns = A::map(
 					$patterns,
-					fn ($pattern) => $page->uri($language) . '/' . $pattern
+					fn ($pattern): string => $page->uri($language) . '/' . $pattern
 				);
 
 				// re-inject the pattern and the full page object
