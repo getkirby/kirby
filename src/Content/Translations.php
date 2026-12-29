@@ -4,7 +4,6 @@ namespace Kirby\Content;
 
 use Kirby\Cms\Collection;
 use Kirby\Cms\Language;
-use Kirby\Cms\Languages;
 use Kirby\Cms\ModelWithContent;
 
 /**
@@ -63,7 +62,7 @@ class Translations extends Collection
 	): static {
 		$translations = [];
 
-		foreach (Languages::ensure() as $language) {
+		foreach ($model->kirby()->languages() as $language) {
 			$translations[] = new Translation(
 				model: $model,
 				version: $version,

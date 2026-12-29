@@ -58,7 +58,7 @@ class LanguagesTest extends TestCase
 
 		$app = new App();
 
-		$this->assertSame(['default'], $app->languages()->codes());
+		$this->assertSame(['en'], $app->languages()->codes());
 	}
 
 	public function testCreate(): void
@@ -79,25 +79,6 @@ class LanguagesTest extends TestCase
 	public function testDefault(): void
 	{
 		$this->assertSame('en', $this->languages->default()->code());
-	}
-
-	public function testEnsureInMultiLanguageMode(): void
-	{
-		$languages = Languages::ensure();
-
-		$this->assertCount(2, $languages);
-		$this->assertSame('en', $languages->first()->code());
-		$this->assertSame('de', $languages->last()->code());
-	}
-
-	public function testEnsureInSingleLanguageMode(): void
-	{
-		new App();
-
-		$languages = Languages::ensure();
-
-		$this->assertCount(1, $languages);
-		$this->assertSame('en', $languages->first()->code());
 	}
 
 	public function testFindByPath(): void

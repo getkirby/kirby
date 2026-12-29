@@ -4,7 +4,6 @@ namespace Kirby\Content;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Language;
-use Kirby\Cms\Languages;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\User;
 use Kirby\Data\Data;
@@ -42,7 +41,7 @@ class Lock
 		// wildcard to search for a lock in any language
 		// the first locked one will be preferred
 		if ($language === '*') {
-			foreach (Languages::ensure() as $language) {
+			foreach ($version->model()->kirby()->languages() as $language) {
 				$lock = static::for($version, $language);
 
 				// return the first locked lock if any exists

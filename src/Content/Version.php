@@ -3,7 +3,6 @@
 namespace Kirby\Content;
 
 use Kirby\Cms\Language;
-use Kirby\Cms\Languages;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
@@ -148,7 +147,7 @@ class Version
 	public function delete(Language|string $language = 'default'): void
 	{
 		if ($language === '*') {
-			foreach (Languages::ensure() as $language) {
+			foreach ($this->model->kirby()->languages() as $language) {
 				$this->delete($language);
 			}
 
@@ -196,7 +195,7 @@ class Version
 		// go through all possible languages to check if this
 		// version exists in any language
 		if ($language === '*') {
-			foreach (Languages::ensure() as $language) {
+			foreach ($this->model->kirby()->languages() as $language) {
 				if ($this->exists($language) === true) {
 					return true;
 				}
@@ -651,7 +650,7 @@ class Version
 		bool $force = false
 	): void {
 		if ($language === '*') {
-			foreach (Languages::ensure() as $language) {
+			foreach ($this->model->kirby()->languages() as $language) {
 				$this->unlock($language, $force);
 			}
 

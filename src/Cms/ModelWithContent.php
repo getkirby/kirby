@@ -281,7 +281,7 @@ abstract class ModelWithContent extends Model implements Identifiable
 		);
 
 		// Get all languages to loop through
-		$languages = Languages::ensure();
+		$languages = $this->kirby()->languages();
 
 		// Convert the latest version before the changes version.
 		// Creating the changes version tracks the model by its UUID,

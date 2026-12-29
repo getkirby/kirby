@@ -118,15 +118,9 @@ class PlainTextStorage extends Storage
 	 */
 	public function contentFiles(VersionId $versionId): array
 	{
-		if ($this->model->kirby()->multilang() === true) {
-			return $this->model->kirby()->languages()->values(
-				fn ($language) => $this->contentFile($versionId, $language)
-			);
-		}
-
-		return [
-			$this->contentFile($versionId, Language::placeholder())
-		];
+		return $this->model->kirby()->languages()->values(
+			fn ($language) => $this->contentFile($versionId, $language)
+		);
 	}
 
 	/**

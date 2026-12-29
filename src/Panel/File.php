@@ -195,11 +195,7 @@ class File extends Model
 		$kirby = $this->model->kirby();
 
 		// ensure focus is only added when editing primary/only language
-		if (
-			$kirby->multilang() === false ||
-			$kirby->languages()->count() === 0 ||
-			$kirby->language()->isDefault() === true
-		) {
+		if ($kirby->language()->isDefault() === true) {
 			return true;
 		}
 

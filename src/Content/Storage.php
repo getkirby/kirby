@@ -4,7 +4,6 @@ namespace Kirby\Content;
 
 use Generator;
 use Kirby\Cms\Language;
-use Kirby\Cms\Languages;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Exception\Exception;
 use Kirby\Exception\NotFoundException;
@@ -35,7 +34,7 @@ abstract class Storage
 	 */
 	public function all(): Generator
 	{
-		foreach (Languages::ensure() as $language) {
+		foreach ($this->model->kirby()->languages() as $language) {
 			foreach ($this->model->versions() as $version) {
 				if ($this->exists($version->id(), $language) === true) {
 					yield $version->id() => $language;
