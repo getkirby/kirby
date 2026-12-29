@@ -562,7 +562,7 @@ class AppPluginsTest extends TestCase
 				'index' => 'https://getkirby.com'
 			],
 			'components' => [
-				'url' => function ($kirby, $path) {
+				'url' => function ($kirby, $path): string {
 					return 'https://rewritten.getkirby.com/' . $path;
 				},
 			]

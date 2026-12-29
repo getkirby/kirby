@@ -547,7 +547,7 @@ class Collection extends Iterator implements Stringable
 	): self {
 		// group by field name
 		if (is_string($field) === true) {
-			return $this->group(function ($item) use ($field, $caseInsensitive) {
+			return $this->group(function ($item) use ($field, $caseInsensitive): string {
 				$value = $this->getAttribute($item, $field);
 
 				// ignore upper/lowercase for group names

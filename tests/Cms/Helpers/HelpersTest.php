@@ -148,7 +148,7 @@ class HelpersTest extends TestCase
 
 		$this->assertTrue(Helpers::handleErrors(
 			fn () => trigger_error('Some warning', E_USER_WARNING),
-			function (int $errno, string $errstr) {
+			function (int $errno, string $errstr): bool {
 				$this->assertSame(E_USER_WARNING, $errno);
 				$this->assertSame('Some warning', $errstr);
 
@@ -178,7 +178,7 @@ class HelpersTest extends TestCase
 			function (): void {
 				Helpers::handleErrors(
 					fn () => trigger_error('Some warning', E_USER_WARNING),
-					function (int $errno, string $errstr) {
+					function (int $errno, string $errstr): bool {
 						$this->assertSame(E_USER_WARNING, $errno);
 						$this->assertSame('Some warning', $errstr);
 

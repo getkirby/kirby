@@ -28,7 +28,7 @@ class EventTest extends TestCase
 		$eventObj = new Event('page.create:after', ['arg1' => 'Arg1', 'arg2' => 123]);
 
 		// without bound object
-		$result = $eventObj->call(null, function ($arg2, $event, $arg3, $arg1) use ($eventObj, $self) {
+		$result = $eventObj->call(null, function ($arg2, $event, $arg3, $arg1) use ($eventObj, $self): string {
 			$self->assertSame('Arg1', $arg1);
 			$self->assertSame(123, $arg2);
 			$self->assertNull($arg3);
@@ -40,7 +40,7 @@ class EventTest extends TestCase
 		$this->assertSame('some return value', $result);
 
 		// with bound object
-		$result = $eventObj->call($eventObj, function ($arg2, $event, $arg3, $arg1) use ($eventObj, $self) {
+		$result = $eventObj->call($eventObj, function ($arg2, $event, $arg3, $arg1) use ($eventObj, $self): string {
 			$self->assertSame('Arg1', $arg1);
 			$self->assertSame(123, $arg2);
 			$self->assertNull($arg3);

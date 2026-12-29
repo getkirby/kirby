@@ -278,7 +278,7 @@ class AuthTest extends TestCase
 		try {
 			$this->auth->guard(
 				'marge@simpsons.com',
-				function () use (&$ran) {
+				function () use (&$ran): string {
 					$ran = true;
 					return 'should never run';
 				},
@@ -434,7 +434,7 @@ class AuthTest extends TestCase
 		try {
 			$this->auth->guard(
 				null,
-				function () use (&$ran) {
+				function () use (&$ran): string {
 					$ran = true;
 					return 'should never run';
 				},

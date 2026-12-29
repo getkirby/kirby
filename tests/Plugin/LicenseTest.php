@@ -39,7 +39,7 @@ class LicenseTest extends TestCase
 
 	public function testFromClosure(): void
 	{
-		$license = License::from($this->plugin(), function ($plugin) {
+		$license = License::from($this->plugin(), function ($plugin): License {
 			return new License(
 				plugin: $plugin,
 				name: 'Custom license',

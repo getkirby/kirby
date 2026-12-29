@@ -430,7 +430,7 @@ class ModelCommitTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'page.test:before' => function ($a, $b) use ($phpunit, &$calls) {
+				'page.test:before' => function ($a, $b) use ($phpunit, &$calls): string {
 					$phpunit->assertSame('Argument A', $a);
 					$phpunit->assertSame('Argument B', $b);
 
@@ -547,7 +547,7 @@ class ModelCommitTest extends TestCase
 				]
 			],
 			'hooks' => [
-				'page.test:after' => function (Page $page) {
+				'page.test:after' => function (Page $page): Page {
 					return $page->update([
 						'title' => 'Modified'
 					]);
@@ -642,12 +642,12 @@ class ModelCommitTest extends TestCase
 			],
 			'hooks' => [
 				'page.test:after' => [
-					function (Page $page) {
+					function (Page $page): Page {
 						return $page->update([
 							'title' => 'Modified Title'
 						]);
 					},
-					function (Page $page) {
+					function (Page $page): Page {
 						return $page->update([
 							'subtitle' => 'Modified Subtitle'
 						]);

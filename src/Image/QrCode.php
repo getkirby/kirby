@@ -1492,7 +1492,7 @@ class QrCode implements Stringable
 			// @codeCoverageIgnoreEnd
 		}
 
-		$allocateColor = static function (string $hex) use ($image) {
+		$allocateColor = static function (string $hex) use ($image): int|false {
 			$hex = preg_replace('/[^0-9A-Fa-f]/', '', $hex);
 			$r   = hexdec(substr($hex, 0, 2));
 			$g   = hexdec(substr($hex, 2, 2));

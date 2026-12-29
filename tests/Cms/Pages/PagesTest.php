@@ -210,7 +210,7 @@ class PagesTest extends TestCase
 	public function testCustomMethods(): void
 	{
 		Pages::$methods = [
-			'test' => function () {
+			'test' => function (): string {
 				$slugs = '';
 				foreach ($this as $page) {
 					$slugs .= $page->slug();

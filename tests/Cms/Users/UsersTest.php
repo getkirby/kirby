@@ -149,7 +149,7 @@ class UsersTest extends TestCase
 	public function testCustomMethods(): void
 	{
 		Users::$methods = [
-			'test' => function () {
+			'test' => function (): int {
 				$i = 0;
 				foreach ($this as $user) {
 					$i++;

@@ -119,7 +119,7 @@ class CollectionSorterTest extends TestCase
 			]
 		]);
 
-		$sorted = $collection->sort(function ($value) {
+		$sorted = $collection->sort(function ($value): int|false {
 			$this->assertSame('test', $value['tags']);
 
 			return strtotime($value['date']);
@@ -128,7 +128,7 @@ class CollectionSorterTest extends TestCase
 		$this->assertSame('Second Article', $sorted->nth(1)['title']);
 		$this->assertSame('Third Article', $sorted->nth(2)['title']);
 
-		$sorted = $collection->sort(function ($value) {
+		$sorted = $collection->sort(function ($value): int|false {
 			$this->assertSame('test', $value['tags']);
 
 			return strtotime($value['date']);

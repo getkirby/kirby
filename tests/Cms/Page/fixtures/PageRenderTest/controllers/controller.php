@@ -1,6 +1,6 @@
 <?php
 
-return function ($page) {
+return function ($page): array {
 	return [
 		'test' => 'TEST: ' . $page->title()
 	];

@@ -122,7 +122,7 @@ class ATest extends TestCase
 
 		// It should return early if any callback returns false
 		$counter = 0;
-		A::every(['foo', 'bar', 'baz'], function ($value) use (&$counter) {
+		A::every(['foo', 'bar', 'baz'], function ($value) use (&$counter): bool {
 			$counter++;
 			return $value === 'foo';
 		});
@@ -299,7 +299,7 @@ class ATest extends TestCase
 
 		// It should return early if a value matches the callback
 		$counter = 0;
-		A::find(['foo', 'bar', 'baz'], function ($value) use (&$counter) {
+		A::find(['foo', 'bar', 'baz'], function ($value) use (&$counter): bool {
 			$counter++;
 			return $value === 'bar';
 		});

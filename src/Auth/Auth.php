@@ -653,7 +653,7 @@ class Auth
 
 		return $this->guard(
 			email:    $email,
-			attempt: function () use ($email, $password) {
+			attempt: function () use ($email, $password): User {
 				$user = $this->kirby->users()->findByEmail($email);
 
 				// validate the user and its password
@@ -721,7 +721,7 @@ class Auth
 
 		return $this->guard(
 			email:   $email,
-			attempt: function () use ($session, $input) {
+			attempt: function () use ($session, $input): User {
 				try {
 					$challenge = $this->challenges->verify($session, $input);
 				} catch (ChallengeTimeoutException $e) {

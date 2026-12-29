@@ -95,7 +95,7 @@ class AppErrorsTest extends TestCase
 
 		$app = $this->app->clone([
 			'hooks' => [
-				'system.exception' => function ($exception) use (&$result) {
+				'system.exception' => function ($exception) use (&$result): bool {
 					$result = $exception->getMessage();
 					return false;
 				}

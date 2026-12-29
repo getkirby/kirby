@@ -79,7 +79,7 @@ class LanguageRouter
 		$routes   = $kirby->routes();
 
 		// only keep the scoped language routes
-		$routes = array_values(array_filter($routes, function ($route) use ($language) {
+		$routes = array_values(array_filter($routes, function ($route) use ($language): bool {
 			// no language scope
 			if (empty($route['language']) === true) {
 				return false;
@@ -128,7 +128,7 @@ class LanguageRouter
 			'pattern' => '@/(page|file)/(:all)',
 			'method'  => 'ALL',
 			'env'     => 'site',
-			'action'  => function (string $languageCode, string $type, string $id) use ($kirby, $language) {
+			'action'  => function (string $languageCode, string $type, string $id) use ($kirby, $language): Responder|false {
 				$permalink = Permalink::for($type . '://' . $id);
 
 				// try to resolve to model, but only from UUID cache;

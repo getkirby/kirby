@@ -111,7 +111,7 @@ class CacheTest extends TestCase
 		$cache = new TestCache();
 		$count = 0;
 
-		$callback = function () use (&$count) {
+		$callback = function () use (&$count): string {
 			$count++;
 			return 'foo';
 		};

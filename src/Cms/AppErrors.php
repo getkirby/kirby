@@ -72,7 +72,7 @@ trait AppErrors
 		// Referencing the app weakly allows it to be garbage collected.
 		$app = WeakReference::create($this);
 
-		return new CallbackHandler(static function ($exception, $inspector, $run) use ($app) {
+		return new CallbackHandler(static function ($exception, $inspector, $run) use ($app): int {
 			/** @var App $kirby */
 			$kirby    = $app->get() ?? App::instance();
 			$isLogged = true;
@@ -161,7 +161,7 @@ trait AppErrors
 			// see `::getAdditionalWhoopsHandler()`
 			$app = WeakReference::create($this);
 
-			$handler = new CallbackHandler(static function ($exception, $inspector, $run) use ($app) {
+			$handler = new CallbackHandler(static function ($exception, $inspector, $run) use ($app): int {
 				/** @var App $kirby */
 				$kirby = $app->get() ?? App::instance();
 				$fatal = $kirby->option('fatal');
@@ -192,7 +192,7 @@ trait AppErrors
 		// see `getAdditionalWhoopsHandler()`
 		$app = WeakReference::create($this);
 
-		$handler = new CallbackHandler(static function ($exception, $inspector, $run) use ($app) {
+		$handler = new CallbackHandler(static function ($exception, $inspector, $run) use ($app): int {
 			if ($exception instanceof Exception) {
 				$httpCode = $exception->getHttpCode();
 				$code     = $exception->getCode();

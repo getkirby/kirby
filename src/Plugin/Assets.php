@@ -37,7 +37,7 @@ class Assets extends Collection
 
 			// get all active assets' paths from the plugin
 			$active = $assets->values(
-				function ($asset) {
+				function ($asset): array {
 					$path  = $asset->mediaHash() . '/' . $asset->path();
 					$paths = [];
 					$parts = explode('/', $path);

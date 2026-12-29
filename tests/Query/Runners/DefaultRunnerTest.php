@@ -47,7 +47,7 @@ class DefaultRunnerTest extends TestCase
 		$cacheSpy = $this->createStub(ArrayAccess::class);
 		$cacheSpy
 			->method('offsetExists')
-			->willReturnCallback(function ($key) use (&$cache) {
+			->willReturnCallback(function ($key) use (&$cache): bool {
 				return isset($cache[$key]);
 			});
 

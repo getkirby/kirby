@@ -25,7 +25,7 @@ abstract class TestCase extends BaseTestCase
 				[$user, $name] // intercept
 			],
 
-			'method result' => (function () {
+			'method result' => (function (): array {
 				$closureResult = ['age' => 42];
 				$user = ['get' => fn () => $closureResult];
 
@@ -36,7 +36,7 @@ abstract class TestCase extends BaseTestCase
 				];
 			})(),
 
-			'closure result' => (function () {
+			'closure result' => (function (): array {
 				$result = ['field' => 'value'];
 				$thing = ['call' => fn ($callback) => $callback()];
 
@@ -47,7 +47,7 @@ abstract class TestCase extends BaseTestCase
 				];
 			})(),
 
-			'function result for explicit global function' => (function () {
+			'function result for explicit global function' => (function (): array {
 				$result = ['bar' => 'baz'];
 				$functions = ['foo' => fn () => $result];
 
@@ -59,7 +59,7 @@ abstract class TestCase extends BaseTestCase
 				];
 			})(),
 
-			'global function result when function looks like variable - a' => (function () {
+			'global function result when function looks like variable - a' => (function (): array {
 				$result    = ['bar' => 'baz'];
 				$functions = ['foo' => fn () => $result];
 

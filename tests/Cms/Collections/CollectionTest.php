@@ -224,11 +224,11 @@ class CollectionTest extends TestCase
 
 	public function testGetAttributeFromObjectBlocksRegisteredClosure(): void
 	{
-		User::$methods['blockedCustomMethod'] = #[BlockCollectionAccess] function () {
+		User::$methods['blockedCustomMethod'] = #[BlockCollectionAccess] function (): string {
 			return 'sensitive data';
 		};
 
-		User::$methods['allowedCustomMethod'] = function () {
+		User::$methods['allowedCustomMethod'] = function (): string {
 			return 'safe data';
 		};
 

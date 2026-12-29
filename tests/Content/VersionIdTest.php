@@ -84,7 +84,7 @@ class VersionIdTest extends TestCase
 
 		$this->assertNull(VersionId::$render);
 
-		$return = VersionId::render(VersionId::latest(), function () use (&$executed) {
+		$return = VersionId::render(VersionId::latest(), function () use (&$executed): string {
 			$executed++;
 			$this->assertSame('latest', VersionId::$render->value());
 
@@ -94,7 +94,7 @@ class VersionIdTest extends TestCase
 
 		$this->assertNull(VersionId::$render);
 
-		$return = VersionId::render(VersionId::changes(), function () use (&$executed) {
+		$return = VersionId::render(VersionId::changes(), function () use (&$executed): int {
 			$executed += 2;
 			$this->assertSame('changes', VersionId::$render->value());
 
@@ -112,7 +112,7 @@ class VersionIdTest extends TestCase
 
 		VersionId::$render = VersionId::latest();
 
-		$return = VersionId::render('changes', function () use (&$executed) {
+		$return = VersionId::render('changes', function () use (&$executed): string {
 			$executed++;
 			$this->assertSame('changes', VersionId::$render->value());
 
@@ -130,7 +130,7 @@ class VersionIdTest extends TestCase
 
 		$this->assertNull(VersionId::$render);
 
-		$return = VersionId::render('latest', function () use (&$executed) {
+		$return = VersionId::render('latest', function () use (&$executed): string {
 			$executed++;
 			$this->assertSame('latest', VersionId::$render->value());
 
@@ -140,7 +140,7 @@ class VersionIdTest extends TestCase
 
 		$this->assertNull(VersionId::$render);
 
-		$return = VersionId::render('changes', function () use (&$executed) {
+		$return = VersionId::render('changes', function () use (&$executed): int {
 			$executed += 2;
 			$this->assertSame('changes', VersionId::$render->value());
 

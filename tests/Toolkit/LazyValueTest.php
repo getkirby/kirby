@@ -29,7 +29,7 @@ class LazyValueTest extends TestCase
 	public function testUnwrapArgs(): void
 	{
 		$captured = null;
-		$lazy = new LazyValue(function (...$args) use (&$captured) {
+		$lazy = new LazyValue(function (...$args) use (&$captured): string {
 			$captured = $args;
 			return 'resolved';
 		});
