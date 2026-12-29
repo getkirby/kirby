@@ -4,8 +4,10 @@ namespace Kirby\Panel\Controller\Request;
 
 use Kirby\Cms\Find;
 use Kirby\Cms\Page;
+use Kirby\Cms\Pages;
 use Kirby\Cms\Site;
 use Kirby\Panel\Controller\RequestController;
+use Kirby\Toolkit\Pagination;
 
 /**
  * Returns children for the parent as entries
@@ -18,19 +20,26 @@ use Kirby\Panel\Controller\RequestController;
  */
 class PageTreeRequestController extends RequestController
 {
+	protected Page|null $current;
+	protected int $limit;
 	protected Page|null $move;
+	protected int $page;
 	protected Site|Page|null $parent;
 
 	public function __construct()
 	{
 		parent::__construct();
 
-		$query  = $this->request->query();
-		$parent = $query->string('parent', '');
-		$move   = $query->string('move', '');
+		$query   = $this->request->query();
+		$current = $query->string('current', '');
+		$parent  = $query->string('parent', '');
+		$move    = $query->string('move', '');
 
-		$this->parent = $parent !== '' ? Find::parent($parent) : null;
-		$this->move   = $move !== '' ? Find::parent($move) : null;
+		$this->current = $current !== '' ? $this->kirby->page($current) : null;
+		$this->limit   = max(1, $query->int('limit', 50));
+		$this->page    = max(1, $query->int('page', 1));
+		$this->parent  = $parent !== '' ? Find::parent($parent) : null;
+		$this->move    = $move !== '' ? Find::parent($move) : null;
 	}
 
 	/**
@@ -67,19 +76,56 @@ class PageTreeRequestController extends RequestController
 		];
 	}
 
+	/**
+	 * Returns the position of the current page,
+	 * or of its parent on the way to it, among the children
+	 * @since 7.0.0
+	 */
+	protected function index(Pages $children): int|null
+	{
+		$page = $this->current;
+
+		while ($page !== null) {
+			$index = $children->indexOf($page);
+
+			if ($index !== false) {
+				return $index;
+			}
+
+			$page = $page->parent();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the requested page of children and, if later,
+	 * all pages up to the one leading to the current page
+	 */
 	public function load(): array
 	{
 		if ($this->parent === null) {
 			return [
-				$this->entry(Find::site())
+				'items' => [
+					$this->entry(Find::site())
+				]
 			];
 		}
 
-		return $this->parent
-			->childrenAndDrafts()
-			->filterBy('isListable', true)
-			->values(
-				fn ($child) => $this->entry($child)
-			);
+		$children   = $this->parent->childrenAndDrafts()->filterBy('isListable', true);
+		$offset     = ($this->page - 1) * $this->limit;
+		$index      = max($offset, $this->index($children) ?? 0);
+		$pagination = new Pagination([
+			'limit' => $this->limit,
+			'page'  => intdiv($index, $this->limit) + 1,
+			'total' => $children->count()
+		]);
+
+		$children = $children->slice($offset, $pagination->end() - $offset);
+
+		return [
+			'items'      => $children->values(fn ($child) => $this->entry($child)),
+			'pagination' => $pagination->toArray()
+		];
 	}
 }

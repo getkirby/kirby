@@ -858,6 +858,8 @@
 	"translation.name": "English",
 	"translation.locale": "en_US",
 
+	"tree.more": "{count} more…",
+
 	"type": "Type",
 
 	"unknown": "unknown",

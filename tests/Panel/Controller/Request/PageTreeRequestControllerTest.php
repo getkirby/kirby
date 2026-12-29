@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Controller\Request;
 
 use Kirby\Cms\App;
+use Kirby\Exception\ErrorPageException;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,6 +61,31 @@ class PageTreeRequestControllerTest extends TestCase
 		]);
 
 		$this->app->impersonate('kirby');
+	}
+
+	/**
+	 * Returns the ids of the loaded articles and the pagination
+	 */
+	protected function loadArticles(array $query): array
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'parent' => '/pages/articles',
+					...$query
+				],
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$controller = new PageTreeRequestController();
+		$data       = $controller->load();
+
+		return [
+			array_column($data['items'], 'id'),
+			$data['pagination']
+		];
 	}
 
 	public function testEntryWhenUuidsDisabled(): void
@@ -229,7 +255,7 @@ class PageTreeRequestControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 
 		$controller = new PageTreeRequestController();
-		$data       = $controller->load();
+		$data       = $controller->load()['items'];
 
 		$this->assertCount(3, $data);
 		$this->assertSame('page://article-1', $data[0]['value']);
@@ -255,8 +281,104 @@ class PageTreeRequestControllerTest extends TestCase
 		$controller = new PageTreeRequestController();
 		$data       = $controller->load();
 
-		$this->assertCount(1, $data);
-		$this->assertSame('site://', $data[0]['value']);
+		$this->assertCount(1, $data['items']);
+		$this->assertSame('site://', $data['items'][0]['value']);
+		$this->assertArrayNotHasKey('pagination', $data);
+	}
+
+	public function testLoadWithCurrent(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'current' => 'page://article-3',
+			'limit'   => '1'
+		]);
+
+		$this->assertSame([
+			'articles/article-1',
+			'articles/article-2',
+			'articles/article-3'
+		], $ids);
+		$this->assertSame(3, $pagination['page']);
+		$this->assertSame(3, $pagination['pages']);
+	}
+
+	public function testLoadWithCurrentBeforePage(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'current' => 'articles/article-1',
+			'limit'   => '1',
+			'page'    => '2'
+		]);
+
+		$this->assertSame(['articles/article-2'], $ids);
+		$this->assertSame(2, $pagination['page']);
+	}
+
+	public function testLoadWithCurrentDescendant(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'current' => 'articles/article-2/subarticle',
+			'limit'   => '1'
+		]);
+
+		$this->assertSame([
+			'articles/article-1',
+			'articles/article-2'
+		], $ids);
+		$this->assertSame(2, $pagination['page']);
+	}
+
+	public function testLoadWithCurrentFromPage(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'current' => 'articles/article-3',
+			'limit'   => '1',
+			'page'    => '2'
+		]);
+
+		$this->assertSame([
+			'articles/article-2',
+			'articles/article-3'
+		], $ids);
+		$this->assertSame(3, $pagination['page']);
+	}
+
+	public function testLoadWithCurrentOutside(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'current' => 'articles',
+			'limit'   => '1'
+		]);
+
+		$this->assertSame(['articles/article-1'], $ids);
+		$this->assertSame(1, $pagination['page']);
+	}
+
+	public function testLoadWithInvalidLimitAndPage(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'limit' => '0',
+			'page'  => '-1'
+		]);
+
+		$this->assertSame(['articles/article-1'], $ids);
+		$this->assertSame(1, $pagination['limit']);
+		$this->assertSame(1, $pagination['page']);
+	}
+
+	public function testLoadWithLimit(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'limit' => '2'
+		]);
+
+		$this->assertSame([
+			'articles/article-1',
+			'articles/article-2'
+		], $ids);
+		$this->assertSame(1, $pagination['page']);
+		$this->assertSame(2, $pagination['pages']);
+		$this->assertSame(3, $pagination['total']);
 	}
 
 	public function testLoadWithMove(): void
@@ -273,7 +395,7 @@ class PageTreeRequestControllerTest extends TestCase
 		$this->app->impersonate('kirby');
 
 		$controller = new PageTreeRequestController();
-		$data       = $controller->load();
+		$data       = $controller->load()['items'];
 
 		$this->assertCount(3, $data);
 		$this->assertSame('page://article-1', $data[0]['value']);
@@ -282,5 +404,27 @@ class PageTreeRequestControllerTest extends TestCase
 		$this->assertFalse($data[0]['disabled']);
 		$this->assertTrue($data[1]['disabled']);
 		$this->assertTrue($data[2]['disabled']);
+	}
+
+	public function testLoadWithPage(): void
+	{
+		[$ids, $pagination] = $this->loadArticles([
+			'limit' => '2',
+			'page'  => '2'
+		]);
+
+		$this->assertSame(['articles/article-3'], $ids);
+		$this->assertSame(2, $pagination['page']);
+		$this->assertSame(2, $pagination['pages']);
+	}
+
+	public function testLoadWithPageOutOfRange(): void
+	{
+		$this->expectException(ErrorPageException::class);
+
+		$this->loadArticles([
+			'limit' => '2',
+			'page'  => '3'
+		]);
 	}
 }
