@@ -1,50 +1,21 @@
 <?php
 
-namespace Kirby\Text;
+namespace Kirby\Text\Tag;
 
 use Kirby\Cms\App;
 use Kirby\TestCase;
-use PHPUnit\Framework\Attributes\CoversFile;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversFile(KIRBY_DIR . '/config/tags.php')]
-class VideoKirbyTagTest extends TestCase
+#[CoversClass(VideoTag::class)]
+class VideoTagTest extends TestCase
 {
-	public function testAutoplayAttrsOverride(): void
+	public function testRenderAutoplayAttrsOverride(): void
 	{
 		$kirby = new App([
 			'site' => [
 				'children' => [
 					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: sample.mp4 autoplay: true muted: false playsinline: false)'
-						],
-						'files' => [
-							['filename' => 'sample.mp4']
-						]
-					]
-				]
-			]
-		]);
-
-		$page  = $kirby->page('test');
-		$image = $page->file('sample.mp4');
-
-		$expected = '<figure class="video"><video autoplay controls><source src="' . $image->url() . '" type="video/mp4"></video></figure>';
-
-		$this->assertSame($expected, $page->text()->kt()->value());
-	}
-
-	public function testAutoplayRelatedAttrs(): void
-	{
-		$kirby = new App([
-			'site' => [
-				'children' => [
-					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: sample.mp4 autoplay: true)'
-						],
+						'slug'  => 'test',
 						'files' => [
 							['filename' => 'sample.mp4']
 						]
@@ -56,33 +27,49 @@ class VideoKirbyTagTest extends TestCase
 		$page  = $kirby->page('test');
 		$video = $page->file('sample.mp4');
 
-		$expected = '<figure class="video"><video autoplay controls muted playsinline><source src="' . $video->url() . '" type="video/mp4"></video></figure>';
+		$tag = VideoTag::factory('video', 'sample.mp4', [
+			'autoplay'    => 'true',
+			'muted'       => 'false',
+			'playsinline' => 'false'
+		], ['parent' => $page]);
 
-		$this->assertSame($expected, $page->text()->kt()->value());
+		$expected = '<figure class="video"><video autoplay controls><source src="' . $video->url() . '" type="video/mp4"></video></figure>';
+
+		$this->assertSame($expected, $tag->render());
 	}
 
-	public function testInlineAttrs(): void
+	public function testRenderAutoplayRelatedAttrs(): void
+	{
+		$kirby = new App([
+			'site' => [
+				'children' => [
+					[
+						'slug'  => 'test',
+						'files' => [
+							['filename' => 'sample.mp4']
+						]
+					]
+				]
+			]
+		]);
+
+		$page  = $kirby->page('test');
+		$video = $page->file('sample.mp4');
+
+		$tag = VideoTag::factory('video', 'sample.mp4', ['autoplay' => 'true'], ['parent' => $page]);
+
+		$expected = '<figure class="video"><video autoplay controls muted playsinline><source src="' . $video->url() . '" type="video/mp4"></video></figure>';
+
+		$this->assertSame($expected, $tag->render());
+	}
+
+	public function testRenderInlineAttrs(): void
 	{
 		$kirby = $this->app->clone([
 			'site' => [
 				'children' => [
 					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: sample.mp4
-                                autoplay: true
-                                caption: Lorem ipsum
-                                controls: false
-                                class: video-class
-                                disablepictureinpicture: true
-                                height: 350
-                                loop: true
-                                muted: true
-                                playsinline: true
-                                poster: sample.jpg
-                                preload: auto
-                                width: 500)'
-						],
+						'slug'  => 'test',
 						'files' => [
 							['filename' => 'sample.mp4'],
 							['filename' => 'sample.jpg']
@@ -93,24 +80,36 @@ class VideoKirbyTagTest extends TestCase
 		]);
 
 		$page  = $kirby->page('test');
-
 		$image = $page->file('sample.jpg');
 		$video = $page->file('sample.mp4');
 
+		$tag = VideoTag::factory('video', 'sample.mp4', [
+			'autoplay'                => 'true',
+			'caption'                 => 'Lorem ipsum',
+			'controls'                => 'false',
+			'class'                   => 'video-class',
+			'disablepictureinpicture' => 'true',
+			'height'                  => '350',
+			'loop'                    => 'true',
+			'muted'                   => 'true',
+			'playsinline'             => 'true',
+			'poster'                  => 'sample.jpg',
+			'preload'                 => 'auto',
+			'width'                   => '500'
+		], ['parent' => $page]);
+
 		$expected = '<figure class="video-class"><video autoplay disablepictureinpicture height="350" loop muted playsinline poster="' . $image->url() . '" preload="auto" width="500"><source src="' . $video->url() . '" type="video/mp4"></video><figcaption>Lorem ipsum</figcaption></figure>';
-		$this->assertSame($expected, $page->text()->kt()->value());
+
+		$this->assertSame($expected, $tag->render());
 	}
 
-	public function testLocal(): void
+	public function testRenderLocal(): void
 	{
 		$kirby = $this->app->clone([
 			'site' => [
 				'children' => [
 					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: sample.mp4)'
-						],
+						'slug'  => 'test',
 						'files' => [
 							['filename' => 'sample.mp4']
 						]
@@ -120,46 +119,49 @@ class VideoKirbyTagTest extends TestCase
 		]);
 
 		$page  = $kirby->page('test');
-		$image = $page->file('sample.mp4');
+		$video = $page->file('sample.mp4');
 
-		$expected = '<figure class="video"><video controls><source src="' . $image->url() . '" type="video/mp4"></video></figure>';
+		$tag = VideoTag::factory('video', 'sample.mp4', [], ['parent' => $page]);
 
-		$this->assertSame($expected, $page->text()->kt()->value());
+		$expected = '<figure class="video"><video controls><source src="' . $video->url() . '" type="video/mp4"></video></figure>';
+
+		$this->assertSame($expected, $tag->render());
 	}
 
-	public function testOptions(): void
+	public function testRenderLocalFileMissing(): void
 	{
-		$kirby = $this->app->clone([
+		$this->app->clone();
+
+		// a local video whose file cannot be found renders an empty figure
+		$tag = VideoTag::factory('video', 'missing.mp4');
+
+		$this->assertSame('<figure class="video"></figure>', $tag->render());
+	}
+
+	public function testRenderOptions(): void
+	{
+		$this->app->clone([
 			'options' => [
 				'kirbytext' => [
 					'video' => [
-						'options'  => [
+						'options' => [
 							'youtube' => [
 								'controls' => 0
 							]
 						]
 					]
 				]
-			],
-			'site' => [
-				'children' => [
-					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: https://www.youtube.com/watch?v=VhP7ZzZysQg)'
-						]
-					]
-				]
 			]
 		]);
 
-		$page  = $kirby->page('test');
+		$tag = VideoTag::factory('video', 'https://www.youtube.com/watch?v=VhP7ZzZysQg');
 
 		$expected = '<figure class="video"><iframe allow="fullscreen" allowfullscreen src="https://www.youtube.com/embed/VhP7ZzZysQg?controls=0"></iframe></figure>';
-		$this->assertSame($expected, $page->text()->kt()->value());
+
+		$this->assertSame($expected, $tag->render());
 	}
 
-	public function testPredefinedAttrs(): void
+	public function testRenderPredefinedAttrs(): void
 	{
 		$kirby = $this->app->clone([
 			'options' => [
@@ -182,10 +184,7 @@ class VideoKirbyTagTest extends TestCase
 			'site' => [
 				'children' => [
 					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: sample.mp4)'
-						],
+						'slug'  => 'test',
 						'files' => [
 							['filename' => 'sample.mp4'],
 							['filename' => 'sample.jpg']
@@ -196,32 +195,24 @@ class VideoKirbyTagTest extends TestCase
 		]);
 
 		$page  = $kirby->page('test');
-
 		$image = $page->file('sample.jpg');
 		$video = $page->file('sample.mp4');
 
+		$tag = VideoTag::factory('video', 'sample.mp4', [], ['parent' => $page]);
+
 		$expected = '<figure class="video-class"><video autoplay height="350" loop muted playsinline poster="' . $image->url() . '" preload="auto" width="500"><source src="' . $video->url() . '" type="video/mp4"></video><figcaption>Lorem ipsum</figcaption></figure>';
-		$this->assertSame($expected, $page->text()->kt()->value());
+
+		$this->assertSame($expected, $tag->render());
 	}
 
-	public function testRemote(): void
+	public function testRenderRemote(): void
 	{
-		$kirby = $this->app->clone([
-			'site' => [
-				'children' => [
-					[
-						'slug' => 'test',
-						'content' => [
-							'text' => '(video: https://getkirby.com/sample.mp4)'
-						]
-					]
-				]
-			]
-		]);
+		$this->app->clone();
 
-		$page  = $kirby->page('test');
+		$tag = VideoTag::factory('video', 'https://getkirby.com/sample.mp4');
 
 		$expected = '<figure class="video"><video controls><source src="https://getkirby.com/sample.mp4" type="video/mp4"></video></figure>';
-		$this->assertSame($expected, $page->text()->kt()->value());
+
+		$this->assertSame($expected, $tag->render());
 	}
 }
