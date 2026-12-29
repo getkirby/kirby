@@ -1,6 +1,4 @@
 :root {
-	color-scheme: light only;
-
 	/* Lightness */
 	--color-l-100: 98%;
 	--color-l-150: 96%;
@@ -425,9 +423,8 @@
 	--color-white: hsl(0, 0%, 100%);
 }
 
-:root:has(.k-panel[data-theme="dark"]) {
-	color-scheme: dark only;
-
+/* `color-scheme` is set in views/panel.php before the first paint */
+:root[data-theme="dark"] {
 	--color-l-100: 95%;
 	--color-l-150: 90%;
 	--color-l-200: 86%;

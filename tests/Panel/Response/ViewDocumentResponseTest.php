@@ -69,6 +69,26 @@ class ViewDocumentResponseTest extends TestCase
 		$this->assertStringContainsString('src="' . $base . '/js/plugins.js"', $body);
 	}
 
+	public function testBodySetsTheme(): void
+	{
+		$response = new ViewDocumentResponse();
+		$this->assertStringContainsString('localStorage.getItem("kirby$theme") ?? "system";', $response->body());
+	}
+
+	public function testBodySetsThemeFromOption(): void
+	{
+		$this->app = $this->app->clone([
+			'options' => [
+				'panel' => [
+					'theme' => 'dark'
+				]
+			]
+		]);
+
+		$response = new ViewDocumentResponse();
+		$this->assertStringContainsString('localStorage.getItem("kirby$theme") ?? "dark";', $response->body());
+	}
+
 	public function testCors(): void
 	{
 		$response = new ViewDocumentResponse();
