@@ -54,7 +54,7 @@ class Language extends Model
 	 */
 	protected array $locale;
 	protected string $name;
-	protected bool $single;
+	protected bool $placeholder = false;
 	protected array $slugs;
 	protected array $smartypants;
 	protected array $translations;
@@ -78,7 +78,6 @@ class Language extends Model
 		$this->default      = ($props['default'] ?? false) === true;
 		$this->direction    = ($props['direction'] ?? null) === 'rtl' ? 'rtl' : 'ltr';
 		$this->name         = trim($props['name'] ?? $this->code);
-		$this->single       = $props['single'] ?? false;
 		$this->slugs        = $props['slugs'] ?? [];
 		$this->smartypants  = $props['smartypants'] ?? [];
 		$this->translations = $props['translations'] ?? [];
@@ -138,7 +137,7 @@ class Language extends Model
 	 */
 	public function clone(array $props = []): static
 	{
-		return new static(array_replace_recursive([
+		$clone = new static(array_replace_recursive([
 			'code'         => $this->code,
 			'default'      => $this->default,
 			'direction'    => $this->direction,
@@ -149,6 +148,10 @@ class Language extends Model
 			'translations' => $this->translations,
 			'url'          => $this->url,
 		], $props));
+
+		$clone->placeholder = $this->placeholder;
+
+		return $clone;
 	}
 
 	/**
@@ -199,7 +202,7 @@ class Language extends Model
 		if ($languages->count() === 0) {
 			foreach ($kirby->models() as $model) {
 				$model->storage()->moveLanguage(
-					Language::single(),
+					Language::placeholder(),
 					$language
 				);
 			}
@@ -251,7 +254,7 @@ class Language extends Model
 
 		foreach ($kirby->models() as $model) {
 			if ($last === true) {
-				$model->storage()->moveLanguage($this, Language::single());
+				$model->storage()->moveLanguage($this, Language::placeholder());
 			} else {
 				$model->storage()->deleteLanguage($this);
 			}
@@ -293,7 +296,7 @@ class Language extends Model
 
 		// single language
 		if ($kirby->multilang() === false) {
-			return static::single();
+			return static::placeholder();
 		}
 
 		// look up the actual language object if possible
@@ -375,11 +378,13 @@ class Language extends Model
 	}
 
 	/**
-	 * Checks if this is the single language object
+	 * Checks if this is the placeholder language
+	 * of a site without configured languages
+	 * @since 7.0.0
 	 */
-	public function isSingle(): bool
+	public function isPlaceholder(): bool
 	{
-		return $this->single;
+		return $this->placeholder;
 	}
 
 	/**
@@ -468,6 +473,30 @@ class Language extends Model
 	}
 
 	/**
+	 * Creates the placeholder language
+	 * for a site without configured languages
+	 * from the `locale` option
+	 * @since 7.0.0
+	 */
+	public static function placeholder(): static
+	{
+		$locale = App::instance()->option('locale', 'en_US.utf-8');
+		$locale = Locale::normalize($locale);
+		$code   = Locale::language($locale[LC_ALL] ?? '');
+		$code ??= 'en';
+
+		$language = new static([
+			'code'    => $code,
+			'default' => true,
+			'locale'  => $locale
+		]);
+
+		$language->placeholder = true;
+
+		return $language;
+	}
+
+	/**
 	 * Returns the absolute path to the language file
 	 */
 	#[BlockCollectionAccess]
@@ -533,20 +562,6 @@ class Language extends Model
 	protected function siblingsCollection(): Languages
 	{
 		return App::instance()->languages();
-	}
-
-	/**
-	 * Create a placeholder language object in a
-	 * single-language installation
-	 */
-	public static function single(): static
-	{
-		return new static([
-			'code'    => 'en',
-			'default' => true,
-			'locale'  => App::instance()->option('locale', 'en_US.utf-8'),
-			'single'  => true
-		]);
 	}
 
 	/**

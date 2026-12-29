@@ -54,7 +54,7 @@ class TranslationTest extends TestCase
 		$translation = new Translation(
 			model: $this->model,
 			version: $this->model->version(),
-			language: Language::single()
+			language: Language::placeholder()
 		);
 
 		$this->assertSame($this->model->root() . '/article.txt', $translation->version()->contentFile());
@@ -89,7 +89,7 @@ class TranslationTest extends TestCase
 		$translation = new Translation(
 			model: $this->model,
 			version: $this->model->version(),
-			language: Language::single()
+			language: Language::placeholder()
 		);
 
 		$expected = $this->createContentSingleLanguage();
@@ -172,7 +172,7 @@ class TranslationTest extends TestCase
 		$translation = new Translation(
 			model: $this->model,
 			version: $this->model->version(),
-			language: Language::single()
+			language: Language::placeholder()
 		);
 
 		// the version exists as soon as the directory exists

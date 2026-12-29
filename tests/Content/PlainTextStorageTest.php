@@ -45,7 +45,7 @@ class PlainTextStorageTest extends TestCase
 		]);
 
 		$storage = new PlainTextStorage($model);
-		$this->assertSame(static::tmp() . '/content/_drafts/a-page/_changes/article.txt', $storage->contentFile(VersionId::changes(), Language::single()));
+		$this->assertSame(static::tmp() . '/content/_drafts/a-page/_changes/article.txt', $storage->contentFile(VersionId::changes(), Language::placeholder()));
 	}
 
 	public static function contentFileMultiLangProvider(): array
@@ -148,7 +148,7 @@ class PlainTextStorageTest extends TestCase
 		};
 
 		$storage = new PlainTextStorage($model);
-		$this->assertSame(static::tmp() . '/' . $expected, $storage->contentFile($id, Language::single()));
+		$this->assertSame(static::tmp() . '/' . $expected, $storage->contentFile($id, Language::placeholder()));
 	}
 
 	public function testContentFilesLatestMultiLang(): void
@@ -192,7 +192,7 @@ class PlainTextStorageTest extends TestCase
 			'text'  => 'Bar'
 		];
 
-		$this->storage->create(VersionId::changes(), Language::single(), $fields);
+		$this->storage->create(VersionId::changes(), Language::placeholder(), $fields);
 		$this->assertSame($fields, Data::read($this->model->root() . '/_changes/article.txt'));
 	}
 
@@ -218,7 +218,7 @@ class PlainTextStorageTest extends TestCase
 			'text'  => 'Bar'
 		];
 
-		$this->storage->create(VersionId::latest(), Language::single(), $fields);
+		$this->storage->create(VersionId::latest(), Language::placeholder(), $fields);
 		$this->assertSame($fields, Data::read($this->model->root() . '/article.txt'));
 	}
 
@@ -244,7 +244,7 @@ class PlainTextStorageTest extends TestCase
 		touch($this->model->root() . '/article.txt');
 		touch($this->model->root() . '/_changes/article.txt');
 
-		$this->storage->delete(VersionId::changes(), Language::single());
+		$this->storage->delete(VersionId::changes(), Language::placeholder());
 		$this->assertFileDoesNotExist($this->model->root() . '/_changes/article.txt');
 		$this->assertDirectoryDoesNotExist($this->model->root() . '/_changes');
 	}
@@ -286,7 +286,7 @@ class PlainTextStorageTest extends TestCase
 
 		touch($this->model->root() . '/article.txt');
 
-		$this->model->storage()->delete(VersionId::latest(), Language::single());
+		$this->model->storage()->delete(VersionId::latest(), Language::placeholder());
 
 		$this->assertDirectoryDoesNotExist($this->model->root());
 		$this->assertDirectoryDoesNotExist(dirname($this->model->root()));
@@ -329,7 +329,7 @@ class PlainTextStorageTest extends TestCase
 		touch($this->model->root() . '/_changes/article.txt');
 		touch($this->model->root() . '/article.txt');
 
-		$this->storage->delete(VersionId::latest(), Language::single());
+		$this->storage->delete(VersionId::latest(), Language::placeholder());
 		$this->assertFileDoesNotExist($this->model->root() . '/article.txt');
 		$this->assertDirectoryExists($this->model->root());
 	}
@@ -341,7 +341,7 @@ class PlainTextStorageTest extends TestCase
 		Dir::make($this->model->root());
 		touch($this->model->root() . '/article.txt');
 
-		$this->storage->delete(VersionId::latest(), Language::single());
+		$this->storage->delete(VersionId::latest(), Language::placeholder());
 		$this->assertDirectoryDoesNotExist($this->model->root());
 	}
 
@@ -350,7 +350,7 @@ class PlainTextStorageTest extends TestCase
 		$this->setUpSingleLanguage();
 
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		$this->assertContentFileDoesNotExist($language, $versionId);
 
@@ -372,7 +372,7 @@ class PlainTextStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		$this->assertFalse($this->storage->exists(VersionId::changes(), Language::single()));
+		$this->assertFalse($this->storage->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testModifiedNoneExistingMultiLanguage(): void
@@ -387,8 +387,8 @@ class PlainTextStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		$this->assertNull($this->storage->modified(VersionId::changes(), Language::single()));
-		$this->assertNull($this->storage->modified(VersionId::latest(), Language::single()));
+		$this->assertNull($this->storage->modified(VersionId::changes(), Language::placeholder()));
+		$this->assertNull($this->storage->modified(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testModifiedSomeExistingMultiLanguage(): void
@@ -409,8 +409,8 @@ class PlainTextStorageTest extends TestCase
 		Dir::make(static::tmp() . '/content/a-page/_changes');
 		touch(static::tmp() . '/content/a-page/_changes/article.txt', $modified = 1234567890);
 
-		$this->assertSame($modified, $this->storage->modified(VersionId::changes(), Language::single()));
-		$this->assertNull($this->storage->modified(VersionId::latest(), Language::single()));
+		$this->assertSame($modified, $this->storage->modified(VersionId::changes(), Language::placeholder()));
+		$this->assertNull($this->storage->modified(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testMove(): void
@@ -428,7 +428,7 @@ class PlainTextStorageTest extends TestCase
 
 		$this->storage->move(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::changes()
 		);
 
@@ -447,7 +447,7 @@ class PlainTextStorageTest extends TestCase
 
 		$this->storage->move(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::changes()
 		);
 
@@ -464,7 +464,7 @@ class PlainTextStorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		// create some content to move
 		$this->storage->create($versionId, $language, $content);
@@ -493,7 +493,7 @@ class PlainTextStorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 		$storage   = new PlainTextStorage($this->model);
 
 		// create some content to move
@@ -554,7 +554,7 @@ class PlainTextStorageTest extends TestCase
 		Dir::make($this->model->root() . '/_changes');
 		Data::write($this->model->root() . '/_changes/article.txt', $fields);
 
-		$this->assertSame($fields, $this->storage->read(VersionId::changes(), Language::single()));
+		$this->assertSame($fields, $this->storage->read(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testReadLatestMultiLang(): void
@@ -582,7 +582,7 @@ class PlainTextStorageTest extends TestCase
 
 		Data::write($this->model->root() . '/article.txt', $fields);
 
-		$this->assertSame($fields, $this->storage->read(VersionId::latest(), Language::single()));
+		$this->assertSame($fields, $this->storage->read(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testTouchChangesMultiLang(): void
@@ -615,7 +615,7 @@ class PlainTextStorageTest extends TestCase
 
 		$minTime = time();
 
-		$this->storage->touch(VersionId::changes(), Language::single());
+		$this->storage->touch(VersionId::changes(), Language::placeholder());
 
 		clearstatcache();
 		$this->assertGreaterThanOrEqual($minTime, filemtime($root . '/article.txt'));
@@ -649,7 +649,7 @@ class PlainTextStorageTest extends TestCase
 
 		$minTime = time();
 
-		$this->storage->touch(VersionId::latest(), Language::single());
+		$this->storage->touch(VersionId::latest(), Language::placeholder());
 
 		clearstatcache();
 		$this->assertGreaterThanOrEqual($minTime, filemtime($root));
@@ -683,7 +683,7 @@ class PlainTextStorageTest extends TestCase
 		Dir::make($this->model->root() . '/_changes');
 		Data::write($this->model->root() . '/_changes/article.txt', $fields);
 
-		$this->storage->update(VersionId::changes(), Language::single(), $fields);
+		$this->storage->update(VersionId::changes(), Language::placeholder(), $fields);
 		$this->assertSame($fields, Data::read($this->model->root() . '/_changes/article.txt'));
 	}
 
@@ -698,7 +698,7 @@ class PlainTextStorageTest extends TestCase
 
 		$storage = new PlainTextStorage($file);
 
-		$storage->update(VersionId::latest(), Language::single(), $content = [
+		$storage->update(VersionId::latest(), Language::placeholder(), $content = [
 			'alt' => 'Test'
 		]);
 
@@ -715,7 +715,7 @@ class PlainTextStorageTest extends TestCase
 		]);
 
 		$storage = new PlainTextStorage($file);
-		$storage->update(VersionId::latest(), Language::single(), []);
+		$storage->update(VersionId::latest(), Language::placeholder(), []);
 
 		$this->assertFileDoesNotExist($file->parent()->root() . '/image.jpg.txt');
 	}
@@ -730,7 +730,7 @@ class PlainTextStorageTest extends TestCase
 		]);
 
 		$storage = new PlainTextStorage($file);
-		$storage->update(VersionId::latest(), Language::single(), [
+		$storage->update(VersionId::latest(), Language::placeholder(), [
 			'a' => null,
 			'b' => null
 		]);
@@ -749,13 +749,13 @@ class PlainTextStorageTest extends TestCase
 
 		$storage = new PlainTextStorage($file);
 
-		$storage->update(VersionId::latest(), Language::single(), [
+		$storage->update(VersionId::latest(), Language::placeholder(), [
 			'alt' => 'Test'
 		]);
 
 		$this->assertFileExists($file->parent()->root() . '/image.jpg.txt');
 
-		$storage->update(VersionId::latest(), Language::single(), []);
+		$storage->update(VersionId::latest(), Language::placeholder(), []);
 
 		$this->assertFileDoesNotExist($file->parent()->root() . '/image.jpg.txt');
 	}
@@ -767,7 +767,7 @@ class PlainTextStorageTest extends TestCase
 		Data::write($file = $this->model->root() . '/article.txt', ['title' => 'Foo']);
 		chmod($file, 0o640);
 
-		$this->storage->update(VersionId::latest(), Language::single(), ['title' => 'Bar']);
+		$this->storage->update(VersionId::latest(), Language::placeholder(), ['title' => 'Bar']);
 
 		$this->assertSame(['title' => 'Bar'], Data::read($file));
 		$this->assertSame(0o640, fileperms($file) & 0o777);
@@ -799,7 +799,7 @@ class PlainTextStorageTest extends TestCase
 
 		Data::write($this->model->root() . '/article.txt', $fields);
 
-		$this->storage->update(VersionId::latest(), Language::single(), $fields);
+		$this->storage->update(VersionId::latest(), Language::placeholder(), $fields);
 		$this->assertSame($fields, Data::read($this->model->root() . '/article.txt'));
 	}
 
@@ -851,7 +851,7 @@ class PlainTextStorageTest extends TestCase
 		$this->expectExceptionMessageIs('The page was moved during a concurrent operation. Please retry the write with a fresh page instance.');
 
 		try {
-			$storage->update(VersionId::latest(), Language::single(), [
+			$storage->update(VersionId::latest(), Language::placeholder(), [
 				'title' => 'Updated'
 			]);
 		} finally {
@@ -865,8 +865,8 @@ class PlainTextStorageTest extends TestCase
 	{
 		$this->setUpSingleLanguage();
 
-		$this->storage->create(VersionId::latest(), Language::single(), ['title' => 'Foo']);
-		$this->storage->update(VersionId::latest(), Language::single(), ['title' => 'Bar']);
+		$this->storage->create(VersionId::latest(), Language::placeholder(), ['title' => 'Foo']);
+		$this->storage->update(VersionId::latest(), Language::placeholder(), ['title' => 'Bar']);
 
 		$this->assertSame(['article.txt'], Dir::read($this->model->root(), []));
 	}
@@ -881,7 +881,7 @@ class PlainTextStorageTest extends TestCase
 		// never sees a truncated or half-written file
 		$handle = fopen($file, 'r');
 
-		$this->storage->update(VersionId::latest(), Language::single(), ['title' => 'Bar']);
+		$this->storage->update(VersionId::latest(), Language::placeholder(), ['title' => 'Bar']);
 
 		$this->assertSame('Title: Foo', stream_get_contents($handle));
 		$this->assertSame(['title' => 'Bar'], Data::read($file));

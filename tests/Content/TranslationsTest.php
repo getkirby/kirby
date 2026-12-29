@@ -62,7 +62,7 @@ class TranslationsTest extends TestCase
 
 		$this->assertCount(1, $translations);
 		$this->assertSame('en', $translations->first()->language()->code());
-		$this->assertTrue($translations->first()->language()->isSingle());
+		$this->assertTrue($translations->first()->language()->isPlaceholder());
 	}
 
 	public function testFindByKeyMultiLanguage(): void
@@ -134,6 +134,6 @@ class TranslationsTest extends TestCase
 
 		$this->assertCount(1, $translations);
 		$this->assertSame('en', $translations->first()->language()->code());
-		$this->assertTrue($translations->first()->language()->isSingle());
+		$this->assertTrue($translations->first()->language()->isPlaceholder());
 	}
 }

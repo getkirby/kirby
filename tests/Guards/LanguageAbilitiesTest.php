@@ -71,12 +71,12 @@ class LanguageAbilitiesTest extends TestCase
 	public function testDeleteWithSingleLanguageObject(): void
 	{
 		$abilities = new LanguageAbilities(
-			model: Language::single(),
+			model: Language::placeholder(),
 			user: $this->createUser()
 		);
 
 		$this->expectException(AbilityException::class);
-		$this->expectExceptionCode('error.language.delete.single');
+		$this->expectExceptionCode('error.language.delete.placeholder');
 
 		$abilities->ensure('delete');
 	}

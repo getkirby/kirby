@@ -171,16 +171,12 @@ class LanguageRulesTest extends TestCase
 	{
 		$this->app->impersonate('admin@getkirby.com');
 
-		$language = new Language([
-			'code'   => 'de',
-			'name'   => 'Deutsch',
-			'single' => true
-		]);
+		$language = Language::placeholder();
 
 		$this->assertFalse($language->isDeletable());
 
 		$this->expectException(AbilityException::class);
-		$this->expectExceptionCode('error.language.delete.single');
+		$this->expectExceptionCode('error.language.delete.placeholder');
 
 		LanguageRules::delete($language);
 	}

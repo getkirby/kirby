@@ -6,6 +6,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Locale::class)]
 class LocaleTest extends TestCase
@@ -103,6 +104,29 @@ class LocaleTest extends TestCase
 		$this->expectExceptionMessageIs('Invalid locale category "LC_KIRBY"');
 
 		Locale::get('LC_KIRBY');
+	}
+
+	public static function languageProvider(): array
+	{
+		return [
+			['de', 'de'],
+			['de_DE.utf-8', 'de'],
+			['de-at', 'de'],
+			['DE_de', 'de'],
+			['de.UTF-8', 'de'],
+			['sr_RS@latin', 'sr'],
+			['fil_PH', 'fil'],
+			['C', null],
+			['POSIX', null],
+			['german', null],
+			['', null],
+		];
+	}
+
+	#[DataProvider('languageProvider')]
+	public function testLanguage(string $locale, string|null $expected): void
+	{
+		$this->assertSame($expected, Locale::language($locale));
 	}
 
 	public function testNormalize(): void

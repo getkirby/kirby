@@ -105,7 +105,7 @@ class PlainTextStorage extends Storage
 		$kirby     = $this->model->kirby();
 		$extension = $kirby->contentExtension();
 
-		if ($language->isSingle() === false) {
+		if ($language->isPlaceholder() === false) {
 			return $name . '.' . $language->code() . '.' . $extension;
 		}
 
@@ -125,7 +125,7 @@ class PlainTextStorage extends Storage
 		}
 
 		return [
-			$this->contentFile($versionId, Language::single())
+			$this->contentFile($versionId, Language::placeholder())
 		];
 	}
 

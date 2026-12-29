@@ -87,8 +87,8 @@ class StorageTest extends TestCase
 		$this->assertCount(0, $versions);
 
 		// create all possible versions
-		$handler->create(VersionId::latest(), Language::single(), []);
-		$handler->create(VersionId::changes(), Language::single(), []);
+		$handler->create(VersionId::latest(), Language::placeholder(), []);
+		$handler->create(VersionId::changes(), Language::placeholder(), []);
 
 		// count again
 		$versions = iterator_to_array($handler->all(), false);
@@ -111,8 +111,8 @@ class StorageTest extends TestCase
 		$this->assertCount(0, $versions);
 
 		// create all possible versions
-		$handler->create(VersionId::latest(), Language::single(), []);
-		$handler->create(VersionId::changes(), Language::single(), []);
+		$handler->create(VersionId::latest(), Language::placeholder(), []);
+		$handler->create(VersionId::changes(), Language::placeholder(), []);
 
 		// count again
 		$versions = iterator_to_array($handler->all(), false);
@@ -128,20 +128,20 @@ class StorageTest extends TestCase
 		$handler1 = new TestStorage(model: $this->model);
 		$handler2 = new TestStorage(model: $this->model);
 
-		$handler1->create(VersionId::latest(), Language::single(), []);
-		$handler1->create(VersionId::changes(), Language::single(), []);
+		$handler1->create(VersionId::latest(), Language::placeholder(), []);
+		$handler1->create(VersionId::changes(), Language::placeholder(), []);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler1->exists(VersionId::changes(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler1->exists(VersionId::changes(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::changes(), Language::placeholder()));
 
 		$handler1->copyAll(to: $handler2);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler1->exists(VersionId::changes(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler1->exists(VersionId::changes(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testCopyMultiLanguage(): void
@@ -174,19 +174,19 @@ class StorageTest extends TestCase
 
 		$handler = new TestStorage(model: $this->model);
 
-		$handler->create(VersionId::latest(), Language::single(), []);
+		$handler->create(VersionId::latest(), Language::placeholder(), []);
 
-		$this->assertTrue($handler->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler->exists(VersionId::changes(), Language::placeholder()));
 
 		$handler->copy(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::changes()
 		);
 
-		$this->assertTrue($handler->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testCopyToAnotherStorage(): void
@@ -196,19 +196,19 @@ class StorageTest extends TestCase
 		$handler1 = new TestStorage(model: $this->model);
 		$handler2 = new TestStorage(model: $this->model);
 
-		$handler1->create(VersionId::latest(), Language::single(), []);
+		$handler1->create(VersionId::latest(), Language::placeholder(), []);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::latest(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::latest(), Language::placeholder()));
 
 		$handler1->copy(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			toStorage: $handler2
 		);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::latest(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testCopyToTheSameStorageLocation(): void
@@ -219,7 +219,7 @@ class StorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		// create some content to copy
 		$handler->create($versionId, $language, $content);
@@ -266,7 +266,7 @@ class StorageTest extends TestCase
 		// implement the necessary methods to test this.
 		$handler = new TestStorage(model: $this->model);
 
-		$language = Language::single();
+		$language = Language::placeholder();
 
 		// create two versions
 		$handler->create(VersionId::latest(), $language, []);
@@ -330,9 +330,9 @@ class StorageTest extends TestCase
 
 		$this->assertTrue($handler->isSameStorageLocation(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::latest(),
-			Language::single()
+			Language::placeholder()
 		));
 	}
 
@@ -359,9 +359,9 @@ class StorageTest extends TestCase
 
 		$this->assertFalse($handler1->isSameStorageLocation(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			$handler2
 		));
 	}
@@ -374,9 +374,9 @@ class StorageTest extends TestCase
 
 		$this->assertFalse($handler->isSameStorageLocation(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::changes(),
-			Language::single()
+			Language::placeholder()
 		));
 	}
 
@@ -396,20 +396,20 @@ class StorageTest extends TestCase
 		$handler1 = new TestStorage(model: $this->model);
 		$handler2 = new TestStorage(model: $this->model);
 
-		$handler1->create(VersionId::latest(), Language::single(), []);
-		$handler1->create(VersionId::changes(), Language::single(), []);
+		$handler1->create(VersionId::latest(), Language::placeholder(), []);
+		$handler1->create(VersionId::changes(), Language::placeholder(), []);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler1->exists(VersionId::changes(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler1->exists(VersionId::changes(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::changes(), Language::placeholder()));
 
 		$handler1->moveAll(to: $handler2);
 
-		$this->assertFalse($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler1->exists(VersionId::changes(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::changes(), Language::single()));
+		$this->assertFalse($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler1->exists(VersionId::changes(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testMoveMultiLanguage(): void
@@ -452,7 +452,7 @@ class StorageTest extends TestCase
 
 		$handler->moveLanguage(
 			$this->app->language('en'),
-			Language::single(),
+			Language::placeholder(),
 		);
 
 		$this->assertFileDoesNotExist($fileLatest);
@@ -468,19 +468,19 @@ class StorageTest extends TestCase
 
 		$handler = new TestStorage(model: $this->model);
 
-		$handler->create(VersionId::latest(), Language::single(), []);
+		$handler->create(VersionId::latest(), Language::placeholder(), []);
 
-		$this->assertTrue($handler->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler->exists(VersionId::changes(), Language::single()));
+		$this->assertTrue($handler->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler->exists(VersionId::changes(), Language::placeholder()));
 
 		$handler->move(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			VersionId::changes()
 		);
 
-		$this->assertFalse($handler->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler->exists(VersionId::changes(), Language::single()));
+		$this->assertFalse($handler->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler->exists(VersionId::changes(), Language::placeholder()));
 	}
 
 	public function testMoveSingleLanguageToMultiLanguage(): void
@@ -498,7 +498,7 @@ class StorageTest extends TestCase
 		$this->assertFileExists($fileChanges);
 
 		$handler->moveLanguage(
-			Language::single(),
+			Language::placeholder(),
 			$this->app->language('en')
 		);
 
@@ -516,19 +516,19 @@ class StorageTest extends TestCase
 		$handler1 = new TestStorage(model: $this->model);
 		$handler2 = new TestStorage(model: $this->model);
 
-		$handler1->create(VersionId::latest(), Language::single(), []);
+		$handler1->create(VersionId::latest(), Language::placeholder(), []);
 
-		$this->assertTrue($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertFalse($handler2->exists(VersionId::latest(), Language::single()));
+		$this->assertTrue($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertFalse($handler2->exists(VersionId::latest(), Language::placeholder()));
 
 		$handler1->move(
 			VersionId::latest(),
-			Language::single(),
+			Language::placeholder(),
 			toStorage: $handler2
 		);
 
-		$this->assertFalse($handler1->exists(VersionId::latest(), Language::single()));
-		$this->assertTrue($handler2->exists(VersionId::latest(), Language::single()));
+		$this->assertFalse($handler1->exists(VersionId::latest(), Language::placeholder()));
+		$this->assertTrue($handler2->exists(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testMoveToTheSameStorageLocation(): void
@@ -539,7 +539,7 @@ class StorageTest extends TestCase
 
 		$content   = ['title' => 'Test'];
 		$versionId = VersionId::latest();
-		$language  = Language::single();
+		$language  = Language::placeholder();
 
 		// create some content to move
 		$handler->create($versionId, $language, $content);
@@ -592,19 +592,19 @@ class StorageTest extends TestCase
 
 		$handler = new TestStorage(model: $this->model);
 
-		$handler->create(VersionId::latest(), Language::single(), [
+		$handler->create(VersionId::latest(), Language::placeholder(), [
 			'foo' => null,
 			'bar' => 'two steps'
 		]);
 
-		$handler->replaceStrings(VersionId::latest(), Language::single(), [
+		$handler->replaceStrings(VersionId::latest(), Language::placeholder(), [
 			'step' => 'jump'
 		]);
 
 		$this->assertSame([
 			'foo' => null,
 			'bar' => 'two jumps'
-		], $handler->read(VersionId::latest(), Language::single()));
+		], $handler->read(VersionId::latest(), Language::placeholder()));
 	}
 
 	public function testTouchLanguageMultiLanguage(): void
