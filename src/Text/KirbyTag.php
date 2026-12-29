@@ -2,24 +2,27 @@
 
 namespace Kirby\Text;
 
-use AllowDynamicProperties;
-use Closure;
 use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Cms\ModelWithContent;
-use Kirby\Exception\BadMethodCallException;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Reflection\Props;
 use Kirby\Uuid\Uri as UuidUri;
 use Kirby\Uuid\Uuid;
+use TypeError;
 
 /**
- * Representation and parse of a single KirbyTag.
+ * Represents and parses a single KirbyTag.
+ *
+ * Each tag type is implemented as a subclass.
+ * Its attributes are declared as `#[Prop]` properties.
+ * Custom tags registered in the legacy array form
+ * are wrapped in a `Kirby\Text\LegacyKirbyTag` instance.
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
  */
-#[AllowDynamicProperties]
-class KirbyTag
+abstract class KirbyTag
 {
 	/**
 	 * Alias names and the tag types they point to
@@ -29,62 +32,58 @@ class KirbyTag
 	public static array $aliases = [];
 
 	/**
-	 * Tag definitions with their `attr` list and `html` callback
+	 * Registry of all available tag types: legacy definitions
+	 * with their `attr` list and `html` callback or tag classes
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<string, array<string, mixed>|class-string<self>>
 	 */
 	public static array $types = [];
 
 	/**
+	 * All attributes, incl. those the tag type doesn't declare
+	 *
 	 * @var array<string, mixed>
 	 */
 	public array $attrs = [];
 
 	/**
-	 * @var array<string, mixed>
+	 * Custom constructors need to pass
+	 * all arguments on to `parent::__construct()`
+	 *
+	 * @param array<string, mixed> $attrs
+	 * @param array<string, mixed> $data
 	 */
-	public array $data = [];
-	public string $type;
-	public string|null $value = null;
-
 	public function __construct(
-		string $type,
-		string|null $value = null,
+		public string $type,
+		public string|null $value = null,
 		array $attrs = [],
-		array $data = []
+		public array $data = []
 	) {
-		// type aliases
-		if (isset(static::$types[$type]) === false) {
-			if (isset(static::$aliases[$type]) === false) {
+		// merge the per-type option defaults and map the attribute
+		// keys onto the names the tag type declares
+		$defaults = $this->kirby()->option('kirbytext.' . $type, []);
+		$props    = new Props($this);
+
+		foreach (array_replace($defaults, $attrs) as $name => $attr) {
+			$name = $this->attrName($name);
+			$this->attrs[$name] = $attr;
+
+			// set the matching `#[Prop]` property, if any
+			$prop = $props->name($name);
+
+			if ($prop === null) {
+				continue;
+			}
+
+			try {
+				$props->set($prop, $attr);
+			} catch (TypeError $e) {
 				throw new InvalidArgumentException(
-					message: 'Undefined tag type: ' . $type
+					message: 'The "' . $name . '" attribute of the "' . $type . '" tag must be of type ' . $props->type($prop),
+					previous: $e
 				);
 			}
-
-			$type = static::$aliases[$type];
 		}
-
-		$kirby    = $data['kirby'] ?? App::instance();
-		$defaults = $kirby->option('kirbytext.' . $type, []);
-		$attrs    = array_replace($defaults, $attrs);
-
-		// all available tag attributes
-		$availableAttrs = static::$types[$type]['attr'] ?? [];
-
-		foreach ($attrs as $attrName => $attrValue) {
-			$attrName = strtolower($attrName);
-
-			// applies only defined attributes to safely update
-			if (in_array($attrName, $availableAttrs, true) === true) {
-				$this->{$attrName} = $attrValue;
-			}
-		}
-
-		$this->attrs = $attrs;
-		$this->data  = $data;
-		$this->$type = $value;
-		$this->type  = $type;
-		$this->value = $value;
 	}
 
 	/**
@@ -92,37 +91,106 @@ class KirbyTag
 	 */
 	public function __call(string $name, array $arguments = [])
 	{
-		return $this->data[$name] ?? $this->$name;
+		return $this->data[$name] ?? $this->$name ?? null;
 	}
 
 	/**
 	 * Magic call `KirbyTag::myType($parameter1, $parameter2)`
 	 */
-	public static function __callStatic(string $type, array $arguments = []): string
-	{
-		return new static($type, ...$arguments)->render();
-	}
-
-	public function __get(string $attr)
-	{
-		$attr = strtolower($attr);
-		return $this->$attr ?? null;
-	}
-
-	public function __set(string $name, mixed $value): void
-	{
-		$this->{strtolower($name)} = $value;
+	final public static function __callStatic(
+		string $type,
+		array $arguments = []
+	): string {
+		return static::factory($type, ...$arguments)->render();
 	}
 
 	public function attr(string $name, $default = null)
 	{
-		$name = strtolower($name);
+		$name = $this->attrName($name);
+		$name = new Props($this)->name($name) ?? $name;
 		return $this->$name ?? $default;
 	}
 
-	public static function factory(...$arguments): string
+	/**
+	 * Returns the name the tag type declares for the attribute,
+	 * as attribute names are case-insensitive
+	 * @since 7.0.0
+	 */
+	protected function attrName(string $name): string
 	{
-		return new static(...$arguments)->render();
+		foreach ($this->declaredAttrs() as $declared) {
+			if (strcasecmp($declared, $name) === 0) {
+				return $declared;
+			}
+		}
+
+		return strtolower($name);
+	}
+
+	/**
+	 * Returns the names and aliases of all `#[Prop]`
+	 * properties, which the tag supports as attributes
+	 *
+	 * @return list<string>
+	 * @since 7.0.0
+	 */
+	protected static function attrNames(): array
+	{
+		$props = new Props(static::class);
+		$names = [];
+
+		foreach (array_keys($props->all()) as $name) {
+			$names = [...$names, ...$props->names($name)];
+		}
+
+		return $names;
+	}
+
+	/**
+	 * Returns the supported attribute names for a type or alias
+	 * before an instance exists (used while parsing the raw tag).
+	 *
+	 * @throws InvalidArgumentException if the type is not defined
+	 * @since 7.0.0
+	 */
+	final protected static function attrsFor(string $type): array
+	{
+		$definition = static::$types[static::resolve($type)];
+
+		if (is_array($definition) === true) {
+			return $definition['attr'] ?? [];
+		}
+
+		return $definition::attrNames();
+	}
+
+	/**
+	 * Returns the attribute names this tag instance supports
+	 * @since 7.0.0
+	 */
+	protected function declaredAttrs(): array
+	{
+		return static::attrNames();
+	}
+
+	/**
+	 * Creates a new tag instance for the given type
+	 */
+	final public static function factory(
+		string $type,
+		string|null $value = null,
+		array $attrs = [],
+		array $data = []
+	): self {
+		$type = static::resolve($type);
+		$tag  = static::$types[$type];
+
+		// legacy array definitions are wrapped
+		if (is_array($tag) === true) {
+			return new LegacyKirbyTag($tag, $type, $value, $attrs, $data);
+		}
+
+		return new $tag($type, $value, $attrs, $data);
 	}
 
 	/**
@@ -177,10 +245,10 @@ class KirbyTag
 		return $this->data['parent'] ?? null;
 	}
 
-	public static function parse(
+	final public static function parse(
 		string $string,
 		array $data = []
-	): static {
+	): self {
 		// remove the brackets, extract the first attribute (the tag type)
 		$tag = trim(ltrim($string, '('));
 
@@ -190,20 +258,19 @@ class KirbyTag
 			$tag = substr($tag, 0, -1);
 		}
 
-		$pos  = strpos($tag, ':');
-		$type = trim(substr($tag, 0, $pos ?: null));
-		$type = strtolower($type);
-		$name = isset(static::$types[$type]) === true ? $type : (static::$aliases[$type] ?? $type);
-		$attr = static::$types[$name]['attr'] ?? [];
+		$pos   = strpos($tag, ':');
+		$type  = trim(substr($tag, 0, $pos ?: null));
+		$type  = strtolower($type);
+		$attrs = static::attrsFor($type);
 
 		// the type should be parsed as an attribute, so we add it here
 		// to the list of possible attributes
-		array_unshift($attr, $type);
+		array_unshift($attrs, $type);
 
 		// ensure that UUIDs protocols aren't matched as attributes
 		$uuids = sprintf('(?!(%s):\/\/)', implode('|', UuidUri::$schemes));
 
-		$regex = sprintf('/%s(%s):/i', $uuids, implode('|', $attr));
+		$regex  = sprintf('/%s(%s):/i', $uuids, implode('|', $attrs));
 		$search = preg_split($regex, $tag, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
 
 		// $search is now an array with alternating keys and values
@@ -218,25 +285,32 @@ class KirbyTag
 			$values[] = '';
 		}
 
-		$attributes = array_combine($keys, $values);
+		$attrs = array_combine($keys, $values);
 
 		// the first attribute is the type attribute
 		// extract and pass its value separately
-		$value = array_shift($attributes);
+		$value = array_shift($attrs);
 
-		return new static($type, $value, $attributes, $data);
+		return static::factory($type, $value, $attrs, $data);
 	}
 
-	public function render(): string
-	{
-		$callback = static::$types[$this->type]['html'] ?? null;
+	abstract public function render(): string;
 
-		if ($callback instanceof Closure) {
-			return (string)$callback($this);
+	/**
+	 * Returns the tag type for a type or alias;
+	 * a defined type wins over an alias of the same name
+	 *
+	 * @throws InvalidArgumentException if the type is not defined
+	 * @since 7.0.0
+	 */
+	final protected static function resolve(string $type): string
+	{
+		if (isset(static::$types[$type]) === true) {
+			return $type;
 		}
 
-		throw new BadMethodCallException(
-			message: 'Invalid tag render function in tag: ' . $this->type
+		return static::$aliases[$type] ?? throw new InvalidArgumentException(
+			message: 'Undefined tag type: ' . $type
 		);
 	}
 
