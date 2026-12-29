@@ -68,7 +68,7 @@ class LanguageValidators extends ModelValidators
 	{
 		$default = $this->model->kirby()->defaultLanguage();
 
-		if ($this->model->isDefault() === true && $default !== null) {
+		if ($this->model->isDefault() === true && $default->isPlaceholder() === false) {
 			throw new LogicException(
 				key: 'language.create.default',
 				data: [

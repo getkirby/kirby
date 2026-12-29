@@ -34,7 +34,7 @@ class LanguagesButton extends ViewButton
 			// only when dropdown is opened
 			options: $model->panel()->url(true) . '/languages',
 			responsive: 'text',
-			text: Str::upper($this->kirby->language()?->code())
+			text: Str::upper($this->kirby->language()->code())
 		);
 	}
 
@@ -46,7 +46,7 @@ class LanguagesButton extends ViewButton
 	public function hasDiff(): bool
 	{
 		foreach (Languages::ensure() as $language) {
-			if ($this->kirby->language()?->code() !== $language->code()) {
+			if ($this->kirby->language()->code() !== $language->code()) {
 				if ($this->model->version('changes')->exists($language) === true) {
 					return true;
 				}

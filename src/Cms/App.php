@@ -583,7 +583,7 @@ class App
 	/**
 	 * Returns the current language, if set by `static::setCurrentLanguage`
 	 */
-	public function currentLanguage(): Language|null
+	public function currentLanguage(): Language
 	{
 		return $this->language ??= $this->defaultLanguage();
 	}
@@ -591,9 +591,9 @@ class App
 	/**
 	 * Returns the default language object
 	 */
-	public function defaultLanguage(): Language|null
+	public function defaultLanguage(): Language
 	{
-		return $this->defaultLanguage ??= $this->languages()->default();
+		return $this->defaultLanguage ??= $this->languages(false)->default() ?? Language::placeholder();
 	}
 
 	/**
@@ -945,10 +945,6 @@ class App
 	 */
 	public function language(string|null $code = null): Language|null
 	{
-		if ($this->multilang() === false) {
-			return null;
-		}
-
 		return match ($code ?? 'current') {
 			'default' => $this->defaultLanguage(),
 			'current' => $this->currentLanguage(),
@@ -975,14 +971,17 @@ class App
 			$this->defaultLanguage = null;
 		}
 
-		if ($this->languages !== null) {
-			return match($clone) {
-				true  => clone $this->languages,
-				false => $this->languages
-			};
+		$this->languages ??= Languages::load();
+
+		if ($clone === false) {
+			return $this->languages;
 		}
 
-		return $this->languages = Languages::load();
+		if ($this->languages->isEmpty() === true) {
+			return new Languages([$this->defaultLanguage()]);
+		}
+
+		return clone $this->languages;
 	}
 
 	/**
@@ -1038,7 +1037,7 @@ class App
 	 */
 	public function multilang(): bool
 	{
-		return $this->multilang ??= $this->languages()->count() !== 0;
+		return $this->multilang ??= $this->defaultLanguage()->isPlaceholder() === false;
 	}
 
 	/**
@@ -1442,10 +1441,10 @@ class App
 	 */
 	public function setCurrentLanguage(
 		string|null $languageCode = null
-	): Language|null {
+	): Language {
 		if ($this->multilang() === false) {
 			Locale::set($this->option('locale', 'en_US.utf-8'));
-			return $this->language = null;
+			return $this->language = $this->defaultLanguage();
 		}
 
 		$this->language   = $this->language($languageCode);

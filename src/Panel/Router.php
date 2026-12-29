@@ -250,12 +250,7 @@ class Router
 	{
 		// language switcher
 		if ($this->panel->multilang() === true) {
-			$fallback = 'en';
-
-			if ($defaultLanguage = $this->kirby->defaultLanguage()) {
-				$fallback = $defaultLanguage->code();
-			}
-
+			$fallback        = $this->kirby->defaultLanguage()->code();
 			$request         = $this->kirby->request();
 			$session         = $this->kirby->session();
 			$sessionLanguage = $session->get('panel.language', $fallback);

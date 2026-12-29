@@ -68,7 +68,7 @@ class LanguageAbilitiesTest extends TestCase
 		$this->assertNull($abilities->ensure('delete'));
 	}
 
-	public function testDeleteWithSingleLanguageObject(): void
+	public function testDeleteWithPlaceholderLanguage(): void
 	{
 		$abilities = new LanguageAbilities(
 			model: Language::placeholder(),
@@ -91,5 +91,18 @@ class LanguageAbilitiesTest extends TestCase
 		);
 
 		$this->assertNull($abilities->ensure('delete'));
+	}
+
+	public function testUpdateWithPlaceholderLanguage(): void
+	{
+		$abilities = new LanguageAbilities(
+			model: Language::placeholder(),
+			user: $this->createUser()
+		);
+
+		$this->expectException(AbilityException::class);
+		$this->expectExceptionCode('error.language.update.placeholder');
+
+		$abilities->ensure('update');
 	}
 }

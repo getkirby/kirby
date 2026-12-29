@@ -173,11 +173,11 @@ class Language extends Model
 	public static function create(array $props): static
 	{
 		$kirby         = App::instance();
-		$languages     = $kirby->languages();
+		$first         = $kirby->defaultLanguage()->isPlaceholder();
 		$props['code'] = Str::slug($props['code'] ?? null);
 
 		// make the first language the default language
-		if ($languages->count() === 0) {
+		if ($first === true) {
 			$props['default'] = true;
 		}
 
@@ -199,7 +199,7 @@ class Language extends Model
 		$language->save();
 
 		// convert content storage to multilang
-		if ($languages->count() === 0) {
+		if ($first === true) {
 			foreach ($kirby->models() as $model) {
 				$model->storage()->moveLanguage(
 					Language::placeholder(),
@@ -488,7 +488,8 @@ class Language extends Model
 		$language = new static([
 			'code'    => $code,
 			'default' => true,
-			'locale'  => $locale
+			'locale'  => $locale,
+			'url'     => '/'
 		]);
 
 		$language->placeholder = true;
@@ -646,7 +647,7 @@ class Language extends Model
 		// if language just got promoted to be the new default language…
 		if ($this->isDefault() === false && $language->isDefault() === true) {
 			// convert the current default to a non-default language
-			$previous = $kirby->defaultLanguage()?->clone(['default' => false])->save();
+			$previous = $kirby->defaultLanguage()->clone(['default' => false])->save();
 			$kirby->languages(false)->set($previous->code(), $previous);
 
 			foreach ($kirby->models() as $model) {

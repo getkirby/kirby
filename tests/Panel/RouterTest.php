@@ -310,7 +310,7 @@ class RouterTest extends TestCase
 		$language = $this->app->panel()->router()->setLanguage();
 
 		$this->assertNull($language);
-		$this->assertNull($this->app->language());
+		$this->assertTrue($this->app->language()->isPlaceholder());
 	}
 
 	public function testSetLanguageViaGet(): void

@@ -45,6 +45,14 @@ class LanguagesViewControllerTest extends TestCase
 		$this->assertCount(2, $languages);
 	}
 
+	public function testLanguagesInSingleLanguageSite(): void
+	{
+		$this->setUpSingleLanguage();
+
+		$controller = new LanguagesViewController();
+		$this->assertSame([], $controller->languages());
+	}
+
 	public function testLoad(): void
 	{
 		$controller = new LanguagesViewController();

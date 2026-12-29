@@ -3,6 +3,7 @@
 namespace Kirby\Cms;
 
 use Kirby\Data\Data;
+use Kirby\Exception\AbilityException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use Kirby\Exception\PermissionException;
@@ -457,7 +458,7 @@ class LanguageTest extends TestCase
 		$this->assertFalse($this->app->language('en')->isDeletable());
 	}
 
-	public function testIsDeletableWithSingleLanguage(): void
+	public function testIsDeletableWithPlaceholderLanguage(): void
 	{
 		$language = Language::placeholder();
 
@@ -860,8 +861,8 @@ class LanguageTest extends TestCase
 		$app->impersonate('kirby');
 
 		$this->assertFalse($app->multilang());
-		$this->assertNull($app->defaultLanguage());
-		$this->assertSame(0, $app->languages()->count());
+		$this->assertTrue($app->defaultLanguage()->isPlaceholder());
+		$this->assertSame(1, $app->languages()->count());
 
 		$app->languages()->create([
 			'code' => 'en',
@@ -976,6 +977,16 @@ class LanguageTest extends TestCase
 		// unimpersonate and test the method
 		$this->app->impersonate();
 		$language->update(['name' => 'English']);
+	}
+
+	public function testUpdateWithPlaceholderLanguage(): void
+	{
+		$this->app->impersonate('kirby');
+
+		$this->expectException(AbilityException::class);
+		$this->expectExceptionCode('error.language.update.placeholder');
+
+		$this->app->defaultLanguage()->update(['name' => 'Changed']);
 	}
 
 	public function testUrlDefault(): void
