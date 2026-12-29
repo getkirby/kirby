@@ -1713,11 +1713,84 @@ class StrTest extends TestCase
 		$this->assertSame('Omelette du&nbsp;fromage.', Str::widont('Omelette du fromage.'));
 		$this->assertSame('Omelette du&nbsp;fromage?', Str::widont('Omelette du fromage?'));
 		$this->assertSame('Omelette du&nbsp;fromage&nbsp;?', Str::widont('Omelette du fromage ?'));
+		$this->assertSame("Test&nbsp;Headline\n", Str::widont("Test Headline\n"));
+		$this->assertSame('Test ', Str::widont('Test '));
+	}
+
+	public function testWidontWithControlCharacters(): void
+	{
+		$html = "<p>Test\x01 <a href=\"/\">Headline</a>\x02</p>";
+		$this->assertSame($html, Str::widont($html));
+	}
+
+	public function testWidontWithHtml(): void
+	{
+		$this->assertSame(
+			'<p>Write to&nbsp;<a href="mailto:hello@example.com">hello@example.com</a></p>',
+			Str::widont('<p>Write to <a href="mailto:hello@example.com">hello@example.com</a></p>')
+		);
+		$this->assertSame(
+			'<p>Download it&nbsp;<a download href="/media/a-b/photo.jpg">photo.jpg</a></p>',
+			Str::widont('<p>Download it <a download href="/media/a-b/photo.jpg">photo.jpg</a></p>')
+		);
+		$this->assertSame(
+			'<p>See <a title="1 > 0" href="/a-b">the&nbsp;docs</a></p>',
+			Str::widont('<p>See <a title="1 > 0" href="/a-b">the docs</a></p>')
+		);
+		$this->assertSame(
+			'<p>Test&nbsp;<a href="/a-b">With&#8209;Dash</a></p>',
+			Str::widont('<p>Test <a href="/a-b">With-Dash</a></p>')
+		);
+		$this->assertSame(
+			'<p>Visit <a href="/">our&nbsp;website</a>.</p>',
+			Str::widont('<p>Visit <a href="/">our website</a>.</p>')
+		);
+		$this->assertSame(
+			'<p>Text <em>with</em>&nbsp;<strong>emphasis</strong></p>',
+			Str::widont('<p>Text <em>with</em> <strong>emphasis</strong></p>')
+		);
+		$this->assertSame(
+			'<p>Omelette du&nbsp;<em>fromage</em>&nbsp;<em>?</em></p>',
+			Str::widont('<p>Omelette du <em>fromage</em> <em>?</em></p>')
+		);
+		$this->assertSame(
+			'A headline with an&nbsp;<img src="/icon.svg" alt="">',
+			Str::widont('A headline with an <img src="/icon.svg" alt="">')
+		);
+		$this->assertSame(
+			'<p>Text&nbsp;here<!-- a note --></p>',
+			Str::widont('<p>Text here<!-- a note --></p>')
+		);
+		$this->assertSame(
+			'<p>Is a < b&nbsp;true</p>',
+			Str::widont('<p>Is a < b true</p>')
+		);
 	}
 
 	public function testWidontWithInvalidUtf8(): void
 	{
 		$this->assertSame("Hello W\xf6rld", Str::widont("Hello W\xf6rld"));
+		$this->assertSame("<p>Hello W\xf6rld</p>", Str::widont("<p>Hello W\xf6rld</p>"));
+	}
+
+	public function testWidontWithParagraphs(): void
+	{
+		$this->assertSame(
+			"<p>First paragraph&nbsp;here</p>\n<p>Second paragraph&nbsp;here</p>",
+			Str::widont("<p>First paragraph here</p>\n<p>Second paragraph here</p>")
+		);
+		$this->assertSame(
+			"<p>First paragraph&nbsp;here</p>\n<p>End</p>",
+			Str::widont("<p>First paragraph here</p>\n<p>End</p>")
+		);
+		$this->assertSame(
+			"<ul>\n<li>Item&nbsp;one</li>\n<li>Item&nbsp;two</li>\n</ul>",
+			Str::widont("<ul>\n<li>Item one</li>\n<li>Item two</li>\n</ul>")
+		);
+		$this->assertSame(
+			'<p>Look at&nbsp;this</p><figure><img src="/a-b.jpg" alt=""><figcaption>A caption&nbsp;here</figcaption></figure>',
+			Str::widont('<p>Look at this</p><figure><img src="/a-b.jpg" alt=""><figcaption>A caption here</figcaption></figure>')
+		);
 	}
 
 	public function testWrap(): void
