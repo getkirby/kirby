@@ -33,10 +33,9 @@ export class HtmlString extends String {
 
 		if (isObject(data) === true) {
 			const result: Record<string, unknown> = {};
-			const rawData = data as Record<string, unknown>;
 
-			for (const rawKey in rawData) {
-				const value = rawData[rawKey];
+			for (const rawKey in data) {
+				const value = data[rawKey];
 
 				if (
 					rawKey.length > 2 &&
@@ -96,7 +95,7 @@ export function escape(values: HtmlData): StringTemplateValues {
 		if (value instanceof HtmlString) {
 			escaped[key] = String(value);
 		} else if (isObject(value) === true) {
-			escaped[key] = escape(value as HtmlData);
+			escaped[key] = escape(value);
 		} else if (value === null || value === undefined) {
 			escaped[key] = null;
 		} else {

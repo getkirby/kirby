@@ -285,7 +285,7 @@ export default {
 		/**
 		 * Closes the inline toolbar
 		 * @public
-		 * @param {FocusEvent} event
+		 * @param {FocusEvent} [event]
 		 */
 		close(event) {
 			if (!event || this.$el.contains(event.relatedTarget) === false) {

@@ -269,7 +269,7 @@ export default class Editor extends Emitter<EditorEvents> {
 
 		if (typeof content === "object") {
 			try {
-				return this.schema.nodeFromJSON(content as Record<string, unknown>);
+				return this.schema.nodeFromJSON(content);
 			} catch (error) {
 				window.console.warn(
 					"Invalid content.",

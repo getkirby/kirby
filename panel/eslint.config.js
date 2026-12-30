@@ -17,7 +17,7 @@ export default [
 		...config,
 		files: ["**/*.ts"]
 	})),
-	...vue.configs["flat/recommended"],
+	...vue.configs["flat/recommended-error"],
 	...a11y.configs["flat/recommended"],
 
 	{
@@ -128,7 +128,6 @@ export default [
 				"error",
 				{ accessibleDirectives: ["safe-html"] }
 			],
-			"vue/attributes-order": "error",
 			"vue/no-deprecated-html-elements": "error",
 			"vue/no-duplicate-class-names": "error",
 			"vue/no-potential-component-option-typo": "error",
@@ -138,7 +137,6 @@ export default [
 			],
 			"vue/no-use-v-else-with-v-for": "error",
 			"vue/no-useless-v-bind": "error",
-			"vue/no-v-html": "error",
 			"vue/component-definition-name-casing": "off",
 			"vue/html-closing-bracket-newline": [
 				"error",
@@ -148,12 +146,9 @@ export default [
 				}
 			],
 			"vue/eqeqeq": "error",
-			"vue/html-indent": "off",
 			"vue/multi-word-component-names": "off",
 			"vue/object-shorthand": "error",
-			"vue/require-default-prop": "off",
-			"vue/require-explicit-emits": "warn",
-			"vue/require-prop-types": "error"
+			"vue/require-default-prop": "off"
 		},
 		languageOptions: {
 			sourceType: "module",

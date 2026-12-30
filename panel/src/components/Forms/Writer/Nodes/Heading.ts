@@ -60,12 +60,12 @@ export default class Heading extends Node<{ levels: number[] }> {
 	}
 
 	keys({ type, utils }: NodeContext): Record<string, Command> {
-		return this.options.levels.reduce(
+		return this.options.levels.reduce<Record<string, Command>>(
 			(items, level) => ({
 				...items,
 				[`Shift-Ctrl-${level}`]: utils.setBlockType(type, { level })
 			}),
-			{} as Record<string, Command>
+			{}
 		);
 	}
 

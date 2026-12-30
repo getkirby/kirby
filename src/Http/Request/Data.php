@@ -126,9 +126,15 @@ trait Data
 
 	/**
 	 * Converts the data array to json
+	 * and replaces invalid UTF-8 characters
+	 *
+	 * @throws \JsonException for values without a JSON equivalent
 	 */
 	public function toJson(): string
 	{
-		return json_encode($this->data());
+		return json_encode(
+			$this->data(),
+			JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+		);
 	}
 }

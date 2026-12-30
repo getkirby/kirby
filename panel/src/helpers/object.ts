@@ -135,7 +135,7 @@ export function merge(
 	for (const key in source) {
 		if (source[key] instanceof Object) {
 			Object.assign(
-				source[key] as object,
+				source[key],
 				merge(
 					target[key] as Record<string, unknown>,
 					source[key] as Record<string, unknown>

@@ -206,7 +206,7 @@ export default function Upload(panel: Panel) {
 			this.set(options);
 
 			// create a new temporary file input
-			const input = document.createElement("input") as HTMLInputElement;
+			const input = document.createElement("input");
 			input.type = "file";
 			input.classList.add("sr-only");
 			input.value = "";

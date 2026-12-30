@@ -91,7 +91,7 @@ export default class Extensions {
 					: result;
 			};
 
-		return this.extensions.reduce(
+		return this.extensions.reduce<Record<string, ExtensionCommand>>(
 			(allCommands, extension) => {
 				const { name, type } = extension;
 
@@ -114,7 +114,7 @@ export default class Extensions {
 
 				return { ...allCommands, ...commands };
 			},
-			{} as Record<string, ExtensionCommand>
+			{}
 		);
 	}
 
@@ -211,44 +211,42 @@ export default class Extensions {
 	get marks() {
 		return this.extensions
 			.filter((extension): extension is Mark => extension.type === "mark")
-			.reduce(
+			.reduce<Record<string, MarkSpec>>(
 				(marks, { name, schema }) => ({ ...marks, [name]: schema }),
-				{} as Record<string, MarkSpec>
+				{}
 			);
 	}
 
 	get markViews() {
 		return this.extensions
 			.filter((extension): extension is Mark => extension.type === "mark")
-			.filter((extension) => extension.view)
-			.reduce(
-				(views, { name, view }) => ({ ...views, [name]: view! }),
-				{} as Record<string, MarkViewConstructor>
+			.reduce<Record<string, MarkViewConstructor>>(
+				(views, { name, view }) => (view ? { ...views, [name]: view } : views),
+				{}
 			);
 	}
 
 	get nodes() {
 		return this.extensions
 			.filter((extension): extension is Node => extension.type === "node")
-			.reduce(
+			.reduce<Record<string, NodeSpec>>(
 				(nodes, { name, schema }) => ({ ...nodes, [name]: schema }),
-				{} as Record<string, NodeSpec>
+				{}
 			);
 	}
 
 	get nodeViews() {
 		return this.extensions
 			.filter((extension): extension is Node => extension.type === "node")
-			.filter((extension) => extension.view)
-			.reduce(
-				(views, { name, view }) => ({ ...views, [name]: view! }),
-				{} as Record<string, NodeViewConstructor>
+			.reduce<Record<string, NodeViewConstructor>>(
+				(views, { name, view }) => (view ? { ...views, [name]: view } : views),
+				{}
 			);
 	}
 
 	get options() {
 		const { view } = this.editor;
-		return this.extensions.reduce(
+		return this.extensions.reduce<Record<string, Record<string, unknown>>>(
 			(options, extension) => ({
 				...options,
 				[extension.name]: new Proxy(extension.options, {
@@ -265,7 +263,7 @@ export default class Extensions {
 					}
 				})
 			}),
-			{} as Record<string, Record<string, unknown>>
+			{}
 		);
 	}
 

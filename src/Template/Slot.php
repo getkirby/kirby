@@ -80,7 +80,7 @@ class Slot implements Stringable
 			);
 		}
 
-		$this->content = ob_get_clean();
+		$this->content = (string)ob_get_clean();
 		$this->open    = false;
 	}
 
