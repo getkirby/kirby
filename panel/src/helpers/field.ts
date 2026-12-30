@@ -7,7 +7,11 @@ import type { ConcreteComponent } from "vue";
 import { wrap } from "./array";
 import { clone } from "./object";
 
-type Field = Record<string, unknown>;
+type Field = {
+	endpoints?: { field: string; model: string };
+	when?: Record<string, unknown>;
+	[key: string]: unknown;
+};
 type Option = { value: unknown; [key: string]: unknown };
 
 /**
@@ -94,11 +98,9 @@ export function isVisible(
 		return true;
 	}
 
-	const when = field.when as Record<string, unknown>;
-
-	for (const key in when) {
+	for (const key in field.when) {
 		const value = values[key.toLowerCase()];
-		const condition = when[key];
+		const condition = field.when[key];
 
 		// if condition is checking for empty field
 		if (
@@ -158,14 +160,9 @@ export function subfields(
 		const subfield = { ...fields[name] };
 
 		if (field.endpoints) {
-			const endpoints = field.endpoints as {
-				field: string;
-				model: string;
-			};
-
 			subfield.endpoints = {
-				field: endpoints.field + "+" + name,
-				model: endpoints.model
+				field: field.endpoints.field + "+" + name,
+				model: field.endpoints.model
 			};
 		}
 

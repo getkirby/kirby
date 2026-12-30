@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from "vue";
+import type ModelView from "@/components/Views/ModelView.vue";
 import RequestError from "@/errors/RequestError";
 import lane from "@/helpers/lane";
 import { isObject, length } from "@/helpers/object";
@@ -13,10 +14,13 @@ type Env = {
 
 type Lock = {
 	isLocked: boolean;
-	modified: Date;
+	modified: Date | string | null;
 };
 
 type VersionId = "latest" | "changes";
+type Versions = Record<VersionId, Record<string, unknown>>;
+
+type ModelViewProps = Required<InstanceType<typeof ModelView>["$props"]>;
 
 const isLockRequestError = (
 	error: unknown
@@ -33,14 +37,15 @@ const isLockRequestError = (
  * @since     5.0.0
  */
 export default function Content(panel: Panel) {
+	function props(): ModelViewProps {
+		return panel.view.props as ModelViewProps;
+	}
+
 	/**
 	 * Cached diff between the latest and the changes version
 	 */
 	const diff = computed(() => {
-		const versions = panel.view.props.versions as Record<
-			VersionId,
-			Record<string, unknown>
-		>;
+		const versions = props().versions as Versions;
 		const diff: Record<string, unknown> = {};
 
 		for (const field in versions.changes) {
@@ -166,7 +171,7 @@ export default function Content(panel: Panel) {
 		 */
 		env(env: Partial<Env> = {}): Env {
 			return {
-				api: panel.view.props.api as string,
+				api: props().api,
 				language: panel.language.code,
 				...env
 			};
@@ -219,7 +224,7 @@ export default function Content(panel: Panel) {
 				);
 			}
 
-			return panel.view.props.lock as Lock;
+			return props().lock as Lock;
 		},
 
 		/**
@@ -417,9 +422,7 @@ export default function Content(panel: Panel) {
 		 * @returns Whether the lock has been released
 		 */
 		async unlock(env?: Partial<Env>): Promise<boolean> {
-			const permissions = panel.view.props.permissions as
-				| Record<string, boolean>
-				| undefined;
+			const { permissions } = props();
 
 			if (
 				this.isCurrent(env) === true &&
@@ -521,11 +524,8 @@ export default function Content(panel: Panel) {
 		/**
 		 * Returns all versions of the content
 		 */
-		versions(): Record<VersionId, Record<string, unknown>> {
-			return panel.view.props.versions as Record<
-				VersionId,
-				Record<string, unknown>
-			>;
+		versions(): Versions {
+			return props().versions as Versions;
 		}
 	});
 

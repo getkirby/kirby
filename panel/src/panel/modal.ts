@@ -2,7 +2,8 @@ import { reactive } from "vue";
 import { isObject } from "@/helpers/object";
 import Feature, {
 	defaults as featureDefaults,
-	type FeatureState
+	type FeatureState,
+	type FeatureValue
 } from "./feature";
 import History from "@/helpers/history";
 import focus from "@/helpers/focus";
@@ -13,7 +14,6 @@ import type { PanelResponseActions } from "./panel";
 
 export type ModalState = FeatureState & {
 	id: string | null;
-	props: Record<string, unknown>;
 };
 
 type ModalSubmitResponse = PanelResponseActions & {
@@ -160,7 +160,7 @@ export default function Modal<T extends ModalState>(
 		 * to update their value property and also
 		 * fire an input event.
 		 */
-		input(value: Record<string, unknown>) {
+		input(value: FeatureValue) {
 			if (this.isOpen === false) {
 				return;
 			}
@@ -251,7 +251,7 @@ export default function Modal<T extends ModalState>(
 		 * if there's no submit listener or backend route.
 		 */
 		async submit(
-			value?: Record<string, unknown>,
+			value?: FeatureValue,
 			options: Partial<T> = {}
 		): Promise<unknown> {
 			if (this.isLoading === true) {
@@ -323,9 +323,8 @@ export default function Modal<T extends ModalState>(
 		 * Drawers and dialogs might likely have forms
 		 * so this seems useful.
 		 */
-		get value(): Record<string, unknown> {
-			const value = this.props.value as Record<string, unknown> | undefined;
-			return value ?? {};
+		get value(): FeatureValue {
+			return this.props.value ?? {};
 		}
 	});
 }

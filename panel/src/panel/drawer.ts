@@ -5,10 +5,16 @@ import Modal, {
 } from "./modal";
 import { isObject } from "@/helpers/object";
 import { nextTick, reactive } from "vue";
+import { type FeatureValue } from "./feature";
 import { type Listener } from "./listeners";
 import type Panel from "./panel";
 
-export type DrawerState = ModalState;
+export type DrawerState = ModalState & {
+	props: {
+		icon?: string;
+		tabs?: Record<string, { fields: unknown }>;
+	};
+};
 
 export function defaults(): DrawerState {
 	return {
@@ -45,8 +51,7 @@ export default function Drawer(panel: Panel) {
 		},
 
 		get icon(): string {
-			const icon = this.props.icon as string | undefined;
-			return icon ?? "box";
+			return this.props.icon ?? "box";
 		},
 
 		listeners(): Record<string, Listener> {
@@ -132,10 +137,7 @@ export default function Drawer(panel: Panel) {
 		},
 
 		tab(tab?: string): void {
-			const tabs = (this.props.tabs ?? {}) as Record<
-				string,
-				{ fields: unknown }
-			>;
+			const tabs = this.props.tabs ?? {};
 			tab ??= Object.keys(tabs)[0];
 
 			if (!tab) {
@@ -152,9 +154,8 @@ export default function Drawer(panel: Panel) {
 			});
 		},
 
-		get value(): Record<string, unknown> {
-			const value = this.props.value as Record<string, unknown> | undefined;
-			return value ?? {};
+		get value(): FeatureValue {
+			return this.props.value ?? {};
 		}
 	});
 }

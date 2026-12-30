@@ -69,16 +69,16 @@ export default function Dropdown(panel: Panel) {
 			return this.props.options;
 		},
 
-		set(state: Partial<DropdownState>): DropdownState {
+		set(
+			state: Partial<DropdownState> & { options?: unknown[] }
+		): DropdownState {
 			// deprecated dropdown responses only return the options
-			// @ts-expect-error normalize malformed response
 			if (state.options) {
 				// panel.deprecated(
 				// 	"`panel.dropdown`: responses should return the full state object. Only returning the options has been deprecated and will be removed in a future version."
 				// );
 
 				state.props = {
-					// @ts-expect-error normalize malformed response
 					options: state.options
 				};
 			}

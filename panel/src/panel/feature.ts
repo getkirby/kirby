@@ -4,6 +4,13 @@ import listeners, { type Listener } from "./listeners";
 import State from "./state";
 import type Panel from "./panel";
 
+export type FeatureValue = Record<string, unknown> | unknown[];
+
+export type FeatureProps = {
+	value?: FeatureValue | null;
+	[key: string]: unknown;
+};
+
 export type FeatureState = {
 	// the feature component
 	component: string | null;
@@ -13,7 +20,7 @@ export type FeatureState = {
 	// relative path to this feature
 	path: string | null;
 	// all props for the feature component
-	props: Record<string, unknown>;
+	props: FeatureProps;
 	// the query parameters from the latest request
 	query: Record<string, unknown>;
 	// referrer can be used to redirect properly in handlers
@@ -186,7 +193,7 @@ export default function Feature<T extends FeatureState>(
 		 * Sends a post request to the backend route for this feature
 		 */
 		async post(
-			value: Record<string, unknown>,
+			value: FeatureValue,
 			options: Partial<T> = {}
 		): Promise<Record<string, unknown> | false> {
 			if (!this.path) {
@@ -198,7 +205,7 @@ export default function Feature<T extends FeatureState>(
 
 			// if no value has been passed to the submit method,
 			// take the value object from the props
-			value ??= (this.props?.value ?? {}) as Record<string, unknown>;
+			value ??= this.props?.value ?? {};
 
 			try {
 				return await panel.post(this.path, value, options);
