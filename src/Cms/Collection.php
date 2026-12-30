@@ -234,17 +234,15 @@ class Collection extends BaseCollection
 	 */
 	public function indexOf($needle): int|false
 	{
-		if (is_string($needle) === true) {
-			return array_search($needle, $this->keys());
-		}
-
-		$key = $this->keyOf($needle);
+		$key = is_string($needle) === true ? $needle : $this->keyOf($needle);
 
 		if ($key === false) {
 			return false;
 		}
 
-		return array_search($key, $this->keys());
+		// strict, as keys like `1` and `01` are loosely equal
+		$keys = array_map(strval(...), $this->keys());
+		return array_search((string)$key, $keys, true);
 	}
 
 	/**

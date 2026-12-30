@@ -196,6 +196,15 @@ class PageSiblingsTest extends ModelTestCase
 		$this->assertFalse($page->isLast(new Pages()));
 	}
 
+	public function testIsLastNumericSlugs(): void
+	{
+		$page = $this->site([['slug' => '01'], ['slug' => '1']])->children()->last();
+
+		$this->assertFalse($page->isFirst());
+		$this->assertTrue($page->isLast());
+		$this->assertNull($page->next());
+	}
+
 	public function testIsNth(): void
 	{
 		$collection = $this->site()->children();

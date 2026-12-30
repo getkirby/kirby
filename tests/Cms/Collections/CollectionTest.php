@@ -439,6 +439,21 @@ class CollectionTest extends TestCase
 		$this->assertSame(['a'], $collection->not($b)->keys());
 	}
 
+	public function testIndexOfWithNumericIds(): void
+	{
+		$collection = new Collection([
+			$a = new MockObject(['id' => '01']),
+			$b = new MockObject(['id' => '1']),
+			$c = new MockObject(['id' => '1.0'])
+		]);
+
+		$this->assertSame(0, $collection->indexOf($a));
+		$this->assertSame(1, $collection->indexOf($b));
+		$this->assertSame(2, $collection->indexOf($c));
+		$this->assertSame(1, $collection->indexOf('1'));
+		$this->assertFalse($collection->indexOf('001'));
+	}
+
 	public function testIndexOfWithObject(): void
 	{
 		$collection = new Collection([
