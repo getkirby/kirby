@@ -96,6 +96,8 @@ class Snippet extends Tpl
 	 * Closes the snippet and catches
 	 * the default slot if no slots have been
 	 * defined in between opening and closing.
+	 *
+	 * @return $this
 	 */
 	public function close(): static
 	{

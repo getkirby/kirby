@@ -91,7 +91,7 @@ class Responder implements Stringable
 	/**
 	 * Setter and getter for the response body
 	 *
-	 * @return ($body is null ? string|null : static)
+	 * @return ($body is null ? string|null : $this)
 	 */
 	public function body(string|null $body = null): static|string|null
 	{
@@ -109,7 +109,7 @@ class Responder implements Stringable
 	 * by Kirby's cache
 	 * @since 3.5.5
 	 *
-	 * @return ($cache is null ? bool : static)
+	 * @return ($cache is null ? bool : $this)
 	 */
 	public function cache(bool|null $cache = null): bool|static
 	{
@@ -415,7 +415,7 @@ class Responder implements Stringable
 	/**
 	 * Setter and getter for the content type
 	 *
-	 * @return ($type is null ? string|null : static)
+	 * @return ($type is null ? string|null : $this)
 	 */
 	public function type(string|null $type = null): static|string|null
 	{
@@ -437,7 +437,7 @@ class Responder implements Stringable
 	 * `Authorization` request header
 	 * @since 3.7.0
 	 *
-	 * @return ($usesAuth is null ? bool : static)
+	 * @return ($usesAuth is null ? bool : $this)
 	 */
 	public function usesAuth(bool|null $usesAuth = null): bool|static
 	{
@@ -468,7 +468,7 @@ class Responder implements Stringable
 	 * @since 3.7.0
 	 *
 	 * @param list<string>|null $usesCookies
-	 * @return ($usesCookies is null ? list<string> : static)
+	 * @return ($usesCookies is null ? list<string> : $this)
 	 */
 	public function usesCookies(array|null $usesCookies = null): array|static
 	{

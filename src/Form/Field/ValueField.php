@@ -32,6 +32,8 @@ abstract class ValueField extends Field
 
 	/**
 	 * Sets a new value for the field
+	 *
+	 * @return $this
 	 */
 	#[BlockCollectionAccess]
 	public function fill(mixed $value): static
@@ -79,6 +81,8 @@ abstract class ValueField extends Field
 
 	/**
 	 * Resets the value back to the empty value
+	 *
+	 * @return $this
 	 */
 	#[BlockCollectionAccess]
 	public function reset(): static
@@ -94,6 +98,8 @@ abstract class ValueField extends Field
 	 * submit logic. This is useful if the field component
 	 * sends data that needs to be processed before being
 	 * stored.
+	 *
+	 * @return $this
 	 */
 	#[BlockCollectionAccess]
 	public function submit(mixed $value): static

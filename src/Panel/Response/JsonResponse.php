@@ -51,6 +51,8 @@ class JsonResponse extends Response
 
 	/**
 	 * Setter for context properties
+	 *
+	 * @return $this
 	 */
 	public function context(
 		Area|null $area = null,

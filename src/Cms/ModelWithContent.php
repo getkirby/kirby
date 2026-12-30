@@ -144,6 +144,8 @@ abstract class ModelWithContent extends Model implements Identifiable
 	 * Moves or copies the model to a new storage instance/type
 	 * @since 5.0.0
 	 * @unstable
+	 *
+	 * @return $this
 	 */
 	#[BlockCollectionAccess]
 	public function changeStorage(Storage|string $toStorage, bool $copy = false): static

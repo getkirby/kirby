@@ -40,6 +40,7 @@ class Zip
 	 * the name `''` puts a folder's contents at the root.
 	 * Symlinks inside folders and the archive itself are skipped.
 	 *
+	 * @return $this
 	 * @throws NotFoundException If the path does not exist
 	 * @throws InvalidArgumentException If an entry name is invalid or used twice
 	 */
@@ -92,6 +93,7 @@ class Zip
 	 * Adds a file with the given content,
 	 * e.g. one that only exists in memory
 	 *
+	 * @return $this
 	 * @throws InvalidArgumentException If the entry name is invalid or used twice
 	 */
 	public function addContent(string $name, string $content): static

@@ -199,6 +199,8 @@ class Fields extends Collection
 	 * Sets the value for each field with a matching key in the input array
 	 *
 	 * @since 5.0.0
+	 *
+	 * @return $this
 	 */
 	public function fill(
 		array $input = [],
@@ -352,7 +354,7 @@ class Fields extends Collection
 	 *
 	 * @since 5.0.0
 	 *
-	 * @return ($values is null ? array<string, mixed> : static)
+	 * @return ($values is null ? array<string, mixed> : $this)
 	 */
 	public function passthrough(array|null $values = null): static|array
 	{
@@ -385,6 +387,8 @@ class Fields extends Collection
 	 * Resets the value of each field
 	 *
 	 * @since 5.0.0
+	 *
+	 * @return $this
 	 */
 	public function reset(): static
 	{
@@ -439,6 +443,7 @@ class Fields extends Collection
 	 * @since 5.0.0
 	 * @param $passthrough If true, values for undefined fields will be submitted
 	 * @param $force If true, values for fields that cannot be submitted (e.g. untranslatable fields) will be submitted
+	 * @return $this
 	 */
 	public function submit(
 		array $input,

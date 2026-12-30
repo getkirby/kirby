@@ -446,6 +446,8 @@ class License
 
 	/**
 	 * Sends a request to the hub to register the license
+	 *
+	 * @return $this
 	 */
 	public function register(bool $reissue = false): static
 	{
@@ -709,6 +711,8 @@ class License
 
 	/**
 	 * Updates the license file
+	 *
+	 * @return $this
 	 */
 	public function update(array $data): static
 	{

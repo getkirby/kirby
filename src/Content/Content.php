@@ -242,6 +242,8 @@ class Content
 
 	/**
 	 * Updates the content in memory.
+	 *
+	 * @return $this
 	 */
 	public function update(
 		array|null $content = null,
