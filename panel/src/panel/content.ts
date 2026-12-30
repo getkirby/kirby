@@ -235,7 +235,7 @@ export default function Content(panel: Panel) {
 		 */
 		lockDialog(lock: Lock): void {
 			this.dialog = panel.dialog;
-			this.dialog!.open({
+			this.dialog.open({
 				component: "k-lock-alert-dialog",
 				props: {
 					lock

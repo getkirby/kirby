@@ -3,7 +3,7 @@
  * @license   https://opensource.org/licenses/MIT
  */
 
-import type { Dayjs, ManipulateType, PluginFunc, UnitTypeLong } from "dayjs";
+import type { Dayjs, PluginFunc, UnitTypeLong } from "dayjs";
 
 declare module "dayjs" {
 	interface Dayjs {
@@ -123,7 +123,7 @@ const plugin: PluginFunc = (_option, Dayjs) => {
 			// check if the subunit rounds up to its ceiling,
 			// if so carry it over into the step unit
 			if (ceiling !== undefined && dt.get(subunit) * 2 >= ceiling) {
-				dt = dt.add(1, (unit === "date" ? "day" : unit) as ManipulateType);
+				dt = dt.add(1, unit === "date" ? "day" : unit);
 			}
 
 			// set subunit to its start

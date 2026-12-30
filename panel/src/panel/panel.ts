@@ -291,9 +291,7 @@ export default class Panel {
 
 		for (const [key, descriptor] of Object.entries(members)) {
 			if (key !== "constructor" && typeof descriptor.value === "function") {
-				p[key] = (descriptor.value as (...args: unknown[]) => unknown).bind(
-					panel
-				);
+				p[key] = descriptor.value.bind(panel);
 			}
 		}
 

@@ -121,7 +121,7 @@ export function parse(string: string): Color | null | false {
 			string = "#" + string;
 		}
 
-		return string as HexColor;
+		return string;
 	}
 
 	// RGB

@@ -11,7 +11,7 @@ export type DropdownState = FeatureState & {};
  * @since     4.0.0
  */
 export default function Dropdown(panel: Panel) {
-	const parent = Feature(panel, "dropdown", defaults() as DropdownState);
+	const parent = Feature(panel, "dropdown", defaults());
 
 	return reactive({
 		...parent,
