@@ -551,7 +551,13 @@ trait PageActions
 				'page'  => $page,
 				'input' => $props
 			],
-			callback: function (Page $page) use ($storage): Page {
+			callback: function (Page $page) use ($props, $storage): Page {
+				// check before anything is stored, so that no stray
+				// page is left behind if it cannot be listed below
+				if (isset($props['num']) === true) {
+					$page->guards()->ensureExecutable('changeStatus', 'listed');
+				}
+
 				// move to final storage
 				$page->changeStorage($storage);
 
