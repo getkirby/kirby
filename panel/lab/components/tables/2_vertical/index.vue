@@ -18,7 +18,7 @@
 					<tbody>
 						<tr v-for="i in 4" :key="i">
 							<th data-has-button="true">
-								<button>Label {{ i }}</button>
+								<button type="button">Label {{ i }}</button>
 							</th>
 							<td>Value {{ i }}</td>
 						</tr>

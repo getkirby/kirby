@@ -20,6 +20,7 @@
 				:aria-label="columns.join(',')"
 				:value="columns"
 				class="k-layout-selector-option"
+				type="submit"
 				@click="$emit('input', columns)"
 			>
 				<k-grid aria-hidden="true">

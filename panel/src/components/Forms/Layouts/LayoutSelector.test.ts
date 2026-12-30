@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount, type VueWrapper } from "@vue/test-utils";
 import Dialog from "@/components/Dialogs/Dialog.vue";
 import Column from "@/components/Layout/Column.vue";
@@ -136,6 +136,17 @@ describe("k-layout-selector", () => {
 	});
 
 	describe("submit event", () => {
+		it("submits the form with a click on a layout", async () => {
+			const wrapper = mount();
+			const form = document.createElement("form");
+			const submit = vi.fn((event) => event.preventDefault());
+			form.addEventListener("submit", submit);
+			document.body.append(form);
+			form.append(wrapper.element);
+			await options(wrapper)[2].trigger("click");
+			expect(submit).toHaveBeenCalledOnce();
+		});
+
 		it("submits the value", () => {
 			const wrapper = mount({ value: layouts[1] });
 			wrapper.findComponent(Dialog).vm.$emit("submit");

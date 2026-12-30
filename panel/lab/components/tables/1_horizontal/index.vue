@@ -47,8 +47,12 @@
 				<table>
 					<thead>
 						<tr>
-							<th data-has-button="true"><button>Name</button></th>
-							<th data-has-button="true"><button>Date</button></th>
+							<th data-has-button="true">
+								<button type="button">Name</button>
+							</th>
+							<th data-has-button="true">
+								<button type="button">Date</button>
+							</th>
 						</tr>
 					</thead>
 					<tbody>

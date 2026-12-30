@@ -18,6 +18,7 @@
 				top: `${y}%`
 			}"
 			class="k-coords-input-thumb"
+			type="button"
 			@keydown.enter.prevent="onEnter"
 			@keydown.delete="onDelete"
 		/>
