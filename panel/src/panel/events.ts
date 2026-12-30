@@ -190,7 +190,7 @@ export default function (panel: Panel) {
 		/**
 		 * Proxy for mitt's emit method
 		 */
-		emit: emitter.emit as (type: string, event?: unknown) => void,
+		emit: emitter.emit,
 
 		/**
 		 * Keeps track of the entered element

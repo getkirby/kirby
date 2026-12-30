@@ -196,7 +196,7 @@ const plugin: PluginFunc = (option, Dayjs, dayjs) => {
 	}
 
 	function register(name: string, data: Partial<Locale>): void {
-		parent(name, data as unknown as Partial<ILocale>, true);
+		parent(name, data as Partial<ILocale>, true);
 	}
 
 	function activate(

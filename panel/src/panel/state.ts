@@ -77,7 +77,7 @@ export default function State<T extends Record<string, unknown>>(
 		 */
 		state(): T {
 			const state = { ...this.defaults() };
-			const self = this as unknown as T;
+			const self = this as T;
 
 			// Build a plain object with the current value of each default prop,
 			// falling back to the default if the current value is nullish
