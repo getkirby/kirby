@@ -243,6 +243,31 @@ class CollectionTest extends TestCase
 		$this->assertCount(2, $collection->toResponse()['data']);
 	}
 
+	public function testToResponseWithArray(): void
+	{
+		$api = new Api([
+			'models' => [
+				'test' => [
+					'fields' => [
+						'value' => fn ($model) => $model
+					]
+				]
+			]
+		]);
+
+		$collection = new Collection($api, ['foo' => 'A', 'Foo' => 'B'], [
+			'model' => 'test'
+		]);
+
+		$response = $collection->toResponse();
+
+		$this->assertSame([
+			['value' => 'A'],
+			['value' => 'B']
+		], $response['data']);
+		$this->assertSame(2, $response['pagination']['total']);
+	}
+
 	public static function invalidLimitProvider(): array
 	{
 		return [

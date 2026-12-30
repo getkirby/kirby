@@ -9,6 +9,7 @@ use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Toolkit\Str;
+use SplFileInfo;
 
 /**
  * @copyright Bastian Allgeier
@@ -100,6 +101,8 @@ class FileStore extends Store
 		);
 
 		$currentTime = time();
+
+		/** @var SplFileInfo $file */
 		foreach ($iterator as $file) {
 			// make sure that the file is a session file
 			// prevents deleting files like .gitignore or other unrelated files

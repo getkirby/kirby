@@ -873,7 +873,7 @@ class Str
 	 * @param string|array<string>|Collection $search
 	 * @param string|array<string>|Collection $replace
 	 * @param int|array<int> $limit Maximum replacements for each search value, `-1` for no limit
-	 * @return ($string is array ? array : string)
+	 * @return ($string is string ? string : array)
 	 */
 	public static function replace(
 		string|array|Collection $string,
@@ -881,7 +881,7 @@ class Str
 		string|array|Collection $replace,
 		int|array $limit = -1
 	): string|array {
-		if ($string instanceof Collection) {
+		if (is_object($string) === true) {
 			$string = $string->toArray();
 		}
 

@@ -256,9 +256,9 @@ class Menu
 	{
 		return A::map(
 			$this->items(),
-			fn (Component|string $item) => match ($item) {
-				'-'     => $item,
-				default => $item->render()
+			fn (Component|string $item) => match (true) {
+				$item instanceof Component => $item->render(),
+				default                    => $item
 			}
 		);
 	}

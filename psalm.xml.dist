@@ -67,6 +67,7 @@
 		<PossiblyFalsePropertyAssignmentValue errorLevel="error" />
 		<PossiblyInvalidArrayOffset errorLevel="error" />
 		<PossiblyInvalidIterator errorLevel="error" />
+		<PossiblyInvalidMethodCall errorLevel="error" />
 		<PossiblyInvalidPropertyAssignmentValue errorLevel="error" />
 		<PossiblyNullArrayAccess errorLevel="error" />
 		<PossiblyNullIterator errorLevel="error" />
