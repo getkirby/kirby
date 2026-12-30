@@ -1,3 +1,4 @@
+import { dispatch } from "@test/unit/event";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import Menu from "./menu";
 import Panel from "./panel";
@@ -56,23 +57,23 @@ describe("panel.menu", () => {
 			menu.open();
 			const outside = document.createElement("div");
 			document.body.appendChild(outside);
-			menu.blur({ target: outside } as unknown as Event);
+			menu.blur(dispatch(outside, new MouseEvent("click")));
 			expect(menu.isOpen).toStrictEqual(false);
 		});
 
 		it("does not close when clicking inside the menu on mobile", () => {
 			const menu = createMenuWithDOM(true);
 			menu.open();
-			const inside = document.querySelector(".k-panel-menu");
-			menu.blur({ target: inside } as Event);
+			const inside = document.querySelector(".k-panel-menu")!;
+			menu.blur(dispatch(inside, new MouseEvent("click")));
 			expect(menu.isOpen).toStrictEqual(true);
 		});
 
 		it("does not close when clicking the toggle on mobile", () => {
 			const menu = createMenuWithDOM(true);
 			menu.open();
-			const toggle = document.querySelector(".k-panel-menu-proxy");
-			menu.blur({ target: toggle } as Event);
+			const toggle = document.querySelector(".k-panel-menu-proxy")!;
+			menu.blur(dispatch(toggle, new MouseEvent("click")));
 			expect(menu.isOpen).toStrictEqual(true);
 		});
 
@@ -81,7 +82,7 @@ describe("panel.menu", () => {
 			menu.open();
 			const outside = document.createElement("div");
 			document.body.appendChild(outside);
-			menu.blur({ target: outside } as unknown as Event);
+			menu.blur(dispatch(outside, new MouseEvent("click")));
 			expect(menu.isOpen).toStrictEqual(true);
 		});
 	});

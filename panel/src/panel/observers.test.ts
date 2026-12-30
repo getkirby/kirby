@@ -26,10 +26,8 @@ describe("panel.observers", () => {
 		Observers();
 
 		const target = document.createElement("div");
-		const events: CustomEvent[] = [];
-		target.addEventListener("resize", (e) =>
-			events.push(e as unknown as CustomEvent)
-		);
+		const sizes: unknown[] = [];
+		target.addEventListener("resize", (e) => sizes.push(e.detail));
 
 		callback!(
 			[
@@ -41,8 +39,7 @@ describe("panel.observers", () => {
 			{} as ResizeObserver
 		);
 
-		expect(events).toHaveLength(1);
-		expect(events[0].detail).toStrictEqual({ width: 100, height: 50 });
+		expect(sizes).toStrictEqual([{ width: 100, height: 50 }]);
 	});
 
 	it("should dispatch a resize event on every entry", () => {

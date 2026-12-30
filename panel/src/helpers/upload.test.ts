@@ -1,25 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { upload, uploadAsChunks } from "./upload";
 
-type LoadListener = (event: Event) => void;
-type ProgressListener = (event: ProgressEvent) => void;
-
-class MockXHRUpload {
-	listeners: Record<string, ProgressListener> = {};
-	addEventListener(event: string, cb: ProgressListener): void {
-		this.listeners[event] = cb;
-	}
-}
-
 /**
  * Minimal controllable XMLHttpRequest mock.
  * Each instance is collected in `MockXHR.instances`
  * so tests can fire load/error/progress events manually.
  */
-class MockXHR {
+class MockXHR extends EventTarget {
 	static instances: MockXHR[] = [];
-	upload = new MockXHRUpload();
-	listeners: Record<string, LoadListener> = {};
+	upload = new EventTarget();
 	response = "";
 	method = "";
 	url = "";
@@ -28,12 +17,10 @@ class MockXHR {
 	aborted = false;
 
 	constructor() {
+		super();
 		MockXHR.instances.push(this);
 	}
 
-	addEventListener(event: string, cb: LoadListener): void {
-		this.listeners[event] = cb;
-	}
 	open(method: string, url: string): void {
 		this.method = method;
 		this.url = url;
@@ -46,23 +33,21 @@ class MockXHR {
 	}
 	abort(): void {
 		this.aborted = true;
-		this.listeners.abort?.({ target: this } as unknown as Event);
+		this.dispatchEvent(new Event("abort"));
 	}
 
 	emitLoad(response: string): void {
 		this.response = response;
-		this.listeners.load?.({ target: this } as unknown as Event);
+		this.dispatchEvent(new Event("load"));
 	}
 	emitError(response: string): void {
 		this.response = response;
-		this.listeners.error?.({ target: this } as unknown as Event);
+		this.dispatchEvent(new Event("error"));
 	}
 	emitProgress(loaded: number, total: number, lengthComputable = true): void {
-		this.upload.listeners.progress?.({
-			loaded,
-			total,
-			lengthComputable
-		} as ProgressEvent);
+		this.upload.dispatchEvent(
+			new ProgressEvent("progress", { loaded, total, lengthComputable })
+		);
 	}
 }
 

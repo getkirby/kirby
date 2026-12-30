@@ -1,3 +1,4 @@
+import { dispatch } from "@test/unit/event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import Upload, { defaults, type UploadState } from "./upload";
 import Panel from "./panel";
@@ -662,15 +663,13 @@ describe("panel.upload", () => {
 			expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
 		});
 
-		it("should accept an InputEvent and read files from its target", async () => {
+		it("should accept an event and read files from its target", async () => {
 			const panel = Panel.create(app);
 			const upload = Upload(panel);
 			const file = makeFile("a.jpg");
 			const input = document.createElement("input");
 			Object.defineProperty(input, "files", { value: makeFileList(file) });
-			const event = new Event("change");
-			Object.defineProperty(event, "target", { value: input });
-			upload.select(event as InputEvent);
+			upload.select(dispatch(input, new Event("change")));
 			expect(upload.files).toHaveLength(1);
 		});
 

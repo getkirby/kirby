@@ -265,7 +265,7 @@ export default function Upload(panel: Panel) {
 			this.files.splice(0);
 		},
 		select(
-			filelist: FileList | InputEvent | null,
+			filelist: FileList | Event | null,
 			options?: Partial<UploadState>
 		): void {
 			this.set(options);

@@ -1,3 +1,4 @@
+import { dispatch } from "@test/unit/event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import Events from "./events";
 import Panel from "./panel";
@@ -29,35 +30,26 @@ describe("panel.events", () => {
 	describe("drag & drop", () => {
 		const panel = Panel.create(app);
 		const events = Events(panel);
-		const event = (e: object = {}): DragEvent => e as DragEvent;
 
 		it("should keep track of target", async () => {
 			let fired = false;
 
-			const eventA = event({
-				target: "targetA",
-				preventDefault: () => {},
-				stopPropagation: () => {}
-			});
-
-			const eventB = event({
-				...eventA,
-				target: "targetB"
-			});
+			const targetA = document.createElement("div");
+			const targetB = document.createElement("div");
 
 			events.on("dragleave", () => {
 				fired = true;
 			});
 
-			events.dragenter(eventA);
-			expect(events.entered).toStrictEqual("targetA");
+			events.dragenter(dispatch(targetA, new DragEvent("dragenter")));
+			expect(events.entered).toBe(targetA);
 
 			// should not fire because it's a different target
-			events.dragleave(eventB);
+			events.dragleave(dispatch(targetB, new DragEvent("dragleave")));
 			expect(fired).toStrictEqual(false);
 
 			// should fire because it's the same target
-			events.dragleave(eventA);
+			events.dragleave(dispatch(targetA, new DragEvent("dragleave")));
 			expect(fired).toStrictEqual(true);
 		});
 	});
@@ -137,10 +129,18 @@ describe("panel.events", () => {
 	describe("keychain", () => {
 		const panel = Panel.create(app);
 		const events = Events(panel);
-		const event = (e: object = {}): KeyboardEvent => e as KeyboardEvent;
+		const event = (init?: KeyboardEventInit) =>
+			new KeyboardEvent("keydown", init);
 
 		it("should only add the type", async () => {
 			const result = events.keychain("keydown", event());
+			expect(result).toStrictEqual("keydown");
+		});
+
+		it("should only add the type without a key", async () => {
+			// autofill in browsers sends keydown events without a key
+			const event = new Event("keydown") as KeyboardEvent;
+			const result = events.keychain("keydown", event);
 			expect(result).toStrictEqual("keydown");
 		});
 
@@ -225,7 +225,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keydown({ metaKey: true, key: "s" } as KeyboardEvent);
+			events.keydown(new KeyboardEvent("keydown", { metaKey: true, key: "s" }));
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -242,7 +242,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keyup({ metaKey: true, key: "s" } as KeyboardEvent);
+			events.keyup(new KeyboardEvent("keyup", { metaKey: true, key: "s" }));
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -269,16 +269,13 @@ describe("panel.events", () => {
 		const events = Events(panel);
 
 		it("should stop propagation and prevent default", () => {
-			let stopped = false;
-			let prevented = false;
+			const event = new Event("click", { cancelable: true });
+			const stop = vi.spyOn(event, "stopPropagation");
 
-			events.prevent({
-				stopPropagation: () => (stopped = true),
-				preventDefault: () => (prevented = true)
-			} as unknown as Event);
+			events.prevent(event);
 
-			expect(stopped).toStrictEqual(true);
-			expect(prevented).toStrictEqual(true);
+			expect(stop).toHaveBeenCalledOnce();
+			expect(event.defaultPrevented).toStrictEqual(true);
 		});
 	});
 
@@ -293,7 +290,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keydown({ metaKey: true, key: "s" } as KeyboardEvent);
+			events.keydown(new KeyboardEvent("keydown", { metaKey: true, key: "s" }));
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -306,11 +303,13 @@ describe("panel.events", () => {
 		it("should call panel.search on keydown.cmd.shift.f", () => {
 			const search = vi.spyOn(panel, "search").mockResolvedValue(undefined);
 
-			events.keydown({
-				metaKey: true,
-				shiftKey: true,
-				key: "f"
-			} as KeyboardEvent);
+			events.keydown(
+				new KeyboardEvent("keydown", {
+					metaKey: true,
+					shiftKey: true,
+					key: "f"
+				})
+			);
 
 			expect(search).toHaveBeenCalled();
 		});
@@ -318,10 +317,7 @@ describe("panel.events", () => {
 		it("should call panel.search on keydown.cmd./", () => {
 			const search = vi.spyOn(panel, "search").mockResolvedValue(undefined);
 
-			events.keydown({
-				metaKey: true,
-				key: "/"
-			} as KeyboardEvent);
+			events.keydown(new KeyboardEvent("keydown", { metaKey: true, key: "/" }));
 
 			expect(search).toHaveBeenCalled();
 		});
