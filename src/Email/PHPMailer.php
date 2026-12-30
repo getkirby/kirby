@@ -86,12 +86,12 @@ class PHPMailer
 		// smtp transport settings
 		if ($this->type === 'smtp') {
 			$mailer->isSMTP();
-			$mailer->Host       = $this->host;
+			$mailer->Host       = $this->host ?? $mailer->Host;
 			$mailer->SMTPAuth   = $this->auth;
-			$mailer->Username   = $this->username;
-			$mailer->Password   = $this->password;
+			$mailer->Username   = $this->username ?? $mailer->Username;
+			$mailer->Password   = $this->password ?? $mailer->Password;
 			$mailer->SMTPSecure = $this->security();
-			$mailer->Port       = $this->port();
+			$mailer->Port       = $this->port() ?? $mailer->Port;
 		}
 
 		// accessible PHPMailer instance

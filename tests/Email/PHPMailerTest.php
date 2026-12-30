@@ -156,10 +156,10 @@ class PHPMailerTest extends TestCase
 		$mailer = $this->compose(new PHPMailer(type: 'smtp'), $this->createEmail());
 
 		$this->assertSame('smtp', $mailer->Mailer);
-		$this->assertNull($mailer->Host);
+		$this->assertSame('localhost', $mailer->Host);
 		$this->assertFalse($mailer->SMTPAuth);
-		$this->assertNull($mailer->Username);
-		$this->assertNull($mailer->Password);
+		$this->assertSame('', $mailer->Username);
+		$this->assertSame('', $mailer->Password);
 		$this->assertSame('ssl', $mailer->SMTPSecure);
 		$this->assertSame(465, $mailer->Port);
 	}
@@ -171,7 +171,7 @@ class PHPMailerTest extends TestCase
 			'ssl with port'   => ['ssl', 2465, 'ssl', 2465],
 			'tls'             => ['tls', null, 'tls', 587],
 			'tls with port'   => ['tls', 2525, 'tls', 2525],
-			'none'            => [false, null, '', null],
+			'none'            => [false, null, '', 25],
 			'detect'          => [true, null, 'tls', 587],
 			'detect from 587' => [true, 587, 'tls', 587],
 			'detect from 465' => [true, 465, 'ssl', 465],
@@ -183,7 +183,7 @@ class PHPMailerTest extends TestCase
 		string|bool $security,
 		int|null $port,
 		string $expectedSecurity,
-		int|null $expectedPort
+		int $expectedPort
 	): void {
 		$sender = new PHPMailer(
 			type: 'smtp',
