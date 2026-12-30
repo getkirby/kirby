@@ -13,6 +13,7 @@
 			step,
 			value: number
 		}"
+		:aria-label="ariaLabel"
 		:class="['k-number-input', $attrs.class]"
 		:style="$attrs.style"
 		type="number"

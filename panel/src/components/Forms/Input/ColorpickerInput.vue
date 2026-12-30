@@ -11,7 +11,7 @@
 			$attrs.style
 		]"
 	>
-		<legend class="sr-only">{{ $t("color") }}</legend>
+		<legend class="sr-only">{{ ariaLabel ?? $t("color") }}</legend>
 		<k-coords-input
 			ref="coords"
 			:autofocus="autofocus"

@@ -41,7 +41,6 @@ import { options, placeholder } from "@/mixins/props.js";
 export const props = {
 	mixins: [InputProps, options, placeholder],
 	props: {
-		ariaLabel: String,
 		value: {
 			type: [String, Number, Boolean],
 			default: ""

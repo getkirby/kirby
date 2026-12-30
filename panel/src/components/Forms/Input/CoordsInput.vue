@@ -11,6 +11,7 @@
 		<slot />
 		<button
 			:id="id"
+			:aria-label="ariaLabel"
 			:autofocus="autofocus"
 			:disabled="disabled"
 			:style="{

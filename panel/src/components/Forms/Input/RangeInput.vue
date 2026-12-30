@@ -16,6 +16,7 @@
 				required,
 				step
 			}"
+			:aria-label="ariaLabel"
 			:aria-valuetext="valuetext"
 			:value="position"
 			type="range"

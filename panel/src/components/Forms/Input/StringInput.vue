@@ -50,7 +50,6 @@ export const props = {
 		spellcheck
 	],
 	props: {
-		ariaLabel: String,
 		preselect: Boolean,
 		type: {
 			default: "text",

@@ -30,6 +30,7 @@
 					value
 				}"
 				v-direction
+				:aria-label="ariaLabel"
 				:data-font="font"
 				class="k-textarea-input-native"
 				@click="$refs.toolbar?.close()"

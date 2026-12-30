@@ -15,6 +15,7 @@
 				type,
 				value
 			}"
+			:aria-label="ariaLabel"
 			:class="variant === 'invisible' ? 'sr-only' : null"
 			:data-variant="variant"
 			@click="$emit('click', $event)"

@@ -1,5 +1,6 @@
 <template>
 	<k-navigate
+		:aria-label="ariaLabel"
 		:class="['k-picklist-input', $attrs.class]"
 		:style="$attrs.style"
 		element="nav"

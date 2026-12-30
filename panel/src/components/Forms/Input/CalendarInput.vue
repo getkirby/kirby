@@ -4,7 +4,7 @@
 		:style="$attrs.style"
 		@click.stop
 	>
-		<legend class="sr-only">{{ $t("date.select") }}</legend>
+		<legend class="sr-only">{{ ariaLabel ?? $t("date.select") }}</legend>
 		<!-- Month + year selects -->
 		<nav>
 			<k-button :title="$t('prev')" icon="angle-left" @click="onPrev" />

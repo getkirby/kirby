@@ -1,4 +1,5 @@
 import after from "./props/after.js";
+import ariaLabel from "./props/ariaLabel.js";
 import autocomplete from "./props/autocomplete.js";
 import autofocus from "./props/autofocus.js";
 import before from "./props/before.js";
@@ -21,6 +22,7 @@ import type from "./props/type.js";
 
 export {
 	after,
+	ariaLabel,
 	autocomplete,
 	autofocus,
 	before,

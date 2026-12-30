@@ -4,7 +4,7 @@
 		:class="['k-toggles-input', $attrs.class]"
 		:style="$attrs.style"
 	>
-		<legend class="sr-only">{{ $t("options") }}</legend>
+		<legend class="sr-only">{{ ariaLabel ?? $t("options") }}</legend>
 
 		<k-input-validator :required="required" :value="JSON.stringify(value)">
 			<ul
