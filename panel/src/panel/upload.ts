@@ -7,7 +7,7 @@ import queue from "@/helpers/queue";
 import { uploadAsChunks } from "@/helpers/upload";
 import { extension, name, niceSize } from "@/helpers/file";
 import { isAbortError } from "@/helpers/error";
-import Panel from "./panel";
+import type Panel from "./panel";
 
 type UploadFileData = {
 	completed: boolean;

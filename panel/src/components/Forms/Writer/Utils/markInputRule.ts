@@ -1,5 +1,5 @@
 import { InputRule } from "prosemirror-inputrules";
-import { type Attrs, type Mark, MarkType } from "prosemirror-model";
+import type { Attrs, Mark, MarkType } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 
 function getMarksBetween(start: number, end: number, state: EditorState) {

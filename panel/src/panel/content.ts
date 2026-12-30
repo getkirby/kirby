@@ -3,7 +3,7 @@ import RequestError from "@/errors/RequestError";
 import lane from "@/helpers/lane";
 import { isObject, length } from "@/helpers/object";
 import throttle from "@/helpers/throttle";
-import Dialog from "./dialog";
+import type Dialog from "./dialog";
 import type Panel from "./panel";
 
 type Env = {

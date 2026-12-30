@@ -1,7 +1,7 @@
 import { reactive } from "vue";
 import dayjs from "@/libraries/dayjs";
-import { StringTemplateValues, template } from "@/helpers/string";
-import html, { escape, HtmlData, HtmlString } from "./html";
+import { template, type StringTemplateValues } from "@/helpers/string";
+import html, { escape, type HtmlData, type HtmlString } from "./html";
 import State from "./state";
 
 export type TranslationState = {

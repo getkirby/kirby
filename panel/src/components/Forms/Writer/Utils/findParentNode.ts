@@ -1,5 +1,5 @@
 import { type Node } from "prosemirror-model";
-import { Selection } from "prosemirror-state";
+import type { Selection } from "prosemirror-state";
 import findParentNodeClosestToPos from "./findParentNodeClosestToPos";
 
 /**

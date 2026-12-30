@@ -1,4 +1,4 @@
-import { MarkType, ResolvedPos } from "prosemirror-model";
+import type { MarkType, ResolvedPos } from "prosemirror-model";
 
 /**
  * @copyright Bastian Allgeier

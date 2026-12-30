@@ -1,4 +1,4 @@
-import { escapeHTML, StringTemplateValues } from "@/helpers/string";
+import { escapeHTML, type StringTemplateValues } from "@/helpers/string";
 import { isObject } from "@/helpers/object";
 
 export type HtmlData = {

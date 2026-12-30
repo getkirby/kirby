@@ -1,4 +1,4 @@
-import { Node, NodeType } from "prosemirror-model";
+import type { Node, NodeType } from "prosemirror-model";
 
 /**
  * Checks if the type a given `node` equals to a given `nodeType`.

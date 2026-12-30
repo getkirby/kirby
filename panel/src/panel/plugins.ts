@@ -29,8 +29,8 @@ type Component = Omit<ComponentOptions, "extends" | "mixins" | "render"> & {
 // mixins
 import dialog from "@/mixins/dialog.js";
 import drawer from "@/mixins/drawer.js";
-import Mark from "@/components/Forms/Writer/Mark";
-import Node from "@/components/Forms/Writer/Node";
+import type Mark from "@/components/Forms/Writer/Mark";
+import type Node from "@/components/Forms/Writer/Node";
 
 /**
  * Installs a plugin component

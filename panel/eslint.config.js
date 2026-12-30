@@ -88,6 +88,7 @@ export default [
 		files: ["**/*.ts"],
 		plugins: { "@typescript-eslint": tseslint.plugin },
 		rules: {
+			"@typescript-eslint/consistent-type-imports": "error",
 			"@typescript-eslint/no-unused-vars": [
 				"error",
 				{ ignoreRestSiblings: true }
