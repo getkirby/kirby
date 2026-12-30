@@ -2,6 +2,7 @@
 
 namespace Kirby\Query\Parser;
 
+use ArrayIterator;
 use ErrorException;
 use Exception;
 use Kirby\Query\AST\ArgumentListNode;
@@ -327,6 +328,19 @@ class ParserTest extends TestCase
 	{
 		$parser = new Parser('user.name');
 		$this->assertSame('user', $parser->current()->lexeme);
+	}
+
+	public function testConstructorWithoutEndToken(): void
+	{
+		$parser = new Parser(new ArrayIterator([
+			new Token(TokenType::T_INTEGER, '1', 1)
+		]));
+
+		$this->assertInstanceOf(LiteralNode::class, $parser->parse());
+		$this->assertSame(TokenType::T_EOF, $parser->current()->type);
+
+		$parser = new Parser(new ArrayIterator([]));
+		$this->assertSame(TokenType::T_EOF, $parser->current()->type);
 	}
 
 	public function testConsume(): void

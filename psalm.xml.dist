@@ -67,6 +67,7 @@
 		<PossiblyNullArrayAccess errorLevel="error" />
 		<PossiblyNullIterator errorLevel="error" />
 		<PossiblyNullPropertyAssignment errorLevel="error" />
+		<PossiblyNullPropertyAssignmentValue errorLevel="error" />
 		<PossiblyNullPropertyFetch errorLevel="error" />
 		<PossiblyUndefinedVariable errorLevel="error" />
 

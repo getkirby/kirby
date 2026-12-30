@@ -47,7 +47,7 @@ class Parser
 		}
 
 		$this->tokens  = $query;
-		$this->current = $this->tokens->current();
+		$this->current = $this->tokens->current() ?? new Token(TokenType::T_EOF, '');
 	}
 
 	/**
@@ -58,7 +58,7 @@ class Parser
 		if ($this->isAtEnd() === false) {
 			$this->previous = $this->current;
 			$this->tokens->next();
-			$this->current  = $this->tokens->current();
+			$this->current  = $this->tokens->current() ?? new Token(TokenType::T_EOF, '');
 		}
 
 		return $this->previous;

@@ -53,7 +53,7 @@ class Event implements Stringable
 		$regex = '/^(?<type>.+?)(?:\.(?<action>[^.]*?))?(?:\:(?<state>.*))?$/';
 		preg_match($regex, $name, $matches, PREG_UNMATCHED_AS_NULL);
 
-		$this->type   = $matches['type'];
+		$this->type   = $matches['type'] ?? $name;
 		$this->action = $matches['action'] ?? null;
 		$this->state  = $matches['state'] ?? null;
 	}
