@@ -51,8 +51,7 @@ trait HasSiblings
 	 */
 	public function isFirst(Collection|null $collection = null): bool
 	{
-		$collection ??= $this->siblingsCollection();
-		return $collection->first()?->is($this) === true;
+		return $this->isNth(0, $collection);
 	}
 
 	/**
@@ -63,7 +62,7 @@ trait HasSiblings
 	public function isLast(Collection|null $collection = null): bool
 	{
 		$collection ??= $this->siblingsCollection();
-		return $collection->last()?->is($this) === true;
+		return $this->isNth($collection->count() - 1, $collection);
 	}
 
 	/**

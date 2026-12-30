@@ -273,10 +273,32 @@ class FieldTest extends TestCase
 		$this->assertFalse($fields->get('b')->isActive());
 	}
 
+	public function testIsFirst(): void
+	{
+		$fields = new Fields([
+			'a' => ['type' => 'text'],
+			'b' => ['type' => 'text'],
+		]);
+
+		$this->assertTrue($fields->get('a')->isFirst());
+		$this->assertFalse($fields->get('b')->isFirst());
+	}
+
 	public function testisHidden(): void
 	{
 		$field = new MockField();
 		$this->assertFalse($field->isHidden());
+	}
+
+	public function testIsLast(): void
+	{
+		$fields = new Fields([
+			'a' => ['type' => 'text'],
+			'b' => ['type' => 'text'],
+		]);
+
+		$this->assertFalse($fields->get('a')->isLast());
+		$this->assertTrue($fields->get('b')->isLast());
 	}
 
 	public function testIsSubmittable(): void

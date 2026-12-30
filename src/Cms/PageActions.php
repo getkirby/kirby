@@ -952,9 +952,10 @@ trait PageActions
 			->append($this)
 			->filter(fn ($page) => $page->blueprint()->num() === 'default');
 
-		// Get a non-associative array of ids
-		$keys  = $listed->keys();
-		$index = array_search($this->id(), $keys);
+		// Get a non-associative array of ids;
+		// numeric ids are integers as array keys
+		$keys  = array_map(strval(...), $listed->keys());
+		$index = array_search($this->id(), $keys, true);
 
 		// If the page is not included in the siblings something went wrong
 		if ($index === false) {
