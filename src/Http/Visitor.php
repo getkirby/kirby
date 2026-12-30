@@ -163,7 +163,7 @@ class Visitor
 	 * or returns the ip of the current
 	 * visitor otherwise
 	 *
-	 * @return $this|string|null
+	 * @return ($ip is null ? string|null : $this)
 	 */
 	public function ip(
 		string|null $ip = null,
