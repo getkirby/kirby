@@ -107,6 +107,10 @@ class PageValidators extends ModelValidators
 	protected function ensureToDuplicate(string $slug, array $options = []): void
 	{
 		$this->validateSlug($slug);
+
+		if (isset($options['title']) === true) {
+			$this->validateTitle($options['title']);
+		}
 	}
 
 	/**
