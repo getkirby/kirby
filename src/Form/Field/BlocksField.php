@@ -261,6 +261,9 @@ class BlocksField extends InputField implements ProvidesAcceptedFileBlueprints
 		);
 	}
 
+	/**
+	 * @return $this
+	 */
 	#[BlockCollectionAccess]
 	public function fill(mixed $value): static
 	{

@@ -47,6 +47,9 @@ class NumberField extends InputField
 		);
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

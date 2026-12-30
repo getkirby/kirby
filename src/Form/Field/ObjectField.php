@@ -21,6 +21,9 @@ class ObjectField extends InputField implements ProvidesNestedForm
 
 	protected array $value = [];
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

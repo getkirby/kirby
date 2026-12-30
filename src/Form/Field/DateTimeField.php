@@ -50,6 +50,9 @@ abstract class DateTimeField extends InputField
 
 	abstract public function display(): string;
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		$value = Date::optional($value);

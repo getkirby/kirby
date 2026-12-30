@@ -38,6 +38,9 @@ class StructureField extends InputField implements ProvidesNestedForm
 	protected int|null $limit = null;
 	protected array $value = [];
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		if ($value instanceof Structure) {

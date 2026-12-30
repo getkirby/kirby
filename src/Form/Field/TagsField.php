@@ -69,6 +69,9 @@ class TagsField extends OptionsField
 		return Str::split(parent::default(), $this->separator());
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

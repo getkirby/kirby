@@ -80,6 +80,9 @@ class EntriesField extends InputField implements ProvidesNestedForm
 		];
 	}
 
+	/**
+	 * @return $this
+	 */
 	#[BlockCollectionAccess]
 	public function fill(mixed $value): static
 	{

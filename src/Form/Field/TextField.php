@@ -28,6 +28,9 @@ class TextField extends StringField
 		return $this->convert(value: parent::default()) ?? '';
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

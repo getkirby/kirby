@@ -36,6 +36,9 @@ class ToggleField extends InputField
 		return static::toBool(parent::default());
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

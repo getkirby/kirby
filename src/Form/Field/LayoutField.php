@@ -216,6 +216,9 @@ class LayoutField extends BlocksField
 		];
 	}
 
+	/**
+	 * @return $this
+	 */
 	#[BlockCollectionAccess]
 	public function fill(mixed $value): static
 	{

@@ -23,6 +23,9 @@ class CheckboxesField extends OptionsField
 		return Str::split(parent::default(), ',');
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

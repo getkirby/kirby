@@ -102,6 +102,9 @@ class TextareaField extends StringField implements ProvidesAcceptedFileBlueprint
 		];
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		return parent::fill(

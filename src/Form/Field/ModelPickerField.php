@@ -154,6 +154,9 @@ abstract class ModelPickerField extends InputField
 		return $this->i18n($this->empty);
 	}
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		if ($value instanceof ModelWithContent) {

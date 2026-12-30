@@ -38,6 +38,9 @@ abstract class ProseMirrorField extends StringField
 	#[Prop]
 	protected array|bool|null $toolbar = null;
 
+	/**
+	 * @return $this
+	 */
 	public function fill(mixed $value): static
 	{
 		$value = trim($value ?? '');
