@@ -20,6 +20,7 @@ use Kirby\Toolkit\Str;
  */
 class Collection
 {
+	protected BaseCollection|array $data;
 	protected string|null $model;
 	protected array|null $select = null;
 	protected string|null $view;
@@ -31,7 +32,7 @@ class Collection
 	 */
 	public function __construct(
 		protected Api $api,
-		protected BaseCollection|array|null $data,
+		BaseCollection|array|null $data,
 		array $schema
 	) {
 		$this->model = $schema['model'] ?? null;
@@ -42,15 +43,17 @@ class Collection
 				throw new Exception(message: 'Missing collection data');
 			}
 
-			$this->data = $schema['default']->call($this->api);
+			$data = $schema['default']->call($this->api);
 		}
 
 		if (
 			isset($schema['type']) === true &&
-			$this->data instanceof $schema['type'] === false
+			$data instanceof $schema['type'] === false
 		) {
 			throw new Exception(message: 'Invalid collection type');
 		}
+
+		$this->data = $data ?? throw new Exception(message: 'Missing collection data');
 	}
 
 	/**

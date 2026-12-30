@@ -183,6 +183,8 @@ return function (App $kirby) {
 	if ($kirby->multilang() === true) {
 		$after = LanguageRoutes::create($kirby);
 	} else {
+		$after = [];
+
 		// Single-language home
 		$after[] = [
 			'pattern' => '',

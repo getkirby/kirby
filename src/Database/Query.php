@@ -601,7 +601,7 @@ class Query
 						}
 
 						$valueBinding = $sql->bindingName('value');
-						$bindings[$valueBinding] = $args[2];
+						$bindings     = [$valueBinding => $args[2]];
 
 						$result = $key . ' ' . $predicate . ' ' . $valueBinding;
 					}

@@ -63,6 +63,14 @@
 		<!-- Don't warn about missing template params as Psalm does not recognize this correctly when using `@uses` for traits in class docblock -->
 		<MissingTemplateParam errorLevel="suppress" />
 
+		<PossiblyInvalidIterator errorLevel="error" />
+		<PossiblyNullArrayAccess errorLevel="error" />
+		<PossiblyNullIterator errorLevel="error" />
+		<PossiblyNullPropertyAssignment errorLevel="error" />
+		<PossiblyNullPropertyAssignmentValue errorLevel="error" />
+		<PossiblyNullPropertyFetch errorLevel="error" />
+		<PossiblyUndefinedVariable errorLevel="error" />
+
 		<!-- Don't warn about unused code as Psalm does not know whether code will be used by developers using Kirby or not -->
 		<PossiblyUnusedMethod errorLevel="suppress" />
 		<PossiblyUnusedParam errorLevel="suppress" />

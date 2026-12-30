@@ -157,12 +157,13 @@ class Remote
 			CURLOPT_REDIR_PROTOCOLS  => $this->options['protocols'],
 			CURLOPT_HEADER           => false,
 			CURLOPT_HEADERFUNCTION   => static function ($curl, string $header) use ($remote): int {
-				$parts = explode(':', $header, 2);
-				$key   = trim($parts[0]);
-				$value = trim($parts[1] ?? '');
+				$request = $remote->get();
+				$parts   = explode(':', $header, 2);
+				$key     = trim($parts[0]);
+				$value   = trim($parts[1] ?? '');
 
-				if ($key !== '' && $value !== '') {
-					$remote->get()->headers[$key] = $value;
+				if ($request !== null && $key !== '' && $value !== '') {
+					$request->headers[$key] = $value;
 				}
 
 				return strlen($header);

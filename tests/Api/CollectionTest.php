@@ -18,6 +18,36 @@ class CollectionTest extends TestCase
 		$this->assertInstanceOf(Collection::class, $collection);
 	}
 
+	public function testConstructWithDefault(): void
+	{
+		$api = new Api([
+			'models' => [
+				'test' => [
+					'fields' => [
+						'value' => fn ($model) => $model
+					]
+				]
+			]
+		]);
+		$collection = new Collection($api, null, [
+			'default' => fn () => ['A', 'B'],
+			'model'   => 'test'
+		]);
+
+		$this->assertSame([
+			['value' => 'A'],
+			['value' => 'B']
+		], $collection->toArray());
+	}
+
+	public function testConstructWithEmptyDefault(): void
+	{
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Missing collection data');
+
+		new Collection(new Api([]), null, ['default' => fn () => null]);
+	}
+
 	public function testSelect(): void
 	{
 		$api = new Api([

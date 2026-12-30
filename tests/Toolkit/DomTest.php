@@ -448,6 +448,20 @@ class DomTest extends TestCase
 		$this->assertSame($expected, Dom::isAllowedAttr($attr, $options));
 	}
 
+	public function testIsAllowedAttrWithoutElement(): void
+	{
+		$options = [
+			'allowedAttrs' => ['a'],
+			'allowedTags'  => ['test' => ['b']]
+		];
+
+		$this->assertTrue(Dom::isAllowedAttr(new DOMAttr('a'), $options));
+		$this->assertSame(
+			'Not included in the global allowlist',
+			Dom::isAllowedAttr(new DOMAttr('b'), $options)
+		);
+	}
+
 	public static function isAllowedGlobalAttrProvider(): array
 	{
 		return [

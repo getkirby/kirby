@@ -197,6 +197,16 @@ class XmlTest extends TestCase
 		], $array);
 	}
 
+	public function testSimplifyWithAttributeList(): void
+	{
+		$element = simplexml_load_string('<contact type="husband" />');
+
+		$this->assertSame([
+			'@name'  => 'type',
+			'@value' => 'husband'
+		], Xml::simplify($element->attributes()));
+	}
+
 	public function testTag(): void
 	{
 		$tag = Xml::tag('name', 'content');

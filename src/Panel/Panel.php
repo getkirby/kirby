@@ -99,7 +99,7 @@ class Panel
 	 * @throws Redirect
 	 * @codeCoverageIgnore
 	 */
-	public static function go(string|null $url = null, int $code = 302, int|false $refresh = false): void
+	public static function go(string|null $url = null, int $code = 302, int|false $refresh = false): never
 	{
 		throw new Redirect(App::instance()->panel()->url($url), $code, $refresh);
 	}

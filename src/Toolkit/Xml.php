@@ -303,7 +303,7 @@ class Xml
 		foreach ($namespaces as $namespace) {
 			$prefix = $namespace === null ? '' : $namespace . ':';
 
-			foreach ($element->attributes($namespace, true) as $key => $value) {
+			foreach ($element->attributes($namespace, true) ?? [] as $key => $value) {
 				$attributes[$prefix . $key] = (string)$value;
 			}
 		}
@@ -323,7 +323,7 @@ class Xml
 		foreach ($namespaces as $namespace) {
 			$prefix = $namespace === null ? '' : $namespace . ':';
 
-			foreach ($element->children($namespace, true) as $child) {
+			foreach ($element->children($namespace, true) ?? [] as $child) {
 				$children[$prefix . $child->getName()][] = static::simplify($child, false);
 			}
 		}

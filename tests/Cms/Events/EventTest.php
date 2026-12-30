@@ -105,6 +105,16 @@ class EventTest extends TestCase
 		$this->assertSame($args, $event->arguments());
 	}
 
+	public function testConstructWithEmptyName(): void
+	{
+		$event = new Event('');
+
+		$this->assertSame('', $event->name());
+		$this->assertSame('', $event->type());
+		$this->assertNull($event->action());
+		$this->assertNull($event->state());
+	}
+
 	public function testExport(): void
 	{
 		$name       = 'page.create:after';
