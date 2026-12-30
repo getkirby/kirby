@@ -215,6 +215,12 @@ class QueryTest extends TestCase
 		$this->assertSame(json_encode($data), $query->toJson());
 	}
 
+	public function testToJsonWithInvalidUtf8(): void
+	{
+		$query = new Query(['a' => "\xC3\x28"]);
+		$this->assertSame('{"a":"\ufffd("}', $query->toJson());
+	}
+
 	public function testToString(): void
 	{
 		// default

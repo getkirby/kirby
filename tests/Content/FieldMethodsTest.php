@@ -709,6 +709,18 @@ class FieldMethodsTest extends FieldTest
 		$this->assertNull($field->toDate('d.m.Y'));
 	}
 
+	public function testToDateWithUnusableFormat(): void
+	{
+		new App([
+			'options' => [
+				'date.handler' => 'strftime'
+			]
+		]);
+
+		// `strftime()` returns `false` for an empty format
+		$this->assertNull($this->field('2012-12-12')->toDate(''));
+	}
+
 	public function testToEntries(): void
 	{
 		$value   = [
