@@ -319,7 +319,7 @@ class Xml
 
 		foreach ([0 => null, ...array_keys($usedNamespaces)] as $namespace) {
 			$prefix     = $namespace ? $namespace . ':' : '';
-			$attributes = $element->attributes($namespace, true);
+			$attributes = $element->attributes($namespace, true) ?? [];
 
 			foreach ($attributes as $key => $value) {
 				$attributeArray[$prefix . $key] = (string)$value;
@@ -341,7 +341,7 @@ class Xml
 
 		foreach ([0 => null, ...array_keys($usedNamespaces)] as $namespace) {
 			$prefix   = $namespace ? $namespace . ':' : '';
-			$children = $element->children($namespace, true);
+			$children = $element->children($namespace, true) ?? [];
 
 			if (count($children) > 0) {
 				// there are children, recursively simplify each one
