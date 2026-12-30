@@ -587,10 +587,12 @@ trait FieldMethods
 			return null;
 		}
 
-		return Str::date(
+		$date = Str::date(
 			time: $time,
 			format: $format
 		);
+
+		return $date === false ? null : $date;
 	}
 
 	/**
