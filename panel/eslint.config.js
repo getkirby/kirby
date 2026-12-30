@@ -127,7 +127,12 @@ export default [
 			"vue/no-deprecated-html-elements": "error",
 			"vue/no-duplicate-class-names": "error",
 			"vue/no-potential-component-option-typo": "error",
+			"vue/no-undef-directives": [
+				"error",
+				{ ignore: ["direction", "safe-html"] }
+			],
 			"vue/no-use-v-else-with-v-for": "error",
+			"vue/no-useless-v-bind": "error",
 			"vue/no-v-html": "error",
 			"vue/component-definition-name-casing": "off",
 			"vue/html-closing-bracket-newline": [

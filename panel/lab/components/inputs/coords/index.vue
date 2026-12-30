@@ -38,7 +38,7 @@
 				<k-coords-input :value="value" @input="value = $event">
 					<k-image-frame
 						:cover="true"
-						:src="`https://picsum.photos/id/11/600/850`"
+						src="https://picsum.photos/id/11/600/850"
 					/>
 				</k-coords-input>
 			</k-lab-example>
@@ -47,7 +47,7 @@
 				<k-coords-input :disabled="true" :value="value" @input="value = $event">
 					<k-image-frame
 						:cover="true"
-						:src="`https://picsum.photos/id/11/600/850`"
+						src="https://picsum.photos/id/11/600/850"
 					/>
 				</k-coords-input>
 			</k-lab-example>
