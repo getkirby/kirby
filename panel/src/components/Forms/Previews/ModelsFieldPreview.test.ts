@@ -86,7 +86,7 @@ describe("k-models-field-preview", () => {
 					{ id: "b", text: "B" }
 				]
 			});
-			await wrapper.setProps({ value: [{ id: "b", text: "B" }] } as never);
+			await wrapper.setProps({ value: [{ id: "b", text: "B" }] });
 			expect(wrapper.vm.tags).toStrictEqual([{ id: "b", text: "B" }]);
 		});
 	});

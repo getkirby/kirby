@@ -447,7 +447,7 @@ describe("k-table", () => {
 	describe("rows watcher", () => {
 		it("renders the new rows", async () => {
 			const wrapper = mount();
-			await wrapper.setProps({ rows: [{ id: "c", title: "C" }] } as never);
+			await wrapper.setProps({ rows: [{ id: "c", title: "C" }] });
 			expect(cells(wrapper).map((cell) => cell.props("value"))).toStrictEqual([
 				"C"
 			]);

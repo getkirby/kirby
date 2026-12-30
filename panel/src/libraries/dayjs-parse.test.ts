@@ -22,7 +22,7 @@ const nato = [
 ];
 
 function locale(name: string, data: Record<string, unknown>): void {
-	dayjs.locale(name, { name, ...data } as never, true);
+	dayjs.locale(name, { name, ...data }, true);
 	dayjs.locale(name);
 }
 

@@ -52,7 +52,7 @@ describe("k-view-button", () => {
 			const loader = vi.fn();
 			const openAsync = vi
 				.spyOn(window.panel.dropdown, "openAsync")
-				.mockReturnValue(loader as never);
+				.mockReturnValue(loader);
 			const wrapper = mount({ options: "pages/test/buttons/open" });
 			expect(openAsync).toHaveBeenCalledWith("pages/test/buttons/open");
 			expect(wrapper.findComponent(Dropdown).props("options")).toBe(loader);

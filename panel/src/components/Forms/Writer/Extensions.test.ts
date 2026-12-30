@@ -623,7 +623,7 @@ describe("Extensions", () => {
 			const spec = { props: {} };
 			class PluginExtension extends PlainExtension {
 				plugins() {
-					return [spec as never];
+					return [spec];
 				}
 			}
 

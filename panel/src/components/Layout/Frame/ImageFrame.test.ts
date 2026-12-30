@@ -204,7 +204,7 @@ describe("k-image-frame", () => {
 		it("drops a response that arrives after the file changed", async () => {
 			const cat = Promise.withResolvers();
 			vi.spyOn(window.panel, "get")
-				.mockReturnValueOnce(cat.promise as never)
+				.mockReturnValueOnce(cat.promise)
 				.mockResolvedValueOnce({ items: [{ image: { src: "/dog.jpg" } }] });
 
 			const wrapper = mount({ file: "file://cat" });

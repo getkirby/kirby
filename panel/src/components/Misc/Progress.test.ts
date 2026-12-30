@@ -3,7 +3,7 @@ import { mount as vueMount } from "@vue/test-utils";
 import Progress from "./Progress.vue";
 
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
-	return vueMount(Progress, { props: props as never, attrs });
+	return vueMount(Progress, { props, attrs });
 }
 
 function bar(wrapper: ReturnType<typeof mount>) {

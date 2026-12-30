@@ -12,7 +12,7 @@ describe("panel.listeners", () => {
 
 		it("should ignore non-function callbacks", () => {
 			const listeners = Listeners();
-			listeners.addEventListener("submit", "not a function" as never);
+			listeners.addEventListener("submit", "not a function");
 			expect(listeners.hasEventListener("submit")).toStrictEqual(false);
 		});
 

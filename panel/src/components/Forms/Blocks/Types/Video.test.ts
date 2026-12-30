@@ -143,7 +143,7 @@ describe("k-block-type-video", () => {
 	describe("fetchPoster()", () => {
 		it("drops a response that arrives after the poster changed", async () => {
 			const cat = Promise.withResolvers();
-			get.mockReturnValueOnce(cat.promise as never);
+			get.mockReturnValueOnce(cat.promise);
 			get.mockResolvedValueOnce({ items: [{ url: "/media/dog.jpg" }] });
 
 			const content = { location: "kirby", video: [file] };

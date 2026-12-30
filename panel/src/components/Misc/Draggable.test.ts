@@ -31,7 +31,7 @@ function drop(
 ) {
 	const children = [...wrapper.element.children];
 	const item = children[oldIndex];
-	instance.options.onStart?.({ item } as never);
+	instance.options.onStart?.({ item });
 
 	if (newIndex > oldIndex) {
 		children[newIndex].after(item);
@@ -45,7 +45,7 @@ function drop(
 		newIndex,
 		oldIndex,
 		...indexes
-	} as never);
+	});
 }
 
 // an item for each entry, with a sort handle named after
@@ -137,9 +137,7 @@ describe("k-draggable", () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			const dragged = wrapper.element.firstElementChild!;
-			expect(instance.options.onMove?.({ dragged } as never, {} as never)).toBe(
-				true
-			);
+			expect(instance.options.onMove?.({ dragged }, {})).toBe(true);
 		});
 
 		it("asks the move callback with the dragged item and the data of both lists", async () => {
@@ -151,16 +149,14 @@ describe("k-draggable", () => {
 
 			// Sortable.js calls the list the item is dragged from
 			const item = source.element.children[1];
-			instance.options.onStart?.({ item, oldIndex: 1 } as never);
+			instance.options.onStart?.({ item, oldIndex: 1 });
 
 			const event = {
 				dragged: item,
 				from: source.element,
 				to: target.element
 			};
-			expect(instance.options.onMove?.(event as never, {} as never)).toBe(
-				false
-			);
+			expect(instance.options.onMove?.(event, {})).toBe(false);
 			expect(move).toHaveBeenCalledWith({
 				...event,
 				draggedData: { type: "image" },
@@ -174,12 +170,12 @@ describe("k-draggable", () => {
 			const source = mount({ list: [{ type: "text" }], move });
 			const instance = await sortable(source);
 			const dragged = source.element.children[0];
-			instance.options.onStart?.({ item: dragged, oldIndex: 0 } as never);
-			instance.options.onEnd?.({} as never);
+			instance.options.onStart?.({ item: dragged, oldIndex: 0 });
+			instance.options.onEnd?.({});
 
 			instance.options.onMove?.(
-				{ dragged, from: source.element, to: source.element } as never,
-				{} as never
+				{ dragged, from: source.element, to: source.element },
+				{}
 			);
 			expect(move).toHaveBeenCalledWith(
 				expect.objectContaining({ draggedData: null })
@@ -219,7 +215,7 @@ describe("k-draggable", () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			const option = vi.spyOn(instance, "option");
-			await wrapper.setProps({ disabled: true } as never);
+			await wrapper.setProps({ disabled: true });
 			expect(option).toHaveBeenCalledExactlyOnceWith("disabled", true);
 		});
 	});
@@ -305,12 +301,12 @@ describe("k-draggable", () => {
 			);
 			const instance = await sortable(wrapper);
 			const [item] = wrapper.element.children;
-			instance.options.onStart?.({ item, oldIndex: 0 } as never);
+			instance.options.onStart?.({ item, oldIndex: 0 });
 
 			// the list refreshes without the item after the dragged one
 			wrapper.element.lastElementChild!.after(item);
 			order.value = ["a", "c", "d"];
-			await wrapper.setProps({ list: ["a", "c", "d"] } as never);
+			await wrapper.setProps({ list: ["a", "c", "d"] });
 
 			wrapper.element.lastElementChild!.after(item);
 			instance.options.onUpdate?.({
@@ -318,7 +314,7 @@ describe("k-draggable", () => {
 				item,
 				newIndex: 2,
 				oldIndex: 0
-			} as never);
+			});
 
 			// back in front of the next sibling that is left
 			expect(wrapper.text()).toBe("acd");
@@ -355,7 +351,7 @@ describe("k-draggable", () => {
 			const list = ["a", "b", "c"];
 			const wrapper = mount({ list });
 			const instance = await sortable(wrapper);
-			instance.options.onRemove?.({ oldIndex: 1 } as never);
+			instance.options.onRemove?.({ oldIndex: 1 });
 			expect(list).toStrictEqual(["a", "c"]);
 			expect(wrapper.emitted("change")).toStrictEqual([
 				[{ removed: { element: "b", oldIndex: 1 } }]
@@ -374,7 +370,7 @@ describe("k-draggable", () => {
 				item,
 				newIndex: 1,
 				oldIndex: 1
-			} as never);
+			});
 			expect(list).toStrictEqual(["a", "y", "b"]);
 			expect(item.isConnected).toBe(false);
 			expect(wrapper.emitted("change")).toStrictEqual([
@@ -395,7 +391,7 @@ describe("k-draggable", () => {
 			const stop = vi.spyOn(window.panel.drag, "stop");
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
-			instance.options.onEnd?.({} as never);
+			instance.options.onEnd?.({});
 			expect(stop).toHaveBeenCalledOnce();
 			expect(wrapper.emitted("end")).toHaveLength(1);
 		});
@@ -686,7 +682,7 @@ describe("k-draggable", () => {
 		it("passes on the sorting", async () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
-			instance.options.onSort?.({ newIndex: 1 } as never);
+			instance.options.onSort?.({ newIndex: 1 });
 			expect(wrapper.emitted("sort")).toStrictEqual([[{ newIndex: 1 }]]);
 		});
 	});
@@ -697,7 +693,7 @@ describe("k-draggable", () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
 			const event = { item: wrapper.element.firstElementChild };
-			instance.options.onStart?.(event as never);
+			instance.options.onStart?.(event);
 			expect(start).toHaveBeenCalledWith("data", {});
 			expect(wrapper.emitted("start")).toStrictEqual([[event]]);
 		});

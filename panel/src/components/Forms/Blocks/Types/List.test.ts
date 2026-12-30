@@ -207,7 +207,7 @@ describe("k-block-type-list", () => {
 			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce([
 				`<ol start="2"><li><p>A</p></li><li><p></p></li></ol>`,
 				`<ol start="2"><li><p></p></li><li><p>B</p></li></ol>`
-			] as never);
+			]);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[
@@ -224,7 +224,7 @@ describe("k-block-type-list", () => {
 			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce([
 				`<ol start="2"><li><p>A</p></li></ol>`,
 				`<ol start="2"><li><p>B</p></li></ol>`
-			] as never);
+			]);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toStrictEqual([
 				[
@@ -239,7 +239,7 @@ describe("k-block-type-list", () => {
 		it("does nothing without split content", () => {
 			const wrapper = mount();
 			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce(
-				undefined as never
+				undefined
 			);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toBeUndefined();

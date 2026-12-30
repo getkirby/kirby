@@ -119,7 +119,7 @@ describe("k-block", () => {
 			const editor = wrapper.findComponent(WriterInput).vm
 				.editor as unknown as Editor;
 			editor.setSelection(3, 3);
-			await wrapper.setProps({ isLastSelected: true } as never);
+			await wrapper.setProps({ isLastSelected: true });
 			expect(wrapper.findComponent(Options).props()).toMatchObject({
 				isEditable: true,
 				isMergable: true,
@@ -129,14 +129,14 @@ describe("k-block", () => {
 
 		it("puts the options before the block in the Tab order", async () => {
 			const wrapper = mount();
-			await wrapper.setProps({ isLastSelected: true } as never);
+			await wrapper.setProps({ isLastSelected: true });
 			const options = wrapper.findComponent(Options).element;
 			expect(options.nextElementSibling?.classList).toContain("k-block");
 		});
 
 		it("names the options after the block type", async () => {
 			const wrapper = mount();
-			await wrapper.setProps({ isLastSelected: true } as never);
+			await wrapper.setProps({ isLastSelected: true });
 			expect(wrapper.findComponent(Options).attributes("aria-label")).toBe(
 				"Text"
 			);

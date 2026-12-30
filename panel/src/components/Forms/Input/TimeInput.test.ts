@@ -4,7 +4,7 @@ import TimeInput from "./TimeInput.vue";
 
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(TimeInput, {
-		props: { step: { size: 1, unit: "minute" }, ...props } as never,
+		props: { step: { size: 1, unit: "minute" }, ...props },
 		attrs
 	});
 }

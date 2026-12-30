@@ -241,7 +241,7 @@ describe("k-search-view", () => {
 			visit("query=kirby&page=2");
 			const wrapper = mount();
 			await searched();
-			await wrapper.setProps({ type: "users" } as never);
+			await wrapper.setProps({ type: "users" });
 			await searched();
 			expect(window.panel.search).toHaveBeenLastCalledWith("users", "kirby", {
 				limit: 15,

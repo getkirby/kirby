@@ -213,7 +213,7 @@ describe("k-block-type-heading", () => {
 		it("does nothing without split content", () => {
 			const wrapper = mount();
 			vi.spyOn(writer(wrapper).vm, "getSplitContent").mockReturnValueOnce(
-				undefined as never
+				undefined
 			);
 			wrapper.vm.split();
 			expect(wrapper.emitted("split")).toBeUndefined();

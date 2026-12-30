@@ -5,7 +5,7 @@ import TimeoptionsInput from "./TimeoptionsInput.vue";
 
 function mount(props: Record<string, unknown> = {}, attrs = {}) {
 	return vueMount(TimeoptionsInput, {
-		props: props as never,
+		props,
 		attrs
 	});
 }

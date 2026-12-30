@@ -213,14 +213,14 @@ describe("k-entries-field", () => {
 	describe("value watcher", () => {
 		it("renders the entries of a new value", async () => {
 			const wrapper = mount();
-			await wrapper.setProps({ value: ["c"] } as never);
+			await wrapper.setProps({ value: ["c"] });
 			expect(values(wrapper)).toStrictEqual(["c"]);
 		});
 
 		it("keeps the entries for the same values", async () => {
 			const wrapper = mount();
 			const ids = wrapper.vm.entries.map((entry: { id: string }) => entry.id);
-			await wrapper.setProps({ value: ["a", "b"] } as never);
+			await wrapper.setProps({ value: ["a", "b"] });
 			expect(
 				wrapper.vm.entries.map((entry: { id: string }) => entry.id)
 			).toStrictEqual(ids);
