@@ -35,7 +35,7 @@ class Dom
 	 *
 	 * @link https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign
 	 */
-	protected const BREAKOUT = [
+	protected const array BREAKOUT = [
 		'b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd',
 		'div', 'dl', 'dt', 'em', 'embed', 'h1', 'h2', 'h3', 'h4', 'h5',
 		'h6', 'head', 'hr', 'i', 'img', 'li', 'listing', 'menu', 'meta',
@@ -51,7 +51,7 @@ class Dom
 	 * @link https://html.spec.whatwg.org/multipage/parsing.html#mathml-text-integration-point
 	 * @link https://html.spec.whatwg.org/multipage/parsing.html#html-integration-point
 	 */
-	protected const INTEGRATION = [
+	protected const array INTEGRATION = [
 		'math' => ['annotation-xml', 'mi', 'mn', 'mo', 'ms', 'mtext'],
 		'svg'  => ['desc', 'foreignobject', 'title']
 	];
@@ -63,7 +63,7 @@ class Dom
 	 *
 	 * @link https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
 	 */
-	protected const RAW_TEXT = [
+	protected const array RAW_TEXT = [
 		'iframe', 'noembed', 'noframes', 'noscript', 'plaintext',
 		'script', 'style', 'textarea', 'title', 'xmp'
 	];

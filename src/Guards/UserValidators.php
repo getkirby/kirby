@@ -28,7 +28,7 @@ class UserValidators extends ModelValidators
 	 * Restricting ids this way prevents path traversal
 	 * into subfolders of the accounts root.
 	 */
-	public const ID_PATTERN = '/^[a-z0-9_-]+\z/i';
+	public const string ID_PATTERN = '/^[a-z0-9_-]+\z/i';
 
 	/**
 	 * Validates the input of the `changeEmail` action

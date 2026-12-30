@@ -12,7 +12,7 @@ use Kirby\Panel\Ui\Item\PageItem;
  */
 class PageItemsRequestController extends ModelItemsRequestController
 {
-	protected const ITEM_CLASS = PageItem::class;
+	protected const string ITEM_CLASS = PageItem::class;
 
 	protected function model(string $id): Page|null
 	{

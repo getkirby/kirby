@@ -58,12 +58,12 @@ class Passwords
 	 * longer passwords can cause DoS attacks and
 	 * are therefore blocked in the auth system
 	 */
-	public const MAXLENGTH = 1000;
+	public const int MAXLENGTH = 1000;
 
 	/**
 	 * Absolute minimum length that is enforced
 	 */
-	public const MINLENGTH = 8;
+	public const int MINLENGTH = 8;
 
 	/**
 	 * @param $rules Preset rules, a regex or a callback

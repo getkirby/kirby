@@ -18,7 +18,7 @@ class Header
 	/**
 	 * Scheme prefix used in the `Authorization` header
 	 */
-	protected const SCHEME = 'Session ';
+	protected const string SCHEME = 'Session ';
 
 	/**
 	 * Returns the session token from the `Authorization`

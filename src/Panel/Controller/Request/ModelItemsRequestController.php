@@ -16,7 +16,10 @@ use Kirby\Uuid\Permalink;
  */
 abstract class ModelItemsRequestController extends RequestController
 {
-	protected const ITEM_CLASS = ModelItem::class;
+	/**
+	 * @var class-string<ModelItem>
+	 */
+	protected const string ITEM_CLASS = ModelItem::class;
 
 	/**
 	 * Presentation hints for the thumbnail image

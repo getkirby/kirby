@@ -20,7 +20,7 @@ abstract class DateTimeField extends InputField
 	use Mixin\Before;
 	use Mixin\Icon;
 
-	public const ISO = 'Y-m-d H:i:s';
+	public const string ISO = 'Y-m-d H:i:s';
 
 	#[Prop]
 	protected array|string|null $display = null;

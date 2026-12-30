@@ -12,7 +12,7 @@ use Kirby\Panel\Ui\Item\UserItem;
  */
 class UserItemsRequestController extends ModelItemsRequestController
 {
-	protected const ITEM_CLASS = UserItem::class;
+	protected const string ITEM_CLASS = UserItem::class;
 
 	protected function model(string $id): User|null
 	{

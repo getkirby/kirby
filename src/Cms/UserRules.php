@@ -18,7 +18,7 @@ class UserRules
 	/**
 	 * @deprecated 6.0.0 Use `UserValidators::ID_PATTERN` instead
 	 */
-	public const ID_PATTERN = UserValidators::ID_PATTERN;
+	public const string ID_PATTERN = UserValidators::ID_PATTERN;
 
 	public static function changeEmail(User $user, string $email): void
 	{

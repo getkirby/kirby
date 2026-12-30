@@ -12,7 +12,7 @@ use Kirby\Panel\Ui\Item\FileItem;
  */
 class FileItemsRequestController extends ModelItemsRequestController
 {
-	protected const ITEM_CLASS = FileItem::class;
+	protected const string ITEM_CLASS = FileItem::class;
 
 	protected function model(string $id): File|null
 	{

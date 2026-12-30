@@ -44,6 +44,7 @@
 		<InternalMethod errorLevel="suppress" />
 		<InternalProperty errorLevel="suppress" />
 
+		<InvalidClassConstantType errorLevel="error" />
 		<InvalidDocblockParamName errorLevel="error" />
 
 		<!-- Don't warn about "$this in a non-class context" in the config dir -->
@@ -55,6 +56,7 @@
 
 		<InvalidStringClass errorLevel="error" />
 
+		<MissingClassConstType errorLevel="error" />
 		<MissingExtensionRequirement errorLevel="error" />
 
 		<!-- Don't warn about missing overrides attributes - we do not want to use them so far -->

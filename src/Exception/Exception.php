@@ -21,7 +21,7 @@ class Exception extends \Exception
 	/**
 	 * Prefix for the exception key (e.g. 'error.general')
 	 */
-	protected const PREFIX = 'error.';
+	protected const string PREFIX = 'error.';
 
 	/**
 	 * Defaults that can be overridden by specific exception classes

@@ -13,7 +13,7 @@ use Kirby\Reflection\Attributes\Prop;
  */
 class TimeField extends DateTimeField
 {
-	public const ISO = 'H:i:s';
+	public const string ISO = 'H:i:s';
 
 	/**
 	 * Custom format (dayjs tokens: `HH`, `hh`, `mm`, `ss`, `a`) that is
