@@ -8,6 +8,7 @@ use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use TypeError;
 
 class NewDefaultPage extends Page
@@ -401,6 +402,36 @@ class PageCreateTest extends ModelTestCase
 		$this->assertFalse($page->isDraft());
 		$this->assertTrue($page->parentModel()->children()->has($page));
 		$this->assertTrue($site->children()->has($page));
+	}
+
+	public static function listedPageSortingProvider(): array
+	{
+		return [
+			[[]],
+			[['draft' => true]],
+			[['draft' => false]],
+			[['isDraft' => false]],
+		];
+	}
+
+	#[DataProvider('listedPageSortingProvider')]
+	public function testCreateListedPageSorting(array $props): void
+	{
+		foreach (['a', 'b', 'c'] as $slug) {
+			Page::create([
+				'slug' => $slug,
+				'num'  => 1,
+				...$props
+			]);
+		}
+
+		$children = $this->app->site()->children();
+
+		$this->assertSame(['c', 'b', 'a'], $children->keys());
+		$this->assertSame([1, 2, 3], $children->pluck('num'));
+		$this->assertDirectoryExists(static::TMP . '/content/1_c');
+		$this->assertDirectoryExists(static::TMP . '/content/2_b');
+		$this->assertDirectoryExists(static::TMP . '/content/3_a');
 	}
 
 	public function testCreateStripInjectedBlueprint(): void

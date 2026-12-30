@@ -507,6 +507,9 @@ trait PageActions
 		$page = Page::factory([
 			...$props,
 			'content'      => null,
+			// a non-draft with a number would already count as listed
+			// and `::changeStatus()` below would not sort it in
+			'num'          => $props['isDraft'] === true ? ($props['num'] ?? null) : null,
 			'translations' => null
 		]);
 
