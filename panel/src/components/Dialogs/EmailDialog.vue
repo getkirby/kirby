@@ -19,7 +19,6 @@ import { props as FieldsProps } from "./Elements/Fields.vue";
 export default {
 	mixins: [Dialog, FieldsProps],
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		fields: {
 			default: () => ({
 				href: {
@@ -32,15 +31,16 @@ export default {
 					type: "text",
 					icon: "title"
 				}
-			})
+			}),
+			type: [Array, Object]
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		size: {
-			default: "medium"
+			default: "medium",
+			type: String
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		submitButton: {
-			default: () => window.panel.t("insert")
+			default: () => window.panel.t("insert"),
+			type: [Boolean, String, Object]
 		}
 	},
 	emits: ["cancel", "submit"],

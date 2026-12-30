@@ -28,13 +28,13 @@ import { props as FieldsProps } from "./Elements/Fields.vue";
 export default {
 	mixins: [Dialog, FieldsProps],
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		size: {
-			default: "medium"
+			default: "medium",
+			type: String
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		submitButton: {
-			default: () => window.panel.t("save")
+			default: () => window.panel.t("save"),
+			type: [Boolean, String, Object]
 		},
 		text: {
 			type: String

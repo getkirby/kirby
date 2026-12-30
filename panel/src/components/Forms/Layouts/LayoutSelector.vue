@@ -46,9 +46,9 @@ export default {
 	mixins: [Dialog],
 	inheritAttrs: false,
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		cancelButton: {
-			default: false
+			default: false,
+			type: [Boolean, String, Object]
 		},
 		label: {
 			default: () => window.panel.t("field.layout.select"),
@@ -58,9 +58,9 @@ export default {
 			type: Array
 		},
 		selector: Object,
-		// eslint-disable-next-line vue/require-prop-types
 		submitButton: {
-			default: false
+			default: false,
+			type: [Boolean, String, Object]
 		},
 		value: {
 			type: Array
