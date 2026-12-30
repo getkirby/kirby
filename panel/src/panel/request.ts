@@ -28,7 +28,12 @@ export interface HttpResponse {
 }
 
 export interface PanelResponse extends Omit<HttpResponse, "json"> {
-	json: Record<string, unknown>;
+	json: {
+		error?: string;
+		key?: string;
+		message?: string;
+		[key: string]: unknown;
+	};
 }
 
 export type RequestBody =
