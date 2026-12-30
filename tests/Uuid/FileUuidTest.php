@@ -4,6 +4,9 @@ namespace Kirby\Uuid;
 
 use Generator;
 use Kirby\Cms\App;
+use Kirby\Exception\NotFoundException;
+use Kirby\Filesystem\Dir;
+use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -111,6 +114,67 @@ class FileUuidTest extends TestCase
 		$uuid = $file->uuid();
 		$this->assertSame(16, strlen($uuid->id()));
 		$this->assertSame($uuid->id(), $file->content()->get('uuid')->value());
+	}
+
+	public static function movedDirectoryProvider(): array
+	{
+		return [
+			'draft'   => ['_drafts/test'],
+			'listed'  => ['1_test'],
+			'renamed' => ['renamed'],
+		];
+	}
+
+	#[DataProvider('movedDirectoryProvider')]
+	public function testIdGenerateForMovedParent(string $dirname): void
+	{
+		$content = static::TMP . '/content';
+
+		F::write($content . '/test/default.txt', 'Title: Test');
+		F::write($content . '/test/test.svg', '<svg/>');
+		F::write($content . '/test/test.svg.txt', 'Alt: Test');
+
+		$app  = new App(['roots' => ['index' => static::TMP]]);
+		$file = $app->file('test/test.svg');
+
+		// simulate a parallel request that moves the page directory
+		Dir::make($content . '/_drafts');
+		rename($content . '/test', $content . '/' . $dirname);
+
+		try {
+			$file->uuid()->id();
+			$this->fail('The UUID must not be generated');
+		} catch (NotFoundException $e) {
+			$this->assertSame('error.file.notFound', $e->getKey());
+		}
+
+		$this->assertDirectoryDoesNotExist($content . '/test');
+		$this->assertSame(
+			'Alt: Test',
+			F::read($content . '/' . $dirname . '/test.svg.txt')
+		);
+	}
+
+	public function testIdGenerateForRenamedFile(): void
+	{
+		$root = static::TMP . '/content/test';
+
+		F::write($root . '/test.svg', '<svg/>');
+
+		$app  = new App(['roots' => ['index' => static::TMP]]);
+		$file = $app->file('test/test.svg');
+
+		// simulate a parallel request that renames the file
+		rename($root . '/test.svg', $root . '/renamed.svg');
+
+		try {
+			$file->uuid()->id();
+			$this->fail('The UUID must not be generated');
+		} catch (NotFoundException $e) {
+			$this->assertSame('error.file.notFound', $e->getKey());
+		}
+
+		$this->assertFileDoesNotExist($root . '/test.svg.txt');
 	}
 
 	public function testIdWithZero(): void

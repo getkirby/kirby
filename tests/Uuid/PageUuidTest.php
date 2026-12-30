@@ -4,6 +4,9 @@ namespace Kirby\Uuid;
 
 use Generator;
 use Kirby\Cms\App;
+use Kirby\Exception\NotFoundException;
+use Kirby\Filesystem\Dir;
+use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -154,6 +157,43 @@ class PageUuidTest extends TestCase
 		$uuid = $page->uuid();
 		$this->assertSame(16, strlen($uuid->id()));
 		$this->assertSame($uuid->id(), $page->content()->get('uuid')->value());
+	}
+
+	public static function movedDirectoryProvider(): array
+	{
+		return [
+			'draft'   => ['_drafts/test'],
+			'listed'  => ['1_test'],
+			'renamed' => ['renamed'],
+		];
+	}
+
+	#[DataProvider('movedDirectoryProvider')]
+	public function testIdGenerateForMovedPage(string $dirname): void
+	{
+		$content = static::TMP . '/content';
+
+		F::write($content . '/test/default.txt', 'Title: Test');
+
+		$app  = new App(['roots' => ['index' => static::TMP]]);
+		$page = $app->page('test');
+
+		// simulate a parallel request that moves the page directory
+		Dir::make($content . '/_drafts');
+		rename($content . '/test', $content . '/' . $dirname);
+
+		try {
+			$page->uuid()->id();
+			$this->fail('The UUID must not be generated');
+		} catch (NotFoundException $e) {
+			$this->assertSame('error.page.notFound', $e->getKey());
+		}
+
+		$this->assertDirectoryDoesNotExist($content . '/test');
+		$this->assertSame(
+			'Title: Test',
+			F::read($content . '/' . $dirname . '/default.txt')
+		);
 	}
 
 	public function testIdWithZero(): void
