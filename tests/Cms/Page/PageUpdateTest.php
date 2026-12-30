@@ -2,6 +2,7 @@
 
 namespace Kirby\Cms;
 
+use Kirby\Data\Data;
 use Kirby\Exception\LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -433,6 +434,21 @@ class PageUpdateTest extends ModelTestCase
 		$updated = $updated->update(['test' => null]);
 
 		$this->assertNull($updated->test()->value());
+	}
+
+	public function testUpdateWithOutdatedPage(): void
+	{
+		$page    = Page::create(['slug' => 'test']);
+		$updated = $page->update(['headline' => 'Test']);
+
+		try {
+			$page->update(['headline' => 'Outdated']);
+			$this->fail('The outdated page should not be updated');
+		} catch (LogicException $e) {
+			$this->assertStringStartsWith('Storage for the page is immutable', $e->getMessage());
+		}
+
+		$this->assertSame('Test', Data::read($updated->version()->contentFile())['headline']);
 	}
 
 	public function testUpdateWithSectionBeforeFieldOfSameName(): void
