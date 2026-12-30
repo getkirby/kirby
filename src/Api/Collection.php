@@ -116,6 +116,10 @@ class Collection
 		$query     = $this->api->request()->query();
 		$arguments = $query->array('query');
 
+		if (is_array($this->data) === true) {
+			$this->data = new BaseCollection($this->data, caseSensitive: true);
+		}
+
 		if ($arguments !== null) {
 			$this->data = $this->data->query(
 				A::get($arguments, ['limit', 'offset', 'paginate', 'search'])
