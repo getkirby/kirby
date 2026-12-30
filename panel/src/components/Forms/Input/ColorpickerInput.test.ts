@@ -46,10 +46,10 @@ describe("k-colorpicker-input", () => {
 			expect(hidden.element.value).toBe("#ff0000");
 		});
 
-		it("labels the hue and alpha sliders", () => {
-			const labels = mount().findAll(".k-colorpicker-input > label");
+		it("names the hue and alpha sliders", () => {
+			const sliders = mount().findAll("input[type='range']");
 			expect(
-				labels.map((label) => label.attributes("aria-label"))
+				sliders.map((slider) => slider.attributes("aria-label"))
 			).toStrictEqual(["hue", "alpha"]);
 		});
 	});
