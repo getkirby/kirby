@@ -222,7 +222,7 @@ export default {
 			}
 
 			this.$panel.dialog.open(this.endpoints.field + "/picker", {
-				query: {
+				body: {
 					value: this.value.map((id) => this.$helper.link.getFilePermalink(id))
 				},
 				on: {

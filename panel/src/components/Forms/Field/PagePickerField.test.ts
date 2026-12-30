@@ -113,7 +113,7 @@ describe("k-pagepicker-field", () => {
 			wrapper.vm.open();
 
 			expect(open).toHaveBeenCalledWith("pages/test/fields/related/picker", {
-				query: { value: ["a", "b"] },
+				body: { value: ["a", "b"] },
 				on: { drop: undefined, submit: expect.any(Function) }
 			});
 		});

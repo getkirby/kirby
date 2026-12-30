@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import Collection from "@/components/Collection/Collection.vue";
 import Dialog from "./Dialog.vue";
@@ -12,6 +12,26 @@ function mount(props = {}) {
 }
 
 describe("k-model-picker-dialog", () => {
+	// methods
+	describe("refresh()", () => {
+		it("sends the selection in the body", () => {
+			const refresh = vi
+				.spyOn(window.panel.dialog, "refresh")
+				.mockResolvedValue({} as never);
+
+			const wrapper = mount({
+				payload: { parent: "blog" },
+				value: ["file://a", "page://b"]
+			});
+			wrapper.vm.refresh({ page: 2 });
+
+			expect(refresh).toHaveBeenCalledExactlyOnceWith({
+				query: { parent: "blog", search: "", page: 2 },
+				body: { value: ["/@/file/a", "page://b"] }
+			});
+		});
+	});
+
 	// events
 	describe("submit event", () => {
 		it("submits the models selected on other pages", async () => {

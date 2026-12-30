@@ -198,10 +198,12 @@ export default {
 				query: {
 					...this.payload,
 					search: this.query,
+					...options
+				},
+				body: {
 					value: this.selected.map((id) =>
 						this.$helper.link.getFilePermalink(id)
-					),
-					...options
+					)
 				}
 			});
 		},
