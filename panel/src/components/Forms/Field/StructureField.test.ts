@@ -4,7 +4,6 @@ import { nextTick } from "vue";
 import { helper } from "@/helpers";
 import Table from "@/components/Layout/Table.vue";
 import type { DialogState } from "@/panel/dialog";
-import type { DrawerState } from "@/panel/drawer";
 import Field from "../Field.vue";
 import StructureField from "./StructureField.vue";
 
@@ -248,11 +247,10 @@ describe("k-structure-field", () => {
 
 	describe("open()", () => {
 		it("ignores drawer input for a row that is gone", async () => {
-			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount({ value: [{ _id: "a", title: "A" }] });
 
 			wrapper.vm.open(rows(wrapper)[0]);
-			const { on } = open.mock.calls[0][0] as DrawerState;
+			const { on } = window.panel.drawer;
 
 			await wrapper.setProps({ value: [{ _id: "b", title: "B" }] });
 			on.input({ _id: "a", title: "Edited" });

@@ -1,7 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import DialogText from "@/components/Dialogs/Elements/Text.vue";
-import type { DialogState } from "@/panel/dialog";
 import Drawer from "./Drawer.vue";
 import UserTotpDrawer from "./UserTotpDrawer.vue";
 
@@ -41,7 +40,6 @@ describe("k-user-totp-drawer", () => {
 	// methods
 	describe("disable()", () => {
 		it("asks an admin for their password with the email of the user", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({
 				isEnabled: true,
 				user: { email: "o'brien@example.com" }
@@ -49,7 +47,7 @@ describe("k-user-totp-drawer", () => {
 
 			wrapper.vm.disable();
 
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.component).toBe("k-form-dialog");
 			expect(render(dialog.props.text).text()).toBe(
 				"Disable codes for o'brien@example.com?"
@@ -57,7 +55,6 @@ describe("k-user-totp-drawer", () => {
 		});
 
 		it("does not render HTML in the email of the user", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({
 				isEnabled: true,
 				user: { email: "<img src=x>@example.com" }
@@ -65,7 +62,7 @@ describe("k-user-totp-drawer", () => {
 
 			wrapper.vm.disable();
 
-			const text = render((open.mock.calls[0][0] as DialogState).props.text);
+			const text = render(window.panel.dialog.props.text);
 			expect(text.find("img").exists()).toBe(false);
 			expect(text.text()).toBe("Disable codes for <img src=x>@example.com?");
 		});

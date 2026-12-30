@@ -4,7 +4,6 @@ import Empty from "@/components/Collection/Empty.vue";
 import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import Draggable from "@/components/Misc/Draggable.vue";
 import Button from "@/components/Navigation/Button.vue";
-import type { DialogState } from "@/panel/dialog";
 import Field from "../Field.vue";
 import EntriesField from "./EntriesField.vue";
 import TextField from "./TextField.vue";
@@ -337,11 +336,10 @@ describe("k-entries-field", () => {
 
 	describe("removeAll()", () => {
 		it("removes all entries once confirmed", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const close = vi.spyOn(window.panel.dialog, "close");
 			const wrapper = mount();
 			wrapper.vm.removeAll();
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(dialog.props.text).toBe("field.entries.delete.confirm.all");
 			dialog.on.submit();

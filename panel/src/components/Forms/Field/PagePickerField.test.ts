@@ -40,7 +40,9 @@ describe("k-pagepicker-field", () => {
 	beforeEach(() => {
 		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
 		close = vi.spyOn(window.panel.dialog, "close");
-		open = vi.spyOn(window.panel.dialog, "open").mockResolvedValue({} as never);
+		open = vi
+			.spyOn(window.panel.dialog, "open")
+			.mockResolvedValue(window.panel.dialog.state());
 	});
 
 	// $el

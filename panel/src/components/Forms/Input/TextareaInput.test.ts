@@ -225,9 +225,7 @@ describe("k-textarea-input", () => {
 	// methods
 	describe("dialog()", () => {
 		it("opens the dialog with the selected link", async () => {
-			const open = vi
-				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as DialogState);
+			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({ value: "(link: a.de text: A)" });
 			await select(wrapper, 0, 20);
 			wrapper.vm.dialog("link");
@@ -240,14 +238,11 @@ describe("k-textarea-input", () => {
 		});
 
 		it("inserts the submitted text", async () => {
-			const open = vi
-				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as DialogState);
 			const close = vi.spyOn(window.panel.dialog, "close");
 			const wrapper = mount({ value: "Hello" });
 			await select(wrapper, 0, 5);
 			wrapper.vm.dialog("link");
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			await dialog.on.submit("(link: a.de)");
 			expect(close).toHaveBeenCalledOnce();
 			expect(textarea(wrapper).value).toBe("(link: a.de)");
@@ -258,7 +253,7 @@ describe("k-textarea-input", () => {
 		it("inserts the selected files", async () => {
 			const open = vi
 				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as DialogState);
+				.mockResolvedValue(window.panel.dialog.state());
 			const wrapper = mount({ value: "" });
 			await select(wrapper, 0, 0);
 			wrapper.vm.file();

@@ -4,7 +4,6 @@ import Dropdown from "@/components/Dropdowns/Dropdown.vue";
 import DropdownItem from "@/components/Dropdowns/DropdownItem.vue";
 import Button from "@/components/Navigation/Button.vue";
 import ButtonGroup from "@/components/Navigation/ButtonGroup.vue";
-import type { DialogState } from "@/panel/dialog";
 import FormControls from "./FormControls.vue";
 
 function mount(props = {}, attrs = {}) {
@@ -121,10 +120,9 @@ describe("k-form-controls", () => {
 	// methods
 	describe("discard()", () => {
 		it("asks to discard the changes", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({ hasDiff: true });
 			wrapper.vm.discard();
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.component).toBe("k-remove-dialog");
 			expect(String(dialog.props.text)).toBe("form.discard.confirm");
 			dialog.on.submit();
@@ -132,10 +130,9 @@ describe("k-form-controls", () => {
 		});
 
 		it("names the other editor of the changes", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const wrapper = mount({ editor: "editor@getkirby.com", hasDiff: true });
 			wrapper.vm.discard();
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(String(dialog.props.text)).toBe("form.discard.confirm.editor");
 		});
 	});

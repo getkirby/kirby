@@ -1,10 +1,8 @@
-import { describe, expect, it, type MockInstance, vi } from "@test/unit";
+import { describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import WriterInput from "@/components/Forms/Input/WriterInput.vue";
 import type Editor from "@/components/Forms/Writer/Editor";
 import Button from "@/components/Navigation/Button.vue";
-import type { DialogState } from "@/panel/dialog";
-import type { DrawerOptions } from "@/panel/drawer";
 import Block from "./Block.vue";
 import Options from "./BlockOptions.vue";
 import DefaultType from "./Types/Default.vue";
@@ -31,10 +29,6 @@ function mount(props = {}, attrs = {}) {
 		attrs,
 		attachTo: document.body
 	});
-}
-
-function drawer(open: MockInstance): DrawerOptions {
-	return open.mock.calls.at(-1)?.[0];
 }
 
 describe("k-block", () => {
@@ -358,19 +352,21 @@ describe("k-block", () => {
 			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount({ isHidden: true, next: {}, prev: undefined });
 			wrapper.vm.open("content");
-			expect(drawer(open)).toMatchObject({
-				component: "k-block-drawer",
-				id: "a",
-				props: {
-					icon: "text",
-					next: true,
-					prev: false,
-					title: "Text",
-					value: { text: "Hello" }
-				},
-				replace: false,
-				tab: "content"
-			});
+			expect(open).toHaveBeenCalledWith(
+				expect.objectContaining({
+					component: "k-block-drawer",
+					id: "a",
+					props: expect.objectContaining({
+						icon: "text",
+						next: true,
+						prev: false,
+						title: "Text",
+						value: { text: "Hello" }
+					}),
+					replace: false,
+					tab: "content"
+				})
+			);
 			expect(wrapper.emitted("open")).toHaveLength(1);
 		});
 
@@ -385,10 +381,9 @@ describe("k-block", () => {
 		});
 
 		it("passes the drawer input on as update", () => {
-			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount();
 			wrapper.vm.open();
-			drawer(open).on.input({ text: "Hi" });
+			window.panel.drawer.on.input({ text: "Hi" });
 			expect(wrapper.emitted("update")).toStrictEqual([[{ text: "Hi" }]]);
 		});
 
@@ -407,17 +402,18 @@ describe("k-block", () => {
 			const open = vi.spyOn(window.panel.drawer, "open");
 			const wrapper = mount();
 			wrapper.findComponent(TextType).vm.$emit("open", "settings");
-			expect(drawer(open).tab).toBe("settings");
+			expect(open).toHaveBeenCalledWith(
+				expect.objectContaining({ tab: "settings" })
+			);
 		});
 	});
 
 	describe("remove()", () => {
 		it("removes the block once confirmed", () => {
-			const open = vi.spyOn(window.panel.dialog, "open");
 			const close = vi.spyOn(window.panel.drawer, "close");
 			const wrapper = mount();
 			wrapper.vm.remove();
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.props.text).toBe("field.blocks.delete.confirm");
 			dialog.on.submit();
 			expect(close).toHaveBeenCalledWith("a");

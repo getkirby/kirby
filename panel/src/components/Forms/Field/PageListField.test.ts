@@ -187,7 +187,7 @@ describe("k-pagelist-field", () => {
 		it("opens the create dialog", async () => {
 			const open = vi
 				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as never);
+				.mockResolvedValue(window.panel.dialog.state());
 			const wrapper = mount();
 			await flushPromises();
 			wrapper.vm.onAdd();

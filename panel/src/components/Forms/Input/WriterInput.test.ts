@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
-import type { DialogState } from "@/panel/dialog";
 import type Editor from "../Writer/Editor";
 import Toolbar from "../Writer/Toolbar.vue";
 import WriterInput from "./WriterInput.vue";
@@ -376,14 +375,11 @@ describe("k-writer-input", () => {
 
 	describe("email event", () => {
 		it("opens the email dialog and adds the email", () => {
-			const open = vi
-				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as DialogState);
 			const close = vi.spyOn(window.panel.dialog, "close");
 			const wrapper = mount();
 			const command = vi.spyOn(editor(wrapper), "command");
 			editor(wrapper).emit("email", editor(wrapper));
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.component).toBe("k-email-dialog");
 			dialog.on.submit({ href: "mail@getkirby.com" });
 			expect(close).toHaveBeenCalledOnce();
@@ -409,14 +405,11 @@ describe("k-writer-input", () => {
 
 	describe("link event", () => {
 		it("opens the link dialog and adds the link", () => {
-			const open = vi
-				.spyOn(window.panel.dialog, "open")
-				.mockResolvedValue({} as DialogState);
 			const close = vi.spyOn(window.panel.dialog, "close");
 			const wrapper = mount();
 			const command = vi.spyOn(editor(wrapper), "command");
 			editor(wrapper).emit("link", editor(wrapper));
-			const dialog = open.mock.calls[0][0] as DialogState;
+			const dialog = window.panel.dialog;
 			expect(dialog.component).toBe("k-link-dialog");
 			dialog.on.submit({ href: "a.de" });
 			expect(close).toHaveBeenCalledOnce();
