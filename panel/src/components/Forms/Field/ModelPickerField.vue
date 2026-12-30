@@ -168,9 +168,9 @@ export default {
 
 			// If we have any missing items, fetch them
 			if (missing.length) {
-				const newItems = await this.$panel.api.get(
-					this.endpoints.field + "/items",
-					{ items: missing.map((id) => this.$helper.link.getFilePermalink(id)) }
+				const newItems = await this.$helper.items(
+					this.$panel.urls.api + "/" + this.endpoints.field + "/items",
+					missing
 				);
 
 				// Combine existing and new items in the correct order

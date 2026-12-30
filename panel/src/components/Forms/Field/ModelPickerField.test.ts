@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "@test/unit";
+import { beforeEach, describe, expect, it, vi } from "@test/unit";
 import { flushPromises, mount as vueMount } from "@vue/test-utils";
 import Collection from "@/components/Collection/Collection.vue";
 import Button from "@/components/Navigation/Button.vue";
@@ -42,7 +42,7 @@ describe("k-model-picker-field", () => {
 	describe("$panel.language.code watcher", () => {
 		it("reloads the items", async () => {
 			const get = vi
-				.spyOn(window.panel.api, "get")
+				.spyOn(window.panel, "get")
 				.mockResolvedValueOnce([{ id: "a", text: "Home" }]);
 
 			const wrapper = mount({ value: ["a"] });
@@ -62,11 +62,15 @@ describe("k-model-picker-field", () => {
 	});
 
 	describe("value watcher", () => {
-		const endpoint = "pages/test/fields/related/items";
+		const endpoint = "/api/pages/test/fields/related/items";
+
+		beforeEach(() => {
+			window.panel.urls.api = "/api";
+		});
 
 		it("fetches only the items that are not loaded yet", async () => {
 			const get = vi
-				.spyOn(window.panel.api, "get")
+				.spyOn(window.panel, "get")
 				.mockResolvedValueOnce([{ id: "a", text: "A" }]);
 
 			const wrapper = mount({ value: ["a"] });
@@ -84,7 +88,7 @@ describe("k-model-picker-field", () => {
 			await flushPromises();
 
 			expect(get).toHaveBeenLastCalledWith(endpoint, {
-				items: ["b"]
+				query: { items: ["b"] }
 			});
 			expect(items(wrapper)).toStrictEqual([
 				{ id: "a", text: "A" },
@@ -95,7 +99,7 @@ describe("k-model-picker-field", () => {
 		it("keeps the order of the value", async () => {
 			// the items arrive in a different order
 			const get = vi
-				.spyOn(window.panel.api, "get")
+				.spyOn(window.panel, "get")
 				.mockResolvedValueOnce([{ id: "b" }, { id: "a" }]);
 
 			const wrapper = mount({ value: ["a", "b"] });
@@ -113,7 +117,7 @@ describe("k-model-picker-field", () => {
 		it("matches the items by their uuid", async () => {
 			const a = { id: "a", uuid: "page://a" };
 			const b = { id: "b", uuid: "page://b" };
-			const get = vi.spyOn(window.panel.api, "get").mockResolvedValueOnce([a]);
+			const get = vi.spyOn(window.panel, "get").mockResolvedValueOnce([a]);
 
 			const wrapper = mount({ value: ["page://a"] });
 			await flushPromises();
@@ -125,7 +129,7 @@ describe("k-model-picker-field", () => {
 			await flushPromises();
 
 			expect(get).toHaveBeenLastCalledWith(endpoint, {
-				items: ["page://b"]
+				query: { items: ["page://b"] }
 			});
 			expect(items(wrapper)).toStrictEqual([a, b]);
 		});
@@ -145,7 +149,7 @@ describe("k-model-picker-field", () => {
 
 	describe("remove()", () => {
 		it("removes the item of the clicked button", async () => {
-			vi.spyOn(window.panel.api, "get").mockResolvedValueOnce([
+			vi.spyOn(window.panel, "get").mockResolvedValueOnce([
 				{ id: "a" },
 				{ id: "b" },
 				{ id: "c" }
@@ -167,14 +171,14 @@ describe("k-model-picker-field", () => {
 
 	describe("removeById()", () => {
 		it("removes all given ids from the value", () => {
-			vi.spyOn(window.panel.api, "get").mockResolvedValueOnce([]);
+			vi.spyOn(window.panel, "get").mockResolvedValueOnce([]);
 			const wrapper = mount({ value: ["a", "file://b", "c"] });
 			wrapper.vm.removeById("a", "file://b");
 			expect(wrapper.emitted("input")).toStrictEqual([[["c"]]]);
 		});
 
 		it("does not emit when nothing has been removed", () => {
-			vi.spyOn(window.panel.api, "get").mockResolvedValueOnce([]);
+			vi.spyOn(window.panel, "get").mockResolvedValueOnce([]);
 			const wrapper = mount({ value: ["a", "b"] });
 			wrapper.vm.removeById("c");
 			expect(wrapper.emitted("input")).toBeUndefined();

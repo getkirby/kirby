@@ -36,7 +36,7 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 
 describe("k-filepicker-field", () => {
 	beforeEach(() => {
-		get = vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		get = vi.spyOn(window.panel, "get").mockResolvedValue([]);
 	});
 
 	// $el

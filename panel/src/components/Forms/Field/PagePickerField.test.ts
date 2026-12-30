@@ -38,7 +38,7 @@ function submit() {
 
 describe("k-pagepicker-field", () => {
 	beforeEach(() => {
-		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		vi.spyOn(window.panel, "get").mockResolvedValue([]);
 		close = vi.spyOn(window.panel.dialog, "close");
 		open = vi.spyOn(window.panel.dialog, "open").mockResolvedValue({} as never);
 	});
