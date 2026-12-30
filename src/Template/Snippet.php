@@ -114,7 +114,7 @@ class Snippet extends Tpl
 		// that has been captured between start and end
 		if ($this->slots === []) {
 			$this->slots['default'] = new Slot('default');
-			$this->slots['default']->content = ob_get_clean();
+			$this->slots['default']->content = (string)ob_get_clean();
 		} else {
 			// swallow any "unslotted" content
 			// between start and end

@@ -164,6 +164,20 @@ class FileStoreTest extends TestCase
 		new FileStore(static::tmp());
 	}
 
+	public function testConstructorUnresolvablePath(): void
+	{
+		// `realpath()` does not support stream paths
+		$path = 'file://' . static::tmp();
+
+		try {
+			new FileStore($path);
+			$this->fail('Expected exception was not thrown');
+		} catch (Exception $e) {
+			$this->assertSame('error.session.filestore.dirNotWritable', $e->getKey());
+			$this->assertSame(['path' => $path], $e->getData());
+		}
+	}
+
 	public function testCreateId(): void
 	{
 		$id = $this->store->createId(1234567890);
