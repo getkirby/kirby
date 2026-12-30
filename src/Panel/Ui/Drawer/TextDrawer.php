@@ -25,7 +25,7 @@ class TextDrawer extends Drawer
 		string|null $style = null,
 		string|null $title = null,
 		public string|HtmlString|null $text = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

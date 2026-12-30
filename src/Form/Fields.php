@@ -50,7 +50,7 @@ class Fields extends Collection
 		}
 	}
 
-	public function __call(string $key, $arguments)
+	public function __call(string $key, array $arguments)
 	{
 		if ($method = parent::__call($key, $arguments)) {
 			return $method;

@@ -162,7 +162,7 @@ class Html extends Xml
 	 */
 	public static function attr(
 		string|array $name,
-		$value = null,
+		mixed $value = null,
 		string|null $before = null,
 		string|null $after = null
 	): string|null {
@@ -493,7 +493,7 @@ class Html extends Xml
 	/**
 	 * Properly encodes tag contents
 	 */
-	public static function value($value): string|null
+	public static function value(mixed $value): string|null
 	{
 		if (is_bool($value) === true) {
 			return $value === true ? 'true' : 'false';

@@ -25,7 +25,7 @@ class ViewButton extends ModelButton
 		bool|string $responsive = true,
 		string|null $size = 'sm',
 		string|null $variant = 'filled',
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

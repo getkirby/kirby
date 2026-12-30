@@ -12,6 +12,8 @@ use Kirby\Panel\Ui\Item\FileItem;
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     6.0.0
+ *
+ * @extends ModelsSearchController<File>
  */
 class FilesSearchController extends ModelsSearchController
 {

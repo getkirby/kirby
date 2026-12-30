@@ -62,7 +62,7 @@ class Collection extends Iterator implements Stringable
 	 *
 	 * @return TValue|null
 	 */
-	public function __call(string $key, $arguments)
+	public function __call(string $key, array $arguments)
 	{
 		return $this->__get($key);
 	}
@@ -217,7 +217,7 @@ class Collection extends Iterator implements Stringable
 	/**
 	 * Adds all elements to a cloned collection
 	 */
-	public function extend($items): static
+	public function extend(array $items): static
 	{
 		$collection = clone $this;
 		return $collection->set($items);
@@ -228,7 +228,7 @@ class Collection extends Iterator implements Stringable
 	 * predefined filter methods, by a
 	 * custom filter function or an array of filters
 	 */
-	public function filter(string|array|Closure $field, ...$args): static
+	public function filter(string|array|Closure $field, mixed ...$args): static
 	{
 		$operator = '==';
 		$test     = $args[0] ?? null;
@@ -302,7 +302,7 @@ class Collection extends Iterator implements Stringable
 	/**
 	 * @see self::filter()
 	 */
-	public function filterBy(...$args): static
+	public function filterBy(mixed ...$args): static
 	{
 		return $this->filter(...$args);
 	}
@@ -310,7 +310,7 @@ class Collection extends Iterator implements Stringable
 	protected function filterMatchesAll(
 		callable $validator,
 		array $values,
-		$test
+		mixed $test
 	): bool {
 		foreach ($values as $value) {
 			if ($validator($value, $test) === false) {
@@ -324,7 +324,7 @@ class Collection extends Iterator implements Stringable
 	protected function filterMatchesAny(
 		callable $validator,
 		array $values,
-		$test
+		mixed $test
 	): bool {
 		foreach ($values as $value) {
 			if ($validator($value, $test) !== false) {
@@ -338,7 +338,7 @@ class Collection extends Iterator implements Stringable
 	protected function filterMatchesNone(
 		callable $validator,
 		array $values,
-		$test
+		mixed $test
 	): bool {
 		$matches = 0;
 
@@ -391,7 +391,7 @@ class Collection extends Iterator implements Stringable
 	 *
 	 * @return TValue|null
 	 */
-	public function findBy(string $attribute, $value)
+	public function findBy(string $attribute, mixed $value)
 	{
 		foreach ($this as $item) {
 			if ($this->getAttribute($item, $attribute) == $value) {
@@ -455,7 +455,7 @@ class Collection extends Iterator implements Stringable
 		array|object $item,
 		string $attribute,
 		bool|string $split = false,
-		$related = null
+		mixed $related = null
 	) {
 		$value = $this->{'getAttributeFrom' . gettype($item)}(
 			$item,
@@ -611,7 +611,7 @@ class Collection extends Iterator implements Stringable
 	/**
 	 * @see self::group()
 	 */
-	public function groupBy(...$args)
+	public function groupBy(mixed ...$args)
 	{
 		return $this->group(...$args);
 	}
@@ -760,7 +760,7 @@ class Collection extends Iterator implements Stringable
 	 *
 	 * @return $this|static
 	 */
-	public function paginate(...$arguments): static
+	public function paginate(mixed ...$arguments): static
 	{
 		$this->pagination = Pagination::for($this, ...$arguments);
 
@@ -1235,7 +1235,7 @@ class Collection extends Iterator implements Stringable
 	 * @param $condition a truthy or falsy value
 	 */
 	public function when(
-		$condition,
+		mixed $condition,
 		Closure $callback,
 		Closure|null $fallback = null
 	) {

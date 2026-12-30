@@ -114,13 +114,13 @@ class KirbyTag
 		$this->{strtolower($name)} = $value;
 	}
 
-	public function attr(string $name, $default = null)
+	public function attr(string $name, mixed $default = null)
 	{
 		$name = strtolower($name);
 		return $this->$name ?? $default;
 	}
 
-	public static function factory(...$arguments): string
+	public static function factory(mixed ...$arguments): string
 	{
 		return new static(...$arguments)->render();
 	}

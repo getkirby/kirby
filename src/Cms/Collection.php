@@ -48,7 +48,7 @@ class Collection extends BaseCollection
 		}
 	}
 
-	public function __call(string $key, $arguments)
+	public function __call(string $key, array $arguments)
 	{
 		// collection methods
 		if ($this->hasMethod($key) === true) {
@@ -143,7 +143,7 @@ class Collection extends BaseCollection
 	 *
 	 * @return TValue|null
 	 */
-	public function findBy(string $attribute, $value)
+	public function findBy(string $attribute, mixed $value)
 	{
 		// $value: cast UUID object to string to allow uses
 		// like `$pages->findBy('related', $page->uuid())`
@@ -306,7 +306,7 @@ class Collection extends BaseCollection
 	 *
 	 * @return $this|static
 	 */
-	public function paginate(...$arguments): static
+	public function paginate(mixed ...$arguments): static
 	{
 		$this->pagination = Pagination::for($this, ...$arguments);
 

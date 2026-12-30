@@ -844,7 +844,7 @@ class QrCode implements Stringable
 		];
 	}
 
-	protected function encodeAlphanum($data, $version_group): array
+	protected function encodeAlphanum(string $data, int $version_group): array
 	{
 		$alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
 		$code = [0, 0, 1, 0];
@@ -1074,7 +1074,7 @@ class QrCode implements Stringable
 		return $code;
 	}
 
-	protected function encodeNumeric($data, $version_group): array
+	protected function encodeNumeric(string $data, int $version_group): array
 	{
 		$code   = [0, 0, 0, 1];
 		$length = strlen($data);
@@ -1270,7 +1270,7 @@ class QrCode implements Stringable
 	 * Returns width and height based on the
 	 * generated modules and quiet zone
 	 */
-	protected function measure($code): array
+	protected function measure(array $code): array
 	{
 		return [
 			$code['q'][3] + $code['size'][0] + $code['q'][1],

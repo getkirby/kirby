@@ -270,7 +270,7 @@ class Site extends ModelWithContent
 	/**
 	 * Compares the current object with the given site object
 	 */
-	public function is($site): bool
+	public function is(mixed $site): bool
 	{
 		return $this === $site;
 	}

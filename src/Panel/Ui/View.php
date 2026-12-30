@@ -21,7 +21,7 @@ class View extends Component
 		public string|null $search = null,
 		string|null $style = null,
 		public string|null $title = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

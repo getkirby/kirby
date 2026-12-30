@@ -628,7 +628,7 @@ class V
 	/**
 	 * Checks for a valid Url
 	 */
-	public static function url($value): bool
+	public static function url(mixed $value): bool
 	{
 		// In search for the perfect regular expression: https://mathiasbynens.be/demo/url-regex
 		// Added localhost support and removed 127.*.*.* ip restriction

@@ -566,8 +566,8 @@ if (Helpers::hasOverride('snippet') === false) { // @codeCoverageIgnore
 	 * Embeds a snippet from the snippet folder
 	 */
 	function snippet(
-		$name,
-		$data = [],
+		string|array|null $name,
+		array|object $data = [],
 		bool $return = false,
 		bool $slots = false
 	): Snippet|string|null {

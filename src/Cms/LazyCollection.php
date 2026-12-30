@@ -147,7 +147,7 @@ abstract class LazyCollection extends Collection
 	 * predefined filter methods, by a
 	 * custom filter function or an array of filters
 	 */
-	public function filter(string|array|Closure $field, ...$args): static
+	public function filter(string|array|Closure $field, mixed ...$args): static
 	{
 		// to filter through values, we need all values present
 		$this->hydrate();

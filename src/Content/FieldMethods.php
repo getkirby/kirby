@@ -232,7 +232,7 @@ trait FieldMethods
 	/**
 	 * Validates the field content with the given validator and parameters
 	 */
-	public function isValid(string $validator, ...$arguments): bool
+	public function isValid(string $validator, mixed ...$arguments): bool
 	{
 		return V::$validator($this->value, ...$arguments);
 	}
@@ -834,7 +834,7 @@ trait FieldMethods
 	/**
 	 * @see self::isValid()
 	 */
-	public function v(string $validator, ...$arguments): bool
+	public function v(string $validator, mixed ...$arguments): bool
 	{
 		return $this->isValid($validator, ...$arguments);
 	}

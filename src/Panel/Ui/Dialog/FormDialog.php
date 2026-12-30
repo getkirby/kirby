@@ -24,7 +24,7 @@ class FormDialog extends TextDialog
 		string|array|bool|null $submitButton = null,
 		string|HtmlString|null $text = null,
 		public array $value = [],
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

@@ -62,7 +62,7 @@ class Collection
 	 * @return $this
 	 * @throws Exception
 	 */
-	public function select($keys = null): static
+	public function select(mixed $keys = null): static
 	{
 		if ($keys === false) {
 			return $this;

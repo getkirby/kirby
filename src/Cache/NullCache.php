@@ -54,7 +54,7 @@ class NullCache extends Cache
 	 * $cache->set('value', 'my value', 15);
 	 * ```
 	 */
-	public function set(string $key, $value, int $minutes = 0): bool
+	public function set(string $key, mixed $value, int $minutes = 0): bool
 	{
 		return true;
 	}

@@ -14,7 +14,7 @@ class Silo
 {
 	public static array $data = [];
 
-	public static function get(string|array|null $key = null, $default = null)
+	public static function get(string|array|null $key = null, mixed $default = null)
 	{
 		if ($key === null) {
 			return static::$data;
@@ -43,7 +43,7 @@ class Silo
 	/**
 	 * Setter for new data
 	 */
-	public static function set(string|array $key, $value = null): array
+	public static function set(string|array $key, mixed $value = null): array
 	{
 		if (is_array($key) === true) {
 			return static::$data = [...static::$data, ...$key];

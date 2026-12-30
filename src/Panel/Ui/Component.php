@@ -26,7 +26,7 @@ class Component
 		public string $component,
 		public string|null $class = null,
 		public string|null $style = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		$this->attrs = $attrs;
 	}

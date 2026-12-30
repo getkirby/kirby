@@ -58,7 +58,7 @@ abstract class Model
 	 *
 	 * @param $type markdown or kirbytext
 	 */
-	public function dragTextFromCallback(string $type, ...$args): string|null
+	public function dragTextFromCallback(string $type, mixed ...$args): string|null
 	{
 		$option   = 'panel.' . $type . '.' . $this->model::CLASS_ALIAS . 'DragText';
 		$callback = $this->model->kirby()->option($option);

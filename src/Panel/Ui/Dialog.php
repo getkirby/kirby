@@ -18,7 +18,7 @@ class Dialog extends Component
 		public string|null $size = null,
 		string|null $style = null,
 		public string|array|bool|null $submitButton = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

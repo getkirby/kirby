@@ -21,7 +21,7 @@ class RemoveDialog extends TextDialog
 		string|null $size = 'medium',
 		string|array|bool|null $submitButton = null,
 		string|HtmlString|null $text = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

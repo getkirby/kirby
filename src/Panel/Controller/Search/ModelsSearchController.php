@@ -3,6 +3,7 @@
 namespace Kirby\Panel\Controller\Search;
 
 use Kirby\Cms\Collection;
+use Kirby\Cms\ModelWithContent;
 use Kirby\Panel\Controller\SearchController;
 use Kirby\Panel\Ui\Item\ModelItem;
 
@@ -12,10 +13,15 @@ use Kirby\Panel\Ui\Item\ModelItem;
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  * @since     6.0.0
+ *
+ * @template TModel of ModelWithContent
  */
 abstract class ModelsSearchController extends SearchController
 {
-	abstract public function item($model): ModelItem;
+	/**
+	 * @param TModel $model
+	 */
+	abstract public function item(ModelWithContent $model): ModelItem;
 
 	public function load(): array
 	{

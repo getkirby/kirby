@@ -267,7 +267,7 @@ class Api
 	 *
 	 * @throws NotFoundException If no data for `$key` exists
 	 */
-	public function data(string|null $key = null, ...$args): mixed
+	public function data(string|null $key = null, mixed ...$args): mixed
 	{
 		if ($key === null) {
 			return $this->data;
@@ -392,7 +392,7 @@ class Api
 	 */
 	protected function match(
 		array $array,
-		$object = null
+		mixed $object = null
 	): string|null {
 		foreach ($array as $definition => $model) {
 			if ($object instanceof $model['type']) {
@@ -410,7 +410,7 @@ class Api
 	 */
 	public function model(
 		string|null $name = null,
-		$object = null
+		mixed $object = null
 	): Model {
 		// Try to auto-match object with API models
 		$name ??= $this->match($this->models, $object);
@@ -627,7 +627,7 @@ class Api
 	 *
 	 * @throws NotFoundException If `$object` cannot be resolved
 	 */
-	public function resolve($object): Model|Collection
+	public function resolve(mixed $object): Model|Collection
 	{
 		if (
 			$object instanceof Model ||

@@ -1126,7 +1126,7 @@ class F
 	 */
 	public static function write(
 		string $file,
-		$content,
+		mixed $content,
 		bool $append = false
 	): bool {
 		if (is_array($content) === true || is_object($content) === true) {

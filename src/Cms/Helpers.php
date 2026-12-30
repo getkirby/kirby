@@ -106,7 +106,7 @@ class Helpers
 	public static function handleErrors(
 		Closure $action,
 		Closure $condition,
-		$fallback = null
+		mixed $fallback = null
 	) {
 		$override = null;
 

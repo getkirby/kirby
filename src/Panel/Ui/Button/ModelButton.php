@@ -25,7 +25,7 @@ class ModelButton extends Button
 
 	public function __construct(
 		public readonly ModelWithContent|null $model = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...$attrs);
 	}

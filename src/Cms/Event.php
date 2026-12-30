@@ -233,7 +233,7 @@ class Event implements Stringable
 	 * @unstable
 	 * @throws InvalidArgumentException
 	 */
-	public function updateArgument(string $name, $value): void
+	public function updateArgument(string $name, mixed $value): void
 	{
 		if (array_key_exists($name, $this->arguments) !== true) {
 			throw new InvalidArgumentException(

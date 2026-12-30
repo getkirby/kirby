@@ -18,7 +18,7 @@ class Drawer extends Component
 		public array|null $options = null,
 		string|null $style = null,
 		public string|null $title = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

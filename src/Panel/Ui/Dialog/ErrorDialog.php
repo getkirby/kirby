@@ -21,7 +21,7 @@ class ErrorDialog extends Dialog
 		public array|null $details = null,
 		public string|null $message = null,
 		string|null $size = 'medium',
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

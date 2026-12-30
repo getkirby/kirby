@@ -119,7 +119,7 @@ abstract class Cache
 	 * $value = $cache->get('value', 'default value');
 	 * ```
 	 */
-	public function get(string $key, $default = null)
+	public function get(string $key, mixed $default = null)
 	{
 		$value = $this->retrieve($key);
 
@@ -212,5 +212,5 @@ abstract class Cache
 	 * $cache->set('value', 'my value', 15);
 	 * ```
 	 */
-	abstract public function set(string $key, $value, int $minutes = 0): bool;
+	abstract public function set(string $key, mixed $value, int $minutes = 0): bool;
 }

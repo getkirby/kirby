@@ -62,6 +62,8 @@
 		<!-- Don't warn about missing overrides attributes - we do not want to use them so far -->
 		<MissingOverrideAttribute errorLevel="suppress" />
 
+		<MissingParamType errorLevel="error" />
+
 		<!-- Don't warn about missing template params as Psalm does not recognize this correctly when using `@uses` for traits in class docblock -->
 		<MissingTemplateParam errorLevel="suppress" />
 

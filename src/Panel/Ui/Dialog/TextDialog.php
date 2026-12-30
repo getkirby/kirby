@@ -22,7 +22,7 @@ class TextDialog extends Dialog
 		string|null $size = 'medium',
 		string|array|bool|null $submitButton = null,
 		public string|HtmlString|null $text = null,
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

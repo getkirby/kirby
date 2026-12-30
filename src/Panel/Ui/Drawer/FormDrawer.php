@@ -26,7 +26,7 @@ class FormDrawer extends Drawer
 		string|null $style = null,
 		string|null $title = null,
 		public array $value = [],
-		...$attrs
+		mixed ...$attrs
 	) {
 		parent::__construct(...[
 			...$attrs,

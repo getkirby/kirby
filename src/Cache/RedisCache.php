@@ -199,7 +199,7 @@ class RedisCache extends Cache
 	 * $cache->set('value', 'my value', 15);
 	 * ```
 	 */
-	public function set(string $key, $value, int $minutes = 0): bool
+	public function set(string $key, mixed $value, int $minutes = 0): bool
 	{
 		$key   = $this->key($key);
 		$value = new Value($value, $minutes)->toJson();
