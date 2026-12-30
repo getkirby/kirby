@@ -21,7 +21,7 @@ function mount(props = {}, attrs = {}) {
 
 describe("k-userpicker-field", () => {
 	beforeEach(() => {
-		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		vi.spyOn(window.panel, "get").mockResolvedValue([]);
 	});
 
 	// $el

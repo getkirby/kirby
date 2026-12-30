@@ -243,6 +243,46 @@ describe("panel", () => {
 			expect(await panel.get("/some/view")).toStrictEqual({ title: "Test" });
 		});
 
+		it("should send a body as POST that counts as GET", async () => {
+			const panel = Panel.create(app);
+			const request = vi
+				.spyOn(panel, "request")
+				.mockResolvedValue({ response: { json: {} } } as never);
+
+			panel.config.api.methodOverride = true;
+			await panel.get("/test", {
+				body: { ids: ["a", "b"] },
+				headers: { "x-foo": "bar" },
+				query: { page: 2 }
+			});
+
+			expect(request).toHaveBeenCalledExactlyOnceWith("/test", {
+				body: { ids: ["a", "b"] },
+				headers: { "x-foo": "bar", "x-http-method-override": "GET" },
+				method: "POST",
+				query: { page: 2 }
+			});
+		});
+
+		it("should move a body to the query without method override", async () => {
+			const panel = Panel.create(app);
+			const request = vi
+				.spyOn(panel, "request")
+				.mockResolvedValue({ response: { json: {} } } as never);
+
+			panel.config.api.methodOverride = false;
+			await panel.get("/test", {
+				body: { ids: ["a", "b"] },
+				query: { page: 2 }
+			});
+
+			expect(request).toHaveBeenCalledExactlyOnceWith("/test", {
+				body: undefined,
+				method: "GET",
+				query: { page: 2, ids: ["a", "b"] }
+			});
+		});
+
 		it("should return an empty object for an empty response", async () => {
 			const panel = Panel.create(app);
 			vi.stubGlobal(

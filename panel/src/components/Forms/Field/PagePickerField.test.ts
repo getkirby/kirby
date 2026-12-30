@@ -38,7 +38,7 @@ function submit() {
 
 describe("k-pagepicker-field", () => {
 	beforeEach(() => {
-		vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		vi.spyOn(window.panel, "get").mockResolvedValue([]);
 		close = vi.spyOn(window.panel.dialog, "close");
 		open = vi.spyOn(window.panel.dialog, "open").mockResolvedValue({} as never);
 	});
@@ -113,7 +113,7 @@ describe("k-pagepicker-field", () => {
 			wrapper.vm.open();
 
 			expect(open).toHaveBeenCalledWith("pages/test/fields/related/picker", {
-				query: { value: ["a", "b"] },
+				body: { value: ["a", "b"] },
 				on: { drop: undefined, submit: expect.any(Function) }
 			});
 		});

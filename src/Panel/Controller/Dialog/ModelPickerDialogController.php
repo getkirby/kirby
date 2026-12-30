@@ -110,7 +110,12 @@ abstract class ModelPickerDialogController extends DialogController
 	 */
 	protected function value(): array
 	{
-		$ids = Str::split($this->request->query()->get('value', ''));
-		return A::map($ids, Permalink::toUuid(...));
+		// the Panel sends the selection in the body,
+		// as many IDs would make the URL too long
+		$ids =
+			$this->request->body()->get('value') ??
+			$this->request->query()->get('value', '');
+
+		return A::map(Str::split($ids), Permalink::toUuid(...));
 	}
 }

@@ -77,8 +77,8 @@ export default {
 						// if the picker dialog is still open, refresh it
 						if (this.$panel.dialog.isOpen === true) {
 							await this.$panel.dialog.refresh({
-								query: {
-									...this.$panel.dialog.query,
+								query: this.$panel.dialog.query,
+								body: {
 									value: value.map((id) =>
 										this.$helper.link.getFilePermalink(id)
 									)

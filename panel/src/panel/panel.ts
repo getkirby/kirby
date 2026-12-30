@@ -413,16 +413,47 @@ export default class Panel {
 	 * @example
 	 * const { items } = await panel.get<{ items: string[] }>("/some/url");
 	 *
+	 * @example
+	 * // for data that could get too long for the URL
+	 * const data = await panel.get("/some/url", {
+	 *   body: {
+	 *     ids: ["a", "b"]
+	 *   }
+	 * });
+	 *
 	 * @returns Returns the parsed response data
 	 */
 	async get<T = Record<string, unknown>>(
 		url: string | URL,
-		options = {}
+		options: {
+			[key: string]: unknown;
+			body?: Record<string, unknown>;
+			headers?: Record<string, string>;
+			query?: Record<string, unknown>;
+		} = {}
 	): Promise<T> {
-		const { response } = await this.request(url, {
-			method: "GET",
-			...options
-		});
+		let init = { method: "GET", ...options };
+
+		// browsers cannot send a body with GET
+		if (init.method === "GET" && init.body !== undefined) {
+			init =
+				this.config.api.methodOverride === true
+					? {
+							...init,
+							method: "POST",
+							headers: { ...init.headers, "x-http-method-override": "GET" }
+						}
+					: {
+							...init,
+							body: undefined,
+							query: { ...init.query, ...init.body }
+						};
+		}
+
+		const { response } = await this.request(
+			url,
+			init as Partial<PanelRequestOptions>
+		);
 
 		return (response?.json ?? {}) as T;
 	}

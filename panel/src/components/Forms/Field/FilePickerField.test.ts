@@ -36,7 +36,7 @@ function buttons(wrapper: ReturnType<typeof mount>) {
 
 describe("k-filepicker-field", () => {
 	beforeEach(() => {
-		get = vi.spyOn(window.panel.api, "get").mockResolvedValue([]);
+		get = vi.spyOn(window.panel, "get").mockResolvedValue([]);
 	});
 
 	// $el
@@ -177,7 +177,8 @@ describe("k-filepicker-field", () => {
 			const wrapper = mount({ uploads: {} });
 			await wrapper.vm.uploadOptions.on.done([{ id: "b", uuid: "file://b" }]);
 			expect(refresh).toHaveBeenCalledWith({
-				query: { page: 2, value: ["/@/file/b"] }
+				query: { page: 2 },
+				body: { value: ["/@/file/b"] }
 			});
 		});
 	});
