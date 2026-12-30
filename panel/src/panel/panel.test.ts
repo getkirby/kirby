@@ -357,7 +357,7 @@ describe("panel", () => {
 				saved: true
 			});
 
-			const [request] = fetch.mock.calls[0]!;
+			const [request] = fetch.mock.calls[0];
 
 			expect(request.method).toStrictEqual("POST");
 			expect(await request.json()).toStrictEqual({ title: "Test" });
@@ -382,7 +382,7 @@ describe("panel", () => {
 
 			await panel.request("/some/view");
 
-			const [request] = fetch.mock.calls[0]!;
+			const [request] = fetch.mock.calls[0];
 
 			expect(request.headers.get("x-language")).toStrictEqual("de");
 		});
@@ -404,7 +404,7 @@ describe("panel", () => {
 
 			await panel.request("/some/view");
 
-			const [request] = fetch.mock.calls[0]!;
+			const [request] = fetch.mock.calls[0];
 
 			expect(request.headers.get("x-panel-translation")).toStrictEqual("fr");
 		});

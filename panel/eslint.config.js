@@ -96,6 +96,20 @@ export default [
 		}
 	},
 	{
+		files: ["src/**/*.ts", "tests/**/*.ts"],
+		languageOptions: {
+			parserOptions: {
+				// the Vue plugin from `tsconfig.json` types imported `.vue` files
+				projectService: { loadTypeScriptPlugins: true },
+				extraFileExtensions: [".vue"],
+				tsconfigRootDir: import.meta.dirname
+			}
+		},
+		rules: {
+			"@typescript-eslint/no-unnecessary-type-assertion": "error"
+		}
+	},
+	{
 		files: ["src/components/Forms/Writer/{Extension,Mark,Node}.ts"],
 		rules: {
 			"@typescript-eslint/no-unused-vars": [

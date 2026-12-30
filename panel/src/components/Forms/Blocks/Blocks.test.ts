@@ -599,7 +599,7 @@ describe("k-blocks", () => {
 		it("deselects all blocks on a click outside", () => {
 			const wrapper = mount();
 			selection(wrapper, ["a", "b"]);
-			wrapper.vm.onClickGlobal({ target: outside() } as unknown as MouseEvent);
+			wrapper.vm.onClickGlobal({ target: outside() });
 			expect(wrapper.vm.selected).toStrictEqual([]);
 		});
 
@@ -609,7 +609,7 @@ describe("k-blocks", () => {
 			wrapper.element.append(button);
 			button.focus();
 			selection(wrapper, ["a"]);
-			wrapper.vm.onClickGlobal({ target: outside() } as unknown as MouseEvent);
+			wrapper.vm.onClickGlobal({ target: outside() });
 			expect(wrapper.vm.selected).toStrictEqual(["a"]);
 		});
 	});

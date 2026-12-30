@@ -53,7 +53,9 @@ describe("panel.state", () => {
 		});
 
 		it("falls back to default when value is null", () => {
-			const state = State("test", { message: "default" as string | null });
+			const state = State<{ message: string | null }>("test", {
+				message: "default"
+			});
 
 			state.set({ message: "Hello" });
 			state.set({ message: null });

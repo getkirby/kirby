@@ -124,16 +124,14 @@ describe("HtmlString class", () => {
 			}
 
 			const instance = new Component();
-			const result = HtmlString.resolve({ next: instance }) as {
-				next: Component;
-			};
+			const result = HtmlString.resolve({ next: instance });
 
 			expect(result.next).toBe(instance);
 		});
 
 		it("keeps already resolved HtmlString values intact", () => {
 			const safe = new HtmlString("<b>x</b>");
-			const result = HtmlString.resolve({ help: safe }) as { help: HtmlString };
+			const result = HtmlString.resolve({ help: safe });
 
 			expect(result.help).toBe(safe);
 		});

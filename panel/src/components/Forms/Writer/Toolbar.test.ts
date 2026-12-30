@@ -160,7 +160,7 @@ function rects(
 ) {
 	const { left, right, top, bottom } = sizes.selection;
 	vi.spyOn(wrapper.element, "getBoundingClientRect").mockReturnValue(
-		sizes.toolbar as DOMRect
+		sizes.toolbar
 	);
 	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
 		sizes.editor as DOMRect
