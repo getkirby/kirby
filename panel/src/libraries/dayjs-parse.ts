@@ -284,11 +284,13 @@ function toDatetime(
 	// Filling in what the pattern does not provide:
 	// units more significant than the most significant one
 	// are taken from now, less significant ones use their minimum.
+	const filled = { ...current };
+
 	for (const [index, unit] of hierarchy.entries()) {
-		values[unit] ??= index < significant ? current[unit] : minimum[unit];
+		filled[unit] =
+			values[unit] ?? (index < significant ? current[unit] : minimum[unit]);
 	}
 
-	const filled = values as Record<DatetimeUnit, number>;
 	const { year, month, day, hour, minute, second } = filled;
 
 	const dt = dayjs(new Date(year, month - 1, day, hour, minute, second));

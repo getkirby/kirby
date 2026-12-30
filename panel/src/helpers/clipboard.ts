@@ -56,11 +56,8 @@ function container(): HTMLElement {
 
 export function write(value: unknown, e?: Event) {
 	// create pretty json of objects and arrays
-	if (typeof value !== "string") {
-		value = JSON.stringify(value, null, 2);
-	}
-
-	const string = value as string;
+	const string =
+		typeof value === "string" ? value : JSON.stringify(value, null, 2);
 
 	// use the optional native clipboard event to copy
 	if (e && e instanceof ClipboardEvent && e.clipboardData) {

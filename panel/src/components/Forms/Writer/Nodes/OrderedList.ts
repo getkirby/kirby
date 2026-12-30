@@ -62,7 +62,7 @@ export default class OrderedList extends Node {
 				{
 					tag: "ol",
 					getAttrs: (dom) => ({
-						order: dom.hasAttribute("start") ? +dom.getAttribute("start")! : 1
+						order: Number(dom.getAttribute("start") ?? 1)
 					})
 				}
 			],

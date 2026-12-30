@@ -81,9 +81,9 @@ export async function upload(
 		xhr.upload.addEventListener("loadstart", progress);
 		xhr.upload.addEventListener("progress", progress);
 
-		const parse = (event: Event): { status: string; message?: string } => {
+		const parse = (): { status: string; message?: string } => {
 			try {
-				return JSON.parse((event.target as XMLHttpRequest).response);
+				return JSON.parse(xhr.response);
 			} catch {
 				return {
 					status: "error",
@@ -92,8 +92,8 @@ export async function upload(
 			}
 		};
 
-		xhr.addEventListener("load", (event: Event) => {
-			const response = parse(event);
+		xhr.addEventListener("load", () => {
+			const response = parse();
 
 			if (response.status === "error") {
 				options.error(xhr, file, response);
@@ -105,8 +105,8 @@ export async function upload(
 			}
 		});
 
-		xhr.addEventListener("error", (event: Event) => {
-			const response = parse(event);
+		xhr.addEventListener("error", () => {
+			const response = parse();
 
 			options.progress(xhr, file, 100);
 			options.error(xhr, file, response);
@@ -161,7 +161,10 @@ export async function uploadAsChunks(
 		// slice chunk at the right positions
 		const start = i * size;
 		const end = Math.min(start + size, file.size);
-		const chunk = parts > 1 ? file.slice(start, end, file.type) : file;
+		const chunk =
+			parts > 1
+				? new File([file.slice(start, end)], file.name, { type: file.type })
+				: file;
 
 		// when more than one part, add flag to
 		// recognize chunked upload and its last chunk
@@ -174,7 +177,7 @@ export async function uploadAsChunks(
 			};
 		}
 
-		response = await upload(chunk as File, {
+		response = await upload(chunk, {
 			...params,
 			// calculate the total progress based on chunk progress
 			progress: (xhr, chunk, percent) => {

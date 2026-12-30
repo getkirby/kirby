@@ -56,7 +56,8 @@ export default class Email extends Anchor {
 					// which parses `mailto:` links as well
 					priority: 60,
 					getAttrs: (dom) => {
-						const href = dom.getAttribute("href")!.replace(/^mailto:/i, "");
+						const href =
+							dom.getAttribute("href")?.replace(/^mailto:/i, "") ?? null;
 
 						if (this.accepts(href) === false) {
 							return false;

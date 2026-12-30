@@ -39,6 +39,7 @@ export function youtube(url: string, doNotTrack = false): string | false {
 	};
 
 	const query = uri.searchParams;
+	const start = query.get("t");
 
 	// build the correct base URL for the embed,
 	// the query params are appended below
@@ -55,8 +56,8 @@ export function youtube(url: string, doNotTrack = false): string | false {
 			if (isYoutubeId(query.get("v")) === true) {
 				src = host + "/" + query.get("v");
 
-				if (query.has("t") === true) {
-					query.set("start", query.get("t")!);
+				if (start !== null) {
+					query.set("start", start);
 				}
 
 				query.delete("v");
@@ -76,8 +77,8 @@ export function youtube(url: string, doNotTrack = false): string | false {
 					src = "https://www.youtube.com/embed/" + first;
 				}
 
-				if (query.has("t") === true) {
-					query.set("start", query.get("t")!);
+				if (start !== null) {
+					query.set("start", start);
 				}
 
 				query.delete("t");

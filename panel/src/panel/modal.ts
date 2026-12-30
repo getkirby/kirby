@@ -119,9 +119,10 @@ export default function Modal<T extends ModalState>(
 			// store the closed listener
 			const closed = this.on.closed ?? (() => {});
 
+			const previous = this.history.last();
+
 			// history not empty, open previous modal
-			if (this.history.isEmpty() === false) {
-				const previous = this.history.last()!;
+			if (previous !== undefined) {
 				this.open(previous);
 				closed();
 				return;

@@ -43,11 +43,11 @@ export default function Menu(panel: Panel) {
 			}
 
 			const selector = ".k-panel-menu-proxy";
-			const toggle = document.querySelector(selector) as HTMLElement;
-			const target = event.target as Node;
+			const toggle = document.querySelector(selector);
+			const target = event.target instanceof Node ? event.target : null;
 
 			if (
-				toggle.contains(target) === false &&
+				toggle?.contains(target) !== true &&
 				menu.contains(target) === false
 			) {
 				this.close();
