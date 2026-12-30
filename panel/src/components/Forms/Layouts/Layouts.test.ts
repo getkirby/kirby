@@ -65,12 +65,12 @@ function ids(list: { id: string }[] | undefined) {
 	return list?.map((item) => item.id);
 }
 
-function lastInput(wrapper: ReturnType<typeof mount>) {
-	return wrapper.emitted("input")?.at(-1)?.[0] as Layout[] | undefined;
+function lastInput(wrapper: ReturnType<typeof mount>): Layout[] | undefined {
+	return wrapper.emitted("input")?.at(-1)?.[0];
 }
 
-function dialog(open: MockInstance) {
-	return open.mock.calls.at(-1)?.[0] as DialogState;
+function dialog(open: MockInstance): DialogState {
+	return open.mock.calls.at(-1)?.[0];
 }
 
 function clipboard(wrapper: ReturnType<typeof mount>) {
@@ -635,7 +635,7 @@ describe("k-layouts", () => {
 	describe("updateIds()", () => {
 		it("replaces the ids of layouts, columns and blocks", () => {
 			const wrapper = mount();
-			const result = wrapper.vm.updateIds(rows()) as Layout[];
+			const result: Layout[] = wrapper.vm.updateIds(rows());
 			const all = result.flatMap((layout) => [
 				layout.id,
 				...layout.columns.flatMap((column) => [

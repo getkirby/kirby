@@ -10,7 +10,7 @@ import type {
 
 describe("colors.convert()", () => {
 	const red = {
-		hex: "#ff0000" as HexColor,
+		hex: "#ff0000",
 		rgb: { r: 255, g: 0, b: 0, a: 1 },
 		hsl: { h: 0, s: 1, l: 0.5, a: 1 },
 		hsv: { h: 0, s: 1, v: 1, a: 1 }
@@ -47,7 +47,7 @@ describe("colors.convert()", () => {
 	});
 
 	it("throws for an unconvertible color", () => {
-		expect(() => convert({} as unknown as Color, "hex")).toThrow(
+		expect(() => convert({} as Color, "hex")).toThrow(
 			"Invalid color conversion"
 		);
 	});

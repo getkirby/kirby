@@ -58,9 +58,7 @@ describe("HtmlString class", () => {
 					{ "<text>": "<b>Bold</b>", value: "a" },
 					{ text: "Plain", value: "b" }
 				]
-			}) as unknown as {
-				options: Array<{ text: string | HtmlString; value: string }>;
-			};
+			});
 
 			expect(result.options[0].text).toBeInstanceOf(HtmlString);
 			expect(result.options[1].text).toBe("Plain");

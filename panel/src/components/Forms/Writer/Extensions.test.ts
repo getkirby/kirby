@@ -26,7 +26,7 @@ const mockView = (editable = true) =>
 
 const schema = new Schema({
 	nodes: { doc: { content: "text*" }, text: {} }
-}) as unknown as Schema;
+});
 
 // Fixtures
 
@@ -46,7 +46,7 @@ class MarkExtension extends Mark {
 }
 
 class MarkExtensionWithView extends Mark {
-	private readonly _view = vi.fn() as unknown as MarkViewConstructor;
+	private readonly _view = vi.fn();
 	get name() {
 		return "link";
 	}
@@ -68,7 +68,7 @@ class NodeExtension extends Node {
 }
 
 class NodeExtensionWithView extends Node {
-	private readonly _view = vi.fn() as unknown as NodeViewConstructor;
+	private readonly _view = vi.fn();
 	get name() {
 		return "image";
 	}
@@ -326,7 +326,7 @@ describe("Extensions", () => {
 
 	describe("inputRules", () => {
 		it("collects input rules from extensions and nodes/marks", () => {
-			const rule = {} as unknown as InputRule;
+			const rule = {} as InputRule;
 
 			class RuleExtension extends PlainExtension {
 				inputRules() {
@@ -349,7 +349,7 @@ describe("Extensions", () => {
 		});
 
 		it("excludes all extensions when excludedExtensions is true", () => {
-			const rule = {} as unknown as InputRule;
+			const rule = {} as InputRule;
 
 			class RuleExtension extends PlainExtension {
 				inputRules() {
@@ -365,7 +365,7 @@ describe("Extensions", () => {
 		});
 
 		it("excludes named extensions from input rules", () => {
-			const rule = {} as unknown as InputRule;
+			const rule = {} as InputRule;
 
 			class RuleExtension extends PlainExtension {
 				inputRules() {
@@ -467,7 +467,7 @@ describe("Extensions", () => {
 		it("returns the current option values for each extension", () => {
 			class ConfiguredExtension extends PlainExtension {
 				get defaults() {
-					return { color: "red" } as Record<string, unknown>;
+					return { color: "red" };
 				}
 			}
 
@@ -485,7 +485,7 @@ describe("Extensions", () => {
 
 			class ConfiguredExtension extends PlainExtension {
 				get defaults() {
-					return { color: "red" } as Record<string, unknown>;
+					return { color: "red" };
 				}
 			}
 
@@ -503,7 +503,7 @@ describe("Extensions", () => {
 
 			class ConfiguredExtension extends PlainExtension {
 				get defaults() {
-					return { color: "red" } as Record<string, unknown>;
+					return { color: "red" };
 				}
 			}
 
@@ -534,7 +534,7 @@ describe("Extensions", () => {
 		it("does not throw when the editor has no view", () => {
 			class ConfiguredExtension extends PlainExtension {
 				get defaults() {
-					return { color: "red" } as Record<string, unknown>;
+					return { color: "red" };
 				}
 			}
 

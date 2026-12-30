@@ -11,7 +11,7 @@ function makePanel(overrides: Record<string, unknown> = {}) {
 		isOffline: false,
 		isLoading: false,
 		...overrides
-	} as unknown as Panel;
+	} as Panel;
 }
 
 function response(json: Record<string, unknown> = { result: "ok" }) {

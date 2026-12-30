@@ -10,7 +10,7 @@ describe("panel.legacy", () => {
 		const globalProperties: Record<string, unknown> = {};
 		Legacy.install({
 			config: { globalProperties }
-		} as unknown as App);
+		} as App);
 
 		// direct references
 		expect(globalProperties.$api).toBe(panel.api);
@@ -43,7 +43,7 @@ describe("panel.legacy", () => {
 			{};
 		Legacy.install({
 			config: { globalProperties }
-		} as unknown as App);
+		} as App);
 
 		await globalProperties.$go("/some/path");
 		expect(open).toHaveBeenCalledWith("/some/path");

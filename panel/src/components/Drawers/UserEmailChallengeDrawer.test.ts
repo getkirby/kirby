@@ -17,7 +17,7 @@ function mount(props = {}, attrs = {}) {
  * Renders the text of the dialog
  */
 function render(text: unknown) {
-	return vueMount(DialogText, { props: { text: text as string } });
+	return vueMount(DialogText, { props: { text } });
 }
 
 describe("k-user-email-challenge-drawer", () => {

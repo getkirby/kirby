@@ -29,7 +29,7 @@ function fire(
 	const match = Object.assign(matchStrings, {
 		index: 0,
 		input: matchStrings[0]
-	}) as RegExpMatchArray;
+	});
 	return (
 		rule as unknown as { handler: (...args: unknown[]) => Transaction | null }
 	).handler(state, match, start, end);

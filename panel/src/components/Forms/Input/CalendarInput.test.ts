@@ -34,7 +34,7 @@ async function press(
 	text: string,
 	key: string
 ) {
-	const button = day(wrapper, text).element as HTMLButtonElement;
+	const button: HTMLButtonElement = day(wrapper, text).element;
 	const event = new KeyboardEvent("keydown", {
 		bubbles: true,
 		cancelable: true,

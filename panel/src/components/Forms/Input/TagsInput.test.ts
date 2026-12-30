@@ -384,9 +384,8 @@ describe("k-tags-input", () => {
 		// the click on the toggle from bouncing back via the tags
 		it("opens the create dropdown on a click on the tags", async () => {
 			const wrapper = mount({ value: ["a"] });
-			const click = vi
-				.spyOn(toggle(wrapper).element as HTMLElement, "click")
-				.mockImplementation(() => {});
+			const element: HTMLElement = toggle(wrapper).element;
+			const click = vi.spyOn(element, "click").mockImplementation(() => {});
 			await wrapper.findComponent(Tags).trigger("click");
 			expect(click).toHaveBeenCalledOnce();
 		});

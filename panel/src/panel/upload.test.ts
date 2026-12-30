@@ -107,7 +107,7 @@ function makeFileList(...files: File[]): FileList {
 		{ [Symbol.iterator]: () => files[Symbol.iterator]() },
 		...files.map((file, i) => ({ [i]: file }))
 	);
-	return list as FileList;
+	return list;
 }
 
 /**
@@ -670,7 +670,7 @@ describe("panel.upload", () => {
 			Object.defineProperty(input, "files", { value: makeFileList(file) });
 			const event = new Event("change");
 			Object.defineProperty(event, "target", { value: input });
-			upload.select(event as unknown as InputEvent);
+			upload.select(event as InputEvent);
 			expect(upload.files).toHaveLength(1);
 		});
 

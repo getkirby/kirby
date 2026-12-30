@@ -14,7 +14,7 @@ function mount(props: Props = {}, attrs: Props = {}) {
 	return vueMount(ImageFrame, {
 		props,
 		attrs
-	}) as unknown as VueWrapper<ComponentPublicInstance<Props>>;
+	}) as VueWrapper<ComponentPublicInstance<Props>>;
 }
 
 describe("k-image-frame", () => {

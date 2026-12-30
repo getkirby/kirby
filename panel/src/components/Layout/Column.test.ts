@@ -10,8 +10,8 @@ function mount(props = {}, attrs = {}) {
 	});
 }
 
-function style(wrapper: ReturnType<typeof mount>) {
-	return (wrapper.element as HTMLElement).style;
+function style(wrapper: ReturnType<typeof mount>): CSSStyleDeclaration {
+	return wrapper.element.style;
 }
 
 describe("k-column", () => {

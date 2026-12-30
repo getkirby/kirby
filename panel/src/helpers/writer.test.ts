@@ -568,7 +568,7 @@ describe("keepInlineNodes", () => {
 			{ schema: { inline: false } },
 			{ schema: { inline: true } },
 			{ schema: {} }
-		] as unknown as Node[];
+		] as Node[];
 
 		const result = keepInlineNodes(nodes);
 		expect(result).toHaveLength(2);
@@ -577,10 +577,7 @@ describe("keepInlineNodes", () => {
 	});
 
 	it("should return empty array when no inline nodes exist", () => {
-		const nodes = [
-			{ schema: { group: "block" } },
-			{ schema: {} }
-		] as unknown as Node[];
+		const nodes = [{ schema: { group: "block" } }, { schema: {} }] as Node[];
 		expect(keepInlineNodes(nodes)).toEqual([]);
 	});
 

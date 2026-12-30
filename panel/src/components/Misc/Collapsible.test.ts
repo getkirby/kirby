@@ -237,7 +237,7 @@ describe("k-collapsible", () => {
 
 		it("waits while the element is hidden", async () => {
 			const wrapper = collapse();
-			const parent = wrapper.element.parentElement as HTMLElement;
+			const parent: HTMLElement = wrapper.element.parentElement;
 			layout(wrapper);
 			await resize(wrapper, 110);
 

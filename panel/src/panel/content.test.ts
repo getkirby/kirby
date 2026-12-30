@@ -30,9 +30,8 @@ function hold(panel: Panel) {
 		(...args) =>
 			new Promise((done, fail) => {
 				resolve = () => done(undefined);
-				(args[2] as RequestInit | undefined)?.signal?.addEventListener(
-					"abort",
-					() => fail(new DOMException("Aborted", "AbortError"))
+				args[2]?.signal?.addEventListener("abort", () =>
+					fail(new DOMException("Aborted", "AbortError"))
 				);
 			})
 	);
@@ -65,8 +64,8 @@ function createPanel({
 				lock: { isLocked: false, modified: new Date("2024-01-01"), ...lock },
 				permissions,
 				versions: {
-					latest: { title: "Original", ...latest } as Record<string, unknown>,
-					changes: { title: "Original", ...changes } as Record<string, unknown>
+					latest: { title: "Original", ...latest },
+					changes: { title: "Original", ...changes }
 				}
 			},
 			reload: vi.fn()

@@ -29,7 +29,7 @@ describe("panel.events", () => {
 	describe("drag & drop", () => {
 		const panel = Panel.create(app);
 		const events = Events(panel);
-		const event = (e: object = {}): DragEvent => e as unknown as DragEvent;
+		const event = (e: object = {}): DragEvent => e as DragEvent;
 
 		it("should keep track of target", async () => {
 			let fired = false;
@@ -137,8 +137,7 @@ describe("panel.events", () => {
 	describe("keychain", () => {
 		const panel = Panel.create(app);
 		const events = Events(panel);
-		const event = (e: object = {}): KeyboardEvent =>
-			e as unknown as KeyboardEvent;
+		const event = (e: object = {}): KeyboardEvent => e as KeyboardEvent;
 
 		it("should only add the type", async () => {
 			const result = events.keychain("keydown", event());
@@ -226,7 +225,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keydown({ metaKey: true, key: "s" } as unknown as KeyboardEvent);
+			events.keydown({ metaKey: true, key: "s" } as KeyboardEvent);
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -243,7 +242,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keyup({ metaKey: true, key: "s" } as unknown as KeyboardEvent);
+			events.keyup({ metaKey: true, key: "s" } as KeyboardEvent);
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -294,7 +293,7 @@ describe("panel.events", () => {
 				fired = true;
 			});
 
-			events.keydown({ metaKey: true, key: "s" } as unknown as KeyboardEvent);
+			events.keydown({ metaKey: true, key: "s" } as KeyboardEvent);
 
 			expect(fired).toStrictEqual(true);
 		});
@@ -311,7 +310,7 @@ describe("panel.events", () => {
 				metaKey: true,
 				shiftKey: true,
 				key: "f"
-			} as unknown as KeyboardEvent);
+			} as KeyboardEvent);
 
 			expect(search).toHaveBeenCalled();
 		});
@@ -322,7 +321,7 @@ describe("panel.events", () => {
 			events.keydown({
 				metaKey: true,
 				key: "/"
-			} as unknown as KeyboardEvent);
+			} as KeyboardEvent);
 
 			expect(search).toHaveBeenCalled();
 		});

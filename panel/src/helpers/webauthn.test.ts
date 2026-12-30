@@ -111,7 +111,7 @@ describe("webauthn", () => {
 		it("maps a SecurityError to a translated message", async () => {
 			window.panel = {
 				t: (key: string) => `t:${key}`
-			} as unknown as typeof window.panel;
+			} as typeof window.panel;
 
 			const securityError = new Error("raw");
 			securityError.name = "SecurityError";

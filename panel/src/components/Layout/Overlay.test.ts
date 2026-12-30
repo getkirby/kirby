@@ -15,8 +15,8 @@ function mount(
 	});
 }
 
-function dialog(wrapper: ReturnType<typeof mount>) {
-	return wrapper.element as HTMLDialogElement;
+function dialog(wrapper: ReturnType<typeof mount>): HTMLDialogElement {
+	return wrapper.element;
 }
 
 // open() emits and focuses after a timeout

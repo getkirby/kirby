@@ -88,7 +88,7 @@ async function sorting() {
 		"beforeend",
 		`<div data-id="a"><button class="k-sort-handle"></button></div>`
 	);
-	const handle = wrapper.element.querySelector("button") as HTMLElement;
+	const handle: HTMLButtonElement = wrapper.element.querySelector("button");
 	handle.focus();
 
 	return { handle, wrapper };

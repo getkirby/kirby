@@ -88,13 +88,13 @@ describe("k-layout-selector", () => {
 	describe("selector prop", () => {
 		it("shows three layouts per row by default", () => {
 			const wrapper = mount();
-			const navigate = wrapper.findComponent(Navigate).element as HTMLElement;
+			const navigate: HTMLElement = wrapper.findComponent(Navigate).element;
 			expect(navigate.style.getPropertyValue("--columns")).toBe("3");
 		});
 
 		it("sets the columns and size", () => {
 			const wrapper = mount({ selector: { columns: "2", size: "large" } });
-			const navigate = wrapper.findComponent(Navigate).element as HTMLElement;
+			const navigate: HTMLElement = wrapper.findComponent(Navigate).element;
 			expect(navigate.style.getPropertyValue("--columns")).toBe("2");
 			expect(wrapper.findComponent(Dialog).props()).toMatchObject({
 				size: "large"

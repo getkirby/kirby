@@ -49,9 +49,7 @@ describe("k-scrollable", () => {
 		});
 
 		it("only accepts booleans, start and end", () => {
-			const validator = (
-				Scrollable.props.fade as { validator: (v: unknown) => boolean }
-			).validator;
+			const validator = Scrollable.props.fade.validator;
 			expect(validator(true)).toBe(true);
 			expect(validator("start")).toBe(true);
 			expect(validator("middle")).toBe(false);

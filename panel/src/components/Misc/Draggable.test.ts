@@ -136,7 +136,7 @@ describe("k-draggable", () => {
 		it("allows any move without callback", async () => {
 			const wrapper = mount();
 			const instance = await sortable(wrapper);
-			const dragged = wrapper.element.firstElementChild!;
+			const dragged = wrapper.element.firstElementChild;
 			expect(instance.options.onMove?.({ dragged }, {})).toBe(true);
 		});
 
@@ -304,11 +304,11 @@ describe("k-draggable", () => {
 			instance.options.onStart?.({ item, oldIndex: 0 });
 
 			// the list refreshes without the item after the dragged one
-			wrapper.element.lastElementChild!.after(item);
+			wrapper.element.lastElementChild.after(item);
 			order.value = ["a", "c", "d"];
 			await wrapper.setProps({ list: ["a", "c", "d"] });
 
-			wrapper.element.lastElementChild!.after(item);
+			wrapper.element.lastElementChild.after(item);
 			instance.options.onUpdate?.({
 				from: wrapper.element,
 				item,

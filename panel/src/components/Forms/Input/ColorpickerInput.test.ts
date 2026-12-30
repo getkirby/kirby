@@ -30,7 +30,7 @@ describe("k-colorpicker-input", () => {
 		});
 
 		it("sets the color as custom properties", () => {
-			const fieldset = mount().element as HTMLElement;
+			const fieldset: HTMLElement = mount().element;
 			expect(fieldset.style.getPropertyValue("--h")).toBe("0");
 			expect(fieldset.style.getPropertyValue("--s")).toBe("100%");
 			expect(fieldset.style.getPropertyValue("--l")).toBe("50%");

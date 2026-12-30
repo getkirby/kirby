@@ -44,10 +44,7 @@ describe("$helper.array.search()", () => {
 
 	it("should skip items without the searched field", () => {
 		const result = search(
-			[{ text: "apple" }, { code: "AP" }, { text: "grape" }] as Record<
-				string,
-				unknown
-			>[],
+			[{ text: "apple" }, { code: "AP" }, { text: "grape" }],
 			"a"
 		);
 		expect(result).toEqual([{ text: "apple" }, { text: "grape" }]);

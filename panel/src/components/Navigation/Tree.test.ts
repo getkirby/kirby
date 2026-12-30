@@ -123,9 +123,8 @@ describe("k-tree", () => {
 			const child = children(wrapper)[0];
 			expect(branches(wrapper)[0].attributes("aria-expanded")).toBe("true");
 			expect(child.props()).toMatchObject({ level: 1, scrollable: false });
-			expect(
-				(child.element as HTMLElement).style.getPropertyValue("--tree-level")
-			).toBe("1");
+			const style: CSSStyleDeclaration = child.element.style;
+			expect(style.getPropertyValue("--tree-level")).toBe("1");
 			expect(child.find(".k-tree-folder").text()).toBe("Article");
 		});
 
@@ -138,7 +137,7 @@ describe("k-tree", () => {
 
 	describe("level prop", () => {
 		it("starts at the top level", () => {
-			const style = (mount().element as HTMLElement).style;
+			const style: CSSStyleDeclaration = mount().element.style;
 			expect(style.getPropertyValue("--tree-level")).toBe("0");
 		});
 	});

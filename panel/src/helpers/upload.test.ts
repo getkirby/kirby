@@ -62,7 +62,7 @@ class MockXHR {
 			loaded,
 			total,
 			lengthComputable
-		} as unknown as ProgressEvent);
+		} as ProgressEvent);
 	}
 }
 

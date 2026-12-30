@@ -32,7 +32,7 @@ function drag(type: string, types: string[], files: unknown[] = []) {
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	const dataTransfer = { dropEffect: "none", files, types };
 	Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
-	return event as DragEvent;
+	return event;
 }
 
 describe("k-textarea-input", () => {

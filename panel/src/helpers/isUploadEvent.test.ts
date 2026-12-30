@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import isUploadEvent from "./isUploadEvent";
 
 const event = (dataTransfer: unknown): DragEvent =>
-	({ dataTransfer }) as unknown as DragEvent;
+	({ dataTransfer }) as DragEvent;
 
 describe("$helper.isUploadEvent()", () => {
 	it("should return false without dataTransfer", () => {

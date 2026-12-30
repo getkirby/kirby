@@ -74,8 +74,8 @@ function ids(list: Block[] | undefined) {
 	return list?.map((block) => block.id);
 }
 
-function lastInput(wrapper: ReturnType<typeof mount>) {
-	return wrapper.emitted("input")?.at(-1)?.[0] as Block[] | undefined;
+function lastInput(wrapper: ReturnType<typeof mount>): Block[] | undefined {
+	return wrapper.emitted("input")?.at(-1)?.[0];
 }
 
 // selected starts as an empty array, which TypeScript types as never[]
@@ -83,8 +83,8 @@ function selection(wrapper: ReturnType<typeof mount>, ids: string[]) {
 	wrapper.vm.selected = ids as never[];
 }
 
-function dialog(open: MockInstance) {
-	return open.mock.calls.at(-1)?.[0] as DialogState;
+function dialog(open: MockInstance): DialogState {
+	return open.mock.calls.at(-1)?.[0];
 }
 
 // moves the focus to a button outside of the field
@@ -537,7 +537,7 @@ describe("k-blocks", () => {
 			const merge = vi.spyOn(wrapper.findComponent(TextType).vm, "merge");
 			selection(wrapper, ["b", "a"]);
 			await wrapper.vm.merge();
-			expect(ids(merge.mock.calls[0][0] as Block[])).toStrictEqual(["a", "b"]);
+			expect(ids(merge.mock.calls[0][0])).toStrictEqual(["a", "b"]);
 			expect(ids(lastInput(wrapper))).toStrictEqual(["a", "c"]);
 		});
 	});
@@ -616,7 +616,7 @@ describe("k-blocks", () => {
 
 	describe("onCopy()", () => {
 		// Firefox targets the text selection or body, not the focused block
-		const event = { target: document.body } as unknown as ClipboardEvent;
+		const event = { target: document.body };
 
 		it("copies while a block of the field has focus", () => {
 			const wrapper = mount();
@@ -669,7 +669,7 @@ describe("k-blocks", () => {
 
 	describe("onPaste()", () => {
 		// Firefox targets the text selection or body, not the focused block
-		const event = { target: document.body } as unknown as ClipboardEvent;
+		const event = { target: document.body };
 
 		it("pastes while a block of the field has focus", () => {
 			const wrapper = mount();

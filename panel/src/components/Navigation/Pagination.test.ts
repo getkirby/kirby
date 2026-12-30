@@ -197,9 +197,7 @@ describe("k-pagination", () => {
 			await button(wrapper, "angle-left").trigger("click");
 			await flushPromises();
 			expect(
-				wrapper
-					.emitted("paginate")
-					?.map(([event]) => (event as { page: number }).page)
+				wrapper.emitted("paginate")?.map(([event]) => event.page)
 			).toStrictEqual([3, 1]);
 		});
 
@@ -210,9 +208,7 @@ describe("k-pagination", () => {
 			await wrapper.trigger("keydown", { key: "ArrowLeft" });
 			await flushPromises();
 			expect(
-				wrapper
-					.emitted("paginate")
-					?.map(([event]) => (event as { page: number }).page)
+				wrapper.emitted("paginate")?.map(([event]) => event.page)
 			).toStrictEqual([3, 1]);
 		});
 

@@ -33,8 +33,8 @@ function mount(props = {}, attrs = {}) {
 	});
 }
 
-function drawer(open: MockInstance) {
-	return open.mock.calls.at(-1)?.[0] as DrawerOptions;
+function drawer(open: MockInstance): DrawerOptions {
+	return open.mock.calls.at(-1)?.[0];
 }
 
 describe("k-block", () => {

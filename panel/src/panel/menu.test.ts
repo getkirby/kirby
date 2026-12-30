@@ -63,16 +63,16 @@ describe("panel.menu", () => {
 		it("does not close when clicking inside the menu on mobile", () => {
 			const menu = createMenuWithDOM(true);
 			menu.open();
-			const inside = document.querySelector(".k-panel-menu")!;
-			menu.blur({ target: inside } as unknown as Event);
+			const inside = document.querySelector(".k-panel-menu");
+			menu.blur({ target: inside } as Event);
 			expect(menu.isOpen).toStrictEqual(true);
 		});
 
 		it("does not close when clicking the toggle on mobile", () => {
 			const menu = createMenuWithDOM(true);
 			menu.open();
-			const toggle = document.querySelector(".k-panel-menu-proxy")!;
-			menu.blur({ target: toggle } as unknown as Event);
+			const toggle = document.querySelector(".k-panel-menu-proxy");
+			menu.blur({ target: toggle } as Event);
 			expect(menu.isOpen).toStrictEqual(true);
 		});
 

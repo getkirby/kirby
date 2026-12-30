@@ -25,7 +25,9 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 function stubFetch(response: Response) {
-	const mock = vi.fn().mockResolvedValue(response);
+	const mock = vi
+		.fn<(request: Request) => Promise<Response>>()
+		.mockResolvedValue(response);
 	vi.stubGlobal("fetch", mock);
 	return mock;
 }
@@ -76,7 +78,7 @@ describe("panel.request", () => {
 				translation: "de"
 			});
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("x-csrf")).toStrictEqual(null);
 			expect(req.headers.get("x-language")).toStrictEqual(null);
 			expect(req.headers.get("x-panel")).toStrictEqual(null);
@@ -90,7 +92,7 @@ describe("panel.request", () => {
 
 			await external("https://example.com/api");
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("content-type")).toStrictEqual(null);
 		});
 
@@ -102,7 +104,7 @@ describe("panel.request", () => {
 				body: { a: "A" }
 			});
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("content-type")).toStrictEqual("application/json");
 			expect(await req.text()).toStrictEqual('{"a":"A"}');
 		});
@@ -116,7 +118,7 @@ describe("panel.request", () => {
 				headers: { "Content-Type": "text/plain" }
 			});
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("content-type")).toStrictEqual("text/plain");
 		});
 
@@ -125,7 +127,7 @@ describe("panel.request", () => {
 
 			await external("https://example.com/api", { query: { search: "Foo" } });
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.url).toStrictEqual("https://example.com/api?search=Foo");
 		});
 
@@ -316,7 +318,7 @@ describe("panel.request", () => {
 				external: true
 			});
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("x-csrf")).toStrictEqual(null);
 			expect(response.json).toStrictEqual({ message: "ok" });
 		});
@@ -326,7 +328,7 @@ describe("panel.request", () => {
 
 			await request("/api/test", { csrf: "secret" });
 
-			const req = mock.mock.calls[0][0] as Request;
+			const req = mock.mock.calls[0][0];
 			expect(req.headers.get("x-panel")).toStrictEqual("true");
 			expect(req.headers.get("x-csrf")).toStrictEqual("secret");
 		});
