@@ -170,6 +170,11 @@ class Remote
 			}
 		];
 
+		// discard the response body, cURL would print it otherwise
+		if ($this->options['body'] === false) {
+			$this->curlopt[CURLOPT_WRITEFUNCTION] = static fn ($curl, string $data): int => strlen($data);
+		}
+
 		// determine the TLS CA to use
 		if ($this->options['ca'] === self::CA_INTERNAL) {
 			$this->curlopt[CURLOPT_SSL_VERIFYPEER] = true;
@@ -283,7 +288,8 @@ class Remote
 			throw new Exception(curl_error($this->curl), curl_errno($this->curl));
 		}
 
-		$this->content      = curl_exec($this->curl);
+		$content            = curl_exec($this->curl);
+		$this->content      = is_string($content) === true ? $content : null;
 		$this->info         = curl_getinfo($this->curl);
 		$this->errorCode    = curl_errno($this->curl);
 		$this->errorMessage = curl_error($this->curl);

@@ -54,6 +54,23 @@ class RemoteTest extends TestCase
 		$this->assertNull($request->content());
 	}
 
+	public function testContentWithoutBody(): void
+	{
+		$this->expectOutputString('');
+
+		$request = Remote::get('file://' . __FILE__, [
+			'body'      => false,
+			'protocols' => CURLPROTO_FILE,
+			'test'      => false
+		]);
+
+		$this->assertNull($request->content());
+		$this->assertSame(
+			(string)filesize(__FILE__),
+			$request->headers()['Content-Length']
+		);
+	}
+
 	public function testDelete(): void
 	{
 		$request = Remote::delete('https://getkirby.com');
