@@ -82,7 +82,7 @@ describe("k-block-type-video", () => {
 			await flushPromises();
 
 			expect(get).toHaveBeenCalledWith("items/files", {
-				query: { items: "/@/file/p" }
+				query: { items: ["/@/file/p"] }
 			});
 			expect(frame(wrapper).props()).toMatchObject({
 				controls: true,
