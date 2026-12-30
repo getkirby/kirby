@@ -426,7 +426,7 @@ describe("k-collapsible", () => {
 			el.style.margin = "0 5px 0 3px";
 			document.body.append(el);
 			onTestFinished(() => el.remove());
-			el.getBoundingClientRect = () => ({ width: 30 }) as DOMRect;
+			el.getBoundingClientRect = () => DOMRect.fromRect({ width: 30 });
 			expect(wrapper.vm.measure(el)).toBe(38);
 		});
 
@@ -436,7 +436,7 @@ describe("k-collapsible", () => {
 			el.style.margin = "0 auto";
 			document.body.append(el);
 			onTestFinished(() => el.remove());
-			el.getBoundingClientRect = () => ({ width: 30 }) as DOMRect;
+			el.getBoundingClientRect = () => DOMRect.fromRect({ width: 30 });
 			expect(wrapper.vm.measure(el)).toBe(30);
 		});
 	});

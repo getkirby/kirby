@@ -129,7 +129,7 @@ describe("k-coords-input", () => {
 	describe("getCoords()", () => {
 		it("returns the position in the box", () => {
 			const wrapper = mount();
-			const bounds = { height: 100, left: 10, top: 20, width: 200 } as DOMRect;
+			const bounds = new DOMRect(10, 20, 200, 100);
 			expect(
 				wrapper.vm.getCoords({ clientX: 60, clientY: 45 }, bounds)
 			).toStrictEqual({ x: 50, y: 25 });
@@ -137,7 +137,7 @@ describe("k-coords-input", () => {
 
 		it("keeps the position in the box", () => {
 			const wrapper = mount();
-			const bounds = { height: 100, left: 10, top: 20, width: 200 } as DOMRect;
+			const bounds = new DOMRect(10, 20, 200, 100);
 			expect(
 				wrapper.vm.getCoords({ clientX: 0, clientY: 500 }, bounds)
 			).toStrictEqual({ x: 0, y: 100 });

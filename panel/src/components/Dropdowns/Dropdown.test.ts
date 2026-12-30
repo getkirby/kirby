@@ -12,10 +12,10 @@ import DropdownItem from "./DropdownItem.vue";
 /**
  * Builds a 40×20 button at 100/50 to open the dropdown from
  */
-function button(rect: Partial<DOMRect> = {}) {
+function button(rect: DOMRectInit = {}) {
 	const button = document.createElement("button");
 	button.getBoundingClientRect = () =>
-		({ height: 20, left: 100, top: 50, width: 40, ...rect }) as DOMRect;
+		DOMRect.fromRect({ height: 20, width: 40, x: 100, y: 50, ...rect });
 	return button;
 }
 
@@ -190,7 +190,7 @@ describe("k-dropdown", () => {
 			wrapper.unmount();
 
 			opener.getBoundingClientRect = () =>
-				({ height: 20, left: 200, top: 50, width: 40 }) as DOMRect;
+				DOMRect.fromRect({ height: 20, width: 40, x: 200, y: 50 });
 			window.dispatchEvent(new Event("resize"));
 
 			await flushPromises();
@@ -417,8 +417,7 @@ describe("k-dropdown", () => {
 		// opens the dropdown with its own size from a button at 100/50
 		async function position(props = {}, opener = {}, rect = {}) {
 			const wrapper = mount(props);
-			wrapper.element.getBoundingClientRect = () =>
-				({ height: 0, left: 0, top: 0, width: 0, ...rect }) as DOMRect;
+			wrapper.element.getBoundingClientRect = () => DOMRect.fromRect(rect);
 			return open(wrapper, button(opener));
 		}
 
@@ -439,7 +438,7 @@ describe("k-dropdown", () => {
 		it("flips to the start without space on the left", async () => {
 			const wrapper = await position(
 				{ alignX: "end" },
-				{ left: 50 },
+				{ x: 50 },
 				{ width: 100 }
 			);
 			expect(wrapper.attributes("data-align-x")).toBe("start");
@@ -447,11 +446,7 @@ describe("k-dropdown", () => {
 		});
 
 		it("flips to the end without space on the right", async () => {
-			const wrapper = await position(
-				{},
-				{ left: 950 },
-				{ left: 950, width: 100 }
-			);
+			const wrapper = await position({}, { x: 950 }, { x: 950, width: 100 });
 			expect(wrapper.attributes("data-align-x")).toBe("end");
 			expect(wrapper.element.style.left).toBe("990px");
 		});
@@ -475,7 +470,7 @@ describe("k-dropdown", () => {
 			const wrapper = await position(
 				{ alignY: "top" },
 				{},
-				{ height: 30, top: 70 }
+				{ height: 30, y: 70 }
 			);
 			expect(wrapper.attributes("data-align-y")).toBe("top");
 			expect(wrapper.element.style.top).toBe("50px");
@@ -485,18 +480,14 @@ describe("k-dropdown", () => {
 			const wrapper = await position(
 				{ alignY: "top" },
 				{},
-				{ height: 100, top: 70 }
+				{ height: 100, y: 70 }
 			);
 			expect(wrapper.attributes("data-align-y")).toBe("bottom");
 			expect(wrapper.element.style.top).toBe("70px");
 		});
 
 		it("flips to the top without space below", async () => {
-			const wrapper = await position(
-				{},
-				{ top: 700 },
-				{ height: 100, top: 720 }
-			);
+			const wrapper = await position({}, { y: 700 }, { height: 100, y: 720 });
 			expect(wrapper.attributes("data-align-y")).toBe("top");
 			expect(wrapper.element.style.top).toBe("700px");
 		});
@@ -575,7 +566,7 @@ describe("k-dropdown", () => {
 			const wrapper = await open(mount(), opener);
 
 			opener.getBoundingClientRect = () =>
-				({ height: 20, left: 200, top: 50, width: 40 }) as DOMRect;
+				DOMRect.fromRect({ height: 20, width: 40, x: 200, y: 50 });
 			window.dispatchEvent(new Event("resize"));
 
 			await flushPromises();

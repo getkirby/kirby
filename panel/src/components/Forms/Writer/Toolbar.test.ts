@@ -143,9 +143,9 @@ function menu(width: number) {
 	element.className = "k-panel-menu";
 	document.body.appendChild(element);
 
-	vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-		width
-	} as DOMRect);
+	vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+		DOMRect.fromRect({ width })
+	);
 }
 
 // stubs the rectangles of the toolbar, the editor and the selection
@@ -153,17 +153,17 @@ function rects(
 	wrapper: ReturnType<typeof mount>,
 	editor: Editor,
 	sizes: {
-		editor: Partial<DOMRect>;
+		editor: DOMRectInit;
 		selection: { left: number; right: number; top: number; bottom: number };
-		toolbar: Partial<DOMRect>;
+		toolbar: DOMRectInit;
 	}
 ) {
 	const { left, right, top, bottom } = sizes.selection;
 	vi.spyOn(wrapper.element, "getBoundingClientRect").mockReturnValue(
-		sizes.toolbar
+		DOMRect.fromRect(sizes.toolbar)
 	);
 	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
-		sizes.editor as DOMRect
+		DOMRect.fromRect(sizes.editor)
 	);
 	vi.spyOn(editor.view, "coordsAtPos").mockImplementation((pos) =>
 		pos === editor.selection.from
