@@ -9,6 +9,8 @@ use Kirby\Database\Sql;
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
+ *
+ * @deprecated 6.2.0 Use a dedicated library instead, e.g. `doctrine/dbal`
  */
 class Mysql extends Sql
 {
