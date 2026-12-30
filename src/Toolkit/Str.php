@@ -834,6 +834,7 @@ class Str
 	 * Generates a random string that may be used for cryptographic purposes
 	 *
 	 * @param $type Pool type (type of allowed characters)
+	 * @psalm-ignore-falsable-return
 	 */
 	public static function random(
 		int|null $length = null,

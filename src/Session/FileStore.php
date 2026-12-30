@@ -30,19 +30,21 @@ class FileStore extends Store
 		// create the directory if it doesn't already exist
 		Dir::make($path, true);
 
-		// store the canonicalized path
-		$this->path = realpath($path);
+		$realpath = realpath($path);
 
 		// make sure it is usable for storage
-		if (is_writable($this->path) === false) {
+		if ($realpath === false || is_writable($realpath) === false) {
 			throw new Exception(
 				key: 'session.filestore.dirNotWritable',
-				data: ['path' => $this->path],
+				data: ['path' => $realpath ?: $path],
 				fallback: 'The session storage directory "' . $path . '" is not writable',
 				translate: false,
 				httpCode: 500
 			);
 		}
+
+		// store the canonicalized path
+		$this->path = $realpath;
 	}
 
 	/**
