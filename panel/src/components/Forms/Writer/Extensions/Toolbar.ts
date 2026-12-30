@@ -1,5 +1,10 @@
 import type { ComponentPublicInstance } from "vue";
 import Extension from "../Extension";
+import type WriterToolbar from "../Toolbar.vue";
+
+type Writer = ComponentPublicInstance & {
+	$refs: { toolbar?: InstanceType<typeof WriterToolbar> };
+};
 
 /**
  * Minimal Writer ProseMirror extension to show/hide
@@ -11,15 +16,14 @@ import Extension from "../Extension";
  * @license   https://getkirby.com/license
  */
 export default class Toolbar extends Extension {
-	private readonly writer: ComponentPublicInstance;
+	private readonly writer: Writer;
 
-	constructor(writer: ComponentPublicInstance) {
+	constructor(writer: Writer) {
 		super();
 		this.writer = writer;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	get component(): any {
+	get component() {
 		return this.writer.$refs.toolbar;
 	}
 
