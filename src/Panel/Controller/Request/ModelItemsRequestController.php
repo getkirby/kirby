@@ -63,7 +63,7 @@ abstract class ModelItemsRequestController extends RequestController
 
 	public function load(): array
 	{
-		$ids    = $this->request->query()->string('items', '');
+		$ids    = $this->request->query()->get('items', '');
 		$ids    = A::map(Str::split($ids), Permalink::toUuid(...));
 		$models = A::map($ids, fn ($id) => $id ? $this->model($id) : null);
 		$items  = A::map($models, fn ($model) => $model?->isListable() === true ? $this->item($model)->props() : null);

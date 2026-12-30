@@ -170,6 +170,47 @@ class FilePickerFieldTest extends TestCase
 		$this->assertSame('file://my-b', $api[1]['uuid']);
 	}
 
+	public function testApiItemsWithList(): void
+	{
+		$app = new App([
+			'options' => [
+				'api.allowImpersonation' => true,
+				'content.uuid'           => false
+			],
+			'site' => [
+				'children' => [
+					[
+						'slug' => 'test',
+						'files' => [
+							['filename' => 'a,b.jpg'],
+							['filename' => 'c.jpg'],
+						],
+						'blueprint' => [
+							'title' => 'Test',
+							'name' => 'test',
+							'fields' => [
+								'gallery' => [
+									'type' => 'filepicker',
+								]
+							]
+						]
+					]
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+		$api = $app->api()->call('pages/test/fields/gallery/items', 'GET', [
+			'query' => [
+				'items' => ['test/a,b.jpg', 'test/c.jpg']
+			]
+		]);
+
+		$this->assertCount(2, $api);
+		$this->assertSame('test/a,b.jpg', $api[0]['id']);
+		$this->assertSame('test/c.jpg', $api[1]['id']);
+	}
+
 	public function testApiItemsWithPermalinks(): void
 	{
 		$app = new App([
