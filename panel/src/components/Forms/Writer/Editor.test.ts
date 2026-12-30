@@ -267,6 +267,32 @@ describe("Editor", () => {
 	});
 
 	describe("createView", () => {
+		it("renders a multiline text box", () => {
+			const dom = editor.view!.dom;
+			expect(dom.getAttribute("role")).toBe("textbox");
+			expect(dom.getAttribute("aria-multiline")).toBe("true");
+			expect(dom.hasAttribute("aria-label")).toBe(false);
+			expect(dom.hasAttribute("aria-readonly")).toBe(false);
+		});
+
+		it("renders a single-line text box when inline", () => {
+			const e = createEditor({ inline: true });
+			expect(e.view!.dom.getAttribute("aria-multiline")).toBe("false");
+			e.destroy();
+		});
+
+		it("names the text box", () => {
+			const e = createEditor({ ariaLabel: "Text" });
+			expect(e.view!.dom.getAttribute("aria-label")).toBe("Text");
+			e.destroy();
+		});
+
+		it("marks the text box as read-only when not editable", () => {
+			const e = createEditor({ editable: false });
+			expect(e.view!.dom.getAttribute("aria-readonly")).toBe("true");
+			e.destroy();
+		});
+
 		it("hands pasted content to the paste event", () => {
 			const onPaste = vi.fn(() => true);
 			const e = createEditor({
