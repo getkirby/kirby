@@ -513,6 +513,24 @@ describe("Extensions", () => {
 			expect(updateState).not.toHaveBeenCalled();
 		});
 
+		it("does not update a destroyed view", () => {
+			const updateState = vi.fn();
+			const editor = {
+				view: { isDestroyed: true, state: {}, updateState }
+			} as unknown as Editor;
+
+			class ConfiguredExtension extends PlainExtension {
+				get defaults() {
+					return { color: "red" } as Record<string, unknown>;
+				}
+			}
+
+			const exts = new Extensions([new ConfiguredExtension()], editor);
+			exts.options["plain"]["color"] = "blue";
+
+			expect(updateState).not.toHaveBeenCalled();
+		});
+
 		it("does not throw when the editor has no view", () => {
 			class ConfiguredExtension extends PlainExtension {
 				get defaults() {

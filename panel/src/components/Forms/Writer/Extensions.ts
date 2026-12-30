@@ -255,7 +255,7 @@ export default class Extensions {
 
 						Object.assign(obj, { [prop]: value });
 
-						if (changed && view) {
+						if (changed && view && view.isDestroyed !== true) {
 							view.updateState(view.state);
 						}
 

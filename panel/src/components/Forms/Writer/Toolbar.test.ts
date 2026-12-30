@@ -165,7 +165,7 @@ function rects(
 	vi.spyOn(editor.element!, "getBoundingClientRect").mockReturnValue(
 		sizes.editor as DOMRect
 	);
-	vi.spyOn(editor.view!, "coordsAtPos").mockImplementation((pos) =>
+	vi.spyOn(editor.view, "coordsAtPos").mockImplementation((pos) =>
 		pos === editor.selection.from
 			? { left, right: left, top, bottom: top }
 			: { left: right, right, top: bottom, bottom }
@@ -584,10 +584,8 @@ describe("k-writer-toolbar", () => {
 			const mention = () => buttons(wrapper)[0] as Button;
 			expect(mention().current).toBe(false);
 
-			editor.view!.dispatch(
-				editor.state!.tr.setSelection(
-					NodeSelection.create(editor.state!.doc, 1)
-				)
+			editor.view.dispatch(
+				editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 1))
 			);
 			await nextTick();
 
@@ -608,10 +606,8 @@ describe("k-writer-toolbar", () => {
 				[new Bold(), new Badge()]
 			);
 
-			editor.view!.dispatch(
-				editor.state!.tr.setSelection(
-					NodeSelection.create(editor.state!.doc, 1)
-				)
+			editor.view.dispatch(
+				editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 1))
 			);
 
 			const wrapper = mount({ editor, marks: ["bold"] });

@@ -52,7 +52,7 @@ export default abstract class Anchor<
 					return;
 				}
 
-				const { selection } = this.editor.state!;
+				const { selection } = this.editor.state;
 
 				// if no text is selected and the mark is not active
 				// we insert the href as text

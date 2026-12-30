@@ -30,7 +30,7 @@ function paste(editor: Editor, html: string, text: string): ClipboardEvent {
 		clipboardData
 	});
 
-	editor.view!.dom.dispatchEvent(event);
+	editor.view.dom.dispatchEvent(event);
 
 	return event;
 }
@@ -84,7 +84,7 @@ describe("Editor", () => {
 			const e = createEditor({ autofocus: true, content: "<p>hello</p>" });
 			vi.runAllTimers();
 
-			expect(document.activeElement).toBe(e.view!.dom);
+			expect(document.activeElement).toBe(e.view.dom);
 			e.destroy();
 		});
 
@@ -162,10 +162,10 @@ describe("Editor", () => {
 
 	describe("blur", () => {
 		it("removes focus from the editor DOM element", () => {
-			editor.view!.dom.focus();
-			expect(document.activeElement).toBe(editor.view!.dom);
+			editor.view.dom.focus();
+			expect(document.activeElement).toBe(editor.view.dom);
 			editor.blur();
-			expect(document.activeElement).not.toBe(editor.view!.dom);
+			expect(document.activeElement).not.toBe(editor.view.dom);
 		});
 	});
 
@@ -304,7 +304,7 @@ describe("Editor", () => {
 			const onDrop = vi.fn();
 			editor.on("drop", onDrop);
 
-			const view = editor.view!;
+			const view = editor.view;
 			const event = new DragEvent("drop");
 			const handled = view.someProp("handleDrop", (handleDrop) =>
 				handleDrop(view, event, Slice.empty, true)
@@ -323,11 +323,11 @@ describe("Editor", () => {
 	describe("destroy", () => {
 		it("removes the editor DOM element from the document", () => {
 			const e = createEditor();
-			const dom = e.view!.dom;
+			const dom = e.view.dom;
 			expect(document.body.contains(dom)).toBe(true);
 			e.destroy();
 			expect(document.body.contains(dom)).toBe(false);
-			expect(e.view).toBeNull();
+			expect(e.view.isDestroyed).toBe(true);
 		});
 
 		it("does not throw when called on an already-destroyed view", () => {
@@ -387,10 +387,10 @@ describe("Editor", () => {
 		});
 
 		it("focuses the editor DOM element", () => {
-			expect(document.activeElement).not.toBe(editor.view!.dom);
+			expect(document.activeElement).not.toBe(editor.view.dom);
 			editor.focus();
 			vi.runAllTimers();
-			expect(document.activeElement).toBe(editor.view!.dom);
+			expect(document.activeElement).toBe(editor.view.dom);
 		});
 
 		it("moves the cursor to the start of the document", () => {
@@ -398,7 +398,7 @@ describe("Editor", () => {
 			editor.setSelection(3, 3);
 			editor.focus("start");
 			vi.runAllTimers();
-			expect(document.activeElement).toBe(editor.view!.dom);
+			expect(document.activeElement).toBe(editor.view.dom);
 			expect(editor.selection.head).toBe(editor.selectionAtStart.head);
 		});
 
@@ -406,7 +406,7 @@ describe("Editor", () => {
 			editor.setContent("<p>hello</p>");
 			editor.focus("end");
 			vi.runAllTimers();
-			expect(document.activeElement).toBe(editor.view!.dom);
+			expect(document.activeElement).toBe(editor.view.dom);
 			expect(editor.selection.head).toBe(editor.selectionAtEnd.head);
 		});
 
@@ -414,14 +414,23 @@ describe("Editor", () => {
 			editor.setContent("<p>hello</p>");
 			editor.focus(3);
 			vi.runAllTimers();
-			expect(document.activeElement).toBe(editor.view!.dom);
+			expect(document.activeElement).toBe(editor.view.dom);
 			expect(editor.selection.from).toBe(3);
+		});
+
+		it("does not focus an editor destroyed in the meantime", () => {
+			const e = createEditor();
+			const focus = vi.spyOn(e.view, "focus");
+			e.focus();
+			e.destroy();
+			vi.runAllTimers();
+			expect(focus).not.toHaveBeenCalled();
 		});
 
 		it("keeps the selection when the editor already has focus", () => {
 			editor.setContent("<p>hello</p>");
 			editor.setSelection(3, 3);
-			editor.view!.dom.focus();
+			editor.view.dom.focus();
 
 			const onTransaction = vi.fn();
 			editor.on("transaction", onTransaction);
@@ -437,7 +446,7 @@ describe("Editor", () => {
 			editor.setSelection(2, 2);
 			editor.focus(false);
 			vi.runAllTimers();
-			expect(document.activeElement).not.toBe(editor.view!.dom);
+			expect(document.activeElement).not.toBe(editor.view.dom);
 			expect(editor.selection.from).toBe(2);
 		});
 	});
@@ -565,12 +574,6 @@ describe("Editor", () => {
 		it("returns false when the document has text", () => {
 			editor.setContent("<p>hello</p>");
 			expect(editor.isEmpty()).toBe(false);
-		});
-
-		it("returns true after the editor is destroyed", () => {
-			const e = createEditor({ content: "<p>hello</p>" });
-			e.destroy();
-			expect(e.isEmpty()).toBe(true);
 		});
 	});
 
@@ -754,13 +757,13 @@ describe("Editor", () => {
 	describe("state", () => {
 		it("returns the current editor state", () => {
 			expect(editor.state).toBeDefined();
-			expect(editor.state!.doc).toBeDefined();
+			expect(editor.state.doc).toBeDefined();
 		});
 
-		it("returns undefined after the editor is destroyed", () => {
-			const e = createEditor();
+		it("returns the last state after the editor is destroyed", () => {
+			const e = createEditor({ content: "<p>hello</p>" });
 			e.destroy();
-			expect(e.state).toBeUndefined();
+			expect(e.state.doc.textContent).toBe("hello");
 		});
 	});
 
@@ -774,7 +777,7 @@ describe("Editor", () => {
 				key
 			});
 
-			editor.view!.dom.dispatchEvent(event);
+			editor.view.dom.dispatchEvent(event);
 
 			return event;
 		}

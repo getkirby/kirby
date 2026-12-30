@@ -64,7 +64,7 @@ type EditorEvents = {
 	deselect: EditorSelectPayload;
 	drop: { event: DragEvent; moved: boolean; slice: Slice; view: EditorView };
 	focus: { event: FocusEvent; state: EditorState; view: EditorView };
-	init: { state: EditorState | undefined; view: EditorView | null };
+	init: { state: EditorState; view: EditorView };
 	select: EditorSelectPayload;
 	transaction: EditorTransactionPayload;
 	update: EditorTransactionPayload;
@@ -107,7 +107,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	pasteRules!: Plugin[];
 	plugins!: Plugin[];
 	schema!: Schema;
-	view: EditorView | null = null;
+	view!: EditorView;
 
 	private readonly defaults: EditorOptions = {
 		autofocus: false,
@@ -215,7 +215,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	 * Removes browser focus from the editor
 	 */
 	blur(): void {
-		this.view!.dom.blur();
+		this.view.dom.blur();
 	}
 
 	get builtInExtensions(): Extension[] {
@@ -247,7 +247,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	createCommands(): Record<string, ExtensionCommand> {
 		return this.extensions.commands({
 			schema: this.schema,
-			view: this.view!
+			view: this.view
 		});
 	}
 
@@ -324,8 +324,8 @@ export default class Editor extends Emitter<EditorEvents> {
 				view
 			});
 
-			const transaction = this.state!.tr.setMeta("focused", focus);
-			this.view!.dispatch(transaction);
+			const transaction = this.state.tr.setMeta("focused", focus);
+			this.view.dispatch(transaction);
 		};
 
 		return new Plugin({
@@ -434,21 +434,18 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	destroy(): void {
-		if (this.view) {
-			this.view.destroy();
-			this.view = null;
-		}
+		this.view.destroy();
 	}
 
 	dispatchTransaction(transaction: Transaction): void {
 		// keep the old state for comparison
-		const lastState = this.state!;
+		const lastState = this.state;
 
 		// create a new state with the transaction
-		const newState = this.state!.apply(transaction);
+		const newState = this.state.apply(transaction);
 
 		// apply the new state to the view
-		this.view!.updateState(newState);
+		this.view.updateState(newState);
 
 		// store active nodes, marks and the cursor position
 		this.setActiveNodesAndMarks();
@@ -458,7 +455,7 @@ export default class Editor extends Emitter<EditorEvents> {
 			editor: this,
 			getHTML: this.getHTML.bind(this),
 			getJSON: this.getJSON.bind(this),
-			state: this.state!,
+			state: this.state,
 			transaction
 		};
 
@@ -472,7 +469,7 @@ export default class Editor extends Emitter<EditorEvents> {
 		}
 
 		// Only emit a select event if the selection changed
-		const { from, to } = this.state!.selection;
+		const { from, to } = this.state.selection;
 		const hasChanged = !lastState.selection.eq(newState.selection);
 
 		const selectPayload: EditorSelectPayload = {
@@ -486,7 +483,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	focus(position: "start" | "end" | number | boolean | null = null): void {
-		if ((this.view!.hasFocus() && position === null) || position === false) {
+		if ((this.view.hasFocus() && position === null) || position === false) {
 			return;
 		}
 
@@ -496,10 +493,14 @@ export default class Editor extends Emitter<EditorEvents> {
 
 		// DOM focus must be deferred so it fires after ProseMirror's own
 		// selection handling, otherwise the cursor position is lost.
-		setTimeout(() => this.view?.focus(), 10);
+		setTimeout(() => {
+			if (this.view.isDestroyed === false) {
+				this.view.focus();
+			}
+		}, 10);
 	}
 
-	getHTML(fragment: Fragment = this.state!.doc.content): string {
+	getHTML(fragment: Fragment = this.state.doc.content): string {
 		const div = document.createElement("div");
 		const serializer = DOMSerializer.fromSchema(this.schema);
 		const html = serializer.serializeFragment(fragment);
@@ -510,12 +511,12 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	getHTMLStartToSelection(): string {
-		const fragment = this.state!.doc.slice(0, this.selection.head).content;
+		const fragment = this.state.doc.slice(0, this.selection.head).content;
 		return this.getHTML(fragment);
 	}
 
 	getHTMLSelectionToEnd(): string {
-		const fragment = this.state!.doc.slice(this.selection.head).content;
+		const fragment = this.state.doc.slice(this.selection.head).content;
 		return this.getHTML(fragment);
 	}
 
@@ -524,7 +525,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	getJSON() {
-		return this.state!.doc.toJSON();
+		return this.state.doc.toJSON();
 	}
 
 	getMarkAttrs<T extends object = Record<string, unknown>>(
@@ -534,10 +535,10 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	insertText(text: string, selected = false): void {
-		const { tr } = this.state!;
+		const { tr } = this.state;
 
 		const transaction = tr.insertText(text);
-		this.view!.dispatch(transaction);
+		this.view.dispatch(transaction);
 
 		if (selected) {
 			const to = tr.selection.from;
@@ -551,24 +552,24 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	isEmpty(): boolean {
-		return (this.state?.doc.textContent.length ?? 0) === 0;
+		return this.state.doc.textContent.length === 0;
 	}
 
 	removeMark(mark: string): boolean | undefined {
 		if (this.schema.marks[mark]) {
 			return utils.removeMark(this.schema.marks[mark])(
-				this.state!,
-				this.view!.dispatch
+				this.state,
+				this.view.dispatch
 			);
 		}
 	}
 
 	get selection(): Selection {
-		return this.state!.selection;
+		return this.state.selection;
 	}
 
 	get selectionAtEnd(): Selection {
-		return TextSelection.atEnd(this.state!.doc);
+		return TextSelection.atEnd(this.state.doc);
 	}
 
 	get selectionIsAtEnd(): boolean {
@@ -576,7 +577,7 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	get selectionAtStart(): Selection {
-		return TextSelection.atStart(this.state!.doc);
+		return TextSelection.atStart(this.state.doc);
 	}
 
 	get selectionIsAtStart(): boolean {
@@ -611,25 +612,25 @@ export default class Editor extends Emitter<EditorEvents> {
 		this.active.isCursorAtStart = this.selectionIsAtStart;
 
 		this.active.marks = Object.values(this.schema.marks)
-			.filter((mark) => utils.markIsActive(this.state!, mark))
+			.filter((mark) => utils.markIsActive(this.state, mark))
 			.map((mark) => mark.name);
 
 		this.active.markAttrs = Object.entries(this.schema.marks).reduce(
 			(marks, [name, mark]) => ({
 				...marks,
-				[name]: utils.getMarkAttrs(this.state!, mark)
+				[name]: utils.getMarkAttrs(this.state, mark)
 			}),
 			{}
 		);
 
 		this.active.nodes = Object.values(this.schema.nodes)
-			.filter((node) => utils.nodeIsActive(this.state!, node))
+			.filter((node) => utils.nodeIsActive(this.state, node))
 			.map((node) => node.name);
 
 		this.active.nodeAttrs = Object.entries(this.schema.nodes).reduce(
 			(nodes, [name, node]) => ({
 				...nodes,
-				[name]: utils.getNodeAttrs(this.state!, node)
+				[name]: utils.getNodeAttrs(this.state, node)
 			}),
 			{}
 		);
@@ -640,17 +641,17 @@ export default class Editor extends Emitter<EditorEvents> {
 		emitUpdate = false,
 		parseOptions?: ParseOptions
 	): void {
-		const { doc, tr } = this.state!;
+		const { doc, tr } = this.state;
 		const node = this.createDocument(content, parseOptions);
 		const transaction = tr
 			.replaceWith(0, doc.content.size, node)
 			.setMeta("preventUpdate", !emitUpdate);
 
-		this.view!.dispatch(transaction);
+		this.view.dispatch(transaction);
 	}
 
 	setSelection(from = 0, to = 0): void {
-		const { doc, tr } = this.state!;
+		const { doc, tr } = this.state;
 
 		// the document boundaries hold block content, so clamping to
 		// `0…doc.content.size` would place the selection outside of any
@@ -662,18 +663,18 @@ export default class Editor extends Emitter<EditorEvents> {
 		const selection = TextSelection.create(doc, resolvedFrom, resolvedEnd);
 		const transaction = tr.setSelection(selection);
 
-		this.view!.dispatch(transaction);
+		this.view.dispatch(transaction);
 	}
 
-	get state(): EditorState | undefined {
-		return this.view?.state;
+	get state(): EditorState {
+		return this.view.state;
 	}
 
 	toggleMark(mark: string): boolean | undefined {
 		if (this.schema.marks[mark]) {
 			return utils.toggleMark(this.schema.marks[mark])(
-				this.state!,
-				this.view!.dispatch
+				this.state,
+				this.view.dispatch
 			);
 		}
 	}
@@ -684,8 +685,8 @@ export default class Editor extends Emitter<EditorEvents> {
 	): boolean | undefined {
 		if (this.schema.marks[mark]) {
 			return utils.updateMark(this.schema.marks[mark], attrs)(
-				this.state!,
-				this.view!.dispatch
+				this.state,
+				this.view.dispatch
 			);
 		}
 	}

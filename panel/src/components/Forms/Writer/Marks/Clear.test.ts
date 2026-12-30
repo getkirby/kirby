@@ -38,7 +38,7 @@ describe("Clear mark", () => {
 			);
 			editor.setSelection(1, 6);
 
-			const dispatch = vi.spyOn(editor.view!, "dispatch");
+			const dispatch = vi.spyOn(editor.view, "dispatch");
 			mark.clear();
 
 			expect(dispatch).toHaveBeenCalledOnce();
@@ -85,7 +85,7 @@ describe("Clear mark", () => {
 			const { editor, mark } = createEditor("<p>hello</p>");
 			editor.setSelection(1, 6);
 
-			const dispatch = vi.spyOn(editor.view!, "dispatch");
+			const dispatch = vi.spyOn(editor.view, "dispatch");
 			mark.clear();
 
 			expect(dispatch).not.toHaveBeenCalled();
