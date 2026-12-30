@@ -20,6 +20,8 @@ use Throwable;
  *
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
+ *
+ * @deprecated 6.1.0 Use a dedicated library instead, e.g. `doctrine/dbal`
  */
 class Database
 {
