@@ -211,7 +211,7 @@ class ModelCommit
 	 * `arguments` and `result` keys.
 	 *
 	 * @param 'after'|'before' $hook
-	 * @param array<string, mixed> $arguments
+	 * @param non-empty-array<string, mixed> $arguments
 	 * @return array{arguments: array<string, mixed>, result: mixed}
 	 */
 	public function hook(string $hook, array $arguments): array

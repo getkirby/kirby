@@ -1040,7 +1040,7 @@ class Collection extends Iterator implements Stringable
 
 		foreach ($args as $arg) {
 			// get the index of the latest field array inside $fields
-			$field = array_key_last($fields);
+			$field = array_key_last($fields) ?? 0;
 
 			// normalize $arg
 			$arg = is_string($arg) === true ? strtolower($arg) : $arg;

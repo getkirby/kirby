@@ -10,6 +10,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Visitor::class)]
 class VisitorTest extends TestCase
 {
+	public function testAcceptedLanguagesWithoutCode(): void
+	{
+		$visitor = new Visitor(['acceptedLanguage' => 'de,-,en']);
+		$this->assertSame(['de', 'en'], $visitor->acceptedLanguages()->keys());
+	}
+
 	public function testAcceptsLanguage(): void
 	{
 		$visitor = new Visitor(['acceptedLanguage' => 'en-US']);

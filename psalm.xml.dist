@@ -71,6 +71,7 @@
 		<PossiblyInvalidOperand errorLevel="error" />
 		<PossiblyInvalidPropertyAssignmentValue errorLevel="error" />
 		<PossiblyNullArrayAccess errorLevel="error" />
+		<PossiblyNullArrayOffset errorLevel="error" />
 		<PossiblyNullIterator errorLevel="error" />
 		<PossiblyNullPropertyAssignment errorLevel="error" />
 		<PossiblyNullPropertyAssignmentValue errorLevel="error" />

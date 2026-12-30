@@ -223,17 +223,17 @@ class Email
 			if (is_int($address) === true) {
 				// the value is the address, there is no name
 				$address = $name;
-				$result[$address] = null;
-			} else {
-				$result[$address] = $name;
+				$name    = null;
 			}
 
 			// ensure that the address is valid
-			if (V::email($address) === false) {
+			if ($address === null || V::email($address) === false) {
 				throw new InvalidArgumentException(
 					message: '"' . $address . '" is not a valid email address'
 				);
 			}
+
+			$result[$address] = $name;
 		}
 
 		return $multiple === true ? $result : array_keys($result)[0];

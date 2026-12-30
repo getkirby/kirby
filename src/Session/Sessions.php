@@ -340,6 +340,10 @@ class Sessions
 	 */
 	public function update(Session $session): void
 	{
-		$this->cache[$session->token()] = $session;
+		$token = $session->token();
+
+		if ($token !== null) {
+			$this->cache[$token] = $session;
+		}
 	}
 }

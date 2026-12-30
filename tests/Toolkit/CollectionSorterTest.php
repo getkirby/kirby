@@ -2,6 +2,8 @@
 
 namespace Kirby\Toolkit;
 
+use ValueError;
+
 class MockObject
 {
 	public function __construct(
@@ -301,6 +303,12 @@ class CollectionSorterTest extends TestCase
 		$this->assertSame($bastian, $sorted->nth(0)['name']);
 		$this->assertSame($nico, $sorted->nth(1)['name']);
 		$this->assertSame($sonja, $sorted->nth(2)['name']);
+	}
+
+	public function testSortWithoutField(): void
+	{
+		$this->expectException(ValueError::class);
+		new Collection(['a', 'b'])->sort('desc');
 	}
 
 	public function testSortZeros(): void

@@ -864,6 +864,14 @@ class ApiTest extends TestCase
 		$api->model('not-available', $instance);
 	}
 
+	public function testModelWithoutMatch(): void
+	{
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage('The model "NULL" does not exist');
+
+		new Api([])->model(null, new stdClass());
+	}
+
 	public function testPage(): void
 	{
 		$a  = $this->app->page('a');

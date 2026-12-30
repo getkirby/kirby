@@ -19,7 +19,7 @@ class Visitor
 {
 	protected string|null $acceptedLanguage = null;
 	protected string|null $acceptedMimeType = null;
-	protected string|null $ip = null;
+	protected string $ip = '';
 	protected string|null $userAgent = null;
 
 	/**
@@ -80,7 +80,13 @@ class Visitor
 		foreach ($accepted as $language) {
 			$value  = $language['value'];
 			$parts  = Str::split($value, '-');
-			$code   = isset($parts[0]) === true ? Str::lower($parts[0]) : null;
+
+			// skip items without a language code, e.g. a lone `-`
+			if (isset($parts[0]) === false) {
+				continue;
+			}
+
+			$code   = Str::lower($parts[0]);
 			$region = isset($parts[1]) === true ? Str::upper($parts[1]) : null;
 			$locale = $region !== null ? $code . '_' . $region : $code;
 
@@ -163,12 +169,12 @@ class Visitor
 	 * or returns the ip of the current
 	 * visitor otherwise
 	 *
-	 * @return ($ip is null ? string|null : $this)
+	 * @return ($ip is null ? string : $this)
 	 */
 	public function ip(
 		string|null $ip = null,
 		bool $hash = false
-	): static|string|null {
+	): static|string {
 		if ($ip === null) {
 			if ($hash === true) {
 				// only use the first 50 chars to ensure privacy

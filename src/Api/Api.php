@@ -415,7 +415,7 @@ class Api
 		// Try to auto-match object with API models
 		$name ??= $this->match($this->models, $object);
 
-		if (isset($this->models[$name]) === false) {
+		if ($name === null || isset($this->models[$name]) === false) {
 			throw new NotFoundException(
 				message: sprintf('The model "%s" does not exist', $name ?? 'NULL')
 			);
