@@ -448,7 +448,7 @@ class Svg extends Xml
 
 		// block nested <use> elements ("Billion Laughs" DoS attack)
 		if (
-			$element->localName === 'use' &&
+			$element?->localName === 'use' &&
 			Str::contains($name, 'href') === true &&
 			Str::startsWith($value, '#') === true
 		) {

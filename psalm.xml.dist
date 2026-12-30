@@ -64,6 +64,8 @@
 		<MissingTemplateParam errorLevel="suppress" />
 
 		<PossiblyNullIterator errorLevel="error" />
+		<PossiblyNullPropertyAssignment errorLevel="error" />
+		<PossiblyNullPropertyFetch errorLevel="error" />
 		<PossiblyUndefinedVariable errorLevel="error" />
 
 		<!-- Don't warn about unused code as Psalm does not know whether code will be used by developers using Kirby or not -->

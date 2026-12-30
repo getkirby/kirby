@@ -2,6 +2,7 @@
 
 namespace Kirby\Sane;
 
+use DOMAttr;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -721,5 +722,10 @@ class SvgTest extends TestCase
 		$this->expectExceptionMessage('The file is not a SVG (got <html>)');
 
 		Svg::validate('<html></html>');
+	}
+
+	public function testSanitizeAttrWithoutElement(): void
+	{
+		$this->assertSame([], Svg::sanitizeAttr(new DOMAttr('href', '#test'), []));
 	}
 }

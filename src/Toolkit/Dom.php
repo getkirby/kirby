@@ -539,20 +539,21 @@ class Dom
 	): true|string {
 		$options     = static::normalizeSanitizeOptions($options);
 		$allowedTags = $options['allowedTags'];
+		$element     = $attr->ownerElement;
 
 		// check if the attribute is in the list of global allowed attributes
 		$isAllowedGlobalAttr = static::isAllowedGlobalAttr($attr, $options);
 
 		// no specific tag attribute list
-		if (is_array($allowedTags) === false) {
+		if ($element === null || is_array($allowedTags) === false) {
 			return $isAllowedGlobalAttr;
 		}
 
 		// configuration per tag name
-		$tag       = $attr->ownerElement->nodeName;
+		$tag       = $element->nodeName;
 		$listedTag = static::listContainsName(
 			array_keys($allowedTags),
-			$attr->ownerElement,
+			$element,
 			$options
 		);
 		$allowedAttrs = match ($listedTag) {
