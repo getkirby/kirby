@@ -352,6 +352,16 @@ class PageValidatorsTest extends ModelTestCase
 		$validators->ensure('duplicate', '');
 	}
 
+	public function testEnsureDuplicateWithEmptyTitle(): void
+	{
+		$validators = $this->validators(new Page(['slug' => 'test']));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionCode('error.page.changeTitle.empty');
+
+		$validators->ensure('duplicate', 'test-copy', ['title' => '']);
+	}
+
 	public function testEnsureMove(): void
 	{
 		$this->app = $this->app->clone([

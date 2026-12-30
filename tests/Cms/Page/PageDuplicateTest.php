@@ -4,8 +4,10 @@ namespace Kirby\Cms;
 
 use Kirby\Content\Changes;
 use Kirby\Content\Translation;
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Page::class)]
 class PageDuplicateTest extends ModelTestCase
@@ -291,5 +293,73 @@ class PageDuplicateTest extends ModelTestCase
 
 		$this->assertSame('test-copy', $copy->slug());
 		$this->assertSame('test-copy', $copy->slug('de'));
+	}
+
+	public function testDuplicateWithEmptyTitle(): void
+	{
+		$page = Page::create(['slug' => 'test']);
+
+		try {
+			$page->duplicate('test-copy', ['title' => '']);
+			$this->fail('The empty title should not be accepted');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('error.page.changeTitle.empty', $e->getCode());
+		}
+
+		$this->assertDirectoryDoesNotExist(static::TMP . '/content/_drafts/test-copy');
+	}
+
+	public function testDuplicateWithTitle(): void
+	{
+		$page = Page::create([
+			'slug'    => 'test',
+			'content' => ['title' => 'Test']
+		]);
+
+		$copy = $page->duplicate('test-copy', ['title' => 'Test Copy']);
+
+		$this->assertSame('Test', $page->title()->value());
+		$this->assertSame('Test Copy', $copy->title()->value());
+	}
+
+	public static function titlePermissionProvider(): array
+	{
+		return [
+			'blueprint' => [['changeTitle' => false], []],
+			'role'      => [[], ['pages' => ['changeTitle' => false]]]
+		];
+	}
+
+	#[DataProvider('titlePermissionProvider')]
+	public function testDuplicateWithTitleWithoutPermission(
+		array $options,
+		array $permissions
+	): void {
+		$this->app = $this->app->clone([
+			'blueprints' => [
+				'pages/article' => ['options' => $options]
+			],
+			'roles' => [
+				['name' => 'editor', 'permissions' => $permissions]
+			],
+			'users' => [
+				['id' => 'editor', 'email' => 'editor@getkirby.com', 'role' => 'editor']
+			]
+		]);
+
+		$this->app->impersonate('editor@getkirby.com');
+
+		$page = Page::create([
+			'slug'     => 'test',
+			'template' => 'article',
+			'content'  => ['title' => 'Test']
+		]);
+
+		$this->assertFalse($page->guards()->isAvailable('changeTitle'));
+
+		$copy = $page->duplicate('test-copy', ['title' => 'Test Copy']);
+
+		$this->assertSame('Test Copy', $copy->title()->value());
+		$this->assertSame('editor', $this->app->user()->id());
 	}
 }

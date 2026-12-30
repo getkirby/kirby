@@ -740,7 +740,10 @@ trait PageActions
 				]);
 
 				if (isset($options['title']) === true) {
-					$page = $page->changeTitle($options['title']);
+					$page = $page->kirby()->impersonate(
+						'kirby',
+						fn () => $page->changeTitle($options['title'])
+					);
 				}
 
 				return $page;
