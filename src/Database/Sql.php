@@ -11,7 +11,7 @@ use Kirby\Toolkit\Str;
  * @copyright Bastian Allgeier
  * @license   https://opensource.org/licenses/MIT
  *
- * @deprecated 6.1.0 Use a dedicated library instead, e.g. `doctrine/dbal`
+ * @deprecated 6.2.0 Use a dedicated library instead, e.g. `doctrine/dbal`
  */
 abstract class Sql
 {
