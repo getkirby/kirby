@@ -64,18 +64,25 @@ export default {
 			"remote:exit": this.exit
 		});
 
-		// when window is closed, let preview view know
-		window.addEventListener("beforeunload", () => {
-			this.announce("remote:exit");
-			// in case this is a window reload, redirect to frontend
-			// as the connection to the original preview view is lost
-			window.setTimeout(() => (window.location = this.src.changes), 50);
-		});
+		this.$events.on("beforeunload", this.onBeforeUnload);
+	},
+	unmounted() {
+		this.$events.off("beforeunload", this.onBeforeUnload);
+
+		this.announce("remote:exit");
+		this.channel.close();
 	},
 	methods: {
 		exit() {
 			this.announce("remote:exit");
 			window.close();
+		},
+		onBeforeUnload() {
+			// when window is closed, let preview view know
+			this.announce("remote:exit");
+			// in case this is a window reload, redirect to frontend
+			// as the connection to the original preview view is lost
+			window.setTimeout(() => (window.location = this.src.changes), 50);
 		},
 		onBrowserNavigate({ browser = null, view = null }) {
 			Preview.methods.onBrowserNavigate.call(this, { browser, view });

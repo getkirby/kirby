@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "@test/unit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "@test/unit";
 import { mount as vueMount } from "@vue/test-utils";
 import PreviewBrowser from "./PreviewBrowser.vue";
 import RemotePreviewView from "./RemotePreviewView.vue";
@@ -56,6 +56,54 @@ describe("k-remote-preview-view", () => {
 			expect(wrapper.findComponent(PreviewBrowser).props("viewport")).toBe(
 				1440
 			);
+		});
+	});
+
+	// lifecycle
+	describe("unmounted hook", () => {
+		it("exits and closes the channel", () => {
+			const post = vi.spyOn(BroadcastChannel.prototype, "postMessage");
+			const close = vi.spyOn(BroadcastChannel.prototype, "close");
+			mount().unmount();
+
+			expect(post).toHaveBeenCalledExactlyOnceWith({ on: "remote:exit" });
+			expect(close).toHaveBeenCalledOnce();
+		});
+	});
+
+	// methods
+	describe("onBeforeUnload()", () => {
+		const src = { changes: "https://getkirby.com/notes" };
+
+		beforeEach(() => {
+			vi.useFakeTimers();
+			vi.stubGlobal("location", new URL("https://getkirby.com/panel"));
+			window.panel.events.subscribe();
+		});
+
+		afterEach(() => {
+			window.panel.events.unsubscribe();
+			vi.useRealTimers();
+		});
+
+		it("exits and redirects to the site", () => {
+			const post = vi.spyOn(BroadcastChannel.prototype, "postMessage");
+			mount({ src });
+
+			window.dispatchEvent(new Event("beforeunload"));
+			vi.advanceTimersByTime(50);
+
+			expect(post).toHaveBeenCalledWith({ on: "remote:exit" });
+			expect(String(window.location)).toBe(src.changes);
+		});
+
+		it("stays in the Panel once the view was left", () => {
+			mount({ src }).unmount();
+
+			window.dispatchEvent(new Event("beforeunload"));
+			vi.advanceTimersByTime(50);
+
+			expect(String(window.location)).toBe("https://getkirby.com/panel");
 		});
 	});
 });
