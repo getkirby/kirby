@@ -279,8 +279,7 @@ class A
 	 * // result: ['cat' => 'miao', 'dog' => 'wuff'];
 	 * ```
 	 *
-	 * @param $key Key, dot notation path or list of keys;
-	 *            `null` returns the entire array
+	 * @param string|int|array<string|int>|null $key Key, dot notation path or list of keys; `null` returns the entire array
 	 */
 	public static function get(
 		array $array,
