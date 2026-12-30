@@ -31,10 +31,8 @@ class Role implements Stringable
 	{
 		$this->name        = $props['name'];
 		$this->permissions = new Permissions($props['permissions'] ?? null);
-		$title             = $props['title'] ?? null;
-		$this->title       = I18n::translate($title) ?? $title;
-		$description       = $props['description'] ?? null;
-		$this->description = I18n::translate($description) ?? $description;
+		$this->title       = static::i18n($props['title'] ?? null);
+		$this->description = static::i18n($props['description'] ?? null);
 	}
 
 	/**
@@ -117,6 +115,18 @@ class Role implements Stringable
 		$props = Blueprint::extend($props + $inject);
 
 		return new static($props);
+	}
+
+	/**
+	 * Translates the value, returning `null`
+	 * if there is no usable translation
+	 * @since 7.0.0
+	 */
+	protected static function i18n(array|string|null $value): string|null
+	{
+		$value = I18n::translate($value) ?? $value;
+
+		return is_string($value) === true ? $value : null;
 	}
 
 	/**

@@ -38,6 +38,16 @@ class RoleTest extends TestCase
 		$this->assertTrue($role->isNobody());
 	}
 
+	public function testDescriptionWithEmptyTranslation(): void
+	{
+		$role = new Role([
+			'name'        => 'editor',
+			'description' => ['en' => null]
+		]);
+
+		$this->assertNull($role->description());
+	}
+
 	public function testFactory(): void
 	{
 		$app  = $this->app();
@@ -297,6 +307,16 @@ class RoleTest extends TestCase
 	{
 		$role = new Role([
 			'name' => 'editorInChief',
+		]);
+
+		$this->assertSame('Editor in chief', $role->title());
+	}
+
+	public function testTitleWithEmptyTranslation(): void
+	{
+		$role = new Role([
+			'name'  => 'editorInChief',
+			'title' => ['en' => null]
 		]);
 
 		$this->assertSame('Editor in chief', $role->title());

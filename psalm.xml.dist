@@ -66,6 +66,7 @@
 		<InvalidFalsableReturnType errorLevel="error" />
 		<PossiblyFalsePropertyAssignmentValue errorLevel="error" />
 		<PossiblyInvalidIterator errorLevel="error" />
+		<PossiblyInvalidPropertyAssignmentValue errorLevel="error" />
 		<PossiblyNullArrayAccess errorLevel="error" />
 		<PossiblyNullIterator errorLevel="error" />
 		<PossiblyNullPropertyAssignment errorLevel="error" />
