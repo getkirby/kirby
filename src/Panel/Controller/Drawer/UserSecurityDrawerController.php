@@ -20,6 +20,22 @@ class UserSecurityDrawerController extends UserDrawerController
 		return $this->kirby->auth();
 	}
 
+	/**
+	 * Returns the props of all buttons that are not hidden
+	 * @since 6.1.0
+	 *
+	 * @param list<Button> $buttons
+	 */
+	protected function buttons(array $buttons): array
+	{
+		$props = A::map(
+			$buttons,
+			fn (Button $button) => $button->render()['props'] ?? null
+		);
+
+		return A::filter($props, fn ($props) => $props !== null);
+	}
+
 	public function challenges(): array
 	{
 		$buttons    = [];
@@ -34,10 +50,7 @@ class UserSecurityDrawerController extends UserDrawerController
 
 			$buttons = [
 				...$buttons,
-				...A::map(
-					$challenge->settings(),
-					fn (Button $button) => $button->render()['props']
-				)
+				...$this->buttons($challenge->settings())
 			];
 		}
 
@@ -72,10 +85,7 @@ class UserSecurityDrawerController extends UserDrawerController
 		foreach (array_keys($methods->enabled()) as $type) {
 			$buttons = [
 				...$buttons,
-				...A::map(
-					$methods->get($type)->settings($this->user),
-					fn (Button $button) => $button->render()['props']
-				)
+				...$this->buttons($methods->get($type)->settings($this->user))
 			];
 		}
 

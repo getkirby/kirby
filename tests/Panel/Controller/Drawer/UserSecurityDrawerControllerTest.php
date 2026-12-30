@@ -2,10 +2,63 @@
 
 namespace Kirby\Panel\Controller\Drawer;
 
+use Kirby\Auth\Challenge;
+use Kirby\Auth\Method;
+use Kirby\Auth\Pending;
+use Kirby\Cms\User;
 use Kirby\Panel\TestCase;
+use Kirby\Panel\Ui\Button;
 use Kirby\Panel\Ui\Drawer;
 use Kirby\Toolkit\I18n;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+class HiddenButton extends Button
+{
+	public function render(): array|null
+	{
+		return null;
+	}
+}
+
+class HiddenButtonChallenge extends Challenge
+{
+	public function create(): Pending|null
+	{
+		return null;
+	}
+
+	public function settings(): array
+	{
+		return [
+			new HiddenButton(text: 'Hidden'),
+			new Button(text: 'Visible')
+		];
+	}
+
+	public function verify(mixed $input, Pending $data): bool
+	{
+		return true;
+	}
+}
+
+class HiddenButtonMethod extends Method
+{
+	public function authenticate(
+		string|null $email,
+		string|null $password = null,
+		bool $long = false
+	): User {
+		return $this->auth->kirby()->user($email);
+	}
+
+	public function settings(User $user): array
+	{
+		return [
+			new HiddenButton(text: 'Hidden'),
+			new Button(text: 'Visible')
+		];
+	}
+}
 
 #[CoversClass(UserSecurityDrawerController::class)]
 class UserSecurityDrawerControllerTest extends TestCase
@@ -86,6 +139,27 @@ class UserSecurityDrawerControllerTest extends TestCase
 		$this->assertSame($user->panel()->url(true) . '/security/challenge/totp', $challenges[1]['drawer']);
 	}
 
+	public function testChallengesWithHiddenButton(): void
+	{
+		$this->app = $this->app->clone([
+			'authChallenges' => [
+				'hidden' => HiddenButtonChallenge::class
+			],
+			'options' => [
+				'auth' => [
+					'challenges' => ['hidden']
+				]
+			]
+		]);
+
+		$user       = $this->app->user('test');
+		$controller = new UserSecurityDrawerController($user);
+		$challenges = $controller->challenges();
+
+		$this->assertCount(1, $challenges);
+		$this->assertSame('Visible', $challenges[0]['text']);
+	}
+
 	public function testFactory(): void
 	{
 		$controller = UserSecurityDrawerController::factory('test');
@@ -132,5 +206,27 @@ class UserSecurityDrawerControllerTest extends TestCase
 		$this->assertSame($user->panel()->url(true) . '/changeEmail', $methods[0]['dialog']);
 		$this->assertSame('key', $methods[1]['icon']);
 		$this->assertSame($user->panel()->url(true) . '/changePassword', $methods[1]['dialog']);
+	}
+
+	public function testMethodsWithHiddenButton(): void
+	{
+		$this->app = $this->app->clone([
+			'authMethods' => [
+				'hidden' => HiddenButtonMethod::class
+			],
+			'options' => [
+				'auth' => [
+					'methods' => ['hidden']
+				]
+			]
+		]);
+
+		$user       = $this->app->user('test');
+		$controller = new UserSecurityDrawerController($user);
+		$methods    = $controller->methods();
+
+		$this->assertCount(2, $methods);
+		$this->assertSame('email', $methods[0]['icon']);
+		$this->assertSame('Visible', $methods[1]['text']);
 	}
 }

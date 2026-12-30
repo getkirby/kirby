@@ -63,6 +63,7 @@
 		<!-- Don't warn about missing template params as Psalm does not recognize this correctly when using `@uses` for traits in class docblock -->
 		<MissingTemplateParam errorLevel="suppress" />
 
+		<PossiblyNullArrayAccess errorLevel="error" />
 		<PossiblyNullIterator errorLevel="error" />
 		<PossiblyNullPropertyAssignment errorLevel="error" />
 		<PossiblyNullPropertyFetch errorLevel="error" />
