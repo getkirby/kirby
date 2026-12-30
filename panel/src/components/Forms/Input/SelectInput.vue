@@ -100,6 +100,7 @@ export default {
 			let text = null;
 
 			for (const option of this.options) {
+				// eslint-disable-next-line eqeqeq
 				if (option.value == value) {
 					text = option.text;
 				}

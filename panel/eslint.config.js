@@ -112,6 +112,7 @@ export default [
 	},
 	{
 		rules: {
+			eqeqeq: "error",
 			"array-callback-return": "error",
 			"no-constructor-return": "error",
 			"no-eval": "error",
@@ -146,6 +147,7 @@ export default [
 					multiline: "always"
 				}
 			],
+			"vue/eqeqeq": "error",
 			"vue/html-indent": "off",
 			"vue/multi-word-component-names": "off",
 			"vue/object-shorthand": "error",

@@ -92,7 +92,7 @@ export function rgb2hsv({ r, g, b, a }: RgbColor): HsvColor {
 	const s = v && c / v;
 
 	let h =
-		c && (v == r ? (g - b) / c : v == g ? 2 + (b - r) / c : 4 + (r - g) / c);
+		c && (v === r ? (g - b) / c : v === g ? 2 + (b - r) / c : 4 + (r - g) / c);
 	h = 60 * (h < 0 ? h + 6 : h);
 
 	return { h, s, v, a };
@@ -134,7 +134,7 @@ export function rgb2hsl({ r, g, b, a }: RgbColor): HslColor {
 	const l = (v + v - c) / 2;
 
 	let h =
-		c && (v == r ? (g - b) / c : v == g ? 2 + (b - r) / c : 4 + (r - g) / c);
+		c && (v === r ? (g - b) / c : v === g ? 2 + (b - r) / c : 4 + (r - g) / c);
 	h = 60 * (h < 0 ? h + 6 : h);
 
 	return { h, s, l, a };
