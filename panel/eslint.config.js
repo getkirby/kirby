@@ -46,6 +46,11 @@ export default [
 		},
 		rules: {
 			...vitest.configs.recommended.rules,
+			"vitest/consistent-test-it": "error",
+			"vitest/no-alias-methods": "error",
+			"vitest/no-conditional-tests": "error",
+			"vitest/no-duplicate-hooks": "error",
+			"vitest/prefer-hooks-on-top": "error",
 			"vitest/valid-title": "off"
 		},
 		languageOptions: {
@@ -92,11 +97,23 @@ export default [
 	},
 	{
 		rules: {
+			"array-callback-return": "error",
+			"no-constructor-return": "error",
+			"no-eval": "error",
+			"no-implied-eval": "error",
+			"no-new-func": "error",
+			"no-self-compare": "error",
+			"no-template-curly-in-string": "error",
+			"no-unreachable-loop": "error",
 			"vuejs-accessibility/heading-has-content": [
 				"error",
 				{ accessibleDirectives: ["safe-html"] }
 			],
 			"vue/attributes-order": "error",
+			"vue/no-deprecated-html-elements": "error",
+			"vue/no-duplicate-class-names": "error",
+			"vue/no-potential-component-option-typo": "error",
+			"vue/no-use-v-else-with-v-for": "error",
 			"vue/no-v-html": "error",
 			"vue/component-definition-name-casing": "off",
 			"vue/html-closing-bracket-newline": [

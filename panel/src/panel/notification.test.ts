@@ -181,7 +181,7 @@ describe("panel.notification", () => {
 
 			expect(() =>
 				notification.error(new AuthError("Unauthenticated", failed()))
-			).toThrowError(RedirectError);
+			).toThrow(RedirectError);
 
 			expect(notification.isOpen).toStrictEqual(false);
 		});

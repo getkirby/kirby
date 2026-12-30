@@ -148,7 +148,7 @@ function resolveComponentMixins(component: Component): Component {
 				window.console.warn(
 					`Plugin trying to register component "${component.name}": cannot extend non-existent mixin "${mixin}"`
 				);
-				return;
+				return undefined;
 			}
 
 			const extending = component.extends as ComponentOptions | undefined;
@@ -159,7 +159,7 @@ function resolveComponentMixins(component: Component): Component {
 			if (extending) {
 				const inherited = extending.mixins ?? [];
 				if (inherited.includes(mixins[mixin]) === true) {
-					return;
+					return undefined;
 				}
 			}
 
