@@ -95,6 +95,15 @@ export default [
 		}
 	},
 	{
+		files: ["src/components/Forms/Writer/{Extension,Mark,Node}.ts"],
+		rules: {
+			"@typescript-eslint/no-unused-vars": [
+				"error",
+				{ args: "none", ignoreRestSiblings: true }
+			]
+		}
+	},
+	{
 		files: ["**/*.test.*"],
 		rules: {
 			"vue/one-component-per-file": "off"

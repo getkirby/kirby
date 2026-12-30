@@ -13,22 +13,18 @@ export type MarkContext = BaseContext & { type: MarkType };
 export default abstract class Mark<
 	TOptions extends Record<string, unknown> = Record<string, unknown>
 > extends Extension<TOptions> {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	commands(context: MarkContext): Commands {
 		return {};
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	inputRules(context: MarkContext): InputRule[] {
 		return [];
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	keys(context: MarkContext): Record<string, Command | (() => void)> {
 		return {};
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	pasteRules(context: MarkContext): Plugin[] {
 		return [];
 	}
