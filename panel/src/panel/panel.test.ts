@@ -451,6 +451,46 @@ describe("panel", () => {
 			expect(panel.view.component).toStrictEqual("k-page-view");
 			expect(panel.title).toStrictEqual("Test");
 		});
+
+		it("should complete root-relative URLs with the origin", async () => {
+			const panel = Panel.create(app);
+
+			panel.set({
+				urls: {
+					api: "/api",
+					icons: "/panel/assets/1/icons.svg",
+					panel: "/panel",
+					site: "/"
+				}
+			});
+
+			expect(panel.urls).toStrictEqual({
+				api: "https://getkirby.com/api",
+				icons: "https://getkirby.com/panel/assets/1/icons.svg",
+				panel: "https://getkirby.com/panel",
+				site: "https://getkirby.com"
+			});
+		});
+
+		it("should keep absolute URLs", async () => {
+			const panel = Panel.create(app);
+
+			panel.set({
+				urls: {
+					api: "https://example.com/api",
+					icons: "//cdn.example.com/icons.svg",
+					panel: "https://example.com/panel",
+					site: "https://example.com"
+				}
+			});
+
+			expect(panel.urls).toStrictEqual({
+				api: "https://example.com/api",
+				icons: "//cdn.example.com/icons.svg",
+				panel: "https://example.com/panel",
+				site: "https://example.com"
+			});
+		});
 	});
 
 	describe("title", () => {

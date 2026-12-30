@@ -32,7 +32,7 @@ import {
 import { wrap } from "@/helpers/array";
 import { isAbortError } from "@/helpers/error";
 import { isObject, length } from "@/helpers/object";
-import { isEmpty } from "@/helpers/string";
+import { isEmpty, rtrim } from "@/helpers/string";
 import { buildUrl, isUrl } from "@/helpers/url";
 import OfflineError from "@/errors/OfflineError";
 import RedirectError from "@/errors/RedirectError";
@@ -561,6 +561,14 @@ export default class Panel {
 
 			if (typeof value === typeof this[global]) {
 				this[global] = value as never;
+			}
+		}
+
+		// a relative `url` option sends root-relative URLs,
+		// which only the browser can complete with its origin
+		for (const [key, url] of Object.entries(state.urls ?? {})) {
+			if (/^\/(?!\/)/.test(url) === true) {
+				this.urls[key as keyof Urls] = rtrim(window.location.origin + url, "/");
 			}
 		}
 
