@@ -16,7 +16,7 @@ async function type(wrapper: ReturnType<typeof mount>, value: string) {
 	const input = wrapper.find("input");
 	await input.setValue(value);
 	await input.trigger("blur");
-	return input.element as HTMLInputElement;
+	return input.element;
 }
 
 /**
@@ -31,7 +31,7 @@ function emitted(wrapper: ReturnType<typeof mount>) {
  * Text currently selected in the input
  */
 function selected(wrapper: ReturnType<typeof mount>) {
-	const input = wrapper.find("input").element as HTMLInputElement;
+	const input = wrapper.find("input").element;
 	return input.value.slice(input.selectionStart!, input.selectionEnd!);
 }
 
@@ -117,7 +117,7 @@ describe("k-time-input", () => {
 			await input.trigger("keydown", { key: "ArrowUp" });
 			await wrapper.vm.$nextTick();
 
-			expect((input.element as HTMLInputElement).value).toBe("14:30");
+			expect(input.element.value).toBe("14:30");
 			expect(emitted(wrapper)).toBe("14:30:00");
 		});
 
@@ -126,7 +126,7 @@ describe("k-time-input", () => {
 			const input = wrapper.find("input");
 
 			// select the meridiem
-			(input.element as HTMLInputElement).setSelectionRange(5, 7);
+			input.element.setSelectionRange(5, 7);
 
 			await input.trigger("keydown", { key: "ArrowUp" });
 			await wrapper.vm.$nextTick();
@@ -144,7 +144,7 @@ describe("k-time-input", () => {
 			const input = wrapper.find("input");
 
 			// select the meridiem
-			(input.element as HTMLInputElement).setSelectionRange(5, 7);
+			input.element.setSelectionRange(5, 7);
 
 			await input.trigger("keydown", { key: "ArrowDown" });
 			await wrapper.vm.$nextTick();
@@ -169,12 +169,12 @@ describe("k-time-input", () => {
 		it("does not re-parse an untouched rendering of the value", async () => {
 			const wrapper = mount({ display: "h:mm a", value: "17:12:00" });
 			const input = wrapper.find("input");
-			expect((input.element as HTMLInputElement).value).toBe("5:12 pm");
+			expect(input.element.value).toBe("5:12 pm");
 
 			await input.trigger("blur");
 
 			expect(wrapper.emitted("input")).toBeUndefined();
-			expect((input.element as HTMLInputElement).value).toBe("5:12 pm");
+			expect(input.element.value).toBe("5:12 pm");
 		});
 
 		it("keeps unparseable text and flags the input as invalid", async () => {
@@ -242,13 +242,13 @@ describe("k-time-input", () => {
 	describe("validate()", () => {
 		it("flags a time before `min`", () => {
 			const wrapper = mount({ min: "14:16:10", value: "14:00:00" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.time.after");
 		});
 
 		it("flags a time after `max`", () => {
 			const wrapper = mount({ max: "18:00:00", value: "18:05:00" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.time.before");
 		});
 
@@ -258,7 +258,7 @@ describe("k-time-input", () => {
 				min: "14:16:10",
 				value: "15:00:00"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 		});
 	});

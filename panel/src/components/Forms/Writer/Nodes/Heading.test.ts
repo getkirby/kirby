@@ -96,7 +96,7 @@ describe("Heading node", () => {
 			const commands = node.commands({
 				...context,
 				utils: { ...utils, toggleBlockType }
-			}) as Record<string, (...args: unknown[]) => unknown>;
+			});
 
 			for (const level of [1, 2, 3, 4, 5, 6]) {
 				commands[`h${level}`]();
@@ -114,7 +114,7 @@ describe("Heading node", () => {
 				const commands = customNode.commands({
 					...customContext,
 					utils: { ...utils, toggleBlockType }
-				}) as Record<string, ((...args: unknown[]) => unknown) | undefined>;
+				});
 
 				expect(commands.h2).toBeDefined();
 				expect(commands.h3).toBeDefined();
@@ -126,7 +126,7 @@ describe("Heading node", () => {
 				const commands = customNode.commands({
 					...customContext,
 					utils: { ...utils, toggleBlockType }
-				}) as Record<string, (...args: unknown[]) => unknown>;
+				});
 
 				commands.h2();
 				expect(toggleBlockType).toHaveBeenCalledWith(

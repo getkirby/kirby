@@ -70,9 +70,7 @@ describe("k-browser", () => {
 		it("checks the selected item", () => {
 			const wrapper = mount({ selected: "file://b" });
 			expect(
-				inputs(wrapper).map(
-					(input) => (input.element as HTMLInputElement).checked
-				)
+				inputs(wrapper).map((input) => input.element.checked)
 			).toStrictEqual([false, true]);
 			expect(
 				wrapper

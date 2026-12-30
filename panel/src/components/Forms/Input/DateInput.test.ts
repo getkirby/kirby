@@ -13,7 +13,7 @@ async function type(wrapper: ReturnType<typeof mount>, value: string) {
 	const input = wrapper.find("input");
 	await input.setValue(value);
 	await input.trigger("blur");
-	return input.element as HTMLInputElement;
+	return input.element;
 }
 
 function emitted(wrapper: ReturnType<typeof mount>) {
@@ -41,7 +41,7 @@ async function press(
 }
 
 function selected(wrapper: ReturnType<typeof mount>) {
-	const input = wrapper.find("input").element as HTMLInputElement;
+	const input = wrapper.find("input").element;
 	return input.value.slice(input.selectionStart!, input.selectionEnd!);
 }
 
@@ -124,7 +124,7 @@ describe("k-date-input", () => {
 	describe("max watcher", () => {
 		it("validates against the new boundary", async () => {
 			const wrapper = mount({ value: "2021-03-05" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 
 			await wrapper.setProps({ max: "2020-01-01" } as never);
@@ -138,7 +138,7 @@ describe("k-date-input", () => {
 	describe("min watcher", () => {
 		it("validates against the new boundary", async () => {
 			const wrapper = mount({ value: "2021-03-05" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 
 			await wrapper.setProps({ min: "2024-01-01" } as never);
@@ -153,19 +153,19 @@ describe("k-date-input", () => {
 	describe("mounted hook", () => {
 		it("flags an initial value outside of the boundaries", () => {
 			const wrapper = mount({ min: "2024-01-01", value: "2021-03-05" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.date.after");
 		});
 
 		it("flags a missing initial value when required", () => {
 			const wrapper = mount({ required: true });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.required");
 		});
 
 		it("accepts an initial value within the boundaries", () => {
 			const wrapper = mount({ min: "2020-01-01", value: "2021-03-05" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 		});
 	});
@@ -184,7 +184,7 @@ describe("k-date-input", () => {
 
 		it("fills in now for an empty field without stepping it", async () => {
 			const wrapper = mount({ display: "MM/DD/YYYY" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			await press(wrapper, "ArrowUp");
 
@@ -215,7 +215,7 @@ describe("k-date-input", () => {
 			await input.setValue("not a date");
 			await press(wrapper, "ArrowUp");
 
-			expect((input.element as HTMLInputElement).value).toBe("not a date");
+			expect(input.element.value).toBe("not a date");
 			expect(wrapper.emitted("input")).toBeUndefined();
 		});
 	});
@@ -245,7 +245,7 @@ describe("k-date-input", () => {
 	describe("onArrowUp()", () => {
 		it("alters the selected part", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// select the day
 			input.setSelectionRange(0, 2);
@@ -257,7 +257,7 @@ describe("k-date-input", () => {
 
 		it("keeps the part selected when the rendering grows", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// select the month
 			input.setSelectionRange(3, 7);
@@ -278,12 +278,12 @@ describe("k-date-input", () => {
 				value: "2025-06-26"
 			});
 			const input = wrapper.find("input");
-			expect((input.element as HTMLInputElement).value).toBe("06-26-2025");
+			expect(input.element.value).toBe("06-26-2025");
 
 			await input.trigger("blur");
 
 			expect(wrapper.emitted("input")).toBeUndefined();
-			expect((input.element as HTMLInputElement).value).toBe("06-26-2025");
+			expect(input.element.value).toBe("06-26-2025");
 		});
 
 		it("keeps unparseable text and flags the input as invalid", async () => {
@@ -354,7 +354,7 @@ describe("k-date-input", () => {
 	describe("onTab()", () => {
 		it("selects the parts of the rendered value", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			expect(input.value).toBe("13 July 2026");
 
@@ -371,7 +371,7 @@ describe("k-date-input", () => {
 
 		it("selects the parts backwards on shift + tab", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// select the last part
 			input.setSelectionRange(8, 12);
@@ -385,7 +385,7 @@ describe("k-date-input", () => {
 
 		it("leaves the input from the first part on shift + tab", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			input.setSelectionRange(0, 2);
 			const event = await press(wrapper, "Tab", { shiftKey: true });
@@ -396,7 +396,7 @@ describe("k-date-input", () => {
 
 		it("selects the part the cursor sits in", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// place the cursor inside the month name
 			input.setSelectionRange(5, 5);
@@ -408,7 +408,7 @@ describe("k-date-input", () => {
 		it("selects no part while the input cannot be parsed", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
 			const input = wrapper.find("input");
-			const el = input.element as HTMLInputElement;
+			const el = input.element;
 
 			await input.setValue("not a date");
 			el.setSelectionRange(0, 0);
@@ -424,7 +424,7 @@ describe("k-date-input", () => {
 				display: "[Am] D. MMMM YYYY",
 				value: "2026-07-13"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			expect(input.value).toBe("Am 13. July 2026");
 
@@ -438,7 +438,7 @@ describe("k-date-input", () => {
 		it("selects the first part when the whole value is selected", async () => {
 			// focus entering the input selects all of it
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			input.setSelectionRange(0, 12);
 			await press(wrapper, "Tab");
@@ -448,7 +448,7 @@ describe("k-date-input", () => {
 
 		it("selects the last part when tabbing in backwards", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			input.setSelectionRange(0, 12);
 			await press(wrapper, "Tab", { shiftKey: true });
@@ -461,7 +461,7 @@ describe("k-date-input", () => {
 				display: "[Am] D. MMMM YYYY",
 				value: "2026-07-13"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			input.setSelectionRange(0, 16);
 			await press(wrapper, "Tab");
@@ -471,7 +471,7 @@ describe("k-date-input", () => {
 
 		it("selects the part a multi-part selection starts in", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// from the month into the year
 			input.setSelectionRange(4, 10);
@@ -482,7 +482,7 @@ describe("k-date-input", () => {
 
 		it("keeps the last part selected", async () => {
 			const wrapper = mount({ display: "D MMMM YYYY", value: "2026-07-13" });
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 
 			// select the last part, tab moves the focus out of the input
 			input.setSelectionRange(8, 12);
@@ -580,7 +580,7 @@ describe("k-date-input", () => {
 				min: "2024-09-19 14:16:10",
 				value: "2024-09-19"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 		});
 
@@ -589,7 +589,7 @@ describe("k-date-input", () => {
 				max: "2024-09-19 14:16:10",
 				value: "2024-09-19"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("");
 		});
 
@@ -598,7 +598,7 @@ describe("k-date-input", () => {
 				min: "2024-09-19 14:16:10",
 				value: "2024-09-18"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.date.after");
 		});
 
@@ -607,7 +607,7 @@ describe("k-date-input", () => {
 				max: "2024-09-19 14:16:10",
 				value: "2024-09-20"
 			});
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.date.before");
 		});
 
@@ -615,7 +615,7 @@ describe("k-date-input", () => {
 			const wrapper = mount({ display: "DD.MM.YYYY", min: "2024-01-01" });
 			await wrapper.setProps({ value: "2021-03-05" } as never);
 
-			const input = wrapper.find("input").element as HTMLInputElement;
+			const input = wrapper.find("input").element;
 			expect(input.validationMessage).toBe("error.validation.date.after");
 		});
 	});

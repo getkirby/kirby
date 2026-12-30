@@ -11,9 +11,7 @@ function mount(props = {}, attrs = {}) {
 }
 
 function texts(wrapper: ReturnType<typeof mount>) {
-	return wrapper
-		.findAllComponents(Tag)
-		.map((tag) => (tag.props() as { text?: string }).text);
+	return wrapper.findAllComponents(Tag).map((tag) => tag.props().text);
 }
 
 describe("k-object-field-preview", () => {

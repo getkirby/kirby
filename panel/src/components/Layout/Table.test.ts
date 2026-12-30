@@ -215,7 +215,7 @@ describe("k-table", () => {
 
 		it("fits the width to the highest index", () => {
 			const style = (index: number) =>
-				(mount({ index }).find("table").element as HTMLElement).style;
+				mount({ index }).find("table").element.style;
 			expect(style(1).getPropertyValue("--table-index-width")).toBe("1ch");
 			expect(style(99).getPropertyValue("--table-index-width")).toBe("3ch");
 		});
@@ -407,7 +407,7 @@ describe("k-table", () => {
 				rows: Array.from({ length: 11 }, (_, id) => ({ id })),
 				sortable: true
 			});
-			const style = (wrapper.find("table").element as HTMLElement).style;
+			const style = wrapper.find("table").element.style;
 			expect(style.getPropertyValue("--table-index-width")).toBe("1ch");
 		});
 

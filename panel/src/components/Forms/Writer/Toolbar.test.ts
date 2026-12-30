@@ -471,7 +471,7 @@ describe("k-writer-toolbar", () => {
 			await wrapper.setData({ isOpen: true });
 
 			// the writer closes it without an event
-			(wrapper.vm.close as () => void)();
+			wrapper.vm.close();
 			await nextTick();
 
 			expect(wrapper.findComponent(Toolbar).exists()).toBe(false);
