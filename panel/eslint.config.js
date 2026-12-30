@@ -53,6 +53,11 @@ export default [
 			"vitest/prefer-hooks-on-top": "error",
 			"vitest/valid-title": "off"
 		},
+		settings: {
+			vitest: {
+				vitestImports: ["@test/unit"]
+			}
+		},
 		languageOptions: {
 			globals: {
 				...globals.browser,
