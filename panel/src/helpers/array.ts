@@ -31,12 +31,14 @@ export function search<T extends Record<string, unknown>>(
 	query: string | null | undefined,
 	options: { min?: number; field?: string; limit?: number } = {}
 ): T[] {
-	if (String(query).length <= (options.min ?? 0)) {
+	query ??= "";
+
+	if (query.length <= (options.min ?? 0)) {
 		return array;
 	}
 
 	// Filter options by query to retrieve items (no more than this.limit)
-	const regex = new RegExp(RegExp.escape(query as string), "i");
+	const regex = new RegExp(RegExp.escape(query), "i");
 	const field = options.field ?? "text";
 
 	const items = array.filter((item) => {

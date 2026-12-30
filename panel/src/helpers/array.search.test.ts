@@ -14,6 +14,11 @@ describe("$helper.array.search()", () => {
 		expect(result).toEqual(array);
 	});
 
+	it("should return original array without a query", () => {
+		expect(search(array, null)).toEqual(array);
+		expect(search(array, undefined)).toEqual(array);
+	});
+
 	it("should return original array if query is too short", () => {
 		const result = search(array, "a", { min: 2 });
 		expect(result).toEqual(array);
