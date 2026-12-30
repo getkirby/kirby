@@ -230,7 +230,7 @@ describe("$helper.items()", () => {
 	it("should split a batch that exceeds the request limit", async () => {
 		const get = mockPanel(echo);
 
-		const ids = Array.from({ length: 250 }, (_, index) => "id-" + index);
+		const ids = Array.from({ length: 125 }, (_, index) => "id-" + index);
 		const results = await items("items/files", ids);
 
 		expect(get).toHaveBeenCalledTimes(3);
@@ -238,7 +238,7 @@ describe("$helper.items()", () => {
 		const chunks = get.mock.calls.map(
 			(call) => (call[1].query.items as string[]).length
 		);
-		expect(chunks).toStrictEqual([100, 100, 50]);
+		expect(chunks).toStrictEqual([50, 50, 25]);
 		expect(results).toStrictEqual(ids.map((id) => ({ id })));
 	});
 
@@ -314,18 +314,18 @@ describe("$helper.items()", () => {
 		const get = mockPanel((query) => {
 			const ids = query.items as string[];
 
-			if (ids.includes("id-100") === true) {
+			if (ids.includes("id-50") === true) {
 				throw new Error("nope");
 			}
 
 			return echo(query);
 		});
 
-		const ids = Array.from({ length: 150 }, (_, index) => "id-" + index);
+		const ids = Array.from({ length: 75 }, (_, index) => "id-" + index);
 		const results = await items("items/files", ids);
 
 		expect(get).toHaveBeenCalledTimes(2);
-		expect(results[99]).toStrictEqual({ id: "id-99" });
-		expect(results[100]).toBeUndefined();
+		expect(results[49]).toStrictEqual({ id: "id-49" });
+		expect(results[50]).toBeUndefined();
 	});
 });

@@ -35,7 +35,7 @@ const batches = new Map<string, Batch>();
  * Max number of ids per request: ids are added to the
  * query string, we must ensure the URL does not get too long
  */
-const LIMIT = 100;
+const LIMIT = 50;
 
 /**
  * Collects ids by endpoint and options,
