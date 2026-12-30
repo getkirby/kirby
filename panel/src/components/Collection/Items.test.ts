@@ -130,17 +130,6 @@ describe("k-items", () => {
 		});
 	});
 
-	describe("default slot", () => {
-		it("keeps the elements of items without an id", async () => {
-			const list = () => [{ text: "A" }, { text: "B" }];
-			const wrapper = mount({ items: list() }, {}, { default: "<input>" });
-			const input = wrapper.element.firstElementChild;
-			await wrapper.setProps({ items: [...list(), { text: "C" }] } as never);
-			expect(wrapper.element.children.length).toBe(3);
-			expect(wrapper.element.firstElementChild === input).toBe(true);
-		});
-	});
-
 	describe("layout prop", () => {
 		it("renders the layout", () => {
 			const wrapper = mount({ layout: "cards" });
@@ -368,6 +357,15 @@ describe("k-items", () => {
 
 	// slots
 	describe("default slot", () => {
+		it("keeps the elements of items without an id", async () => {
+			const list = () => [{ text: "A" }, { text: "B" }];
+			const wrapper = mount({ items: list() }, {}, { default: "<input>" });
+			const input = wrapper.element.firstElementChild;
+			await wrapper.setProps({ items: [...list(), { text: "C" }] } as never);
+			expect(wrapper.element.children.length).toBe(3);
+			expect(wrapper.element.firstElementChild === input).toBe(true);
+		});
+
 		it("replaces each item", () => {
 			const wrapper = mount(
 				{},

@@ -46,7 +46,17 @@ export default [
 		},
 		rules: {
 			...vitest.configs.recommended.rules,
+			"vitest/consistent-test-it": "error",
+			"vitest/no-alias-methods": "error",
+			"vitest/no-conditional-tests": "error",
+			"vitest/no-duplicate-hooks": "error",
+			"vitest/prefer-hooks-on-top": "error",
 			"vitest/valid-title": "off"
+		},
+		settings: {
+			vitest: {
+				vitestImports: ["@test/unit"]
+			}
 		},
 		languageOptions: {
 			globals: {
@@ -78,9 +88,19 @@ export default [
 		files: ["**/*.ts"],
 		plugins: { "@typescript-eslint": tseslint.plugin },
 		rules: {
+			"@typescript-eslint/consistent-type-imports": "error",
 			"@typescript-eslint/no-unused-vars": [
 				"error",
 				{ ignoreRestSiblings: true }
+			]
+		}
+	},
+	{
+		files: ["src/components/Forms/Writer/{Extension,Mark,Node}.ts"],
+		rules: {
+			"@typescript-eslint/no-unused-vars": [
+				"error",
+				{ args: "none", ignoreRestSiblings: true }
 			]
 		}
 	},
@@ -92,11 +112,32 @@ export default [
 	},
 	{
 		rules: {
+			eqeqeq: "error",
+			"array-callback-return": "error",
+			"no-constructor-return": "error",
+			"no-eval": "error",
+			"no-implied-eval": "error",
+			"no-new-func": "error",
+			"no-self-compare": "error",
+			"no-template-curly-in-string": "error",
+			"no-unreachable-loop": "error",
+			"no-var": "error",
+			"object-shorthand": "error",
+			"prefer-const": "error",
 			"vuejs-accessibility/heading-has-content": [
 				"error",
 				{ accessibleDirectives: ["safe-html"] }
 			],
 			"vue/attributes-order": "error",
+			"vue/no-deprecated-html-elements": "error",
+			"vue/no-duplicate-class-names": "error",
+			"vue/no-potential-component-option-typo": "error",
+			"vue/no-undef-directives": [
+				"error",
+				{ ignore: ["direction", "safe-html"] }
+			],
+			"vue/no-use-v-else-with-v-for": "error",
+			"vue/no-useless-v-bind": "error",
 			"vue/no-v-html": "error",
 			"vue/component-definition-name-casing": "off",
 			"vue/html-closing-bracket-newline": [
@@ -106,8 +147,10 @@ export default [
 					multiline: "always"
 				}
 			],
+			"vue/eqeqeq": "error",
 			"vue/html-indent": "off",
 			"vue/multi-word-component-names": "off",
+			"vue/object-shorthand": "error",
 			"vue/require-default-prop": "off",
 			"vue/require-explicit-emits": "warn",
 			"vue/require-prop-types": "error"

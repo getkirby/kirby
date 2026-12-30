@@ -123,7 +123,7 @@ describe("lane()", () => {
 		const a = run("save", () => Promise.reject(new Error("failed")));
 		const b = run("publish", () => Promise.resolve("next"));
 
-		await expect(a).rejects.toThrowError("failed");
+		await expect(a).rejects.toThrow("failed");
 		await expect(b).resolves.toBe(true);
 	});
 

@@ -255,7 +255,7 @@ export default {
 				return false;
 			}
 
-			let blocks = [];
+			const blocks = [];
 
 			for (const block of this.blocks) {
 				if (this.selected.includes(block.id)) {
@@ -316,7 +316,7 @@ export default {
 				return false;
 			}
 
-			let content = newBlock.content;
+			const content = newBlock.content;
 
 			const newFields = fields(newFieldset);
 			const oldFields = fields(oldFieldset);
@@ -332,7 +332,7 @@ export default {
 			this.blocks[index] = {
 				...newBlock,
 				id: oldBlock.id,
-				content: content
+				content
 			};
 
 			this.save();
@@ -611,12 +611,12 @@ export default {
 
 			// pass html or plain text to the paste endpoint to convert it to blocks
 			let blocks = await this.$api.post(this.endpoints.field + "/paste", {
-				html: html
+				html
 			});
 
 			// get the index
 			if (index === undefined) {
-				let item = this.selected[this.selected.length - 1];
+				const item = this.selected[this.selected.length - 1];
 				index = this.findIndex(item);
 
 				if (index === -1) {
@@ -741,7 +741,7 @@ export default {
 			if (to < 0) {
 				return;
 			}
-			let blocks = this.$helper.object.clone(this.blocks);
+			const blocks = this.$helper.object.clone(this.blocks);
 			blocks.splice(from, 1);
 			blocks.splice(to, 0, block);
 			this.blocks = blocks;

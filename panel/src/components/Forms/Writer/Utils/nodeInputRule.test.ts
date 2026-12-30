@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EditorState, type Transaction } from "prosemirror-state";
-import { InputRule } from "prosemirror-inputrules";
+import type { InputRule } from "prosemirror-inputrules";
 import { createSchemaWithNodes } from "@test/unit/editor";
 import nodeInputRule from "./nodeInputRule";
 

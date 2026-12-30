@@ -32,7 +32,7 @@ describe("k-users-field-preview", () => {
 			mount({ value: ["user://a"] });
 			await flushPromises();
 			expect(get).toHaveBeenCalledExactlyOnceWith("items/users", {
-				query: { items: "user://a" }
+				query: { items: ["user://a"] }
 			});
 		});
 	});

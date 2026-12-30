@@ -30,13 +30,13 @@ export default {
 	extends: Button,
 	props: {
 		options: [Array, String],
-		// eslint-disable-next-line vue/require-prop-types
 		size: {
-			default: "sm"
+			default: "sm",
+			type: String
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		variant: {
-			default: "filled"
+			default: "filled",
+			type: String
 		}
 	},
 	emits: ["action", "click", "success"],

@@ -38,9 +38,9 @@ import Dialog from "@/mixins/dialog.js";
 export default {
 	mixins: [Dialog],
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		cancelButton: {
-			default: false
+			default: false,
+			type: [Boolean, String, Object]
 		},
 		files: {
 			type: Array,
@@ -54,13 +54,13 @@ export default {
 			type: Object,
 			default: null
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		size: {
-			default: "medium"
+			default: "medium",
+			type: String
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		submitButton: {
-			default: false
+			default: false,
+			type: [Boolean, String, Object]
 		},
 		users: {
 			type: Array,

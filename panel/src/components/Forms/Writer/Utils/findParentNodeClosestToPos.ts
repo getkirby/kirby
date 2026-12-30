@@ -1,4 +1,4 @@
-import { Node, ResolvedPos } from "prosemirror-model";
+import type { Node, ResolvedPos } from "prosemirror-model";
 
 /**
  * Iterates over parent nodes starting from the given `$pos`, returning the

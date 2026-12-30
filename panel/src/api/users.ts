@@ -10,7 +10,7 @@ export default (api: Api) => ({
 	},
 	async blueprints(id: string, field: string) {
 		return api.get("users/" + id + "/blueprints", {
-			field: field
+			field
 		});
 	},
 	async changeEmail(id: string, email: string) {

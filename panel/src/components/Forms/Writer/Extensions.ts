@@ -2,7 +2,8 @@ import type { InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { type Command, Plugin, type PluginSpec } from "prosemirror-state";
 import utils, { type Utils } from "./Utils";
-import Extension, {
+import type Extension from "./Extension";
+import {
 	type BaseContext,
 	type Button,
 	type ExtensionCommand

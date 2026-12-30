@@ -364,7 +364,7 @@ export default {
 			// if input is empty or if the input value
 			// matches the formatted dayjs interpretation
 			// directly commit and emit value
-			if (!value || formatted == value) {
+			if (!value || formatted === value) {
 				this.commit(dt);
 				return this.emit(dt);
 			}
@@ -388,7 +388,7 @@ export default {
 		 */
 		async onTab(event) {
 			// step out of the field if it is empty
-			if (this.$el.value == "") {
+			if (this.$el.value === "") {
 				return;
 			}
 

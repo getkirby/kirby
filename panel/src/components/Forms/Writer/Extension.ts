@@ -59,10 +59,7 @@ export default abstract class Extension<
 	 * Return a single function to register it under `extension.name`,
 	 * or a keyed object to register multiple commands by their own names.
 	 */
-	commands(
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		_context: BaseContext
-	): Commands {
+	commands(context: BaseContext): Commands {
 		return {};
 	}
 
@@ -83,7 +80,6 @@ export default abstract class Extension<
 	/**
 	 * ProseMirror input rules triggered while typing (e.g. auto-formatting)
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	inputRules(context: BaseContext): InputRule[] {
 		return [];
 	}
@@ -91,7 +87,6 @@ export default abstract class Extension<
 	/**
 	 * Keyboard shortcut bindings contributed by this extension
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	keys(context: BaseContext): Record<string, Command | (() => void)> {
 		return {};
 	}
@@ -105,7 +100,6 @@ export default abstract class Extension<
 	/**
 	 * ProseMirror paste rules for transforming pasted content
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	pasteRules(context: BaseContext): Plugin[] {
 		return [];
 	}

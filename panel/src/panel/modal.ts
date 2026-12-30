@@ -8,7 +8,8 @@ import History from "@/helpers/history";
 import focus from "@/helpers/focus";
 import { uuid } from "@/helpers/string";
 import { type Listener } from "./listeners";
-import Panel, { type PanelResponseActions } from "./panel";
+import type Panel from "./panel";
+import type { PanelResponseActions } from "./panel";
 
 export type ModalState = FeatureState & {
 	id: string | null;

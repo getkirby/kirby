@@ -138,7 +138,7 @@ export default {
 			];
 		},
 		tabs() {
-			let tabs = this.settings.tabs;
+			const tabs = this.settings.tabs;
 
 			for (const [tabName, tab] of Object.entries(tabs)) {
 				for (const fieldName in tab.fields) {

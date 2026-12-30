@@ -4,7 +4,7 @@
 		:style="{
 			alignItems: align,
 			flexDirection: direction,
-			gap: gap,
+			gap,
 			justifyContent: justify
 		}"
 	>

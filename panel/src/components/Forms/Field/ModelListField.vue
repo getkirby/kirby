@@ -237,7 +237,7 @@ export default {
 						}
 					}),
 					selectable: this.isSelecting && deletable,
-					sortable: sortable
+					sortable
 				};
 			});
 		},

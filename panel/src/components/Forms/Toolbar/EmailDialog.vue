@@ -10,7 +10,6 @@ import EmailDialog from "@/components/Dialogs/EmailDialog.vue";
 export default {
 	extends: EmailDialog,
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		fields: {
 			default: () => {
 				const fields = EmailDialog.props.fields.default();
@@ -19,7 +18,8 @@ export default {
 				fields.title.label = window.panel.t("link.text");
 
 				return fields;
-			}
+			},
+			type: [Array, Object]
 		}
 	},
 	emits: ["cancel", "submit"],

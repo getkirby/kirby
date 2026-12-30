@@ -86,7 +86,7 @@
 						component: 'k-text-dialog',
 						props: {
 							size: 'tiny',
-							text: text
+							text
 						}
 					})
 				"
@@ -113,7 +113,7 @@
 						props: {
 							size: 'tiny',
 							title: 'Long drawer',
-							text: text
+							text
 						}
 					})
 				"

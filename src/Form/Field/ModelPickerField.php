@@ -107,7 +107,7 @@ abstract class ModelPickerField extends InputField
 				'action'  => function () use ($field): array {
 					/** @var Api $api */
 					$api = $this;
-					$ids = $api->request()->query()->string('items', '');
+					$ids = $api->request()->query()->get('items', '');
 					$ids = A::map(Str::split($ids), Permalink::toUuid(...));
 
 					return A::map(

@@ -10,7 +10,6 @@ import LinkDialog from "@/components/Dialogs/LinkDialog.vue";
 export default {
 	extends: LinkDialog,
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		fields: {
 			default: () => ({
 				href: {
@@ -24,7 +23,8 @@ export default {
 					type: "text",
 					icon: "title"
 				}
-			})
+			}),
+			type: [Array, Object]
 		}
 	},
 	emits: ["cancel", "submit"],

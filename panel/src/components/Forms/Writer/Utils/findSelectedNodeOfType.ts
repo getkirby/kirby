@@ -1,5 +1,5 @@
 import type { Node, NodeType } from "prosemirror-model";
-import { Selection } from "prosemirror-state";
+import type { Selection } from "prosemirror-state";
 import isNodeSelection from "./isNodeSelection";
 import equalNodeType from "./equalNodeType";
 

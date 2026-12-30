@@ -40,7 +40,7 @@ export function status(
 	const theme = flag.theme ?? themes[status] ?? "positive";
 
 	const button: StatusButton = {
-		disabled: disabled,
+		disabled,
 		icon: flag.icon ?? "status-" + status,
 		size: "xs",
 		style: "--icon-size: 15px",

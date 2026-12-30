@@ -14,7 +14,7 @@
 		<k-tabs :tab="tab" :tabs="tabs" />
 
 		<component :is="component" v-if="component" v-bind="props" />
-		<!-- eslint-disable-next-line vue/no-v-html, vue/no-v-text-v-html-on-component -->
+		<!-- eslint-disable-next-line vue/no-useless-v-bind, vue/no-v-html, vue/no-v-text-v-html-on-component -->
 		<component :is="'style'" v-if="styles" v-html="styles" />
 	</k-panel-inside>
 </template>

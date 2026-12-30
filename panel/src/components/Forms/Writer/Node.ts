@@ -13,22 +13,18 @@ export type NodeContext = BaseContext & { type: NodeType };
 export default abstract class Node<
 	TOptions extends Record<string, unknown> = Record<string, unknown>
 > extends Extension<TOptions> {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	commands(context: NodeContext): Commands {
 		return {};
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	inputRules(context: NodeContext): InputRule[] {
 		return [];
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	keys(context: NodeContext): Record<string, Command | (() => void)> {
 		return {};
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	pasteRules(context: NodeContext): Plugin[] {
 		return [];
 	}

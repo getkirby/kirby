@@ -2,7 +2,7 @@ import { reactive } from "vue";
 import { isUrl } from "@/helpers/url";
 import listeners, { type Listener } from "./listeners";
 import State from "./state";
-import Panel from "./panel";
+import type Panel from "./panel";
 
 export type FeatureState = {
 	// the feature component

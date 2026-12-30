@@ -1,9 +1,9 @@
 import {
-	NodeType,
 	type Attrs,
 	type Fragment,
 	type Mark,
-	type Node
+	type Node,
+	type NodeType
 } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 

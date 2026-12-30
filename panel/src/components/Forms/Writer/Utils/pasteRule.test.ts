@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Node, Fragment, Slice } from "prosemirror-model";
-import { Plugin } from "prosemirror-state";
+import type { Plugin } from "prosemirror-state";
 import { createSchemaWithMarks } from "@test/unit/editor";
 import pasteRule from "./pasteRule";
 

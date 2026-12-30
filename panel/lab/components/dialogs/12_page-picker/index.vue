@@ -21,7 +21,7 @@
 					$panel.dialog.open({
 						component: 'k-page-picker-dialog',
 						props: {
-							items: items,
+							items,
 							value: selected
 						},
 						on: {
@@ -47,7 +47,7 @@
 					$panel.dialog.open({
 						component: 'k-page-picker-dialog',
 						props: {
-							items: items,
+							items,
 							parent: {
 								id: 'test/a',
 								title: 'Parent',
@@ -77,7 +77,7 @@
 					$panel.dialog.open({
 						component: 'k-page-picker-dialog',
 						props: {
-							items: items,
+							items,
 							layout: 'cards',
 							value: selected
 						},
@@ -103,7 +103,7 @@
 					$panel.dialog.open({
 						component: 'k-page-picker-dialog',
 						props: {
-							items: items,
+							items,
 							multiple: false,
 							value: selected
 						},
@@ -129,7 +129,7 @@
 					$panel.dialog.open({
 						component: 'k-page-picker-dialog',
 						props: {
-							items: items,
+							items,
 							size: 'huge',
 							value: selected
 						},

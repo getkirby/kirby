@@ -71,7 +71,7 @@ export default {
 					return false;
 				}
 
-				if (newValue[this.sync] == this.syncValue) {
+				if (newValue[this.sync] === this.syncValue) {
 					return false;
 				}
 

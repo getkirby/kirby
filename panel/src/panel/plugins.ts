@@ -29,8 +29,8 @@ type Component = Omit<ComponentOptions, "extends" | "mixins" | "render"> & {
 // mixins
 import dialog from "@/mixins/dialog.js";
 import drawer from "@/mixins/drawer.js";
-import Mark from "@/components/Forms/Writer/Mark";
-import Node from "@/components/Forms/Writer/Node";
+import type Mark from "@/components/Forms/Writer/Mark";
+import type Node from "@/components/Forms/Writer/Node";
 
 /**
  * Installs a plugin component
@@ -148,7 +148,7 @@ function resolveComponentMixins(component: Component): Component {
 				window.console.warn(
 					`Plugin trying to register component "${component.name}": cannot extend non-existent mixin "${mixin}"`
 				);
-				return;
+				return undefined;
 			}
 
 			const extending = component.extends as ComponentOptions | undefined;
@@ -159,7 +159,7 @@ function resolveComponentMixins(component: Component): Component {
 			if (extending) {
 				const inherited = extending.mixins ?? [];
 				if (inherited.includes(mixins[mixin]) === true) {
-					return;
+					return undefined;
 				}
 			}
 

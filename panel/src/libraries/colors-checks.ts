@@ -4,7 +4,7 @@
  */
 
 import { isObject } from "@/helpers/object";
-import { HexColor, HslColor, HsvColor, RgbColor } from "./colors";
+import type { HexColor, HslColor, HsvColor, RgbColor } from "./colors";
 
 export const RE_HEX = /^#?([\da-f]{3}){1,2}$/i;
 export const RE_HEXA = /^#?([\da-f]{4}){1,2}$/i;

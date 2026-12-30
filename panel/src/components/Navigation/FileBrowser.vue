@@ -87,7 +87,7 @@ export default {
 			const { data, pagination } = await this.$api.get(parent, {
 				select: "filename,id,panelImage,url,uuid",
 				limit: this.limit,
-				page: page
+				page
 			});
 
 			this.pagination = pagination;

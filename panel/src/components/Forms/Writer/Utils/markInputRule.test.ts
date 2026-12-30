@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EditorState, Transaction } from "prosemirror-state";
+import { EditorState, type Transaction } from "prosemirror-state";
 import { createSchemaWithMarks } from "@test/unit/editor";
 import markInputRule from "./markInputRule";
 

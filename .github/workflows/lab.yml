@@ -53,7 +53,7 @@ jobs:
           # dist/ui is renamed to ui so that no "dist/" path ends up in the
           # archive and the panel/dist build can never be overwritten.
           cp -R dist/ui ui
-          zip -r "lab-${VERSION}.zip" ui lab -x "*.DS_Store"
+          zip -r "lab-${VERSION}.zip" ui lab -x "*.DS_Store" "*.e2e.ts"
           rm -rf ui
         working-directory: panel
 

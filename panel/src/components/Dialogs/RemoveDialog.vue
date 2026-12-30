@@ -19,17 +19,17 @@ import TextDialog from "./TextDialog.vue";
 export default {
 	mixins: [TextDialog],
 	props: {
-		// eslint-disable-next-line vue/require-prop-types
 		icon: {
-			default: "trash"
+			default: "trash",
+			type: String
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		submitButton: {
-			default: () => window.panel.t("delete")
+			default: () => window.panel.t("delete"),
+			type: [Boolean, String, Object]
 		},
-		// eslint-disable-next-line vue/require-prop-types
 		theme: {
-			default: "negative"
+			default: "negative",
+			type: String
 		}
 	},
 	emits: ["cancel", "submit"]

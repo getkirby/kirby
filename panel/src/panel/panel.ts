@@ -15,7 +15,7 @@ import Notification, { type NotificationState } from "./notification";
 import Observers from "./observers";
 import Plugins, { type PanelPlugins } from "./plugins";
 import Search, { type SearchType } from "./search";
-import State from "./state";
+import type State from "./state";
 import System, { type SystemState } from "./system";
 import Theme from "./theme";
 import Translation, { type TranslationState } from "./translation";

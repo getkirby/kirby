@@ -299,9 +299,7 @@ describe("panel.content", () => {
 			const content = Content(panel);
 			vi.mocked(panel.api.post).mockRejectedValueOnce(new Error("Offline"));
 
-			await expect(content.save({ title: "Draft" })).rejects.toThrowError(
-				"Offline"
-			);
+			await expect(content.save({ title: "Draft" })).rejects.toThrow("Offline");
 			expect(content.isBusy()).toStrictEqual(false);
 		});
 	});
@@ -631,7 +629,7 @@ describe("panel.content", () => {
 			const save = content.save({ title: "Draft" });
 			const publish = content.publish();
 
-			await expect(save).rejects.toThrowError("Offline");
+			await expect(save).rejects.toThrow("Offline");
 			await publish;
 			expect(endpoints(panel)).toStrictEqual([
 				"/pages/test/changes/save",
@@ -697,9 +695,7 @@ describe("panel.content", () => {
 			const content = Content(panel);
 			vi.mocked(panel.api.post).mockRejectedValue(new Error("Offline"));
 
-			await expect(content.save({ title: "Draft" })).rejects.toThrowError(
-				"Offline"
-			);
+			await expect(content.save({ title: "Draft" })).rejects.toThrow("Offline");
 		});
 
 		it("emits save event with values", async () => {
