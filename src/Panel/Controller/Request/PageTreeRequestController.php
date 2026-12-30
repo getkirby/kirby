@@ -6,6 +6,7 @@ use Kirby\Cms\Find;
 use Kirby\Cms\Page;
 use Kirby\Cms\Pages;
 use Kirby\Cms\Site;
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Panel\Controller\RequestController;
 use Kirby\Toolkit\Pagination;
 
@@ -38,8 +39,26 @@ class PageTreeRequestController extends RequestController
 		$this->current = $current !== '' ? $this->kirby->page($current) : null;
 		$this->limit   = max(1, $query->int('limit', 50));
 		$this->page    = max(1, $query->int('page', 1));
-		$this->parent  = $parent !== '' ? Find::parent($parent) : null;
-		$this->move    = $move !== '' ? Find::parent($move) : null;
+
+		$parent = $parent !== '' ? Find::parent($parent) : null;
+		$move   = $move !== '' ? Find::parent($move) : null;
+
+		$this->parent = match (true) {
+			$parent === null,
+			$parent instanceof Site,
+			$parent instanceof Page => $parent,
+			default                 => throw new InvalidArgumentException(
+				message: 'The parent must be the site or a page'
+			)
+		};
+
+		$this->move = match (true) {
+			$move === null,
+			$move instanceof Page => $move,
+			default               => throw new InvalidArgumentException(
+				message: 'Only pages can be moved'
+			)
+		};
 	}
 
 	/**

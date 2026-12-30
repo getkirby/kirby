@@ -181,7 +181,10 @@ class Dom
 	 */
 	public function body(): DOMElement|null
 	{
-		return $this->body ??= $this->query('/html/body')[0] ?? null;
+		/** @var DOMElement|null $body */
+		$body = $this->body ?? $this->query('/html/body')[0] ?? null;
+
+		return $this->body = $body;
 	}
 
 	/**

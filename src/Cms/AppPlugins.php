@@ -387,10 +387,10 @@ trait AppPlugins
 				// make it one and append the new MIME type
 				// unless it's already in the list
 				if (array_key_exists($extension, Mime::$types) === true) {
-					Mime::$types[$extension] = array_unique([
+					Mime::$types[$extension] = array_values(array_unique([
 						...(array)Mime::$types[$extension],
 						...(array)$mime
-					]);
+					]));
 				} else {
 					Mime::$types[$extension] = $mime;
 				}

@@ -117,6 +117,15 @@ class RouteTest extends TestCase
 		}
 	}
 
+	public function testParseWithNamedGroup(): void
+	{
+		$route = $this->createRoute();
+		$this->assertSame(
+			['en', 'foo'],
+			$route->parse('(?<lang>[a-z]+)/(:any)', 'en/foo')
+		);
+	}
+
 	public function testPattern(): void
 	{
 		$route = $this->createRoute();

@@ -535,6 +535,19 @@ class AppPluginsTest extends TestCase
 		$this->assertNotContains('ttf', FilesystemFile::$viewableTypes);
 	}
 
+	public function testFileTypesWithDuplicateMime(): void
+	{
+		new App([
+			'fileTypes' => [
+				'heif' => [
+					'mime' => ['image/heif', 'image/heic']
+				]
+			]
+		]);
+
+		$this->assertSame(['image/heif', 'image/heic'], Mime::$types['heif']);
+	}
+
 	public function testKirbyTag(): void
 	{
 		$kirby = new App([

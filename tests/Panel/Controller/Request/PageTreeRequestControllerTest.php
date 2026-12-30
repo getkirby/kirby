@@ -4,6 +4,7 @@ namespace Kirby\Panel\Controller\Request;
 
 use Kirby\Cms\App;
 use Kirby\Exception\ErrorPageException;
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Filesystem\F;
 use Kirby\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -86,6 +87,45 @@ class PageTreeRequestControllerTest extends TestCase
 			array_column($data['items'], 'id'),
 			$data['pagination']
 		];
+	}
+
+	public function testConstructWithInvalidMove(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'move' => '/site'
+				],
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only pages can be moved');
+
+		new PageTreeRequestController();
+	}
+
+	public function testConstructWithInvalidParent(): void
+	{
+		$this->app = $this->app->clone([
+			'request' => [
+				'query' => [
+					'parent' => '/users/test'
+				],
+			],
+			'users' => [
+				['id' => 'test']
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The parent must be the site or a page');
+
+		new PageTreeRequestController();
 	}
 
 	public function testEntryWhenUuidsDisabled(): void

@@ -142,7 +142,10 @@ class Route
 		// If we have a match we'll return all results
 		// from the preg without the full first match.
 		if (preg_match('#^' . $this->regex($pattern) . '$#u', $path, $parameters) === 1) {
-			return $this->arguments = array_slice($parameters, 1);
+			// named groups are also listed by name
+			$parameters = array_filter($parameters, is_int(...), ARRAY_FILTER_USE_KEY);
+
+			return $this->arguments = array_values(array_slice($parameters, 1));
 		}
 
 		return false;

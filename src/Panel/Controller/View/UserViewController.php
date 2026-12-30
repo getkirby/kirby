@@ -89,9 +89,12 @@ class UserViewController extends ModelViewController
 
 	protected function siblings(): Users
 	{
-		return $this->siblings ??= $this->model
+		/** @var Users $siblings */
+		$siblings = $this->siblings ?? $this->model
 			->siblings()
 			->filter('isListable', true);
+
+		return $this->siblings = $siblings;
 	}
 
 	public function title(): string
