@@ -198,17 +198,14 @@ class Users extends LazyCollection
 		}
 
 		// get role information
-		$path = $root . '/index.php';
-		if (is_file($path) === true) {
-			$credentials = F::load($path, allowOutput: false);
-		}
+		$credentials = F::load($root . '/index.php', allowOutput: false);
 
 		// create user model based on role
 		/** @var TValue $user */
 		$user = User::factory([
 			'id'          => $key,
 			'model'       => $credentials['role'] ?? null,
-			'credentials' => is_array($credentials ?? null) ? $credentials : null
+			'credentials' => is_array($credentials) === true ? $credentials : null
 		] + $this->inject);
 
 		return $this->data[$key] = $user;

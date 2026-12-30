@@ -197,6 +197,7 @@ class Example
 		$file ??= '';
 
 		// extract parts
+		$parts             = [];
 		$parts['script']   = $this->vueScript($file);
 		$parts['template'] = $this->vueTemplate($file);
 		$parts['examples'] = $this->vueExamples($parts['template'], $parts['script']);
