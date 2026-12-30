@@ -61,6 +61,21 @@ class AppErrorsTest extends TestCase
 		return $response;
 	}
 
+	public function testDisguiseFilePath(): void
+	{
+		$app = new App([
+			'roots' => [
+				'index' => '/var/www',
+				'kirby' => '/var/www/kirby'
+			]
+		]);
+
+		$this->assertSame('{kirby}/src/Cms/App.php', $app->disguiseFilePath('/var/www/kirby/src/Cms/App.php'));
+		$this->assertSame('{site}/config/config.php', $app->disguiseFilePath('/var/www/site/config/config.php'));
+		$this->assertSame('{index}/index.php', $app->disguiseFilePath('/var/www/index.php'));
+		$this->assertSame('/var/log/php.log', $app->disguiseFilePath('/var/log/php.log'));
+	}
+
 	public function testExceptionHook(): void
 	{
 		$result = null;

@@ -16,15 +16,6 @@
       <code><![CDATA[$routes]]></code>
     </InvalidOperand>
   </file>
-  <file src="src/Cms/AppErrors.php">
-    <InvalidArrayOffset>
-      <code><![CDATA[[
-			$this->root('kirby') => '{kirby}',
-			$this->root('site')  => '{site}',
-			$this->root('index') => '{index}'
-		]]]></code>
-    </InvalidArrayOffset>
-  </file>
   <file src="src/Cms/AppPlugins.php">
     <InvalidOperand>
       <code><![CDATA[$this->extensions['blueprints']]]></code>

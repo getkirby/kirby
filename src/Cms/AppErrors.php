@@ -47,17 +47,11 @@ trait AppErrors
 	 */
 	public function disguiseFilePath(string $file): string
 	{
-		$disguise = [
-			$this->root('kirby') => '{kirby}',
-			$this->root('site')  => '{site}',
-			$this->root('index') => '{index}'
-		];
+		foreach (['kirby', 'site', 'index'] as $root) {
+			$file = str_replace($this->root($root), '{' . $root . '}', $file);
+		}
 
-		return str_replace(
-			array_keys($disguise),
-			array_values($disguise),
-			$file
-		);
+		return $file;
 	}
 
 	/**
