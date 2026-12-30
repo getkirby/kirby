@@ -4,6 +4,7 @@
 		v-bind="$props"
 		:payload="payload"
 		@cancel="$emit('cancel')"
+		@input="$emit('input', $event)"
 		@submit="$emit('submit', $event)"
 	>
 		<template v-if="parent" #header>
@@ -50,7 +51,7 @@ export default {
 			type: Object
 		}
 	},
-	emits: ["cancel", "submit"],
+	emits: ["cancel", "input", "submit"],
 	computed: {
 		/**
 		 * Payload to send along dialog refreshes

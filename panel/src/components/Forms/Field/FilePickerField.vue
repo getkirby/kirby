@@ -74,14 +74,16 @@ export default {
 						// the updated form value object to the server
 						await this.$panel.content.update();
 
-						// if the picker dialog is still open, refresh it
-						if (this.$panel.dialog.isOpen === true) {
+						// if a picker dialog is still open, refresh it
+						const picked = this.$panel.dialog.value;
+
+						if (Array.isArray(picked) === true) {
+							const ids = this.mergeUploads(picked, files);
+
 							await this.$panel.dialog.refresh({
 								query: {
 									...this.$panel.dialog.query,
-									value: value.map((id) =>
-										this.$helper.link.getFilePermalink(id)
-									)
+									value: ids.map((id) => this.$helper.link.getFilePermalink(id))
 								}
 							});
 						}
@@ -97,6 +99,17 @@ export default {
 			}
 
 			return this.$panel.upload.open(files, this.uploadOptions);
+		},
+		/**
+		 * Adds uploaded files to the picked IDs, which
+		 * have to make room if `max` would be exceeded
+		 */
+		mergeUploads(picked, files) {
+			const max = this.multiple === true ? (this.max ?? Infinity) : 1;
+			const uploads = files.map((file) => file.uuid ?? file.id);
+			const others = picked.filter((id) => uploads.includes(id) === false);
+
+			return [...others.slice(0, max - uploads.length), ...uploads];
 		}
 	}
 };

@@ -1,17 +1,16 @@
-<template>
-	<component
-		:is="$panel.dialog.component"
-		:key="$panel.dialog.id"
-		:visible="true"
-		v-bind="$panel.dialog.props"
-		v-on="$panel.dialog.listeners()"
-	/>
-</template>
-
 <script>
+import StateModal from "@/components/View/StateModal.vue";
+
 /**
  * @copyright Bastian Allgeier
  * @license   https://getkirby.com/license
  */
-export default {};
+export default {
+	extends: StateModal,
+	computed: {
+		state() {
+			return this.$panel.dialog;
+		}
+	}
+};
 </script>

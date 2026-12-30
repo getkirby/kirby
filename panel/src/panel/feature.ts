@@ -7,6 +7,8 @@ import Panel from "./panel";
 export type FeatureState = {
 	// the feature component
 	component: string | null;
+	// only set for features that can be nested, e.g. dialogs
+	id?: string | null;
 	isLoading: boolean;
 	// event listeners
 	on: Record<string, Listener>;
@@ -221,10 +223,12 @@ export default function Feature<T extends FeatureState>(
 		async refresh(
 			options: Partial<T> & { url?: string | URL } = {}
 		): Promise<T | undefined> {
+			const id = this.id;
 			const url = options.url ?? this.url();
 			const response = await this.get(url, options);
 
-			if (response === false) {
+			// the request failed or the feature has been replaced meanwhile
+			if (response === false || this.id !== id) {
 				return;
 			}
 
