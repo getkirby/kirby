@@ -30,9 +30,13 @@ export default [
 			// track it can currently provide for them
 			"vuejs-accessibility/media-has-caption": "off",
 
+			"vuejs-accessibility/label-has-for": [
+				"error",
+				{ required: { some: ["nesting", "id"] } }
+			],
+
 			// TODO:
 			"vuejs-accessibility/click-events-have-key-events": "off",
-			"vuejs-accessibility/label-has-for": "off",
 			"vuejs-accessibility/mouse-events-have-key-events": "off",
 			"vuejs-accessibility/no-static-element-interactions": "off"
 		}
