@@ -70,7 +70,7 @@ describe("k-stats-field", () => {
 		it("passes the reports to the k-stats", () => {
 			const wrapper = mount();
 			expect(wrapper.findComponent(Stats).props()).toMatchObject({
-				reports: reports
+				reports
 			});
 		});
 	});

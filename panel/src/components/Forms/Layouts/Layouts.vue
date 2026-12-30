@@ -153,8 +153,8 @@ export default {
 			this.save();
 		},
 		async onAdd(columns) {
-			let layout = await this.$api.post(this.endpoints.field + "/layout", {
-				columns: columns
+			const layout = await this.$api.post(this.endpoints.field + "/layout", {
+				columns
 			});
 
 			this.rows.splice(this.nextIndex, 0, layout);
@@ -183,7 +183,7 @@ export default {
 			// create empty layout based on selected columns
 			const newLayout = await this.$api.post(this.endpoints.field + "/layout", {
 				attrs: oldLayout.attrs,
-				columns: columns
+				columns
 			});
 
 			// filter columns that have blocks
@@ -231,9 +231,12 @@ export default {
 		},
 		async paste(e, index = this.rows.length) {
 			// pass json to the paste endpoint to validate
-			let rows = await this.$api.post(this.endpoints.field + "/layout/paste", {
-				json: this.$helper.clipboard.read(e)
-			});
+			const rows = await this.$api.post(
+				this.endpoints.field + "/layout/paste",
+				{
+					json: this.$helper.clipboard.read(e)
+				}
+			);
 
 			if (rows.length) {
 				this.rows.splice(index, 0, ...rows);

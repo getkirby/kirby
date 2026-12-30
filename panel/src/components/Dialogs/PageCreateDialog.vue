@@ -67,7 +67,7 @@ export default {
 				query: {
 					...this.$panel.dialog.query,
 					slug: this.value.slug,
-					template: template,
+					template,
 					title: this.value.title
 				}
 			});

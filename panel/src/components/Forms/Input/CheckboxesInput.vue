@@ -71,7 +71,7 @@ export default {
 
 				return {
 					autofocus: this.autofocus && index === 0,
-					checked: checked,
+					checked,
 					disabled:
 						this.disabled || option.disabled || (!checked && this.isFull),
 					id: `${this.id}-${index}`,

@@ -84,7 +84,7 @@ export default {
 				return;
 			}
 
-			let field = this.wizard?.field;
+			const field = this.wizard?.field;
 
 			if (field) {
 				const value = this.formData[field.toLowerCase()];

@@ -1,7 +1,7 @@
 <template>
 	<k-models-dialog
 		v-bind="$props"
-		:fetch-params="{ parent: parent }"
+		:fetch-params="{ parent }"
 		@cancel="$emit('cancel')"
 		@fetched="model = $event.model"
 		@submit="$emit('submit', $event)"

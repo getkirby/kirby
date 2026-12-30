@@ -77,7 +77,7 @@ export default {
 
 			this.$emit("submit", {
 				...this.values,
-				href: href,
+				href,
 				target: this.values.target ? "_blank" : null
 			});
 		}

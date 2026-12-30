@@ -238,7 +238,7 @@ export default function Content(panel: Panel) {
 			this.dialog!.open({
 				component: "k-lock-alert-dialog",
 				props: {
-					lock: lock
+					lock
 				},
 				on: {
 					close: () => {
@@ -469,7 +469,7 @@ export default function Content(panel: Panel) {
 			// sendBeacon cannot set custom headers.
 			const url = panel.url(`${panel.api.endpoint}${api}/changes/unlock`, {
 				csrf: panel.api.csrf,
-				language: language
+				language
 			});
 
 			// sendBeacon returns true if the request was successfully queued.

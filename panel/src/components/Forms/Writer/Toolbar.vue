@@ -410,7 +410,7 @@ export default {
 
 			// Calculate the position of the toolbar: centered above the selection
 			let x = selection.x - editor.x + selection.width / 2 - toolbar.width / 2;
-			let y = selection.y - editor.y - toolbar.height - 5;
+			const y = selection.y - editor.y - toolbar.height - 5;
 
 			// Contain in editor (if possible)
 			if (toolbar.width < editor.width) {

@@ -10,7 +10,7 @@ export default (api: Api) => ({
 	},
 	async blueprints(parent: string, field: string) {
 		return api.get("pages/" + this.id(parent) + "/blueprints", {
-			field: field
+			field
 		});
 	},
 	async changeSlug(id: string, slug: string) {
@@ -18,13 +18,13 @@ export default (api: Api) => ({
 	},
 	async changeStatus(id: string, status: string, position?: number) {
 		return api.patch("pages/" + this.id(id) + "/status", {
-			status: status,
-			position: position
+			status,
+			position
 		});
 	},
 	async changeTemplate(id: string, template: string) {
 		return api.patch("pages/" + this.id(id) + "/template", {
-			template: template
+			template
 		});
 	},
 	async changeTitle(id: string, title: string) {
@@ -49,7 +49,7 @@ export default (api: Api) => ({
 		options: { children?: boolean; files?: boolean } = {}
 	) {
 		return api.post("pages/" + this.id(id) + "/duplicate", {
-			slug: slug,
+			slug,
 			children: options.children ?? false,
 			files: options.files ?? false
 		});

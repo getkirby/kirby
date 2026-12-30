@@ -25,7 +25,7 @@
 						$panel.dialog.open({
 							component: 'k-dialog',
 							props: {
-								size: size
+								size
 							}
 						})
 					"

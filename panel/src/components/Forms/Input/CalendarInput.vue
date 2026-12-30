@@ -113,7 +113,7 @@ export default {
 			mindate: null,
 			month: today.month(),
 			selected: null,
-			today: today,
+			today,
 			year: today.year()
 		};
 	},
@@ -170,7 +170,7 @@ export default {
 		 * @returns {array}
 		 */
 		months() {
-			var options = [];
+			const options = [];
 
 			this.monthnames.forEach((item, index) => {
 				options.push({
@@ -229,7 +229,7 @@ export default {
 		 * @returns {array}
 		 */
 		days(week) {
-			let days = [];
+			const days = [];
 
 			const start = (week - 1) * 7 + 1;
 			const end = start + 7;
@@ -356,9 +356,9 @@ export default {
 		 * @returns {array}
 		 */
 		toOptions(min, max) {
-			var options = [];
+			const options = [];
 
-			for (var x = min; x <= max; x++) {
+			for (let x = min; x <= max; x++) {
 				options.push({
 					value: x,
 					text: this.$helper.pad(x)

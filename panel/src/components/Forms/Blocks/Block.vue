@@ -124,7 +124,7 @@ export default {
 	],
 	computed: {
 		className() {
-			let className = ["k-block-type-" + this.type];
+			const className = ["k-block-type-" + this.type];
 
 			if (this.fieldset.preview && this.fieldset.preview !== this.type) {
 				className.push("k-block-type-" + this.fieldset.preview);
@@ -324,7 +324,7 @@ export default {
 			this.$panel.drawer.open({
 				component: "k-block-drawer",
 				id: this.id,
-				tab: tab,
+				tab,
 				on: {
 					close: this.onClose,
 					input: this.onInput,
@@ -343,7 +343,7 @@ export default {
 					title: this.fieldset.name,
 					value: this.content
 				},
-				replace: replace
+				replace
 			});
 
 			this.$emit("open");

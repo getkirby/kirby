@@ -36,7 +36,7 @@ export function detect(
 	for (const type in _types) {
 		if (_types[type].detect(value) === true) {
 			return {
-				type: type,
+				type,
 				link: _types[type].link(value)
 			};
 		}

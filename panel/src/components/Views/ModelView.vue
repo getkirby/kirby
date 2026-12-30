@@ -189,7 +189,7 @@ export default {
 			}
 
 			this.$panel.content.unlockBeaconRequest({
-				api: api,
+				api,
 				language: this.$panel.language.code
 			});
 		}

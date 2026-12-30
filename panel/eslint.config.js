@@ -120,6 +120,9 @@ export default [
 			"no-self-compare": "error",
 			"no-template-curly-in-string": "error",
 			"no-unreachable-loop": "error",
+			"no-var": "error",
+			"object-shorthand": "error",
+			"prefer-const": "error",
 			"vuejs-accessibility/heading-has-content": [
 				"error",
 				{ accessibleDirectives: ["safe-html"] }
@@ -145,6 +148,7 @@ export default [
 			],
 			"vue/html-indent": "off",
 			"vue/multi-word-component-names": "off",
+			"vue/object-shorthand": "error",
 			"vue/require-default-prop": "off",
 			"vue/require-explicit-emits": "warn",
 			"vue/require-prop-types": "error"

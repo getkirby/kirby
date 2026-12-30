@@ -57,7 +57,7 @@ export default {
 	},
 	methods: {
 		async collect() {
-			let tags = this.$helper.clone(this.tags);
+			const tags = this.$helper.clone(this.tags);
 			const missing = [];
 
 			// loop through all values…

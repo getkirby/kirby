@@ -320,7 +320,7 @@ export default {
 
 			return {
 				page: this.page,
-				offset: offset,
+				offset,
 				limit: this.limit,
 				total: this.items.length,
 				align: "center",
@@ -448,7 +448,7 @@ export default {
 					title: this.label,
 					value: item
 				},
-				replace: replace,
+				replace,
 				on: {
 					input: (value) => {
 						const index = this.findIndex(item);

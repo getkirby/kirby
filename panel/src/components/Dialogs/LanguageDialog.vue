@@ -35,13 +35,13 @@ export default {
 				// it divides the text and capitalizes the hyphen after it
 				// code: en-us > locale: en_US
 				if (code.indexOf("-") !== -1) {
-					let segments = code.split("-");
-					let locale = [segments[0], segments[1].toUpperCase()];
+					const segments = code.split("-");
+					const locale = [segments[0], segments[1].toUpperCase()];
 					this.value.locale = locale.join("_");
 				} else {
 					// if the entered language code exists
 					// matches the locale values in the languages defined in the system
-					let locales = this.$panel.system.locales ?? [];
+					const locales = this.$panel.system.locales ?? [];
 					this.value.locale = locales?.[code];
 				}
 			}

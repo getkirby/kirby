@@ -25,7 +25,7 @@ export default {
 	},
 	mounted() {
 		try {
-			let doc = this.$refs.iframe.contentWindow.document;
+			const doc = this.$refs.iframe.contentWindow.document;
 			doc.open();
 			doc.write(this.html);
 			doc.close();

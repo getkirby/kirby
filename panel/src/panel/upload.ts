@@ -150,7 +150,7 @@ export default function Upload(panel: Panel) {
 				size: file.size,
 				src: file,
 				type: file.type,
-				url: url
+				url
 			};
 		},
 		hasUniqueName(file: UploadFileData): boolean {
@@ -404,7 +404,7 @@ export default function Upload(panel: Panel) {
 					file.src,
 					{
 						abort: this.abort!.signal,
-						attributes: attributes,
+						attributes,
 						filename: file.name + "." + file.extension,
 						headers: { "x-csrf": panel.system.csrf },
 						url: this.url ?? undefined,
