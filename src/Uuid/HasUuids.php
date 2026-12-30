@@ -19,7 +19,7 @@ trait HasUuids
 		string|array|null $scheme = null
 	): Identifiable|null {
 		// handle UUID shortcuts with a leading @
-		if ($scheme !== null && str_starts_with($uuid, '@') === true) {
+		if (is_string($scheme) === true && str_starts_with($uuid, '@') === true) {
 			$uuid = $scheme . '://' . substr($uuid, 1);
 		}
 

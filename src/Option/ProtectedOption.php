@@ -2,8 +2,6 @@
 
 namespace Kirby\Option;
 
-use Kirby\Toolkit\I18n;
-
 /**
  * Stand-in for a model that exists, but that the current user is not
  * allowed to list. It only keeps the value, so that the model is
@@ -19,7 +17,7 @@ class ProtectedOption extends Option
 	{
 		parent::__construct(
 			value: $value,
-			text: '[' . I18n::translate('unknown', 'unknown') . ']',
+			text: '[' . static::i18n('unknown') . ']',
 			resolve: false
 		);
 	}

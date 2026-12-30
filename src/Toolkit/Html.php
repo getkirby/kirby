@@ -662,13 +662,9 @@ class Html extends Xml
 			false => 'https://www.youtube.com/embed'
 		};
 
-		$isYoutubeId = static function (string|array|null $id = null): bool {
-			if (empty($id) === true || is_array($id) === true) {
-				return false;
-			}
-
-			return preg_match('!^[a-zA-Z0-9_-]+$!', $id) === 1;
-		};
+		$isYoutubeId = static fn (mixed $id): bool =>
+			is_string($id) === true &&
+			preg_match('!^[a-zA-Z0-9_-]+$!', $id) === 1;
 
 		switch ($path->toString()) {
 			case 'embed/videoseries':

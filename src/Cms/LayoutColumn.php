@@ -94,6 +94,15 @@ class LayoutColumn extends Item
 		$a = $fraction[0] ?? 1;
 		$b = $fraction[1] ?? 1;
 
+		// invalid widths span all columns
+		if (
+			is_numeric($a) === false ||
+			is_numeric($b) === false ||
+			(float)$b === 0.0
+		) {
+			return $columns;
+		}
+
 		return (int)($columns * $a / $b);
 	}
 

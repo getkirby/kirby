@@ -431,6 +431,6 @@ class Xml
 
 		// wrap everything in a CDATA block
 		// and ensure that it is not closed in the input string
-		return '<![CDATA[' . str_replace(']]>', ']]]]><![CDATA[>', $value) . ']]>';
+		return '<![CDATA[' . strtr($value, [']]>' => ']]]]><![CDATA[>']) . ']]>';
 	}
 }

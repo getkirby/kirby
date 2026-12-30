@@ -716,7 +716,7 @@ trait PageActions
 		array $options = []
 	): static {
 		// create the slug for the duplicate
-		$slug ??= $this->slug() . '-' . I18n::translate('page.duplicate.appendix');
+		$slug ??= $this->slug() . '-' . I18n::template('page.duplicate.appendix');
 		$slug   = Url::slug($slug);
 
 		return $this->commit(

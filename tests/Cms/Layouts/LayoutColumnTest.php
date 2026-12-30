@@ -90,6 +90,14 @@ class LayoutColumnTest extends TestCase
 		$this->assertSame(3, $column->span(6));
 	}
 
+	public function testSpanWithInvalidWidth(): void
+	{
+		foreach (['abc', '1/abc', '1/0'] as $width) {
+			$column = new LayoutColumn(['width' => $width]);
+			$this->assertSame(12, $column->span());
+		}
+	}
+
 	public function testWidth(): void
 	{
 		$column = new LayoutColumn([
