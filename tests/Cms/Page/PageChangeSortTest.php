@@ -96,6 +96,24 @@ class PageChangeSortTest extends ModelTestCase
 		$this->assertSame(0, $site->find('e')->num());
 	}
 
+	public function testChangeSortForNumericSlugs(): void
+	{
+		Page::create(['slug' => '01', 'num' => 1]);
+		Page::create(['slug' => 'a', 'num' => 2]);
+		Page::create(['slug' => '1', 'num' => 3]);
+
+		// load the pages from disk
+		$this->app = $this->app->clone();
+		$this->app->impersonate('kirby');
+
+		$this->site()->find('1')->changeSort(1);
+
+		$root = $this->app->root('content');
+		$this->assertDirectoryExists($root . '/1_1');
+		$this->assertDirectoryExists($root . '/2_01');
+		$this->assertDirectoryExists($root . '/3_a');
+	}
+
 	public function testChangeSortForTheErrorPage(): void
 	{
 		$page = Page::create([
