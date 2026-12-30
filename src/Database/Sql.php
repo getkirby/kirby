@@ -833,7 +833,7 @@ abstract class Sql
 	 */
 	public function valueList(
 		string $table,
-		string|array $values,
+		array $values,
 		string $separator = ',',
 		bool $enforceQualified = false
 	): array {
@@ -917,7 +917,7 @@ abstract class Sql
 	 */
 	public function valueSet(
 		string $table,
-		string|array $values,
+		array $values,
 		string $separator = ',',
 		bool $enforceQualified = false
 	): array {

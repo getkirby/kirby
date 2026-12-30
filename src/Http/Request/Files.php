@@ -34,8 +34,10 @@ class Files
 
 		foreach ($files as $key => $file) {
 			// already normalized lists of multiple uploads have no `name`
-			if (is_array($file['name'] ?? null) === true) {
-				foreach ($file['name'] as $i => $name) {
+			$names = $file['name'] ?? null;
+
+			if (is_array($names) === true) {
+				foreach ($names as $i => $name) {
 					$this->files[$key][] = [
 						'name'     => $name,
 						'type'     => $file['type'][$i]      ?? null,
