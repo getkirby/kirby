@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from "vue";
+import type { ApiOptions } from "@/api";
 import type ModelView from "@/components/Views/ModelView.vue";
 import RequestError from "@/errors/RequestError";
 import lane from "@/helpers/lane";
@@ -338,7 +339,7 @@ export default function Content(panel: Panel) {
 		): Promise<boolean> {
 			const { api, language } = this.env(env);
 
-			const options: RequestInit & { silent?: boolean } = {
+			const options: ApiOptions = {
 				headers: language !== null ? { "x-language": language } : {}
 			};
 
@@ -354,11 +355,7 @@ export default function Content(panel: Panel) {
 				// await the response so the request method call isn't
 				// resolved before the content is actually persisted
 				return await requests(`${method}:${api}:${language}`, () =>
-					panel.api.post(
-						api + "/changes/" + method,
-						values,
-						options as Record<string, unknown>
-					)
+					panel.api.post(api + "/changes/" + method, values, options)
 				);
 			} finally {
 				pending.value--;

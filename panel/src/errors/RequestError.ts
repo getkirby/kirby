@@ -26,12 +26,12 @@ export default class RequestError extends Error {
 			cause?: unknown;
 		}
 	) {
-		super((response.json.message ?? response.json.error ?? message) as string, {
+		super(response.json.message ?? response.json.error ?? message, {
 			cause
 		});
 
 		this.details = response.json.details;
-		this.key = response.json.key as string | undefined;
+		this.key = response.json.key;
 		this.request = request;
 		this.response = response;
 	}

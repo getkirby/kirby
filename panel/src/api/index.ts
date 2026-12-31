@@ -18,6 +18,10 @@ import { request, type PanelRequestOptions } from "@/panel/request";
 import { ltrim, rtrim } from "@/helpers/string";
 import { buildQuery } from "@/helpers/url";
 
+export type ApiOptions = Omit<Partial<PanelRequestOptions>, "external"> & {
+	silent?: boolean;
+};
+
 /**
  * Panel API Setup
  */
@@ -74,7 +78,7 @@ export default class Api {
 	async delete<T>(
 		path: string,
 		data?: Record<string, unknown>,
-		options?: Record<string, unknown>,
+		options?: ApiOptions,
 		silent = false
 	): Promise<T> {
 		return this.post<T>(path, data, options, "DELETE", silent);
@@ -86,7 +90,7 @@ export default class Api {
 	async get<T>(
 		path: string,
 		query?: Record<string, unknown>,
-		options?: Record<string, unknown>,
+		options?: ApiOptions,
 		silent = false
 	): Promise<T> {
 		if (query) {
@@ -106,7 +110,7 @@ export default class Api {
 	async patch<T>(
 		path: string,
 		data?: Record<string, unknown>,
-		options?: Record<string, unknown>,
+		options?: ApiOptions,
 		silent = false
 	): Promise<T> {
 		return this.post<T>(path, data, options, "PATCH", silent);
@@ -134,7 +138,7 @@ export default class Api {
 	async post<T>(
 		path: string,
 		data?: Record<string, unknown>,
-		options?: Record<string, unknown>,
+		options?: ApiOptions,
 		method = "POST",
 		silent = false
 	): Promise<T> {
@@ -147,7 +151,7 @@ export default class Api {
 
 	async request<T>(
 		path: string,
-		options: Record<string, unknown> = {},
+		options: ApiOptions = {},
 		silent = false
 	): Promise<T> {
 		// keep track of the number of running requests
@@ -163,7 +167,7 @@ export default class Api {
 		this.language = this.panel.language.code;
 
 		try {
-			const method = (options.method as string) ?? "GET";
+			const method = options.method ?? "GET";
 			const url = rtrim(this.endpoint, "/") + "/" + ltrim(path, "/");
 
 			// Rewrite non-GET/POST methods as POST when method override is enabled
@@ -171,7 +175,7 @@ export default class Api {
 				this.methodOverride && method !== "GET" && method !== "POST";
 
 			const { response } = await request(url, {
-				...(options as Omit<Partial<PanelRequestOptions>, "external">),
+				...options,
 				csrf: this.csrf,
 				method: overrideMethod ? "POST" : method,
 				headers: {
