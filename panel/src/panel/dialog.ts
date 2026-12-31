@@ -5,6 +5,7 @@ import Modal, {
 } from "./modal";
 import { isObject } from "@/helpers/object";
 import { nextTick, reactive } from "vue";
+import { type FeatureValue } from "./feature";
 import { type Listener } from "./listeners";
 import type Panel from "./panel";
 
@@ -107,9 +108,8 @@ export default function Dialog(panel: Panel) {
 			return state;
 		},
 
-		get value(): Record<string, unknown> {
-			const value = this.props.value as Record<string, unknown> | undefined;
-			return value ?? {};
+		get value(): FeatureValue {
+			return this.props.value ?? {};
 		}
 	});
 }
