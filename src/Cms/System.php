@@ -270,29 +270,6 @@ class System
 	}
 
 	/**
-	 * Check if the Panel has 2FA activated
-	 *
-	 * @deprecated 6.0.0 Use `$kirby->auth()->methods()->hasAnyRequiring2FA()` instead
-	 */
-	public function is2FA(): bool
-	{
-		return $this->app->auth()->methods()->hasAnyRequiring2FA();
-	}
-
-	/**
-	 * Check if the Panel has 2FA with TOTP activated
-	 *
-	 * @deprecated 6.0.0 Use `$kirby->auth()->methods()->hasAnyRequiring2FA()` and
-	 *                   `$kirby->auth()->enabledChallenges()` instead
-	 */
-	public function is2FAWithTOTP(): bool
-	{
-		return
-			$this->is2FA() === true &&
-			in_array('totp', $this->app->auth()->enabledChallenges(), true) === true;
-	}
-
-	/**
 	 * Check if the Panel is installable.
 	 * On a public server the panel.install
 	 * option must be explicitly set to true
@@ -345,20 +322,6 @@ class System
 		$this->license->reissue();
 
 		return $this->license;
-	}
-
-	/**
-	 * Returns the configured UI modes for the login form
-	 * with their respective options
-	 *
-	 * @throws InvalidArgumentException If the configuration is invalid
-	 *                                  (only in debug mode)
-	 *
-	 * @deprecated 6.0.0 Use `$kirby->auth()->methods()->enabled()` instead
-	 */
-	public function loginMethods(): array
-	{
-		return $this->app->auth()->methods()->enabled();
 	}
 
 	/**

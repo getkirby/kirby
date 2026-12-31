@@ -5,7 +5,6 @@ namespace Kirby\Cms;
 use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\Updates\Feed;
 use Kirby\Cms\Updates\Status;
-use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
@@ -270,63 +269,6 @@ class SystemTest extends TestCase
 		new System($app);
 	}
 
-	public function testIs2FA(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'methods' => ['password']
-				]
-			]
-		]);
-		$system = new System($app);
-		$this->assertFalse($system->is2FA());
-
-		$app = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'methods' => ['password' => ['2fa' => true]]
-				]
-			]
-		]);
-		$system = new System($app);
-		$this->assertTrue($system->is2FA());
-	}
-
-	public function testIs2FAWithTOTP(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'methods' => ['password']
-				]
-			]
-		]);
-		$system = new System($app);
-		$this->assertFalse($system->is2FAWithTOTP());
-
-		$app = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'methods' => ['password' => ['2fa' => true]]
-				]
-			]
-		]);
-		$system = new System($app);
-		$this->assertTrue($system->is2FAWithTOTP());
-
-		$app = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'challenges' => ['email'],
-					'methods' => ['password' => ['2fa' => true]]
-				]
-			]
-		]);
-		$system = new System($app);
-		$this->assertFalse($system->is2FAWithTOTP());
-	}
-
 	public function testIsInstallableOnLocalhost(): void
 	{
 		$app = $this->app->clone([
@@ -474,125 +416,6 @@ class SystemTest extends TestCase
 		// self-sign), so it is no longer expired afterwards
 		$license = new System($app)->license();
 		$this->assertFalse($license->isExpired());
-	}
-
-	public function testLoginMethods(): void
-	{
-		$this->assertSame(['password' => []], $this->app->system()->loginMethods());
-	}
-
-	public static function loginMethodsProvider(): array
-	{
-		return [
-			[
-				'password',
-				['password' => []]
-			],
-			[
-				'password-reset',
-				['password-reset' => []]
-			],
-			[
-				['password-reset'],
-				['password-reset' => []]
-			],
-			[
-				['password-reset' => true],
-				['password-reset' => []]
-			],
-			[
-				['password-reset' => []],
-				['password-reset' => []]
-			],
-			[
-				['password-reset' => ['option' => 'test']],
-				['password-reset' => ['option' => 'test']]
-			],
-			[
-				['password', 'password-reset'],
-				['password' => [], 'password-reset' => []]
-			],
-			[
-				['code', 'password'],
-				['code' => [], 'password' => []]
-			],
-			[
-				['code', 'password-reset'],
-				['password-reset' => []]
-			],
-			[
-				['password' => ['2fa' => true], 'code'],
-				['password' => ['2fa' => true]]
-			],
-			[
-				['password' => ['2fa' => true], 'password-reset'],
-				['password' => ['2fa' => true]]
-			],
-			[
-				['password' => ['2fa' => true], 'code', 'password-reset'],
-				['password' => ['2fa' => true]]
-			]
-		];
-	}
-
-	#[DataProvider('loginMethodsProvider')]
-	public function testLoginMethodsCustom($option, $expected): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'auth.debug'   => false,
-				'auth.methods' => $option
-			]
-		]);
-		$this->assertSame($expected, $app->system()->loginMethods());
-	}
-
-	public function testLoginMethodsDebug1(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'debug' => true,
-				'auth.methods' => ['code', 'password-reset']
-			]
-		]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('The "code" and "password-reset" login methods cannot be enabled together');
-		$app->system()->loginMethods();
-	}
-
-	public function testLoginMethodsDebug2(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'debug' => true,
-				'auth.methods' => [
-					'password' => ['2fa' => true],
-					'code'
-				]
-			]
-		]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('The "code" login method cannot be enabled when 2FA is required');
-		$app->system()->loginMethods();
-	}
-
-	public function testLoginMethodsDebug3(): void
-	{
-		$app = $this->app->clone([
-			'options' => [
-				'debug' => true,
-				'auth.methods' => [
-					'password' => ['2fa' => true],
-					'password-reset'
-				]
-			]
-		]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessageIs('The "password-reset" login method cannot be enabled when 2FA is required');
-		$app->system()->loginMethods();
 	}
 
 	public function testPlugins(): void

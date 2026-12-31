@@ -164,33 +164,6 @@ class AuthChallengeTest extends TestCase
 		$this->assertSame('email', $status->challenge(false));
 	}
 
-	public function testLogin2fa(): void
-	{
-		$status = $this->auth->login2fa('marge@simpsons.com', '12345678');
-		$this->assertSame('pending', $status->state()->value);
-		$this->assertSame('email', $status->challenge(false));
-	}
-
-	#[DataProvider('unknownUserProvider')]
-	public function testLogin2faInvalidUser(string $email): void
-	{
-		$this->app  = $this->app->clone([
-			'options' => [
-				'auth' => [
-					'debug'      => false,
-					'challenges' => ['email'],
-					'trials'     => 3
-				]
-			]
-		]);
-		$this->auth = $this->app->auth();
-
-		$this->expectException(PermissionException::class);
-		$this->expectExceptionMessageIs('Invalid login');
-
-		$this->auth->login2fa($email, 'springfield123');
-	}
-
 	public function testSwitchChallenge(): void
 	{
 		$session = $this->app->session();

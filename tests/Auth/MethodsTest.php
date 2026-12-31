@@ -10,6 +10,7 @@ use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 class BrokenMethod extends Method
@@ -225,6 +226,73 @@ class MethodsTest extends TestCase
 		// a disabled method doesn't block the conflicting `password-reset`
 		$this->assertSame(['password' => [], 'password-reset' => []], $methods->config());
 		$this->assertSame(['password' => [], 'password-reset' => []], $methods->enabled());
+	}
+
+	public static function enabledProvider(): array
+	{
+		return [
+			[
+				'password',
+				['password' => []]
+			],
+			[
+				'password-reset',
+				['password-reset' => []]
+			],
+			[
+				['password-reset'],
+				['password-reset' => []]
+			],
+			[
+				['password-reset' => true],
+				['password-reset' => []]
+			],
+			[
+				['password-reset' => []],
+				['password-reset' => []]
+			],
+			[
+				['password-reset' => ['option' => 'test']],
+				['password-reset' => ['option' => 'test']]
+			],
+			[
+				['password', 'password-reset'],
+				['password' => [], 'password-reset' => []]
+			],
+			[
+				['code', 'password'],
+				['code' => [], 'password' => []]
+			],
+			[
+				['code', 'password-reset'],
+				['password-reset' => []]
+			],
+			[
+				['password' => ['2fa' => true], 'code'],
+				['password' => ['2fa' => true]]
+			],
+			[
+				['password' => ['2fa' => true], 'password-reset'],
+				['password' => ['2fa' => true]]
+			],
+			[
+				['password' => ['2fa' => true], 'code', 'password-reset'],
+				['password' => ['2fa' => true]]
+			]
+		];
+	}
+
+	#[DataProvider('enabledProvider')]
+	public function testEnabled(array|string $option, array $expected): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'auth.debug'   => false,
+				'auth.methods' => $option
+			]
+		]);
+
+		$this->assertSame($expected, $app->auth()->methods()->enabled());
 	}
 
 	public function testEnabledCodePasswordResetConflict(): void
@@ -480,6 +548,27 @@ class MethodsTest extends TestCase
 		$this->assertInstanceOf(ProviderMethod::class, $gitlab);
 		$this->assertSame('oauth-gitlab', $gitlab->type());
 		$this->assertSame(['client' => 'b'], $gitlab->options());
+	}
+
+	public function testHasAnyRequiring2FA(): void
+	{
+		$app = $this->app->clone([
+			'options' => [
+				'auth' => [
+					'methods' => ['password']
+				]
+			]
+		]);
+		$this->assertFalse($app->auth()->methods()->hasAnyRequiring2FA());
+
+		$app = $this->app->clone([
+			'options' => [
+				'auth' => [
+					'methods' => ['password' => ['2fa' => true]]
+				]
+			]
+		]);
+		$this->assertTrue($app->auth()->methods()->hasAnyRequiring2FA());
 	}
 
 	public function testHasEnabledMethods(): void

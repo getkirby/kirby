@@ -27,7 +27,7 @@ return [
 			}
 			return $locales;
 		},
-		'loginMethods' => fn (System $system) => array_keys($system->loginMethods()),
+		'loginMethods' => fn () => array_keys($this->kirby()->auth()->methods()->enabled()),
 		'requirements' => fn (System $system) => $system->toArray(),
 		'site'         => fn (System $system) => $system->title(),
 		'slugs'        => fn () => Str::$language,

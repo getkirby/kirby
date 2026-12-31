@@ -195,19 +195,6 @@ class Auth
 	}
 
 	/**
-	 * Returns the list of enabled challenges in the
-	 * configured order
-	 * @since 3.5.1
-	 * @deprecated 6.0.0 Use `self::challenges()->enabled()` instead
-	 *
-	 * @return list<string>
-	 */
-	public function enabledChallenges(): array
-	{
-		return $this->challenges()->enabled();
-	}
-
-	/**
 	 * Re-confirms the password of an already authenticated user before
 	 * a sensitive action, inside the shared rate-limit envelope so that
 	 * a hijacked session cannot brute-force it.
@@ -340,15 +327,6 @@ class Auth
 	}
 
 	/**
-	 * Check if logins are blocked for the current ip or email
-	 * @deprecated 6.0.0 Use `self::limits()->isBlocked()` instead
-	 */
-	public function isBlocked(string $email): bool
-	{
-		return $this->limits->isBlocked($email);
-	}
-
-	/**
 	 * Checks if the currently logged in user was authenticated
 	 * by a password reset challenge and may therefore set a new
 	 * password without knowing the previous one
@@ -384,24 +362,6 @@ class Auth
 	}
 
 	/**
-	 * Read all tracked logins
-	 * @deprecated 6.0.0 Use `self::limits()->log()` instead
-	 */
-	public function log(): array
-	{
-		return $this->limits->log();
-	}
-
-	/**
-	 * Returns the absolute path to the logins log
-	 * @deprecated 6.0.0 Use `self::limits()->file()` instead
-	 */
-	public function logfile(): string
-	{
-		return $this->limits->file();
-	}
-
-	/**
 	 * Login a user by email and password
 	 *
 	 * @throws PermissionException If the rate limit was exceeded or if any other error occurred with debug mode off
@@ -424,26 +384,6 @@ class Auth
 		}
 
 		return $user;
-	}
-
-	/**
-	 * Login a user by email, password and auth challenge
-	 * @since 3.5.0
-	 *
-	 * @throws PermissionException If the rate limit was exceeded or if any other error occurred with debug mode off
-	 * @throws NotFoundException If the email was invalid
-	 * @throws InvalidArgumentException If the password is not valid (via `$user->login()`)
-	 *
-	 * @deprecated 6.0.0 Use `self::authenticate()` instead
-	 */
-	public function login2fa(
-		string $email,
-		#[SensitiveParameter]
-		string $password,
-		bool $long = false
-	): Status {
-		$this->validatePassword($email, $password);
-		return $this->createChallenge($email, $long, '2fa');
 	}
 
 	/**
@@ -580,19 +520,6 @@ class Auth
 			$this->fail($e);
 			return null;
 		}
-	}
-
-	/**
-	 * Tracks a login
-	 *
-	 * @param $triggerHook If `false`, no user.login:failed hook is triggered
-	 * @deprecated 6.0.0 Use `self::limits()->track()` instead
-	 */
-	public function track(
-		string|null $email,
-		bool $triggerHook = true
-	): bool {
-		return $this->limits->track($email, $triggerHook);
 	}
 
 	/**
