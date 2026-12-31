@@ -217,9 +217,8 @@ export default function Upload(panel: Panel) {
 			input.click();
 
 			// show the dialog on change
-			input.addEventListener("change", (event) => {
-				const target = event.target as HTMLInputElement;
-				const files = target.files;
+			input.addEventListener("change", () => {
+				const files = input.files;
 
 				if (!files) {
 					return;
@@ -379,7 +378,7 @@ export default function Upload(panel: Panel) {
 				const sort = this.attributes.sort;
 
 				if (sort !== undefined && sort !== null) {
-					(this.attributes.sort as number)++;
+					this.attributes.sort = Number(sort) + 1;
 				}
 			}
 
@@ -403,7 +402,7 @@ export default function Upload(panel: Panel) {
 				const response = (await uploadAsChunks(
 					file.src,
 					{
-						abort: this.abort!.signal,
+						abort: this.abort?.signal,
 						attributes,
 						filename: file.name + "." + file.extension,
 						headers: { "x-csrf": panel.system.csrf },
@@ -429,10 +428,12 @@ export default function Upload(panel: Panel) {
 
 				// store the error message to show it in the dialog;
 				// the upload rejects with the parsed error response
-				const message = (error as { message?: unknown } | null)?.message;
-
-				if (typeof message === "string") {
-					file.error = message;
+				if (
+					error instanceof Object &&
+					"message" in error &&
+					typeof error.message === "string"
+				) {
+					file.error = error.message;
 				}
 
 				// reset the progress bar on error

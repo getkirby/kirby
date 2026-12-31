@@ -412,8 +412,8 @@ export default class Editor extends Emitter<EditorEvents> {
 			editable: () => this.options.editable,
 			handlePaste: (_view, event) => {
 				if (typeof this.events["paste"] === "function") {
-					const html = event.clipboardData!.getData("text/html");
-					const text = event.clipboardData!.getData("text/plain");
+					const html = event.clipboardData?.getData("text/html") ?? "";
+					const text = event.clipboardData?.getData("text/plain") ?? "";
 					return this.events["paste"](event, html, text) === true;
 				}
 

@@ -126,7 +126,7 @@ export function parse(string: string): Color | null | false {
 
 	// RGB
 	if ((values = string.match(RE_RGB))) {
-		const color: RgbColor = {
+		const color: Required<RgbColor> = {
 			r: Number(values[1]),
 			g: Number(values[3]),
 			b: Number(values[5]),
@@ -143,7 +143,7 @@ export function parse(string: string): Color | null | false {
 			color.b = Math.ceil(color.b * 2.55);
 		}
 		if (values[8] === "%") {
-			color.a = color.a! / 100;
+			color.a = color.a / 100;
 		}
 
 		return color;
@@ -153,7 +153,7 @@ export function parse(string: string): Color | null | false {
 	if ((values = string.match(RE_HSL))) {
 		const [h, angle, s, l, a] = values.slice(1);
 
-		const color: HslColor = {
+		const color: Required<HslColor> = {
 			h: hue2deg(Number(h), angle as "grad" | "rad" | "turn" | undefined),
 			s: Number(s) / 100,
 			l: Number(l) / 100,
@@ -161,7 +161,7 @@ export function parse(string: string): Color | null | false {
 		};
 
 		if (values[6] === "%") {
-			color.a = color.a! / 100;
+			color.a = color.a / 100;
 		}
 
 		return color;
@@ -197,11 +197,7 @@ export function toString(
 	format?: ColorFormat,
 	alpha = true
 ): string {
-	let value: Color | null | false = color;
-
-	if (typeof value === "string") {
-		value = parse(color as string);
-	}
+	let value = typeof color === "string" ? parse(color) : color;
 
 	// convert color if necessary
 	if (value && format) {

@@ -80,7 +80,7 @@ export default function natsort(options: SortOptions = {}) {
 		normalized: string;
 		parsed: (string | number)[];
 		hex: RegExpMatchArray | null;
-		date: number | false;
+		date: number;
 		isDate: boolean;
 		time: number;
 	};
@@ -104,7 +104,7 @@ export default function natsort(options: SortOptions = {}) {
 				normalized,
 				parsed: tokens.map((token) => parse(token, tokens.length)),
 				hex: normalized.match(hre),
-				date: tokens.length !== 1 && time,
+				date: tokens.length !== 1 ? time : 0,
 				isDate: dre.test(normalized),
 				time
 			};
@@ -148,11 +148,11 @@ export default function natsort(options: SortOptions = {}) {
 				return 0;
 			}
 
-			if ((av as number) < bv) {
+			if (av < bv) {
 				return SMALLER;
 			}
 
-			if ((av as number) > bv) {
+			if (av > bv) {
 				return GREATER;
 			}
 		}
@@ -167,16 +167,17 @@ export default function natsort(options: SortOptions = {}) {
 
 			// handle numeric vs string comparison.
 			// numeric < string
-			if (isNaN(af as number) !== isNaN(bf as number)) {
-				return isNaN(af as number) ? GREATER : SMALLER;
+			if (isNaN(Number(af)) !== isNaN(Number(bf))) {
+				return isNaN(Number(af)) ? GREATER : SMALLER;
 			}
 
 			// if unicode use locale comparison
 			if (
-				ure.test((af as string) + (bf as string)) &&
-				(af as string).localeCompare
+				typeof af === "string" &&
+				typeof bf === "string" &&
+				ure.test(af + bf)
 			) {
-				const comp = (af as string).localeCompare(bf as string);
+				const comp = af.localeCompare(bf);
 
 				if (comp > 0) {
 					return GREATER;

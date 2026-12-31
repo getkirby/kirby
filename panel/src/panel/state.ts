@@ -76,14 +76,13 @@ export default function State<T extends Record<string, unknown>>(
 		 * limited to keys defined in defaults
 		 */
 		state(): T {
-			const state = {} as T;
+			const state = { ...this.defaults() };
 			const self = this as unknown as T;
-			const defaults = this.defaults();
 
 			// Build a plain object with the current value of each default prop,
 			// falling back to the default if the current value is nullish
-			for (const prop of Object.keys(defaults) as Array<keyof T>) {
-				state[prop] = self[prop] ?? defaults[prop];
+			for (const prop in state) {
+				state[prop] = self[prop] ?? state[prop];
 			}
 
 			return state;

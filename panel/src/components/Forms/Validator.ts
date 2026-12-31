@@ -77,10 +77,10 @@ export default class Validator extends HTMLElement {
 		const anchor = this.getAttribute("anchor");
 
 		if (anchor) {
-			const input = this.querySelector(anchor);
+			const input = this.querySelector<HTMLElement>(anchor);
 
 			if (input) {
-				return input as HTMLElement;
+				return input;
 			}
 		}
 

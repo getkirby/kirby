@@ -45,7 +45,7 @@ export function search<T extends Record<string, unknown>>(
 		}
 
 		// match the search with the text
-		return regex.test(item[field] as string);
+		return regex.test(String(item[field]));
 	});
 
 	if (options.limit) {
