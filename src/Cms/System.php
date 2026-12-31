@@ -2,7 +2,6 @@
 
 namespace Kirby\Cms;
 
-use Kirby\Cms\System\UpdateStatus;
 use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
@@ -64,10 +63,8 @@ class System
 	 * Creates the update check for Kirby unless
 	 * it has been disabled
 	 * @since 6.1.0
-	 *
-	 * @param $data Custom override for the getkirby.com update data
 	 */
-	protected function createUpdates(array|null $data = null): Updates|null
+	protected function createUpdates(): Updates|null
 	{
 		$option =
 			$this->app->option('updates.kirby') ??
@@ -79,8 +76,7 @@ class System
 
 		return new Updates(
 			package: $this->app,
-			securityOnly: $option === 'security',
-			data: $data
+			securityOnly: $option === 'security'
 		);
 	}
 
@@ -477,25 +473,6 @@ class System
 	public function updates(): Updates|null
 	{
 		return $this->updates ??= $this->createUpdates();
-	}
-
-	/**
-	 * Returns the update status object unless
-	 * the update check for Kirby has been disabled
-	 * @since 3.8.0
-	 * @deprecated 6.1.0 Use `$system->updates()` instead
-	 *
-	 * @param $data Custom override for the getkirby.com update data
-	 */
-	public function updateStatus(array|null $data = null): UpdateStatus|null
-	{
-		$updates = $this->updates ??= $this->createUpdates($data);
-
-		if ($updates === null) {
-			return null;
-		}
-
-		return new UpdateStatus($updates);
 	}
 
 	/**
