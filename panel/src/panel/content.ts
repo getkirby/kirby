@@ -405,12 +405,16 @@ export default function Content(panel: Panel) {
 		},
 
 		/**
-		 * Placeholder for throttled function that gets added
-		 * at the end of the file
+		 * Saves any changes with a delay,
+		 * e.g. in the input event
 		 */
-		saveLazy: undefined! as ReturnType<
-			typeof throttle<[Record<string, unknown>?, Partial<Env>?]>
-		>,
+		saveLazy: throttle(
+			(values?: Record<string, unknown>, env?: Partial<Env>): void => {
+				content.save(values, env);
+			},
+			500,
+			{ leading: true, trailing: true }
+		),
 
 		/**
 		 * Releases the content lock without discarding changes.
@@ -524,13 +528,6 @@ export default function Content(panel: Panel) {
 		versions(): Versions {
 			return props().versions as Versions;
 		}
-	});
-
-	// create a delayed version of save
-	// that we can use in the input event
-	content.saveLazy = throttle(content.save, 500, {
-		leading: true,
-		trailing: true
 	});
 
 	return content;
