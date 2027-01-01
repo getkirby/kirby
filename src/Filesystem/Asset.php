@@ -128,9 +128,10 @@ class Asset extends File
 	}
 
 	/**
-	 * Returns the absolute Url to the file in the public media folder
+	 * Returns the absolute Url to a thumb in the public media folder;
+	 * the original is never copied there, see `::url()` and `::versionedUrl()`
 	 */
-	public function mediaUrl(string|null $filename = null): string
+	public function mediaUrl(string $filename): string
 	{
 		return $this->kirby()->url('media') . '/' . $this->mediaPath($filename);
 	}
@@ -142,5 +143,22 @@ class Asset extends File
 	public function path(): string
 	{
 		return $this->path;
+	}
+
+	/**
+	 * Returns the absolute Url with the modification time
+	 * as query, so that browsers load changed files again
+	 * @since 7.0.0
+	 */
+	public function versionedUrl(): string
+	{
+		/** @var string */
+		$url = $this->url();
+
+		if ($this->exists() === false) {
+			return $url;
+		}
+
+		return $url . '?' . $this->modified();
 	}
 }
