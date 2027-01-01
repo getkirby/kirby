@@ -6,7 +6,6 @@ use Closure;
 use Composer\InstalledVersions;
 use Kirby\Cms\App;
 use Kirby\Cms\Helpers;
-use Kirby\Cms\System\UpdateStatus;
 use Kirby\Cms\Updates;
 use Kirby\Cms\Updates\Status;
 use Kirby\Data\Data;
@@ -128,10 +127,8 @@ class Plugin
 	 * Creates the update check for the plugin
 	 * unless it has been disabled
 	 * @since 6.1.0
-	 *
-	 * @param $data Custom override for the getkirby.com update data
 	 */
-	protected function createUpdates(array|null $data = null): Updates|null
+	protected function createUpdates(): Updates|null
 	{
 		$kirby  = $this->kirby();
 		$option = $kirby->option('updates.plugins');
@@ -168,7 +165,7 @@ class Plugin
 			return null;
 		}
 
-		return new Updates(package: $this, data: $data);
+		return new Updates(package: $this);
 	}
 
 	/**
@@ -327,25 +324,6 @@ class Plugin
 	public function updates(): Updates|null
 	{
 		return $this->updates ??= $this->createUpdates();
-	}
-
-	/**
-	 * Returns the update status object unless the
-	 * update check has been disabled for the plugin
-	 * @since 3.8.0
-	 * @deprecated 6.1.0 Use `$plugin->updates()` instead
-	 *
-	 * @param $data Custom override for the getkirby.com update data
-	 */
-	public function updateStatus(array|null $data = null): UpdateStatus|null
-	{
-		$updates = $this->updates ??= $this->createUpdates($data);
-
-		if ($updates === null) {
-			return null;
-		}
-
-		return new UpdateStatus($updates);
 	}
 
 	/**
