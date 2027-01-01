@@ -5,7 +5,6 @@ namespace Kirby\Content;
 use Kirby\Cms\App;
 use Kirby\Cms\Language;
 use Kirby\Cms\User;
-use Kirby\Data\Data;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Lock::class)]
@@ -166,61 +165,6 @@ class LockTest extends TestCase
 		$this->assertNull($lock->modified());
 	}
 
-	public function testForWithLegacyLock(): void
-	{
-		$this->app->impersonate('admin');
-
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [
-			'/' . $page->id() => [
-				'lock' => [
-					'user' => 'editor',
-					'time' => time()
-				]
-			]
-		], 'yml');
-
-		// old .lock files are no longer supported and must be ignored
-		$lock = Lock::for($page->version('changes'));
-		$this->assertInstanceOf(Lock::class, $lock);
-		$this->assertFalse($lock->isLegacy());
-		$this->assertFalse($lock->isLocked());
-		$this->assertSame($this->app->user('admin'), $lock->user());
-	}
-
-	public function testForWithLegacyLockAndLockedChanges(): void
-	{
-		// create the changes with the admin user
-		$this->app->impersonate('admin');
-
-		$this->createLatestVersion();
-		$changes = $this->createChangesVersion();
-
-		// an outdated entry in an old .lock file
-		// must not hide the lock in the changes version
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [
-			'/' . $page->id() => [
-				'lock' => [
-					'user' => 'editor',
-					'time' => time() - 60 * 60 * 24
-				]
-			]
-		], 'yml');
-
-		// switch to a different user to simulate locked content
-		$this->app->impersonate('editor');
-
-		$lock = Lock::for($changes, '*');
-		$this->assertFalse($lock->isLegacy());
-		$this->assertTrue($lock->isLocked());
-		$this->assertSame($this->app->user('admin'), $lock->user());
-	}
-
 	public function testForWithoutUser(): void
 	{
 		// create the version with the admin user
@@ -275,15 +219,6 @@ class LockTest extends TestCase
 		]);
 
 		$this->assertFalse(Lock::isEnabled());
-	}
-
-	public function testIsLegacy(): void
-	{
-		$lock = new Lock();
-		$this->assertFalse($lock->isLegacy());
-
-		$lock = new Lock(legacy: true);
-		$this->assertTrue($lock->isLegacy());
 	}
 
 	public function testIsLocked(): void
@@ -348,87 +283,6 @@ class LockTest extends TestCase
 		$this->assertFalse($lock->isLocked());
 	}
 
-	public function testLegacy(): void
-	{
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [
-			'/' . $page->id() => [
-				'lock' => [
-					'user' => 'editor',
-					'time' => $time = time()
-				]
-			]
-		], 'yml');
-
-		$lock = Lock::legacy($page);
-
-		$this->assertInstanceOf(Lock::class, $lock);
-		$this->assertTrue($lock->isLocked());
-		$this->assertTrue($lock->isLegacy());
-		$this->assertSame($this->app->user('editor'), $lock->user());
-		$this->assertSame($time, $lock->modified());
-	}
-
-	public function testLegacyFile(): void
-	{
-		$page = $this->app->page('test');
-		$expected = $page->root() . '/.lock';
-
-		$this->assertSame($expected, Lock::legacyFile($page));
-	}
-
-	public function testLegacyWithOutdatedFile(): void
-	{
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [
-			'/' . $page->id() => [
-				'lock' => [
-					'user' => 'editor',
-					'time' => time() - 60 * 60 * 24
-				],
-			]
-		], 'yml');
-
-		$lock = Lock::legacy($page);
-
-		$this->assertInstanceOf(Lock::class, $lock);
-		$this->assertFalse($lock->isLocked());
-	}
-
-	public function testLegacyWithoutLockInfo(): void
-	{
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [], 'yml');
-
-		$lock = Lock::legacy($page);
-		$this->assertNull($lock);
-	}
-
-	public function testLegacyWithUnlockedFile(): void
-	{
-		$page = $this->app->page('test');
-		$file = $page->root() . '/.lock';
-
-		Data::write($file, [
-			'/' . $page->id() => [
-				'lock' => [
-					'user' => 'editor',
-					'time' => time()
-				],
-				'unlock' => ['admin']
-			]
-		], 'yml');
-
-		$lock = Lock::legacy($page);
-		$this->assertNull($lock);
-	}
-
 	public function testModified(): void
 	{
 		$lock = new Lock(
@@ -449,7 +303,6 @@ class LockTest extends TestCase
 		);
 
 		$this->assertSame([
-			'isLegacy' => false,
 			'isLocked' => true,
 			'modified' => date('c', $modified),
 			'user'     => [
@@ -491,7 +344,6 @@ class LockTest extends TestCase
 		);
 
 		$this->assertSame([
-			'isLegacy' => false,
 			'isLocked' => true,
 			'modified' => date('c', $modified),
 			'user'     => [

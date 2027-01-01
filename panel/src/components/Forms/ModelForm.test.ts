@@ -65,7 +65,7 @@ describe("k-model-form", () => {
 	describe("lock prop", () => {
 		it("disables the fieldsets of a locked model", () => {
 			const wrapper = mount({
-				lock: { isLegacy: false, isLocked: true, modified: null, user: {} }
+				lock: { isLocked: true, modified: null, user: {} }
 			});
 
 			expect(wrapper.attributes("data-locked")).toBe("true");
@@ -80,7 +80,7 @@ describe("k-model-form", () => {
 
 		it("keeps the fieldsets of an unlocked model editable", () => {
 			const wrapper = mount({
-				lock: { isLegacy: false, isLocked: false, modified: null, user: {} }
+				lock: { isLocked: false, modified: null, user: {} }
 			});
 
 			expect(wrapper.attributes("data-locked")).toBe("false");
