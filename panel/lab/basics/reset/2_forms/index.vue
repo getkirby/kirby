@@ -75,14 +75,14 @@
 			</div>
 			<div>
 				<k-lab-example label="buttons" :code="false">
-					<button>Button</button>
+					<button type="button">Button</button>
 					<input type="submit" value="Submit" />
 					<input type="reset" value="Reset" />
 				</k-lab-example>
 			</div>
 			<div>
 				<k-lab-example label="buttons disabled" :code="false">
-					<button disabled>Button</button>
+					<button disabled type="button">Button</button>
 					<input disabled type="submit" value="Submit" />
 					<input disabled type="reset" value="Reset" />
 				</k-lab-example>

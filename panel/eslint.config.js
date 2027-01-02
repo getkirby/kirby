@@ -146,6 +146,7 @@ export default [
 				}
 			],
 			"vue/eqeqeq": "error",
+			"vue/html-button-has-type": "error",
 			"vue/multi-word-component-names": "off",
 			"vue/object-shorthand": "error",
 			"vue/require-default-prop": "off"
