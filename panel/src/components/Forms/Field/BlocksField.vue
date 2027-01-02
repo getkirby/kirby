@@ -39,7 +39,10 @@
 			/>
 		</k-validator>
 
-		<footer v-if="!disabled && !isEmpty && !isFull && hasFieldsets">
+		<footer
+			v-if="!disabled && !isEmpty && !isFull && hasFieldsets"
+			class="k-blocks-field-footer"
+		>
 			<k-button
 				:title="$t('add')"
 				icon="add"
@@ -143,7 +146,7 @@ export default {
 	position: relative;
 }
 
-.k-blocks-field > footer {
+.k-blocks-field-footer {
 	display: flex;
 	justify-content: center;
 	margin-top: var(--spacing-3);

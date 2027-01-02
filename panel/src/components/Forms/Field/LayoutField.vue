@@ -34,7 +34,7 @@
 			/>
 		</k-validator>
 
-		<footer v-if="!disabled && hasFieldsets">
+		<footer v-if="!disabled && hasFieldsets" class="k-layout-field-footer">
 			<k-button
 				:title="$t('add')"
 				icon="add"
@@ -93,7 +93,7 @@ export default {
 </script>
 
 <style>
-.k-layout-field > footer {
+.k-layout-field-footer {
 	display: flex;
 	justify-content: center;
 	margin-top: var(--spacing-3);
