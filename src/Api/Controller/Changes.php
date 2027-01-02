@@ -97,12 +97,23 @@ class Changes
 		unset($changed['lock']);
 
 		// get the source version for the existing content
-		$source  = $changed === [] ? $latest : $changes;
-		$content = $source->content($language)->toArray();
+		$source = $changed === [] ? $latest : $changes;
 
-		// fill in the form values and pass through any values that are not
-		// defined as fields, such as uuid, title or similar.
-		$fields->fill(input: $content);
+		// fill in the form values, including the fallback
+		// to the default language for untranslated fields
+		$fields->fill(
+			input: $source->content($language)->toArray(),
+			passthrough: false
+		);
+
+		// pass through any values that are not defined as fields,
+		// such as uuid, title or similar. Only take the values the
+		// source version holds for this language itself, otherwise
+		// the default language would be stored in the translation.
+		$stored = $source->read($language) ?? [];
+		unset($stored['lock']);
+
+		$fields->passthrough($stored);
 
 		$fields->submit(input: $input);
 
