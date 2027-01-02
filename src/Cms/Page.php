@@ -317,8 +317,8 @@ class Page extends ModelWithContent
 			...$data,
 			'kirby' => $kirby = $this->kirby(),
 			'site'  => $site  = $this->site(),
-			'pages' => new LazyValue(fn () => $site->children()),
-			'page'  => new LazyValue(fn () => $site->visit($this))
+			'pages' => new LazyValue(fn (): Pages => $site->children()),
+			'page'  => new LazyValue(fn (): Page => $site->visit($this))
 		];
 
 		// call the template controller if there's one.

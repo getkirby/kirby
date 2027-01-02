@@ -12,7 +12,7 @@ class IngredientsTest extends TestCase
 	{
 		$this->ingredients = Ingredients::bake([
 			'a' => 'A',
-			'b' => fn () => 'B'
+			'b' => fn (): string => 'B'
 		]);
 	}
 

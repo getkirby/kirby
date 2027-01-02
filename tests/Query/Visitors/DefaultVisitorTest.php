@@ -59,8 +59,8 @@ class DefaultVisitorTest extends TestCase
 	public function testCoalescence(): void
 	{
 		$visitor = new DefaultVisitor();
-		$this->assertSame(3, $visitor->coalescence(3, fn () => $this->fail('Right side must not be resolved')));
-		$this->assertSame(4, $visitor->coalescence(null, fn () => 4));
+		$this->assertSame(3, $visitor->coalescence(3, fn (): never => $this->fail('Right side must not be resolved')));
+		$this->assertSame(4, $visitor->coalescence(null, fn (): int => 4));
 	}
 
 	public function testComparison(): void
@@ -168,7 +168,7 @@ class DefaultVisitorTest extends TestCase
 	public function testGlobalFunction(): void
 	{
 		$visitor = new DefaultVisitor(
-			global: ['foo' => fn () => 'bar']
+			global: ['foo' => fn (): string => 'bar']
 		);
 		$this->assertSame('bar', $visitor->function('foo'));
 	}
@@ -193,7 +193,7 @@ class DefaultVisitorTest extends TestCase
 	public function testLogical(): void
 	{
 		$visitor = new DefaultVisitor();
-		$unused  = fn () => $this->fail('Right side must not be resolved');
+		$unused  = fn (): never => $this->fail('Right side must not be resolved');
 
 		$this->assertTrue($visitor->logical(true, '&&', fn () => true));
 		$this->assertFalse($visitor->logical(true, 'AND', fn () => false));
@@ -266,13 +266,13 @@ class DefaultVisitorTest extends TestCase
 	public function testTernary(): void
 	{
 		$visitor = new DefaultVisitor();
-		$unused  = fn () => $this->fail('Unused branch must not be resolved');
+		$unused  = fn (): never => $this->fail('Unused branch must not be resolved');
 
-		$this->assertSame(2, $visitor->ternary(true, fn () => 2, $unused));
-		$this->assertSame(3, $visitor->ternary(false, $unused, fn () => 3));
+		$this->assertSame(2, $visitor->ternary(true, fn (): int => 2, $unused));
+		$this->assertSame(3, $visitor->ternary(false, $unused, fn (): int => 3));
 
 		$this->assertSame('truthy', $visitor->ternary('truthy', null, $unused));
-		$this->assertSame(3, $visitor->ternary(null, null, fn () => 3));
+		$this->assertSame(3, $visitor->ternary(null, null, fn (): int => 3));
 	}
 
 	public function testVariable(): void
@@ -280,10 +280,10 @@ class DefaultVisitorTest extends TestCase
 		$visitor = new DefaultVisitor(
 			context: [
 				'foo' => 'bar',
-				'fox' => fn () => 'bax'
+				'fox' => fn (): string => 'bax'
 			],
 			global: [
-				'foz' => fn () => 'baz'
+				'foz' => fn (): string => 'baz'
 			]
 		);
 

@@ -160,7 +160,7 @@ class SymmetricCryptoTest extends TestCase
 	public function testDestruct(): void
 	{
 		// helper to access protected props by reference
-		$reader = fn () => [
+		$reader = fn (): array => [
 			'password'            => &$this->password,
 			'secretKey'           => &$this->secretKey,
 			'secretKeysByOptions' => &$this->secretKeysByOptions,

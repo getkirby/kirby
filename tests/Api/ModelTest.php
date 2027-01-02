@@ -47,7 +47,7 @@ class ModelTest extends TestCase
 			'models' => [
 				'test' => [
 					'fields' => [
-						'key'   => fn ($model) => strtolower($model),
+						'key'   => fn ($model): string => strtolower($model),
 						'value' => fn ($model) => $model
 					]
 				]
@@ -139,7 +139,7 @@ class ModelTest extends TestCase
 		$api   = new Api(['requestData' => ['query' => $query]]);
 		$model = new Model($api, 'A', [
 			'fields' => [
-				'key'   => fn ($model) => strtolower($model),
+				'key'   => fn ($model): string => strtolower($model),
 				'value' => fn ($model) => $model
 			],
 			'views' => [

@@ -92,7 +92,7 @@ class BlockConverter
 							'text' =>
 								'<' . $block['type'] . '>' .
 									implode(array_map(
-										fn ($item) => '<li>' . $item['content'] . '</li>',
+										fn ($item): string => '<li>' . $item['content'] . '</li>',
 										$list
 									)) .
 								'</' . $block['type'] . '>',

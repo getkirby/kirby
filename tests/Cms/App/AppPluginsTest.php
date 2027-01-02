@@ -83,7 +83,7 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'awesome',
-						'action'  => fn () => 'nice'
+						'action'  => fn (): string => 'nice'
 					]
 				],
 				'authentication' => fn () => true
@@ -98,7 +98,7 @@ class AppPluginsTest extends TestCase
 	{
 		App::plugin('test/a', [
 			'api' => [
-				'routes' => fn ($kirby) => [
+				'routes' => fn ($kirby): array => [
 					[
 						'pattern' => 'a',
 						'action'  => fn () => $kirby->root('index')
@@ -109,10 +109,10 @@ class AppPluginsTest extends TestCase
 
 		App::plugin('test/b', [
 			'api' => [
-				'routes' => fn ($kirby) => [
+				'routes' => fn ($kirby): array => [
 					[
 						'pattern' => 'b',
-						'action'  => fn () => 'b'
+						'action'  => fn (): string => 'b'
 					]
 				]
 			]
@@ -123,7 +123,7 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'c',
-						'action'  => fn () => 'c'
+						'action'  => fn (): string => 'c'
 					]
 				]
 			]
@@ -152,7 +152,7 @@ class AppPluginsTest extends TestCase
 				'test' => 'Test'
 			],
 			'api' => [
-				'routes' => fn ($kirby) => [
+				'routes' => fn ($kirby): array => [
 					[
 						'pattern' => 'test',
 						'action'  => fn () => $kirby->option('your.plugin.test')
@@ -178,7 +178,7 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'a',
-						'action'  => fn () => 'a'
+						'action'  => fn (): string => 'a'
 					]
 				]
 			]
@@ -189,7 +189,7 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'b',
-						'action'  => fn () => 'b'
+						'action'  => fn (): string => 'b'
 					]
 				]
 			]
@@ -200,7 +200,7 @@ class AppPluginsTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'c',
-						'action'  => fn () => 'c'
+						'action'  => fn (): string => 'c'
 					]
 				]
 			]
@@ -223,7 +223,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'areas' => [
-				'todos' => fn () => []
+				'todos' => fn (): array => []
 			]
 		]);
 
@@ -326,7 +326,7 @@ class AppPluginsTest extends TestCase
 
 		$kirby = new App([
 			'collections' => [
-				'test' => fn () => $pages
+				'test' => fn (): Pages => $pages
 			],
 		]);
 
@@ -343,7 +343,7 @@ class AppPluginsTest extends TestCase
 		$kirby = new App([
 			'collectionFilters' => [
 				'**' => $filter = [
-					'validator' => fn ($value, $test) => $value === 'foo'
+					'validator' => fn ($value, $test): bool => $value === 'foo'
 				]
 			]
 		]);
@@ -373,7 +373,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'controllers' => [
-				'test' => fn () => ['foo' => 'bar']
+				'test' => fn (): array => ['foo' => 'bar']
 			]
 		]);
 
@@ -453,7 +453,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'fieldMethods' => [
-				'test' => fn () => 'test'
+				'test' => fn (): string => 'test'
 			]
 		]);
 
@@ -540,10 +540,10 @@ class AppPluginsTest extends TestCase
 		$kirby = new App([
 			'tags' => [
 				'test' => [
-					'html' => fn () => 'test'
+					'html' => fn (): string => 'test'
 				],
 				'FoO' => [
-					'html' => fn () => 'test'
+					'html' => fn (): string => 'test'
 				]
 			]
 		]);
@@ -588,7 +588,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'pageMethods' => [
-				'test' => fn () => 'test'
+				'test' => fn (): string => 'test'
 			]
 		]);
 
@@ -660,7 +660,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'pagesMethods' => [
-				'test' => fn () => 'test'
+				'test' => fn (): string => 'test'
 			]
 		]);
 
@@ -848,7 +848,7 @@ class AppPluginsTest extends TestCase
 			'routes' => [
 				[
 					'pattern' => 'test',
-					'action'  => fn () => 'test'
+					'action'  => fn (): string => 'test'
 				]
 			]
 		]);
@@ -859,10 +859,10 @@ class AppPluginsTest extends TestCase
 	public function testRoutesCallback(): void
 	{
 		$kirby = new App([
-			'routes' => fn () => [
+			'routes' => fn (): array => [
 				[
 					'pattern' => 'test',
-					'action'  => fn () => 'test'
+					'action'  => fn (): string => 'test'
 				]
 			]
 		]);
@@ -984,7 +984,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'userMethods' => [
-				'test' => fn () => 'test'
+				'test' => fn (): string => 'test'
 			]
 		]);
 
@@ -1018,7 +1018,7 @@ class AppPluginsTest extends TestCase
 	{
 		$kirby = new App([
 			'usersMethods' => [
-				'test' => fn () => 'test'
+				'test' => fn (): string => 'test'
 			]
 		]);
 

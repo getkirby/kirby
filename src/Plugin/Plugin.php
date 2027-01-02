@@ -141,7 +141,7 @@ class Plugin
 			// filter all option values by glob match
 			$option = A::filter(
 				$option,
-				fn ($value, $key) => fnmatch($key, $this->name()) === true
+				fn ($value, $key): bool => fnmatch($key, $this->name()) === true
 			);
 
 			// sort the matches by key length (with longest key first)

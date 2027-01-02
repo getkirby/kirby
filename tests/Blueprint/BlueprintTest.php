@@ -426,7 +426,7 @@ class BlueprintTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'blueprints' => [
-				'pages/test' => fn () => ['title' => 'Test']
+				'pages/test' => fn (): array => ['title' => 'Test']
 			]
 		]);
 
@@ -444,7 +444,7 @@ class BlueprintTest extends TestCase
 				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
-				'pages/test' => fn () => static::tmp() . '/custom/test.yml'
+				'pages/test' => fn (): string => static::tmp() . '/custom/test.yml'
 			]
 		]);
 

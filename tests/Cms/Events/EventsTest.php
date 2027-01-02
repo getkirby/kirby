@@ -24,7 +24,7 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test' => [
-				fn (string $message) => 'message: ' . $message
+				fn (string $message): string => 'message: ' . $message
 			]
 		]);
 
@@ -58,10 +58,10 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'a' => [
-				fn (string $message) => 'a: ' . $this->apply('b', ['message' => $message])
+				fn (string $message): string => 'a: ' . $this->apply('b', ['message' => $message])
 			],
 			'b' => [
-				fn (string $message) => 'b: ' . $message
+				fn (string $message): string => 'b: ' . $message
 			]
 		]);
 
@@ -74,7 +74,7 @@ class EventsTest extends TestCase
 	{
 		$app = $this->app([
 			'test' => [
-				fn (string $message) => 'message: ' . $this->apply('test', ['message' => $message])
+				fn (string $message): string => 'message: ' . $this->apply('test', ['message' => $message])
 			]
 		]);
 
@@ -86,8 +86,8 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test' => [
-				fn ($a, $b) => $a . ' ' . $b,
-				fn ($a, $b) => $b . ' ' . $a
+				fn ($a, $b): string => $a . ' ' . $b,
+				fn ($a, $b): string => $b . ' ' . $a
 			]
 		]);
 
@@ -110,8 +110,8 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test' => [
-				fn ($a, $b) => $a . ' ' . $b,
-				fn ($a, $b) => $b . ' ' . $a
+				fn ($a, $b): string => $a . ' ' . $b,
+				fn ($a, $b): string => $b . ' ' . $a
 			]
 		]);
 
@@ -123,7 +123,7 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test.*' => [
-				fn (string $message) => 'message: ' . $message
+				fn (string $message): string => 'message: ' . $message
 			]
 		]);
 
@@ -138,8 +138,8 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test' => $handlers = [
-				fn () => 'a',
-				fn () => 'b'
+				fn (): string => 'a',
+				fn (): string => 'b'
 			]
 		]);
 
@@ -151,7 +151,7 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'test' => $handlers = [
-				fn () => 'test'
+				fn (): string => 'test'
 			]
 		]);
 
@@ -163,16 +163,16 @@ class EventsTest extends TestCase
 	{
 		$events = $this->events([
 			'type.action:state' => $typeAndActionAndState = [
-				fn () => 'test'
+				fn (): string => 'test'
 			],
 			'type.action:*' => $typeAndAction = [
-				fn () => 'test'
+				fn (): string => 'test'
 			],
 			'type.*:*' => $type = [
-				fn () => 'test'
+				fn (): string => 'test'
 			],
 			'*' => $any = [
-				fn () => 'test'
+				fn (): string => 'test'
 			]
 		]);
 

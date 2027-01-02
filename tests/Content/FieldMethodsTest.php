@@ -38,7 +38,7 @@ class FieldMethodsTest extends FieldTest
 {
 	public function test__call(): void
 	{
-		Field::$methods['foo'] = fn (Field $field, string $bar) => $bar;
+		Field::$methods['foo'] = fn (Field $field, string $bar): string => $bar;
 
 		$field = $this->field('test');
 		$this->assertSame('bar', $field->foo('bar'));

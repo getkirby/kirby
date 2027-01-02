@@ -17,7 +17,7 @@ class KirbyTagTest extends TestCase
 		KirbyTag::$types = [
 			'test' => [
 				'attr' => ['a', 'b'],
-				'html' => fn ($tag) => 'test: ' . $tag->value . '-' . $tag->a . '-' . $tag->b
+				'html' => fn ($tag): string => 'test: ' . $tag->value . '-' . $tag->a . '-' . $tag->b
 			],
 			'noHtml' => [
 				'attr' => ['a', 'b']

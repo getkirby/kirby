@@ -189,7 +189,7 @@ class AppTest extends TestCase
 		// with callback
 		$app = new App([
 			'options' => [
-				'content.salt' => fn (object|null $model) => $model?->type() . ' salt'
+				'content.salt' => fn (object|null $model): string => $model?->type() . ' salt'
 			]
 		]);
 		$this->assertSame(hash_hmac('sha1', 'test', 'sea salt'), $app->contentToken($model, 'test'));
@@ -239,7 +239,7 @@ class AppTest extends TestCase
 	{
 		$app = new App([
 			'controllers' => [
-				'test' => fn () => ['homer' => 'simpson']
+				'test' => fn (): array => ['homer' => 'simpson']
 
 			]
 		]);
@@ -882,7 +882,7 @@ class AppTest extends TestCase
 				]
 			],
 			'options' => [
-				'ready' => $ready = fn ($kirby) => [
+				'ready' => $ready = fn ($kirby): array => [
 					'test'         => $kirby->root('index'),
 					'another.test' => 'foo',
 					'debug'        => true,

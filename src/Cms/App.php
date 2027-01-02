@@ -398,8 +398,8 @@ class App
 			...$options,
 			'kirby' => $this,
 			'site'  => $site = $this->site(),
-			'pages' => new LazyValue(fn () => $site->children()),
-			'users' => new LazyValue(fn () => $this->users())
+			'pages' => new LazyValue(fn (): Pages => $site->children()),
+			'users' => new LazyValue(fn (): Users => $this->users())
 		]);
 	}
 
@@ -622,12 +622,12 @@ class App
 			$code   = $accepted->code();
 			$locale = $accepted->locale();
 
-			$match = fn (Language $language, int $precision) =>
+			$match = fn (Language $language, int $precision): bool =>
 				Str::substr($language->locale(LC_ALL), 0, $precision) ===
 				Str::substr($locale, 0, $precision);
 
 			// Find exact locale matches (e.g. en_GB => en_GB)
-			if ($language = $languages->filter(fn ($language) => $match($language, 5))->first()) {
+			if ($language = $languages->filter(fn ($language): bool => $match($language, 5))->first()) {
 				return $language;
 			}
 
@@ -637,7 +637,7 @@ class App
 			}
 
 			// Find broad locale matches (e.g. en_GB => en)
-			if ($language = $languages->filter(fn ($language) => $match($language, 2))->first()) {
+			if ($language = $languages->filter(fn ($language): bool => $match($language, 2))->first()) {
 				return $language;
 			}
 		}

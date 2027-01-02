@@ -629,7 +629,7 @@ class Str
 		$value = mb_scrub($value ?? '');
 		$value = preg_replace_callback(
 			'/-(.)/u',
-			fn ($matches) => mb_strtoupper($matches[1]),
+			fn ($matches): string => mb_strtoupper($matches[1]),
 			$value
 		) ?? $value;
 
@@ -651,7 +651,7 @@ class Str
 
 		// add a space before every uppercase character by matching
 		// all characters that are not Unicode lowercase or numbers
-		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match) => ' ' . $match[0], $value) ?? $value;
+		$value = preg_replace_callback('/[^\p{Ll}\p{Nd}]/u', fn ($match): string => ' ' . $match[0], $value) ?? $value;
 
 		// add a space before every first number
 		$value = preg_replace('/([^\d])(\d)/', '$1 $2', $value);
@@ -1658,7 +1658,7 @@ class Str
 		// Replace space between last word and punctuation
 		$string = preg_replace_callback(
 			'|(\S)\s(\S?)$|u',
-			fn ($matches) => $matches[1] . '&nbsp;' . $matches[2],
+			fn ($matches): string => $matches[1] . '&nbsp;' . $matches[2],
 			$string
 		) ?? $string;
 

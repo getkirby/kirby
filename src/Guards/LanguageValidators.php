@@ -136,7 +136,7 @@ class LanguageValidators extends ModelValidators
 		$old     = $oldLanguage?->translations() ?? [];
 		$changed = array_filter(
 			$this->model->translations(),
-			fn ($value, $key) => ($old[$key] ?? null) !== $value,
+			fn ($value, $key): bool => ($old[$key] ?? null) !== $value,
 			ARRAY_FILTER_USE_BOTH
 		);
 

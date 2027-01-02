@@ -8,7 +8,7 @@ class PagesMethodsTest extends TestCase
 	{
 		$this->app = new App([
 			'pagesMethods' => [
-				'test' => fn () => 'pages method'
+				'test' => fn (): string => 'pages method'
 			],
 			'site' => [
 				'children' => [

@@ -114,14 +114,14 @@ class CollectionTest extends TestCase
 	{
 		$kirby = $this->kirby([
 			'collectionMethods' => [
-				'test' => fn () => 'collection test'
+				'test' => fn (): string => 'collection test'
 			]
 		]);
 
 		$this->assertSame('collection test', (new Collection())->test());
 		$this->assertSame('collection test', $kirby->site()->children()->test());
 
-		Pages::$methods['test'] = fn () => 'pages test';
+		Pages::$methods['test'] = fn (): string => 'pages test';
 
 		$this->assertSame('collection test', (new Collection())->test());
 		$this->assertSame('pages test', $kirby->site()->children()->test());

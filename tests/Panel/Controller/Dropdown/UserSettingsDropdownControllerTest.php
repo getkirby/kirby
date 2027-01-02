@@ -95,7 +95,7 @@ class UserSettingsDropdownControllerTest extends TestCase
 
 		$option = fn (string $id) => A::find(
 			(new UserSettingsDropdownController($this->app->user($id)))->load(),
-			fn ($option) => ($option['dialog'] ?? null) === '/users/' . $id . '/changePassword'
+			fn ($option): bool => ($option['dialog'] ?? null) === '/users/' . $id . '/changePassword'
 		);
 
 		$this->assertSame('Change password', $option('test')['text']);

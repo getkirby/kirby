@@ -31,10 +31,10 @@ class DataTest extends TestCase
 		// tested with the test methods in this test class
 		$handlers = array_filter(
 			array_keys(Data::$handlers),
-			fn ($handler) => $handler !== 'php'
+			fn ($handler): bool => $handler !== 'php'
 		);
 
-		return array_map(fn ($handler) => [$handler], $handlers);
+		return array_map(fn ($handler): array => [$handler], $handlers);
 	}
 
 	#[DataProvider('handlerProvider')]

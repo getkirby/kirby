@@ -378,7 +378,7 @@ class ImagickTest extends TestCase
 			$this->assertSame(30, $frame->getImageHeight());
 
 			$squares[] = implode('', array_map(
-				fn ($x) => $frame->getImagePixelColor($x, 15)->getColor()['r'] < 128 ? 'x' : '.',
+				fn ($x): string => $frame->getImagePixelColor($x, 15)->getColor()['r'] < 128 ? 'x' : '.',
 				[10, 25, 40]
 			));
 		}
@@ -413,7 +413,7 @@ class ImagickTest extends TestCase
 			$this->assertSame(30, $frame->getImageHeight());
 
 			$squares[] = implode('', array_map(
-				fn ($x) => $frame->getImagePixelColor($x, 15)->getColor()['r'] < 128 ? 'x' : '.',
+				fn ($x): string => $frame->getImagePixelColor($x, 15)->getColor()['r'] < 128 ? 'x' : '.',
 				[10, 25, 40]
 			));
 		}

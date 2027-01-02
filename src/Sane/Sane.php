@@ -164,7 +164,7 @@ class Sane
 				// sanitizing with all handlers will not leave much in the output
 				throw new LogicException(
 					message: 'Cannot sanitize file as more than one handler applies: ' .
-						implode(', ', A::map($handlers, fn (Handler $handler) => $handler::class))
+						implode(', ', A::map($handlers, fn (Handler $handler): string => $handler::class))
 				);
 		}
 	}

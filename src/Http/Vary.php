@@ -103,7 +103,7 @@ class Vary
 
 		return array_values(array_filter(
 			$values,
-			static fn (string $value) => in_array(strtolower($value), $remove, true) === false
+			static fn (string $value): bool => in_array(strtolower($value), $remove, true) === false
 		));
 	}
 }

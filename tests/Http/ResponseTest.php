@@ -207,7 +207,7 @@ class ResponseTest extends TestCase
 	public function testGuardAgainstOutput(): void
 	{
 		$result = Response::guardAgainstOutput(
-			fn ($arg1, $arg2) => $arg1 . '-' . $arg2,
+			fn ($arg1, $arg2): string => $arg1 . '-' . $arg2,
 			'12',
 			'34'
 		);
@@ -253,7 +253,7 @@ class ResponseTest extends TestCase
 		HeadersSent::$value = true;
 
 		$result = Response::guardAgainstOutput(
-			fn ($arg1, $arg2) => $arg1 . '-' . $arg2,
+			fn ($arg1, $arg2): string => $arg1 . '-' . $arg2,
 			'12',
 			'34'
 		);

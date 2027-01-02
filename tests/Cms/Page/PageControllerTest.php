@@ -101,7 +101,7 @@ class PageControllerTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'controllers' => [
-				'default' => fn ($page) => ['page' => 'string'],
+				'default' => fn ($page): array => ['page' => 'string'],
 			]
 		]);
 

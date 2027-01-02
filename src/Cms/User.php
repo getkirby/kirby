@@ -71,11 +71,11 @@ class User extends ModelWithContent
 		$props['id'] ??= $this->createId();
 
 		$this->id       = $props['id'];
-		$this->email    = $set('email', fn ($email) => Str::lower(trim($email)));
-		$this->language = $set('language', fn ($language) => trim($language));
-		$this->name     = $set('name', fn ($name) => trim(strip_tags($name)));
+		$this->email    = $set('email', fn ($email): string => Str::lower(trim($email)));
+		$this->language = $set('language', fn ($language): string => trim($language));
+		$this->name     = $set('name', fn ($name): string => trim(strip_tags($name)));
 		$this->password = $props['password'] ?? null;
-		$this->role     = $set('role', fn ($role) => Str::lower(trim($role)));
+		$this->role     = $set('role', fn ($role): string => Str::lower(trim($role)));
 
 		if (isset($props['credentials'])) {
 			$this->credentials = $props['credentials'];

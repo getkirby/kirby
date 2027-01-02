@@ -329,11 +329,11 @@ class UsersRoutesTest extends TestCase
 				return [
 					[
 						'pattern' => '/',
-						'action'  => fn () => 'Test home route'
+						'action'  => fn (): string => 'Test home route'
 					],
 					[
 						'pattern' => 'nested',
-						'action'  => fn () => 'Test nested route'
+						'action'  => fn (): string => 'Test nested route'
 					],
 				];
 			}

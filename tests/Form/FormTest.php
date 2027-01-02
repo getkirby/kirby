@@ -211,8 +211,8 @@ class FormTest extends TestCase
 
 		$form = Form::for($page);
 		$form->fill(input: [
-			'a' => fn ($value) => $value . 'A',
-			'b' => fn ($value) => $value . 'B'
+			'a' => fn ($value): string => $value . 'A',
+			'b' => fn ($value): string => $value . 'B'
 		]);
 
 		$values = $form->toFormValues();

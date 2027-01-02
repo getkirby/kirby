@@ -98,14 +98,14 @@ class DefaultRunnerTest extends TestCase
 		$this->assertSame('foo', $result);
 
 		$runner = new DefaultRunner();
-		$result = $runner->run('null', ['null' => fn () => 'foo']);
+		$result = $runner->run('null', ['null' => fn (): string => 'foo']);
 		$this->assertSame('foo', $result);
 
 		$runner = new DefaultRunner();
 		$result = $runner->run('null', ['null' => null]);
 		$this->assertNull($result);
 
-		$runner = new DefaultRunner(global: ['null' => fn () => 'foo']);
+		$runner = new DefaultRunner(global: ['null' => fn (): string => 'foo']);
 		$result = $runner->run('null');
 		$this->assertSame('foo', $result);
 
@@ -122,10 +122,10 @@ class DefaultRunnerTest extends TestCase
 	{
 		$cache = [];
 
-		$runner = new DefaultRunner(global: ['foo' => fn () => 'one'], cache: $cache);
+		$runner = new DefaultRunner(global: ['foo' => fn (): string => 'one'], cache: $cache);
 		$this->assertSame('one', $runner->run('foo()'));
 
-		$runner = new DefaultRunner(global: ['foo' => fn () => 'two'], cache: $cache);
+		$runner = new DefaultRunner(global: ['foo' => fn (): string => 'two'], cache: $cache);
 		$this->assertSame('two', $runner->run('foo()'));
 	}
 

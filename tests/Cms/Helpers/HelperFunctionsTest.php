@@ -61,7 +61,7 @@ class HelperFunctionsTest extends TestCase
 			],
 			'collections' => [
 				'test'    => fn ($pages) => $pages,
-				'options' => fn (int $b, int $a) => $a + $b
+				'options' => fn (int $b, int $a): int => $a + $b
 			]
 		]);
 
@@ -695,17 +695,17 @@ class HelperFunctionsTest extends TestCase
 			[
 				'pattern' => 'a/(:any)',
 				'method'  => 'POST',
-				'action'  => fn () => 'nonono'
+				'action'  => fn (): string => 'nonono'
 			],
 			[
 				'pattern' => 'b/(:any)',
 				'method'  => 'ALL',
-				'action'  => fn () => 'nonono'
+				'action'  => fn (): string => 'nonono'
 			],
 			[
 				'pattern' => 'a/(:any)',
 				'method'  => 'GET',
-				'action'  => fn ($path) => 'yes: ' . $path
+				'action'  => fn ($path): string => 'yes: ' . $path
 			]
 		];
 
@@ -876,7 +876,7 @@ class HelperFunctionsTest extends TestCase
 	{
 		$file = $this->createStub(File::class);
 		$file->method('__call')
-			->willReturnCallback(fn ($method, $args = []) => match ($method) {
+			->willReturnCallback(fn ($method, $args = []): string => match ($method) {
 				'extension' => 'svg',
 				default    => 'test'
 			});

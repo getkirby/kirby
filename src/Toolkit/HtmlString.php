@@ -86,7 +86,7 @@ class HtmlString implements JsonSerializable, Stringable
 			return false;
 		}
 
-		return A::every($value, fn ($item) => $item instanceof HtmlString);
+		return A::every($value, fn ($item): bool => $item instanceof HtmlString);
 	}
 
 	public function jsonSerialize(): string

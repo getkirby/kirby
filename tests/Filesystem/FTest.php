@@ -1054,7 +1054,7 @@ class FTest extends TestCase
 
 		// only a string is written; any other return value
 		// (here an int) aborts the write like `null` does
-		$result = F::update($this->test, fn () => 123);
+		$result = F::update($this->test, fn (): int => 123);
 
 		$this->assertFalse($result);
 		$this->assertSame('untouched', file_get_contents($this->test));
@@ -1092,7 +1092,7 @@ class FTest extends TestCase
 
 		$result = F::update(
 			$this->test,
-			fn (string $contents) => strtoupper($contents) . '!'
+			fn (string $contents): string => strtoupper($contents) . '!'
 		);
 
 		$this->assertTrue($result);
@@ -1117,7 +1117,7 @@ class FTest extends TestCase
 		$this->assertSame('before', file_get_contents($this->test));
 
 		// lock must have been released, a new modify succeeds
-		$this->assertTrue(F::update($this->test, fn () => 'after'));
+		$this->assertTrue(F::update($this->test, fn (): string => 'after'));
 		$this->assertSame('after', file_get_contents($this->test));
 	}
 
@@ -1155,7 +1155,7 @@ class FTest extends TestCase
 	{
 		F::write($this->test, 'the original is much longer than the replacement');
 
-		F::update($this->test, fn () => 'short');
+		F::update($this->test, fn (): string => 'short');
 
 		// must not contain trailing bytes from the original
 		$this->assertSame('short', file_get_contents($this->test));
@@ -1249,7 +1249,7 @@ class FTest extends TestCase
 		$inode = fileinode($this->test);
 
 		// another user owns the file, e.g. after a deployment
-		Functions::$mocks['fileowner'] = fn ($file) => str_contains($file, '.kirby-') ? 1 : 2;
+		Functions::$mocks['fileowner'] = fn ($file): int => str_contains($file, '.kirby-') ? 1 : 2;
 
 		$this->assertTrue(F::write($this->test, 'new content'));
 		$this->assertSame('new content', F::read($this->test));
@@ -1291,7 +1291,7 @@ class FTest extends TestCase
 
 		// `tempnam()` creates the file in the system temp directory
 		// when it cannot create it in the given directory
-		Functions::$mocks['tempnam'] = fn ($directory, $prefix) => \tempnam($other, $prefix);
+		Functions::$mocks['tempnam'] = fn ($directory, $prefix): string|false => \tempnam($other, $prefix);
 
 		try {
 			$this->assertTrue(F::write($this->test, 'new content'));

@@ -27,7 +27,7 @@ abstract class TestCase extends BaseTestCase
 
 			'method result' => (function () {
 				$closureResult = ['age' => 42];
-				$user = ['get' => fn () => $closureResult];
+				$user = ['get' => fn (): array => $closureResult];
 
 				return [
 					'user.get("arg").age', // query
@@ -49,7 +49,7 @@ abstract class TestCase extends BaseTestCase
 
 			'function result for explicit global function' => (function () {
 				$result = ['bar' => 'baz'];
-				$functions = ['foo' => fn () => $result];
+				$functions = ['foo' => fn (): array => $result];
 
 				return [
 					'foo("arg").bar', // query
@@ -61,7 +61,7 @@ abstract class TestCase extends BaseTestCase
 
 			'global function result when function looks like variable - a' => (function () {
 				$result    = ['bar' => 'baz'];
-				$functions = ['foo' => fn () => $result];
+				$functions = ['foo' => fn (): array => $result];
 
 				return [
 					'foo.bar', // query
@@ -111,13 +111,13 @@ abstract class TestCase extends BaseTestCase
 
 			'string argument keeps backslashes' => [
 				'a.f("say \"hi\"", \'\d+\')', // query
-				['a' => ['f' => fn ($a, $b) => $a . ' ' . $b]], // context
+				['a' => ['f' => fn ($a, $b): string => $a . ' ' . $b]], // context
 				'say "hi" \d+', // result
 			],
 
 			'method result' => [
 				'user.get("arg").thing', // query
-				['user' => ['get' => fn ($a) => ['thing' => $a]]], // context
+				['user' => ['get' => fn ($a): array => ['thing' => $a]]], // context
 				'arg' // result
 			],
 
@@ -140,21 +140,21 @@ abstract class TestCase extends BaseTestCase
 				'foo(42).bar', // query
 				[], // context
 				84, // result
-				['foo' => fn ($a) => ['bar' => $a * 2]] // functions
+				['foo' => fn ($a): array => ['bar' => $a * 2]] // functions
 			],
 
 			'global function result when function looks like variable - i' => [
 				'foo.bar', // query
 				[], // context
 				42, // result
-				['foo' => fn () => ['bar' => 42]] // functions
+				['foo' => fn (): array => ['bar' => 42]] // functions
 			],
 
 			'null context entry over global function' => [
 				'page?.title', // query
 				['page' => null], // context
 				null, // result
-				['page' => fn (string $id) => ['title' => $id]] // functions
+				['page' => fn (string $id): array => ['title' => $id]] // functions
 			],
 
 			'equal comparison' => [

@@ -243,7 +243,7 @@ class UuidTest extends TestCase
 		$this->assertSame(36, strlen($id));
 
 		// custom generator callback (overrides the UUID v4 mode)
-		Uuid::$generator = fn ($length) => 'veryunique' . $length;
+		Uuid::$generator = fn ($length): string => 'veryunique' . $length;
 		$this->assertSame('veryunique13', Uuid::generate(13));
 		Uuid::$generator = null;
 	}

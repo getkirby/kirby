@@ -401,7 +401,7 @@ class DatabaseTest extends TestCase
 			['username' => 'john'],
 			[
 				'method'   => 'fetch',
-				'fetch'    => fn (array $row) => $row['fname'] . ' ' . $row['lname'],
+				'fetch'    => fn (array $row): string => $row['fname'] . ' ' . $row['lname'],
 				'iterator' => 'array'
 			]
 		);
@@ -413,7 +413,7 @@ class DatabaseTest extends TestCase
 			['username' => 'nobody'],
 			[
 				'method'   => 'fetch',
-				'fetch'    => fn (array $row) => $row['fname'] . ' ' . $row['lname'],
+				'fetch'    => fn (array $row): string => $row['fname'] . ' ' . $row['lname'],
 				'iterator' => 'array'
 			]
 		);

@@ -221,7 +221,7 @@ class File extends ModelWithContent
 
 		// sort blueprints alphabetically while
 		// making sure the default blueprint is on top of list
-		usort($blueprints, fn ($a, $b) => match (true) {
+		usort($blueprints, fn ($a, $b): int => match (true) {
 			$a['name'] === 'default' => -1,
 			$b['name'] === 'default' => 1,
 			default => strnatcmp($a['title'], $b['title'])

@@ -21,7 +21,7 @@ class ButtonTest extends TestCase
 			'responsive' => false,
 			'text'       => 'Attrs',
 			'type'       => 'button',
-		], array_filter($button->props(), fn ($prop) => $prop !== null));
+		], array_filter($button->props(), fn ($prop): bool => $prop !== null));
 	}
 
 	public function testProps(): void

@@ -43,7 +43,7 @@ class RouteTest extends TestCase
 
 	public function testConstruct(): void
 	{
-		$route = new Route('/', 'POST', $func = fn () => 'test');
+		$route = new Route('/', 'POST', $func = fn (): string => 'test');
 
 		$this->assertSame('', $route->pattern());
 		$this->assertSame('POST', $route->method());

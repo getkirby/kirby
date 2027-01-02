@@ -126,7 +126,7 @@ class PageTreeRequestControllerTest extends TestCase
 				]
 			],
 			'components' => [
-				'file::version' => fn () => $this->fail('The icon must not create thumbnails')
+				'file::version' => fn (): never => $this->fail('The icon must not create thumbnails')
 			],
 			'site' => [
 				'children' => [

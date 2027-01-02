@@ -11,7 +11,7 @@ class ControllerTest extends TestCase
 
 	public function testArguments(): void
 	{
-		$controller = new Controller(fn ($a, $b) => $a . $b);
+		$controller = new Controller(fn ($a, $b): string => $a . $b);
 
 		$this->assertSame('AB', $controller->call(null, [
 			'a' => 'A',
@@ -21,14 +21,14 @@ class ControllerTest extends TestCase
 
 	public function testArgumentsNoDefaultNull(): void
 	{
-		$controller = new Controller(fn ($a, $b = 'foo') => ($a === null ? 'null' : $a) . ($b === null ? 'null' : $b));
+		$controller = new Controller(fn ($a, $b = 'foo'): string => ($a === null ? 'null' : $a) . ($b === null ? 'null' : $b));
 
 		$this->assertSame('nullfoo', $controller->call());
 	}
 
 	public function testArgumentsOrder(): void
 	{
-		$controller = new Controller(fn ($b, $a) => $b . $a);
+		$controller = new Controller(fn ($b, $a): string => $b . $a);
 
 		$this->assertSame('BA', $controller->call(null, [
 			'a' => 'A',
@@ -38,7 +38,7 @@ class ControllerTest extends TestCase
 
 	public function testArgumentsVariadic(): void
 	{
-		$controller = new Controller(fn ($c, ...$args) => $c . '/' . implode('', $args));
+		$controller = new Controller(fn ($c, ...$args): string => $c . '/' . implode('', $args));
 
 		$this->assertSame('C/AB', $controller->call(null, [
 			'a' => 'A',
@@ -49,7 +49,7 @@ class ControllerTest extends TestCase
 
 	public function testCall(): void
 	{
-		$controller = new Controller(fn () => 'test');
+		$controller = new Controller(fn (): string => 'test');
 		$this->assertSame('test', $controller->call());
 	}
 

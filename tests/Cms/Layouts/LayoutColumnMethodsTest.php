@@ -10,7 +10,7 @@ class LayoutColumnMethodsTest extends TestCase
 	{
 		$this->app = new App([
 			'layoutColumnMethods' => [
-				'test' => fn () => 'layout column method'
+				'test' => fn (): string => 'layout column method'
 			]
 		]);
 	}

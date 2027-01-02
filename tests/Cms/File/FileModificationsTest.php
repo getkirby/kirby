@@ -334,7 +334,7 @@ class FileModificationsTest extends ModelTestCase
 	{
 		$app = $this->app->clone([
 			'components' => [
-				'file::version' => fn ($kirby, $file, $options = []) => 'image'
+				'file::version' => fn ($kirby, $file, $options = []): string => 'image'
 			]
 		]);
 

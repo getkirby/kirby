@@ -1,3 +1,3 @@
 <?php
 
-return fn () => 'loaded';
+return fn (): string => 'loaded';

@@ -10,7 +10,7 @@ class UserMethodsTest extends ModelTestCase
 	public function testUserMethods(): void
 	{
 		User::$methods = [
-			'test' => fn () => 'homer'
+			'test' => fn (): string => 'homer'
 		];
 
 		$user = new User([

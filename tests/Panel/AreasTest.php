@@ -69,7 +69,7 @@ class AreasTest extends TestCase
 		// add custom buttons
 		$this->app = $this->app->clone([
 			'areas' => [
-				'test' => fn () => [
+				'test' => fn (): array => [
 					'buttons' => [
 						'a' => ['component' => 'test-a'],
 						'b' => ['component' => 'test-b']
@@ -130,7 +130,7 @@ class AreasTest extends TestCase
 		// authenticated with plugins
 		$app = $this->app->clone([
 			'areas' => [
-				'todos' => fn () => []
+				'todos' => fn (): array => []
 			]
 		]);
 

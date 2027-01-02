@@ -395,7 +395,7 @@ class Dir
 
 		// add absolute paths
 		if ($absolute === true) {
-			$result = array_map(fn (string $item) => $dir . '/' . $item, $result);
+			$result = array_map(fn (string $item): string => $dir . '/' . $item, $result);
 		}
 
 		return $result;

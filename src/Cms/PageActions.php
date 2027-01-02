@@ -950,7 +950,7 @@ trait PageActions
 		$listed = $siblings
 			->listed()
 			->append($this)
-			->filter(fn ($page) => $page->blueprint()->num() === 'default');
+			->filter(fn ($page): bool => $page->blueprint()->num() === 'default');
 
 		// Get a non-associative array of ids
 		$keys  = $listed->keys();
@@ -1004,7 +1004,7 @@ trait PageActions
 		$listed = $siblings
 			->listed()
 			->not($this)
-			->filter(fn ($page) => $page->blueprint()->num() === 'default');
+			->filter(fn ($page): bool => $page->blueprint()->num() === 'default');
 
 		if ($listed->count() > 0) {
 			foreach ($listed as $sibling) {

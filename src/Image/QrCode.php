@@ -1539,7 +1539,7 @@ class QrCode implements Stringable
 
 		$modules = $this->eachModuleGroup(
 			$code,
-			fn ($x, $y, $width, $height) => 'M' . $x . ',' . $y . 'h' . $width . 'v' . $height . 'h-' . $width . 'z'
+			fn ($x, $y, $width, $height): string => 'M' . $x . ',' . $y . 'h' . $width . 'v' . $height . 'h-' . $width . 'z'
 		);
 
 		// escape the values that end up in SVG (XML) attributes

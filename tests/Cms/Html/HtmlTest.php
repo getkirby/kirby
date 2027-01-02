@@ -164,7 +164,7 @@ class HtmlTest extends TestCase
 	{
 		$file = $this->createStub(File::class);
 		$file->method('__call')
-			->willReturnCallback(fn ($method) => match ($method) {
+			->willReturnCallback(fn ($method): string => match ($method) {
 				'extension' => 'svg',
 				default    => 'test'
 			});

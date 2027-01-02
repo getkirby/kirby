@@ -54,7 +54,7 @@ class CollectionTest extends TestCase
 			'models' => [
 				'test' => [
 					'fields' => [
-						'key'   => fn ($model) => strtolower($model),
+						'key'   => fn ($model): string => strtolower($model),
 						'value' => fn ($model) => $model
 					]
 				]

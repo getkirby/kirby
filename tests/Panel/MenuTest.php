@@ -284,7 +284,7 @@ class MenuTest extends TestCase
 			'notes' => new Area(
 				id: 'notes',
 				link: 'notes',
-				menu: fn () => ['drawer' => 'notes/create']
+				menu: fn (): array => ['drawer' => 'notes/create']
 			)
 		]);
 
@@ -355,7 +355,7 @@ class MenuTest extends TestCase
 		$areas = new Areas([
 			'todos' => new Area(
 				id: 'todos',
-				menu: fn () => $props
+				menu: fn (): array => $props
 			)
 		]);
 
@@ -372,7 +372,7 @@ class MenuTest extends TestCase
 		$areas = new Areas([
 			'todos' => new Area(
 				id: 'todos',
-				menu: fn () => [
+				menu: fn (): array => [
 					'badge'   => false,
 					'current' => false,
 					'theme'   => null,

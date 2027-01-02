@@ -66,7 +66,7 @@ class ApiTest extends TestCase
 						[
 							'pattern' => 'foo',
 							'method'  => 'GET',
-							'action'  => fn () => 'something'
+							'action'  => fn (): string => 'something'
 						]
 					]
 				],
@@ -164,7 +164,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'testResponse',
 					'method'  => 'POST',
-					'action'  => fn () => new Response('test', 'text/plain', 201)
+					'action'  => fn (): Response => new Response('test', 'text/plain', 201)
 				]
 			],
 			'models' => [
@@ -204,7 +204,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'foo',
 					'method'  => 'GET',
-					'action'  => fn () => 'something'
+					'action'  => fn (): string => 'something'
 				],
 			],
 			'authentication' => function () use (&$language) {
@@ -430,7 +430,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'foo',
 					'method'  => 'GET',
-					'action'  => fn () => throw new Exception('Route error')
+					'action'  => fn (): never => throw new Exception('Route error')
 				]
 			]
 		]);
@@ -526,7 +526,7 @@ class ApiTest extends TestCase
 		$api = new Api([
 			'data' => $data = [
 				'a' => 'A',
-				'b' => fn () => 'B',
+				'b' => fn (): string => 'B',
 				'c' => fn ($value) => $value
 			]
 		]);
@@ -955,7 +955,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => fn () => ['a' => 'A']
+					'action'  => fn (): array => ['a' => 'A']
 				]
 			]
 		]);
@@ -973,7 +973,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => fn () => [
+					'action'  => fn (): array => [
 						'text' => new HtmlString('<b>trusted</b>'),
 						'info' => 'plain'
 					]
@@ -998,7 +998,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => fn () => [
+					'action'  => fn (): array => [
 						'text' => new HtmlString('<b>trusted</b>'),
 						'info' => 'plain'
 					]
@@ -1317,7 +1317,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => fn () => ['a' => 'A']
+					'action'  => fn (): array => ['a' => 'A']
 				]
 			]
 		]);
@@ -1339,7 +1339,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'POST',
-					'action'  => fn () => 'test'
+					'action'  => fn (): string => 'test'
 				]
 			]
 		]);
@@ -1472,7 +1472,7 @@ class ApiTest extends TestCase
 				[
 					'pattern' => 'test',
 					'method'  => 'GET|POST',
-					'action'  => fn () => $this->request()->method() . ':' . $this->request()->query()->string('q')
+					'action'  => fn (): string => $this->request()->method() . ':' . $this->request()->query()->string('q')
 				]
 			]
 		]);
@@ -1523,7 +1523,7 @@ class ApiTest extends TestCase
 			'routes' => $routes = [
 				[
 					'pattern' => 'test',
-					'action'  => fn () => 'foo'
+					'action'  => fn (): string => 'foo'
 				]
 			]
 		]);
@@ -1606,7 +1606,7 @@ class ApiTest extends TestCase
 					]
 				]
 			],
-			'authentication' => fn () => new User(['language' => 'en'])
+			'authentication' => fn (): User => new User(['language' => 'en'])
 		]);
 
 		$phpunit = $this;

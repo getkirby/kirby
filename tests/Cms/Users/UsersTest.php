@@ -100,7 +100,7 @@ class UsersTest extends TestCase
 
 		$this->assertSame(
 			['a@getkirby.com', 'b@getkirby.com', 'c@getkirby.com'],
-			$users->values(fn (User $user) => $user->email())
+			$users->values(fn (User $user): string|null => $user->email())
 		);
 	}
 

@@ -262,47 +262,47 @@ class Blocks extends Plain
 		return [
 			[
 				'tag' => 'blockquote',
-				'parse' => fn (Element $node) => $this->blockquote($node)
+				'parse' => fn (Element $node): array => $this->blockquote($node)
 			],
 			[
 				'tag' => 'h1',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'h2',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'h3',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'h4',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'h5',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'h6',
-				'parse' => fn (Element $node) => $this->heading($node)
+				'parse' => fn (Element $node): array => $this->heading($node)
 			],
 			[
 				'tag' => 'hr',
-				'parse' => fn (Element $node) => ['type' => 'line']
+				'parse' => fn (Element $node): array => ['type' => 'line']
 			],
 			[
 				'tag' => 'iframe',
-				'parse' => fn (Element $node) => $this->iframe($node)
+				'parse' => fn (Element $node): array|null => $this->iframe($node)
 			],
 			[
 				'tag' => 'img',
-				'parse' => fn (Element $node) => $this->img($node)
+				'parse' => fn (Element $node): array => $this->img($node)
 			],
 			[
 				'tag' => 'ol',
-				'parse' => fn (Element $node) => [
+				'parse' => fn (Element $node): array => [
 					'content' => [
 						'text' => $this->list($node)
 					],
@@ -311,15 +311,15 @@ class Blocks extends Plain
 			],
 			[
 				'tag'   => 'pre',
-				'parse' => fn (Element $node) => $this->pre($node)
+				'parse' => fn (Element $node): array => $this->pre($node)
 			],
 			[
 				'tag' => 'table',
-				'parse' => fn (Element $node) => $this->table($node)
+				'parse' => fn (Element $node): array => $this->table($node)
 			],
 			[
 				'tag' => 'ul',
-				'parse' => fn (Element $node) => [
+				'parse' => fn (Element $node): array => [
 					'content' => [
 						'text' => $this->list($node)
 					],

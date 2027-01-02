@@ -549,7 +549,7 @@ class PagePickerDialogControllerTest extends TestCase
 		// than navigating into the inaccessible page
 		$root = $this->app->site()->children()->filter('isListable', true);
 		$this->assertSame(
-			$root->values(fn (Page $model) => $model->id()),
+			$root->values(fn (Page $model): string => $model->id()),
 			array_column($controller->items(), 'id')
 		);
 	}

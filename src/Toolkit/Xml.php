@@ -108,7 +108,7 @@ class Xml
 		} else {
 			$value = implode(' ', array_filter(
 				$value,
-				fn ($value) => !empty($value) || is_numeric($value)
+				fn ($value): bool => !empty($value) || is_numeric($value)
 			));
 		}
 

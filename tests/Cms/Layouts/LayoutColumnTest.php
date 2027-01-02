@@ -22,7 +22,7 @@ class LayoutColumnTest extends TestCase
 	public function testCall(): void
 	{
 		// registered method
-		LayoutColumn::$methods['custom'] = fn () => 'method result';
+		LayoutColumn::$methods['custom'] = fn (): string => 'method result';
 		LayoutColumn::$methods['echo']   = fn ($value) => $value;
 
 		$column = new LayoutColumn();

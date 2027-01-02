@@ -33,7 +33,7 @@ class Options extends Collection
 	 */
 	public function __debugInfo(): array
 	{
-		return A::map($this->data, fn ($item) => (array)$item);
+		return A::map($this->data, fn ($item): array => (array)$item);
 	}
 
 	/**

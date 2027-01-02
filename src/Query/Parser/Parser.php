@@ -287,7 +287,7 @@ class Parser
 				}
 
 				/** @var list<VariableNode> $list */
-				$arguments = array_map(fn (VariableNode $element) => $element->name, $list);
+				$arguments = array_map(fn (VariableNode $element): string => $element->name, $list);
 
 				return new ClosureNode(
 					arguments: $arguments,

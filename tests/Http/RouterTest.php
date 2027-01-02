@@ -29,7 +29,7 @@ class RouterTest extends TestCase
 			[
 				[
 					'pattern' => '/',
-					'action'  => fn () => 'test'
+					'action'  => fn (): string => 'test'
 				]
 			],
 			$hooks
@@ -181,7 +181,7 @@ class RouterTest extends TestCase
 				],
 				[
 					'pattern' => 'a',
-					'action'  => fn () => 'a'
+					'action'  => fn (): string => 'a'
 				]
 			],
 			$hooks

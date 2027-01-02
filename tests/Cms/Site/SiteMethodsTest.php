@@ -11,7 +11,7 @@ class SiteMethodsTest extends ModelTestCase
 	{
 		new App([
 			'siteMethods' => [
-				'test' => fn () => 'site method'
+				'test' => fn (): string => 'site method'
 			]
 		]);
 

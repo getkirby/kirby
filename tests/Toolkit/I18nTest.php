@@ -35,13 +35,13 @@ class I18nTest extends TestCase
 		I18n::$fallback = null;
 		$this->assertSame(['en'], I18n::fallbacks());
 
-		I18n::$fallback = fn () => 'de';
+		I18n::$fallback = fn (): string => 'de';
 		$this->assertSame(['de'], I18n::fallbacks());
 
-		I18n::$fallback = fn () => ['de'];
+		I18n::$fallback = fn (): array => ['de'];
 		$this->assertSame(['de'], I18n::fallbacks());
 
-		I18n::$fallback = fn () => ['de', 'en'];
+		I18n::$fallback = fn (): array => ['de', 'en'];
 		$this->assertSame(['de', 'en'], I18n::fallbacks());
 	}
 
@@ -77,7 +77,7 @@ class I18nTest extends TestCase
 		I18n::$locale = 'de';
 		$this->assertSame('de', I18n::locale());
 
-		I18n::$locale = fn () => 'de';
+		I18n::$locale = fn (): string => 'de';
 		$this->assertSame('de', I18n::locale());
 
 		I18n::$locale = null;
@@ -312,7 +312,7 @@ class I18nTest extends TestCase
 	{
 		I18n::$translations = [
 			'en' => [
-				'car' => fn ($count) => match ($count) {
+				'car' => fn ($count): string => match ($count) {
 					0       => 'No car',
 					1       => 'One car',
 					2, 3, 4 => 'Few cars',
@@ -486,7 +486,7 @@ class I18nTest extends TestCase
 			'de' => ['test' => 'juhu']
 		];
 
-		I18n::$load = fn ($locale) => $translations[$locale] ?? [];
+		I18n::$load = fn ($locale): array => $translations[$locale] ?? [];
 
 		I18n::$locale = 'en';
 		$this->assertSame('yay', I18n::translate('test'));

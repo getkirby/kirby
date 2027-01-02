@@ -94,7 +94,7 @@ class FieldTest extends TestCase
 	{
 		$field = $this->field('Title');
 		$this->assertSame('Title', $field->value());
-		$field = $field->value(fn ($value) => 'Modified');
+		$field = $field->value(fn ($value): string => 'Modified');
 		$this->assertSame('Modified', $field->value());
 	}
 

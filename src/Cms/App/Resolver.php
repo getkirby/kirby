@@ -64,7 +64,7 @@ class Resolver
 		$files = glob($template->root() . '/' . $name . '.*.' . $extension);
 		$names = [
 			...array_map(
-				static fn (string $file) => basename($file, '.' . $extension),
+				static fn (string $file): string => basename($file, '.' . $extension),
 				$files === false ? [] : $files
 			),
 			...array_keys($this->kirby->extensions($store))

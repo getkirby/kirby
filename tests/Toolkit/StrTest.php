@@ -1467,7 +1467,7 @@ class StrTest extends TestCase
 				'Hello {{ user.username }}',
 				['user' => ['username' => 'homer']],
 				'Hello Homer',
-				['callback' => fn ($result) => Str::ucfirst($result)]
+				['callback' => fn ($result): string => Str::ucfirst($result)]
 			],
 			// query with an object
 			[

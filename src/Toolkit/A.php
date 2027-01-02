@@ -1042,7 +1042,7 @@ class A
 
 		return static::filter(
 			$array,
-			fn ($value, $key) => isset($exclude[$key]) === false
+			fn ($value, $key): bool => isset($exclude[$key]) === false
 		);
 	}
 
