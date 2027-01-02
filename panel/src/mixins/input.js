@@ -1,7 +1,14 @@
-import { autofocus, disabled, id, name, required } from "@/mixins/props.js";
+import {
+	ariaLabel,
+	autofocus,
+	disabled,
+	id,
+	name,
+	required
+} from "@/mixins/props.js";
 
 export const props = {
-	mixins: [autofocus, disabled, id, name, required]
+	mixins: [ariaLabel, autofocus, disabled, id, name, required]
 };
 
 export default {

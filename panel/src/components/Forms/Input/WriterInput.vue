@@ -144,6 +144,7 @@ export default {
 	},
 	mounted() {
 		this.editor = new Editor({
+			ariaLabel: this.ariaLabel,
 			autofocus: this.autofocus,
 			content: this.value,
 			editable: !this.disabled,

@@ -11,7 +11,7 @@
 			$attrs.style
 		]"
 	>
-		<legend class="sr-only">{{ $t("color") }}</legend>
+		<legend class="sr-only">{{ ariaLabel ?? $t("color") }}</legend>
 		<k-coords-input
 			ref="coords"
 			:autofocus="autofocus"
@@ -20,22 +20,21 @@
 			:value="coords"
 			@input="setCoords($event)"
 		/>
-		<label :aria-label="$t('hue')">
-			<k-hue-input
-				:disabled="disabled"
-				:required="required"
-				:value="color.h"
-				@input="setHue($event)"
-			/>
-		</label>
-		<label v-if="alpha" :aria-label="$t('alpha')">
-			<k-alpha-input
-				:disabled="disabled"
-				:required="required"
-				:value="color.a"
-				@input="setAlpha($event)"
-			/>
-		</label>
+		<k-hue-input
+			:aria-label="$t('hue')"
+			:disabled="disabled"
+			:required="required"
+			:value="color.h"
+			@input="setHue($event)"
+		/>
+		<k-alpha-input
+			v-if="alpha"
+			:aria-label="$t('alpha')"
+			:disabled="disabled"
+			:required="required"
+			:value="color.a"
+			@input="setAlpha($event)"
+		/>
 		<k-coloroptions-input
 			:disabled="disabled"
 			:format="format"

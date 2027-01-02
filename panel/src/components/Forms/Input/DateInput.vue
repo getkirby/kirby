@@ -2,6 +2,7 @@
 	<input
 		:id="id"
 		v-direction
+		:aria-label="ariaLabel"
 		:autofocus="autofocus"
 		:class="['k-string-input', `k-${type}-input`, $attrs.class]"
 		:disabled="disabled"

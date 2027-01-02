@@ -20,6 +20,7 @@
 					v-if="!max || value.length < max"
 					:id="id"
 					ref="toggle"
+					:aria-label="ariaLabel"
 					:autofocus="autofocus"
 					:disabled="disabled"
 					class="k-multiselect-input-toggle k-tags-navigatable"

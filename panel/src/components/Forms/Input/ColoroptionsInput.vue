@@ -5,7 +5,7 @@
 		:disabled="disabled"
 		:style="$attrs.style"
 	>
-		<legend class="sr-only">{{ $t("options") }}</legend>
+		<legend class="sr-only">{{ ariaLabel ?? $t("options") }}</legend>
 		<ul>
 			<li v-for="(choice, index) in choices" :key="index">
 				<label :title="choice.title">

@@ -1,5 +1,10 @@
 <template>
-	<div :class="['k-timeoptions-input', $attrs.class]" :style="$attrs.style">
+	<div
+		:aria-label="ariaLabel"
+		:class="['k-timeoptions-input', $attrs.class]"
+		:style="$attrs.style"
+		role="group"
+	>
 		<div>
 			<h3>
 				<k-icon type="sun" /> <span class="sr-only">{{ $t("day") }}</span>

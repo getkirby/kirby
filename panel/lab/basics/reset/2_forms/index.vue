@@ -94,6 +94,7 @@
 				<input id="input" type="text" />
 			</div>
 			<div>
+				<!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
 				<label>Not connected</label>
 			</div>
 		</k-lab-example>

@@ -36,6 +36,7 @@ import { Doc, Paragraph, Text } from "./Nodes";
 import utils from "./Utils";
 
 export type EditorOptions = {
+	ariaLabel?: string;
 	autofocus: boolean | "start" | "end";
 	content: string | Record<string, unknown>;
 	disableInputRules: boolean | string[];
@@ -404,11 +405,23 @@ export default class Editor extends Emitter<EditorEvents> {
 	}
 
 	createView(): EditorView {
+		const attributes: Record<string, string> = {
+			"aria-multiline": String(this.options.inline === false),
+			class: "k-text",
+			role: "textbox"
+		};
+
+		if (typeof this.options.ariaLabel === "string") {
+			attributes["aria-label"] = this.options.ariaLabel;
+		}
+
+		if (this.options.editable === false) {
+			attributes["aria-readonly"] = "true";
+		}
+
 		return new EditorView(this.element, {
 			dispatchTransaction: this.dispatchTransaction.bind(this),
-			attributes: {
-				class: "k-text"
-			},
+			attributes,
 			editable: () => this.options.editable,
 			handlePaste: (_view, event) => {
 				if (typeof this.events["paste"] === "function") {
