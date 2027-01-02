@@ -1,5 +1,5 @@
 <?php
 
-return function ($a, $b) {
+return function ($a, $b): string {
 	return $a . $b;
 };

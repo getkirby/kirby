@@ -46,7 +46,7 @@ class WebauthnMethod extends Method
 		// assertion) is tracked, jittered and reported as a generic error.
 		return $this->auth->guard(
 			email: null,
-			attempt: function () use ($password, $challenge, $long) {
+			attempt: function () use ($password, $challenge, $long): User {
 				$user     = $this->findUser($password);
 				$webauthn = Webauthn::for($user);
 

@@ -257,13 +257,13 @@ class RolesTest extends TestCase
 	{
 		new App([
 			'blueprints' => [
-				'users/admin' => function () {
+				'users/admin' => function (): array {
 					return [
 						'name' => 'admin',
 						'title' => 'Admin'
 					];
 				},
-				'users/editor' => function () {
+				'users/editor' => function (): array {
 					return [
 						'name' => 'editor',
 						'title' => 'Editor'
@@ -287,10 +287,10 @@ class RolesTest extends TestCase
 				'blueprints' => static::tmp(),
 			],
 			'blueprints' => [
-				'users/admin' => function () {
+				'users/admin' => function (): string {
 					return static::tmp() . '/custom/admin.yml';
 				},
-				'users/editor' => function () {
+				'users/editor' => function (): string {
 					return static::tmp() . '/custom/editor.yml';
 				}
 			]

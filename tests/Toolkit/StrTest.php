@@ -1033,7 +1033,7 @@ class StrTest extends TestCase
 			'This is a {{ test }} with {< html >}',
 			$data,
 			[
-				'callback' => function ($result, $query, $callbackData) use ($data) {
+				'callback' => function ($result, $query, $callbackData) use ($data): string {
 					$this->assertSame($data, $callbackData);
 					return strtoupper($result);
 				}
@@ -1065,7 +1065,7 @@ class StrTest extends TestCase
 			'This is a {{ invalid }} with {< html >}',
 			$data,
 			[
-				'callback' => function ($result, $query, $callbackData) use ($data) {
+				'callback' => function ($result, $query, $callbackData) use ($data): string {
 					$this->assertSame($data, $callbackData);
 					return strtoupper($result);
 				},
@@ -1076,7 +1076,7 @@ class StrTest extends TestCase
 			'This is a {{ invalid }} with {< html >}',
 			$data,
 			[
-				'callback' => function ($result, $query, $callbackData) use ($data) {
+				'callback' => function ($result, $query, $callbackData) use ($data): string {
 					$this->assertSame($data, $callbackData);
 					return strtoupper($result);
 				},

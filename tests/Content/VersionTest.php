@@ -1119,7 +1119,7 @@ class VersionTest extends TestCase
 		$this->app = $this->app->clone([
 			'options' => [
 				'content' => [
-					'salt' => function ($model) {
+					'salt' => function ($model): string {
 						$this->assertNull($model);
 
 						return 'salt-lake-city';

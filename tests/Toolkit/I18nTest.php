@@ -503,7 +503,7 @@ class I18nTest extends TestCase
 	{
 		$calls = 0;
 
-		I18n::$load = function () use (&$calls) {
+		I18n::$load = function () use (&$calls): array {
 			$calls++;
 			return [];
 		};

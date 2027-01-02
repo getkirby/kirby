@@ -15,14 +15,14 @@ class SiteCommitTest extends ModelTestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'site.changeTitle:before' => [
-					function (Site $site, string $title) use ($phpunit) {
+					function (Site $site, string $title) use ($phpunit): Site {
 						$phpunit->assertSame('target', $title);
 						$phpunit->assertSame('original', $site->title()->value());
 						// altering $site which will be passed
 						// to subsequent hook
 						return new Site(['content' => ['title' => 'a']]);
 					},
-					function (Site $site, string $title) use ($phpunit) {
+					function (Site $site, string $title) use ($phpunit): Site {
 						$phpunit->assertSame('target', $title);
 						// altered $site from previous hook
 						$phpunit->assertSame('a', $site->title()->value());
@@ -32,7 +32,7 @@ class SiteCommitTest extends ModelTestCase
 					}
 				],
 				'site.changeTitle:after' => [
-					function (Site $newSite, Site $oldSite) use ($phpunit) {
+					function (Site $newSite, Site $oldSite) use ($phpunit): Site {
 						$phpunit->assertSame('original', $oldSite->title()->value());
 						// modified $site from the commit callback closure
 						$phpunit->assertSame('target', $newSite->title()->value());
@@ -40,7 +40,7 @@ class SiteCommitTest extends ModelTestCase
 						// to subsequent hook
 						return new Site(['content' => ['title' => 'c']]);
 					},
-					function (Site $newSite, Site $oldSite) use ($phpunit) {
+					function (Site $newSite, Site $oldSite) use ($phpunit): Site {
 						$phpunit->assertSame('original', $oldSite->title()->value());
 						// altered $newSite from previous hook
 						$phpunit->assertSame('c', $newSite->title()->value());
@@ -59,7 +59,7 @@ class SiteCommitTest extends ModelTestCase
 		$result = $commit->invokeArgs($site, [
 			'changeTitle',
 			['site' => $site, 'title' => 'target'],
-			function (Site $site, string $title) use ($phpunit) {
+			function (Site $site, string $title) use ($phpunit): Site {
 				$phpunit->assertSame('target', $title);
 				// altered $site from before hooks
 				$phpunit->assertSame('b', $site->title()->value());

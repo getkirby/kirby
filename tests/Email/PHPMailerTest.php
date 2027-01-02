@@ -23,7 +23,7 @@ class PHPMailerTest extends TestCase
 		$email = $this->createEmail([
 			'to' => 'someone@gmail.com',
 			'subject' => 'Thank you for your contact request',
-			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer) {
+			'beforeSend' => function (\PHPMailer\PHPMailer\PHPMailer $mailer): string {
 				return 'yay';
 			}
 		], PHPMailer::class);

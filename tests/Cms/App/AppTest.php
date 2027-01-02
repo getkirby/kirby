@@ -107,17 +107,17 @@ class AppTest extends TestCase
 			'collections' => [
 				// order of parameters does not matter as their values
 				// are assigned by name
-				'test' => function (int $a, int $c, int $b) {
+				'test' => function (int $a, int $c, int $b): int {
 					return $a + $b - $c;
 				},
-				'defaults' => function (int $a, int $c, int $b = 20) {
+				'defaults' => function (int $a, int $c, int $b = 20): int {
 					return $a + $b - $c;
 				},
-				'nullable' => function ($shallBeNull) use ($test) {
+				'nullable' => function ($shallBeNull) use ($test): array {
 					$test->assertNull($shallBeNull);
 					return [];
 				},
-				'overwrites' => function (App $kirby) use ($test) {
+				'overwrites' => function (App $kirby) use ($test): array {
 					$test->assertInstanceOf(App::class, $kirby);
 					return [];
 				},

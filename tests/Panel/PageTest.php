@@ -107,7 +107,7 @@ class PageTest extends TestCase
 			'options' => [
 				'panel' => [
 					'kirbytext' => [
-						'pageDragText' => function (ModelPage $page) {
+						'pageDragText' => function (ModelPage $page): string {
 							return sprintf('Links sind toll: %s', $page->url());
 						},
 					]
@@ -136,7 +136,7 @@ class PageTest extends TestCase
 				'panel' => [
 					'kirbytext' => false,
 					'markdown' => [
-						'pageDragText' => function (ModelPage $page) {
+						'pageDragText' => function (ModelPage $page): string {
 							return sprintf('Links sind toll: %s', $page->url());
 						},
 					]

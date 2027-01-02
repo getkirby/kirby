@@ -1094,7 +1094,7 @@ class Str
 		$string = static::template($string, $data, [
 			'start'    => '{{',
 			'end'      => '}}',
-			'callback' => function ($result, $query, $data, $value) use ($callback) {
+			'callback' => function ($result, $query, $data, $value) use ($callback): string {
 				if ($callback !== null) {
 					$result = $callback($result, $query, $data, $value);
 				}
@@ -1663,7 +1663,7 @@ class Str
 		) ?? $string;
 
 		// Replace space between last two words
-		return preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches) {
+		return preg_replace_callback('|(\s)(?=\S*$)(\S+)|u', function ($matches): string {
 			if (static::contains($matches[2], '-')) {
 				$matches[2] = str_replace('-', '&#8209;', $matches[2]);
 			}

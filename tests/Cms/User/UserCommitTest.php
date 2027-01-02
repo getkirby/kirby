@@ -16,14 +16,14 @@ class UserCommitTest extends ModelTestCase
 		$app = $this->app->clone([
 			'hooks' => [
 				'user.changeName:before' => [
-					function (User $user, string $name) use ($phpunit) {
+					function (User $user, string $name) use ($phpunit): User {
 						$phpunit->assertSame('target', $name);
 						$phpunit->assertSame('original', $user->name()->value());
 						// altering $user which will be passed
 						// to subsequent hook
 						return new User(['name' => 'a']);
 					},
-					function (User $user, string $name) use ($phpunit) {
+					function (User $user, string $name) use ($phpunit): User {
 						$phpunit->assertSame('target', $name);
 						// altered $user from previous hook
 						$phpunit->assertSame('a', $user->name()->value());
@@ -33,7 +33,7 @@ class UserCommitTest extends ModelTestCase
 					}
 				],
 				'user.changeName:after' => [
-					function (User $newUser, User $oldUser) use ($phpunit) {
+					function (User $newUser, User $oldUser) use ($phpunit): User {
 						$phpunit->assertSame('original', $oldUser->name()->value());
 						// modified $user from the commit callback closure
 						$phpunit->assertSame('target', $newUser->name()->value());
@@ -41,7 +41,7 @@ class UserCommitTest extends ModelTestCase
 						// to subsequent hook
 						return new User(['name' => 'c']);
 					},
-					function (User $newUser, User $oldUser) use ($phpunit) {
+					function (User $newUser, User $oldUser) use ($phpunit): User {
 						$phpunit->assertSame('original', $oldUser->name()->value());
 						// altered $newUser from previous hook
 						$phpunit->assertSame('c', $newUser->name()->value());
@@ -60,7 +60,7 @@ class UserCommitTest extends ModelTestCase
 		$result = $commit->invokeArgs($user, [
 			'changeName',
 			['user' => $user, 'name' => 'target'],
-			function (User $user, string $name) use ($phpunit) {
+			function (User $user, string $name) use ($phpunit): User {
 				$phpunit->assertSame('target', $name);
 				// altered $user from before hooks
 				$phpunit->assertSame('b', $user->name()->value());

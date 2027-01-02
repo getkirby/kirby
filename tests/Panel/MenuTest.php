@@ -47,7 +47,7 @@ class MenuTest extends TestCase
 		$this->app = $this->app->clone([
 			'options' => [
 				'panel' => [
-					'menu' => function ($kirby) {
+					'menu' => function ($kirby): array {
 						$this->assertInstanceOf(App::class, $kirby);
 						return ['fox', 'baz'];
 					}
@@ -319,7 +319,7 @@ class MenuTest extends TestCase
 	public function testItemWithMenu(): void
 	{
 		$menu = new Menu();
-		$item = $menu->item('users', ['menu' => function ($areas, $permissions, $current) {
+		$item = $menu->item('users', ['menu' => function ($areas, $permissions, $current): string {
 			$this->assertInstanceOf(Areas::class, $areas);
 			$this->assertIsArray($permissions);
 			$this->assertNull($current);

@@ -115,7 +115,7 @@ class Focus
 
 		return A::map(
 			$points[1],
-			function ($point) use ($percent) {
+			function ($point) use ($percent): float {
 				$point = (float)$point;
 				$point = $percent === true || $point > 1 ? $point / 100 : $point;
 				return round($point, 3);

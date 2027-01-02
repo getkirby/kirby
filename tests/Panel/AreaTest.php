@@ -113,7 +113,7 @@ class AreaTest extends TestCase
 		$area = new Area(id: 'test', views: [
 			[
 				'pattern' => 'todos',
-				'action'  => function () {
+				'action'  => function (): array {
 					return [
 						'component' => 'k-todos-view'
 					];

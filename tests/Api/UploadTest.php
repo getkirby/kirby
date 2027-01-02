@@ -410,7 +410,7 @@ class UploadTest extends TestCase
 			]
 		], false, true);
 
-		$data = $upload->process(function ($source, $filename) {
+		$data = $upload->process(function ($source, $filename): array {
 			return [
 				'filename' => $filename
 			];
@@ -473,7 +473,7 @@ class UploadTest extends TestCase
 		]);
 
 		// the callback copies the source instead of moving it
-		$data = $upload->process(function ($source, $filename) {
+		$data = $upload->process(function ($source, $filename): array {
 			F::copy($source, static::tmp() . '/copy/' . $filename);
 			return ['filename' => $filename];
 		});
@@ -602,7 +602,7 @@ class UploadTest extends TestCase
 
 	public function testProcessWithChunkRejected(): void
 	{
-		$upload = function (int $offset, string $content) {
+		$upload = function (int $offset, string $content): array {
 			F::write($tmp = static::tmp() . '/chunk', $content);
 
 			return $this->mover([

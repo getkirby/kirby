@@ -80,7 +80,7 @@ class AppUsersTest extends TestCase
 		$this->assertNull($app->user(null, false));
 
 		// with callback
-		$result = $app->impersonate('homer@simpsons.com', function ($user) use ($app, $self) {
+		$result = $app->impersonate('homer@simpsons.com', function ($user) use ($app, $self): string {
 			$self->assertSame($user, $app->user());
 			$self->assertSame('homer@simpsons.com', $user->email());
 			$self->assertNull($app->user(null, false));

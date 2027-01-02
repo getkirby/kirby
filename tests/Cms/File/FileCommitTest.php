@@ -16,7 +16,7 @@ class FileCommitTest extends ModelTestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'file.changeSort:before' => [
-					function (File $file, int $position) use ($phpunit, $page) {
+					function (File $file, int $position) use ($phpunit, $page): File {
 						$phpunit->assertSame(99, $position);
 						$phpunit->assertSame(1, $file->sort()->value());
 						// altering $file which will be passed
@@ -27,7 +27,7 @@ class FileCommitTest extends ModelTestCase
 							'content'  => ['sort' => 2]
 						]);
 					},
-					function (File $file, int $position) use ($phpunit, $page) {
+					function (File $file, int $position) use ($phpunit, $page): File {
 						$phpunit->assertSame(99, $position);
 						// altered $file from previous hook
 						$phpunit->assertSame(2, $file->sort()->value());
@@ -41,7 +41,7 @@ class FileCommitTest extends ModelTestCase
 					}
 				],
 				'file.changeSort:after' => [
-					function (File $newFile, File $oldFile) use ($phpunit, $page) {
+					function (File $newFile, File $oldFile) use ($phpunit, $page): File {
 						$phpunit->assertSame(1, $oldFile->sort()->value());
 						// modified $file from the commit callback closure
 						$phpunit->assertSame(99, $newFile->sort()->value());
@@ -53,7 +53,7 @@ class FileCommitTest extends ModelTestCase
 							'content'  => ['sort' => 4]
 						]);
 					},
-					function (File $newFile, File $oldFile) use ($phpunit, $page) {
+					function (File $newFile, File $oldFile) use ($phpunit, $page): File {
 						$phpunit->assertSame(1, $oldFile->sort()->value());
 						// altered $newFile from previous hook
 						$phpunit->assertSame(4, $newFile->sort()->value());
@@ -81,7 +81,7 @@ class FileCommitTest extends ModelTestCase
 		$result = $commit->invokeArgs($file, [
 			'changeSort',
 			['file' => $file, 'position' => 99],
-			function (File $file, int $position) use ($phpunit, $page) {
+			function (File $file, int $position) use ($phpunit, $page): File {
 				$phpunit->assertSame(99, $position);
 				// altered $page from before hooks
 				$phpunit->assertSame(3, $file->sort()->value());

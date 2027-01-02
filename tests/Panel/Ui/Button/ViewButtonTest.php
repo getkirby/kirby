@@ -295,7 +295,7 @@ class ViewButtonTest extends AreaTestCase
 		$test   = $this;
 		$model  = new Page(['slug' => 'test']);
 		$result = ViewButton::resolve(
-			button: function (string $b, bool $a, App $kirby, Page $page) use ($test) {
+			button: function (string $b, bool $a, App $kirby, Page $page) use ($test): array {
 				$test->assertFalse($a);
 				$test->assertSame('foo', $b);
 				$test->assertInstanceOf(App::class, $kirby);

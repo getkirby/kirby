@@ -44,7 +44,7 @@ class AppApplyTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (int $a, int $b, int $c, Event $event) use ($self) {
+				'test' => function (int $a, int $b, int $c, Event $event) use ($self): int {
 					$self->assertCount(3, $event->arguments());
 					$self->assertSame(5, $a);
 					$self->assertSame(6, $b);
@@ -67,7 +67,7 @@ class AppApplyTest extends TestCase
 					$calls++;
 					return $this->apply('b', ['value' => $value . 'a']);
 				},
-				'b' => function (string $value) use (&$calls) {
+				'b' => function (string $value) use (&$calls): string {
 					$calls++;
 					return $value . 'b';
 				}
@@ -135,7 +135,7 @@ class AppApplyTest extends TestCase
 
 		$this->app = $this->app->clone([
 			'hooks' => [
-				'test' => function (int $value, Event $event) use ($self) {
+				'test' => function (int $value, Event $event) use ($self): int {
 					$self->assertCount(1, $event->arguments());
 					$self->assertSame(5, $value);
 					return $value * 2;
@@ -154,26 +154,26 @@ class AppApplyTest extends TestCase
 		$this->app = $this->app->clone([
 			'hooks' => [
 				'test.event:after' => [
-					function (int $value, Event $event) use ($self, &$calls) {
+					function (int $value, Event $event) use ($self, &$calls): int {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 						return $value + 1;
 					},
-					function (int $value, Event $event) use ($self, &$calls) {
+					function (int $value, Event $event) use ($self, &$calls): int {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 						return $value + 2;
 					}
 				],
 				'test.*:after' => [
-					function (int $value, Event $event) use ($self, &$calls) {
+					function (int $value, Event $event) use ($self, &$calls): int {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 						return $value + 3;
 					}
 				],
 				'test.event:*' => [
-					function (int $value, Event $event) use ($self, &$calls) {
+					function (int $value, Event $event) use ($self, &$calls): int {
 						$self->assertSame('test.event:after', $event->name());
 						$calls++;
 						return $value + 4;

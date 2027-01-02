@@ -75,7 +75,7 @@ class FileMediaTest extends ModelTestCase
 
 		$app = $this->app->clone([
 			'options' => [
-				'content.salt' => function () use (&$calls) {
+				'content.salt' => function () use (&$calls): string {
 					$calls++;
 					return 'salt';
 				}

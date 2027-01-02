@@ -528,7 +528,7 @@ class FTest extends TestCase
 		chmod($this->test, 0o000);
 
 		$calls = 0;
-		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls): string|false {
 			$calls++;
 			return \file_get_contents($file);
 		};
@@ -567,7 +567,7 @@ class FTest extends TestCase
 		// e.g. a file that was just replaced via `rename()` on a Docker
 		// Desktop bind mount: the first attempts fail, the file stays listed
 		$calls = 0;
-		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls): string|false {
 			if (++$calls < 3) {
 				trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
 				return false;
@@ -585,7 +585,7 @@ class FTest extends TestCase
 		F::write($this->test, 'content');
 
 		$calls = 0;
-		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls): bool {
 			$calls++;
 			trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
 			return false;
@@ -601,7 +601,7 @@ class FTest extends TestCase
 
 		// a parallel request removed the file after it was found
 		$calls = 0;
-		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls) {
+		Functions::$mocks['file_get_contents'] = function ($file) use (&$calls): bool {
 			$calls++;
 			\unlink($file);
 			trigger_error('file_get_contents(' . $file . '): Failed to open stream: No such file or directory', E_USER_WARNING);
@@ -1128,7 +1128,7 @@ class FTest extends TestCase
 		Dir::make($dir = static::tmp() . '/a-directory');
 
 		$called = false;
-		$result = F::update($dir, function () use (&$called) {
+		$result = F::update($dir, function () use (&$called): string {
 			$called = true;
 			return 'nope';
 		});
@@ -1224,7 +1224,7 @@ class FTest extends TestCase
 		F::write($this->test, 'old content');
 
 		// e.g. a full disk: PHP returns `false` after a short write
-		Functions::$mocks['file_put_contents'] = function ($file, $content) {
+		Functions::$mocks['file_put_contents'] = function ($file, $content): bool {
 			\file_put_contents($file, substr($content, 0, 3));
 			return false;
 		};
@@ -1383,7 +1383,7 @@ class FTest extends TestCase
 
 		// the content must not be readable by others before the final mode is set
 		$mode = null;
-		Functions::$mocks['file_put_contents'] = function ($file, $content, ...$args) use (&$mode) {
+		Functions::$mocks['file_put_contents'] = function ($file, $content, ...$args) use (&$mode): int|false {
 			if (str_contains(basename($file), '.kirby-') === true) {
 				$mode = fileperms($file) & 0o777;
 			}

@@ -150,7 +150,7 @@ class LanguageRoutesTest extends TestCase
 				'routes' => [
 					[
 						'pattern' => 'route-a',
-						'action'  => function () use (&$a) {
+						'action'  => function () use (&$a): bool {
 							$a++;
 							return false;
 						},
@@ -158,7 +158,7 @@ class LanguageRoutesTest extends TestCase
 					[
 						'pattern' => 'route-b',
 						'language' => '*',
-						'action'  => function ($language) use (&$b) {
+						'action'  => function ($language) use (&$b): bool {
 							$b++;
 							return false;
 						},
@@ -166,7 +166,7 @@ class LanguageRoutesTest extends TestCase
 					[
 						'pattern' => 'route-c',
 						'language' => 'en',
-						'action'  => function ($language) use (&$c) {
+						'action'  => function ($language) use (&$c): bool {
 							$c++;
 							return false;
 						},
@@ -174,7 +174,7 @@ class LanguageRoutesTest extends TestCase
 					[
 						'pattern' => 'route-d',
 						'language' => 'de',
-						'action'  => function ($language) use (&$d) {
+						'action'  => function ($language) use (&$d): bool {
 							$d++;
 							return false;
 						},

@@ -15,14 +15,14 @@ class PageCommitTest extends ModelTestCase
 		$app = $this->app->clone([
 			'hooks' => [
 				'page.changeSlug:before' => [
-					function (Page $page, string $slug) use ($phpunit) {
+					function (Page $page, string $slug) use ($phpunit): Page {
 						$phpunit->assertSame('target', $slug);
 						$phpunit->assertSame('original', $page->slug());
 						// altering $page which will be passed
 						// to subsequent hook
 						return new Page(['slug' => 'a']);
 					},
-					function (Page $page, string $slug) use ($phpunit) {
+					function (Page $page, string $slug) use ($phpunit): Page {
 						$phpunit->assertSame('target', $slug);
 						// altered $page from previous hook
 						$phpunit->assertSame('a', $page->slug());
@@ -32,7 +32,7 @@ class PageCommitTest extends ModelTestCase
 					}
 				],
 				'page.changeSlug:after' => [
-					function (Page $newPage, Page $oldPage) use ($phpunit) {
+					function (Page $newPage, Page $oldPage) use ($phpunit): Page {
 						$phpunit->assertSame('original', $oldPage->slug());
 						// modified $page from the commit callback closure
 						$phpunit->assertSame('target', $newPage->slug());
@@ -40,7 +40,7 @@ class PageCommitTest extends ModelTestCase
 						// to subsequent hook
 						return new Page(['slug' => 'c']);
 					},
-					function (Page $newPage, Page $oldPage) use ($phpunit) {
+					function (Page $newPage, Page $oldPage) use ($phpunit): Page {
 						$phpunit->assertSame('original', $oldPage->slug());
 						// altered $newPage from previous hook
 						$phpunit->assertSame('c', $newPage->slug());
@@ -59,7 +59,7 @@ class PageCommitTest extends ModelTestCase
 		$result = $commit->invokeArgs($page, [
 			'changeSlug',
 			['page' => $page, 'slug' => 'target'],
-			function (Page $page, string $slug) use ($phpunit) {
+			function (Page $page, string $slug) use ($phpunit): Page {
 				$phpunit->assertSame('target', $slug);
 				// altered $page from before hooks
 				$phpunit->assertSame('b', $page->slug());

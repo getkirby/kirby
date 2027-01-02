@@ -14,7 +14,7 @@ class RouterTest extends TestCase
 	public function testAfterEach(): void
 	{
 		$hooks = [
-			'afterEach' => function ($route, $path, $method, $result, $final) {
+			'afterEach' => function ($route, $path, $method, $result, $final): string {
 				$this->assertInstanceOf(Route::class, $route);
 				$this->assertSame('/', $path);
 				$this->assertSame('GET', $method);

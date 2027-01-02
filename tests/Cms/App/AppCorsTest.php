@@ -11,7 +11,7 @@ class AppCorsTest extends TestCase
 	{
 		$this->kirby([
 			'options' => [
-				'cors' => function ($kirby) {
+				'cors' => function ($kirby): array {
 					$origin = $kirby->request()->header('Origin');
 
 					if (in_array($origin, ['https://app1.com', 'https://app2.com'])) {
@@ -41,7 +41,7 @@ class AppCorsTest extends TestCase
 	{
 		$this->kirby([
 			'options' => [
-				'cors' => function ($kirby) {
+				'cors' => function ($kirby): array {
 					$origin = $kirby->request()->header('Origin');
 
 					if (in_array($origin, ['https://app1.com', 'https://app2.com'])) {

@@ -18,7 +18,7 @@ class PageControllerTest extends ModelTestCase
 				'test' => static::tmp() . '/template.php',
 			],
 			'controllers' => [
-				'test' => function (Page $page) {
+				'test' => function (Page $page): array {
 					return [
 						'title' => 'New ' . $page->title(),
 					];
@@ -47,7 +47,7 @@ class PageControllerTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'controllers' => [
-				'default' => function (Page $page) {
+				'default' => function (Page $page): array {
 					return [
 						'title' => 'New ' . $page->title(),
 					];
@@ -71,12 +71,12 @@ class PageControllerTest extends ModelTestCase
 	{
 		$this->app = $this->app->clone([
 			'controllers' => [
-				'site' => function (Page $page) {
+				'site' => function (Page $page): array {
 					return [
 						'title' => 'New ' . $page->title(),
 					];
 				},
-				'default' => function (Page $page) {
+				'default' => function (Page $page): array {
 					return [
 						'subtitle' => 'New Subtitle for: ' . $page->slug(),
 					];

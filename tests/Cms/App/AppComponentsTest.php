@@ -45,7 +45,7 @@ class AppComponentsTest extends TestCase
 	{
 		$app = $this->app->clone([
 			'components' => [
-				'email' => function ($kirby, $props, $debug) {
+				'email' => function ($kirby, $props, $debug): CustomEmailProvider {
 					return new CustomEmailProvider($props, $debug);
 				}
 			]
@@ -165,7 +165,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'components' => [
-				'markdown' => function (App $kirby, string|null $text = null, array $options = []) {
+				'markdown' => function (App $kirby, string|null $text = null, array $options = []): string {
 					$result = Html::encode($text);
 
 					if (($options['inline'] ?? false) === false) {
@@ -386,7 +386,7 @@ class AppComponentsTest extends TestCase
 	{
 		$this->app = $this->app->clone([
 			'components' => [
-				'storage' => function (App $app, ModelWithContent $model) {
+				'storage' => function (App $app, ModelWithContent $model): MemoryStorage {
 					return new MemoryStorage($model);
 				}
 			],
