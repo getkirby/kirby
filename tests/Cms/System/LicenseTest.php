@@ -159,6 +159,20 @@ class LicenseTest extends TestCase
 		$this->assertSame($email, $license->email());
 	}
 
+	public function testEnvironment(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'url' => 'https://override.com'
+			],
+			'server' => [
+				'HTTP_HOST' => 'example.com',
+			]
+		]);
+
+		$this->assertSame('example.com', License::environment()->host());
+	}
+
 	public function testHasValidEmailAddress(): void
 	{
 		$license = new License(
@@ -320,7 +334,10 @@ class LicenseTest extends TestCase
 	{
 		$this->app = new App([
 			'options' => [
-				'url' => 'https://getkirby.com'
+				'url' => 'https://override.com'
+			],
+			'server' => [
+				'HTTP_HOST' => 'getkirby.com',
 			]
 		]);
 
@@ -331,6 +348,12 @@ class LicenseTest extends TestCase
 		// invalid domain
 		$license = new License(
 			domain: 'foo.bar'
+		);
+		$this->assertFalse($license->isOnCorrectDomain());
+
+		// overridden domain
+		$license = new License(
+			domain: 'override.com'
 		);
 		$this->assertFalse($license->isOnCorrectDomain());
 
@@ -349,10 +372,8 @@ class LicenseTest extends TestCase
 			'roots' => [
 				'license' => static::tmp() . '/.license'
 			],
-			'options' => [
-				'url' => 'https://sandbox.test',
-			],
 			'server' => [
+				'HTTP_HOST'   => 'sandbox.test',
 				'REMOTE_ADDR' => '127.0.0.1',
 			]
 		]);
@@ -370,13 +391,14 @@ class LicenseTest extends TestCase
 		$this->assertSame(LicenseStatus::Acknowledged, $license->status());
 
 		// the very same self-signed license file must NOT
-		// validate once the site is publicly accessible
+		// validate once the site is publicly accessible,
+		// even if the URL option was set to something local
 		$this->app->clone([
+			'options' => [
+				'url' => 'https://sandbox.test'
+			],
 			'roots' => [
 				'license' => static::tmp() . '/.license'
-			],
-			'options' => [
-				'url' => 'https://sandbox.com',
 			],
 			'server' => [
 				'HTTP_HOST'   => 'sandbox.com',
@@ -508,10 +530,8 @@ class LicenseTest extends TestCase
 	public function testRegisterFreeAndLocal(): void
 	{
 		$this->app->clone([
-			'options' => [
-				'url' => 'https://sandbox.test',
-			],
 			'server' => [
+				'HTTP_HOST'   => 'sandbox.test',
 				'REMOTE_ADDR' => '127.0.0.1',
 			]
 		]);
@@ -613,10 +633,8 @@ class LicenseTest extends TestCase
 		// an expired free + local license is reissued by self-signing,
 		// which also clears the backoff state on success
 		$this->app->clone([
-			'options' => [
-				'url' => 'https://sandbox.test',
-			],
 			'server' => [
+				'HTTP_HOST'   => 'sandbox.test',
 				'REMOTE_ADDR' => '127.0.0.1',
 			]
 		]);
@@ -789,6 +807,33 @@ class LicenseTest extends TestCase
 			'domain'  => 'legacy.getkirby.com',
 			'date'    => '2021-01-01 00:00:00',
 		], $license->signatureData());
+	}
+
+	public function testSiteDomain(): void
+	{
+		$this->app->clone([
+			'options' => [
+				'url' => 'https://override.com'
+			],
+			'server' => [
+				'SERVER_NAME' => 'example.com',
+			]
+		]);
+
+		$this->assertSame('example.com', License::siteDomain());
+
+		$this->app->clone([
+			'cli' => false,
+			'options' => [
+				'url' => 'https://override.com'
+			],
+			'server' => [
+				'HTTP_HOST'   => 'example.com:1234',
+				'SCRIPT_NAME' => '/subfolder/index.php'
+			]
+		]);
+
+		$this->assertSame('example.com:1234/subfolder', License::siteDomain());
 	}
 
 	public function testStatus(): void

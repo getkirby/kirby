@@ -8,6 +8,7 @@ use Kirby\Exception\Exception;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\LogicException;
 use Kirby\Filesystem\F;
+use Kirby\Http\Environment;
 use Kirby\Http\Remote;
 use Kirby\Toolkit\Str;
 use Kirby\Toolkit\V;
@@ -183,6 +184,23 @@ class License
 	}
 
 	/**
+	 * Returns an auto-detected environment for licensing purposes,
+	 * ignoring any custom configuration from the `url` option
+	 */
+	public static function environment(): Environment
+	{
+		$original = App::instance()->environment();
+
+		return new Environment(
+			[
+				'allowed' => '*',
+				'cli' => $original->cli()
+			],
+			$original->info()
+		);
+	}
+
+	/**
 	 * Validates the email address of the license
 	 */
 	public function hasValidEmailAddress(): bool
@@ -249,7 +267,7 @@ class License
 	{
 		return
 			$this->isFree() === true &&
-			$this->kirby->system()->isLocal() === true;
+			static::environment()->isLocal() === true;
 	}
 
 	/**
@@ -318,7 +336,7 @@ class License
 		}
 
 		// compare domains
-		if ($this->normalizeDomain($this->kirby->system()->indexUrl()) !== $this->normalizeDomain($this->domain)) {
+		if ($this->normalizeDomain(static::siteDomain()) !== $this->normalizeDomain($this->domain)) {
 			return false;
 		}
 
@@ -681,6 +699,18 @@ class License
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Returns the auto-detected site domain (index URL) for licensing purposes,
+	 * ignoring any custom configuration from the `url` option
+	 */
+	public static function siteDomain(): string
+	{
+		return Url::toObject(static::environment()->baseUrl())
+			->setScheme(null)
+			->setSlash(false)
+			->toString();
 	}
 
 	/**

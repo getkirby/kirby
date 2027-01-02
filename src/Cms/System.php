@@ -395,7 +395,7 @@ class System
 	): bool {
 		$license = new License(
 			code: $license,
-			domain: $this->indexUrl(),
+			domain: License::siteDomain(),
 			email: $email,
 		);
 
