@@ -905,6 +905,8 @@ trait PageActions
 			}
 		}
 
+		ModelState::track($this, $page);
+
 		// remove the page from the parent drafts and add it to children
 		$parentModel = $page->parentModel();
 		$parentModel->drafts()->remove($page);
@@ -1056,6 +1058,8 @@ trait PageActions
 				);
 			}
 		}
+
+		ModelState::track($this, $page);
 
 		// remove the page from the parent children and add it to drafts
 		$parentModel = $page->parentModel();

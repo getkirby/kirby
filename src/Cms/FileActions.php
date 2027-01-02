@@ -81,6 +81,8 @@ trait FileActions
 				$oldFile->unpublish();
 
 				if ($oldFile->exists() === false) {
+					$oldFile->storage()->moveAll(to: $newFile->storage());
+
 					return $newFile;
 				}
 
@@ -393,6 +395,8 @@ trait FileActions
 		$this->kirby()->thumb($this->root(), $this->root(), $options);
 
 		$file = $this->clone();
+
+		ModelState::track($this, $file);
 
 		// change the file extension if format option configured
 		if ($format = $options['format'] ?? null) {

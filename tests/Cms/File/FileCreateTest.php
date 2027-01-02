@@ -2,13 +2,16 @@
 
 namespace Kirby\Cms;
 
+use Closure;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
+use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Filesystem\File as BaseFile;
 use Kirby\Image\Image;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(File::class)]
 class FileCreateTest extends ModelTestCase
@@ -36,6 +39,62 @@ class FileCreateTest extends ModelTestCase
 
 		// make sure file received UUID right away
 		$this->assertIsString($result->content()->get('uuid')->value());
+	}
+
+	public function testCreateBeforeHookRename(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:before' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$result = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => new Page(['slug' => 'test']),
+			'content'  => $content = [
+				'alt'  => 'Test',
+				'uuid' => 'test-uuid'
+			]
+		]);
+
+		$this->assertSame('renamed.jpg', $result->filename());
+		$this->assertTrue($result->exists());
+		$this->assertSame($content, $result->content()->toArray());
+	}
+
+	public function testCreateBeforeHookRenameMultiLang(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:before' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$result = File::create([
+			'filename'     => 'test.jpg',
+			'source'       => static::FIXTURES . '/test.jpg',
+			'parent'       => new Page(['slug' => 'test']),
+			'translations' => [
+				['code' => 'en', 'content' => ['alt' => 'Test EN']],
+				['code' => 'de', 'content' => ['alt' => 'Test DE']]
+			]
+		]);
+
+		$this->assertSame('renamed.jpg', $result->filename());
+		$this->assertSame('Test EN', $result->content('en')->alt()->value());
+		$this->assertSame('Test DE', $result->content('de')->alt()->value());
 	}
 
 	public function testCreateDuplicate(): void
@@ -94,6 +153,80 @@ class FileCreateTest extends ModelTestCase
 		]);
 
 		$this->assertSame($uuid, $duplicate->content()->get('uuid')->value());
+	}
+
+	public static function createHookRenameProvider(): array
+	{
+		return [
+			[
+				fn (File $file) => $file->changeName('renamed'),
+				'renamed.jpg'
+			],
+			[
+				fn (File $file) => $file->changeName('renamed')->update(['alt' => 'Test']),
+				'renamed.jpg'
+			],
+			[
+				fn (File $file) => $file->manipulate(['width' => 100, 'format' => 'webp']),
+				'test.webp'
+			],
+		];
+	}
+
+	#[DataProvider('createHookRenameProvider')]
+	public function testCreateHookRename(Closure $rename, string $filename): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:after' => function (File $file) use ($rename) {
+					$rename($file);
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$parent = new Page(['slug' => 'test']);
+		$result = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => $parent
+		]);
+
+		$this->assertSame($filename, $result->filename());
+		$this->assertTrue($result->exists());
+		$this->assertSame($parent->file($filename), $result);
+	}
+
+	public function testCreateHookRenameMultiLang(): void
+	{
+		$this->setUpMultiLanguage();
+
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'file.create:after' => function (File $file) {
+					$file->changeName('renamed');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$parent = new Page(['slug' => 'test']);
+		$result = File::create([
+			'filename' => 'test.jpg',
+			'source'   => static::FIXTURES . '/test.jpg',
+			'parent'   => $parent
+		]);
+
+		$result->uuid()->toString();
+		$result->update(['alt' => 'Test'], 'de');
+
+		$this->assertSame([
+			'renamed.jpg',
+			'renamed.jpg.de.txt',
+			'renamed.jpg.en.txt'
+		], Dir::files($parent->root(), ['default.en.txt']));
 	}
 
 	public function testCreateHooks(): void

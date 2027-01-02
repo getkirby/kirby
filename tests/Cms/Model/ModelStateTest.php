@@ -7,6 +7,43 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ModelState::class)]
 class ModelStateTest extends TestCase
 {
+	public function testFollow(): void
+	{
+		$a = new Page(['slug' => 'a']);
+		$b = new Page(['slug' => 'b']);
+		$c = new Page(['slug' => 'c']);
+
+		ModelState::track($a, $b);
+		ModelState::track($b, $c);
+
+		$this->assertSame($c, ModelState::follow($a));
+		$this->assertSame($c, ModelState::follow($b));
+		$this->assertSame($c, ModelState::follow($c));
+	}
+
+	public function testFollowWithRestoredModel(): void
+	{
+		$a = new Page(['slug' => 'a']);
+		$b = new Page(['slug' => 'b']);
+
+		ModelState::track($a, $b);
+		ModelState::track($b, $a);
+
+		$this->assertSame($a, ModelState::follow($a));
+		$this->assertSame($a, ModelState::follow($b));
+	}
+
+	public function testTrackWithSameModel(): void
+	{
+		$a = new Page(['slug' => 'a']);
+		$b = new Page(['slug' => 'b']);
+
+		ModelState::track($a, $b);
+		ModelState::track($a, $a);
+
+		$this->assertSame($b, ModelState::follow($a));
+	}
+
 	public function testUpdateFile(): void
 	{
 		$this->app = $this->app->clone([

@@ -2,12 +2,14 @@
 
 namespace Kirby\Cms;
 
+use Closure;
 use Kirby\Exception\DuplicateException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use TypeError;
 
 class NewDefaultPage extends Page
@@ -29,6 +31,97 @@ class NewUncreatablePage extends Page
 #[CoversClass(Page::class)]
 class PageCreateTest extends ModelTestCase
 {
+	public static function afterCreateHookRenameProvider(): array
+	{
+		return [
+			[
+				fn (Page $page) => $page->changeSlug('new'),
+				'_drafts/new'
+			],
+			[
+				fn (Page $page) => $page->changeSlug('new')->publish(),
+				'new'
+			],
+			[
+				fn (Page $page) => $page->update(['a' => 'A'])->changeSlug('new')->changeStatus('listed'),
+				'1_new'
+			],
+		];
+	}
+
+	/**
+	 * Renaming the page in page.create:after should return the renamed page.
+	 */
+	#[DataProvider('afterCreateHookRenameProvider')]
+	public function testAfterCreateHookChangeSlug(Closure $rename, string $diruri): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => function (Page $page) use ($rename) {
+					$rename($page);
+				}
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+
+		$this->assertSame('new', $page->slug());
+		$this->assertSame($diruri, $page->diruri());
+		$this->assertTrue($page->exists());
+		$this->assertSame($app->site()->findPageOrDraft('new'), $page);
+	}
+
+	/**
+	 * Renaming the page in page.create:after should pass the renamed page to the next hook.
+	 */
+	public function testAfterCreateHookChangeSlugWithMultipleHooks(): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => [
+					function (Page $page) {
+						$page->changeSlug('new');
+					},
+					function (Page $page) {
+						$page->update(['headline' => 'Test']);
+					}
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+
+		$this->assertSame('new', $page->slug());
+		$this->assertSame('Test', $page->headline()->value());
+		$this->assertSame(['new'], Dir::dirs(static::tmp() . '/content/_drafts'));
+	}
+
+	/**
+	 * Renaming the page in page.create:after should not break the listing.
+	 */
+	public function testAfterCreateHookChangeSlugWithNum(): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => function (Page $page) {
+					$page->changeSlug('new');
+				}
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test', 'num' => 1]);
+
+		$this->assertSame('1_new', $page->diruri());
+		$this->assertTrue($page->exists());
+		$this->assertSame(['1_new'], Dir::dirs(static::tmp() . '/content'));
+	}
+
 	/**
 	 * Changing status in page.create:after should not recreate the draft.
 	 */
@@ -85,6 +178,90 @@ class PageCreateTest extends ModelTestCase
 
 		// resolving the cached UUID must return the same page
 		$this->assertSame($page->id(), $page->uuid()->model()->id());
+	}
+
+	/**
+	 * Changing status in page.create:after should return the changed page.
+	 */
+	public function testAfterCreateHookChangeStatusReturnsChangedPage(): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => function (Page $page) {
+					$page->changeStatus('listed');
+				}
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+
+		$this->assertTrue($page->isListed());
+		$this->assertTrue($page->exists());
+		$this->assertSame($app->site()->children()->first(), $page);
+	}
+
+	/**
+	 * Changing status in page.create:after should pass the changed page to the next hook.
+	 */
+	public function testAfterCreateHookChangeStatusWithMultipleHooks(): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => [
+					function (Page $page) {
+						$page->changeStatus('listed');
+					},
+					function (Page $page) {
+						$page->update(['headline' => 'Test']);
+					}
+				]
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+
+		$this->assertTrue($page->isListed());
+		$this->assertSame('Test', $page->headline()->value());
+		$this->assertSame(['1_test'], Dir::dirs(static::tmp() . '/content'));
+	}
+
+	public static function afterCreateHookStatusProvider(): array
+	{
+		return [
+			['listed'],
+			['unlisted'],
+		];
+	}
+
+	/**
+	 * Changing status in page.create:after should not break the sorting.
+	 */
+	#[DataProvider('afterCreateHookStatusProvider')]
+	public function testAfterCreateHookChangeStatusWithNum(string $status): void
+	{
+		$app = $this->app->clone([
+			'hooks' => [
+				'page.create:after' => function (Page $page) use ($status) {
+					$page->changeStatus($status);
+				}
+			]
+		]);
+
+		$app->impersonate('kirby');
+
+		foreach (['a', 'b', 'c'] as $slug) {
+			Page::create(['slug' => $slug, 'num' => 1]);
+		}
+
+		$children = $app->site()->children();
+
+		$this->assertSame(['c', 'b', 'a'], $children->keys());
+		$this->assertSame([1, 2, 3], $children->pluck('num'));
+		$this->assertSame(['1_c', '2_b', '3_a'], Dir::dirs(static::tmp() . '/content'));
 	}
 
 	public function testCreateChild(): void

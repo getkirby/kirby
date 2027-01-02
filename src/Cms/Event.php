@@ -3,7 +3,6 @@
 namespace Kirby\Cms;
 
 use Closure;
-use Kirby\Content\ImmutableMemoryStorage;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Toolkit\Controller;
 use Stringable;
@@ -245,28 +244,13 @@ class Event implements Stringable
 		if ($value === null) {
 			// To support legacy model modification
 			// in hooks without return values, we need to
-			// check the state of the updated argument.
-			// If the argument is an instance of ModelWithContent
-			// and the storage is an instance of ImmutableMemoryStorage,
-			// we can replace the argument with its clone to achieve
-			// the same effect as if the hook returned the modified model.
-			$state = $this->arguments[$name];
-
-			// follow chained modifications to the last clone
-			while ($state instanceof ModelWithContent) {
-				$storage = $state->storage();
-
-				if (
-					($storage instanceof ImmutableMemoryStorage) === false ||
-					$storage->nextModel() === null
-				) {
-					break;
-				}
-
-				$state = $storage->nextModel();
+			// replace an outdated model with the current one
+			// to achieve the same effect as if the hook
+			// returned the modified model.
+			if ($this->arguments[$name] instanceof ModelWithContent) {
+				$this->arguments[$name] = ModelState::follow($this->arguments[$name]);
 			}
 
-			$this->arguments[$name] = $state;
 			return;
 		}
 

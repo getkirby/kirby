@@ -4,6 +4,7 @@ namespace Kirby\Cms;
 
 use Exception;
 use Kirby\Exception\PermissionException;
+use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use Kirby\Toolkit\Str;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -21,6 +22,24 @@ class PageDeleteTest extends ModelTestCase
 	public function site(): Site
 	{
 		return $this->app->site();
+	}
+
+	public function testDeleteBeforeHookChangeSlug(): void
+	{
+		$this->app = $this->app->clone([
+			'hooks' => [
+				'page.delete:before' => function (Page $page) {
+					$page->changeSlug('new');
+				}
+			]
+		]);
+
+		$this->app->impersonate('kirby');
+
+		$page = Page::create(['slug' => 'test']);
+
+		$this->assertTrue($page->delete());
+		$this->assertSame([], Dir::dirs(static::tmp() . '/content/_drafts'));
 	}
 
 	public function testDeleteDraft(): void
