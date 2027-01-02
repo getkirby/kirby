@@ -5,8 +5,8 @@ import Button from "@/components/Navigation/Button.vue";
 import FileBrowser from "@/components/Navigation/FileBrowser.vue";
 import PageTree from "@/components/Navigation/PageTree.vue";
 import Field from "../Field.vue";
-import EmailInput from "../Input/EmailInput.vue";
 import TelInput from "../Input/TelInput.vue";
+import TextInput from "../Input/TextInput.vue";
 import UrlInput from "../Input/UrlInput.vue";
 import Preview from "../Previews/LinkFieldPreview.vue";
 import LinkField from "./LinkField.vue";
@@ -129,8 +129,18 @@ describe("k-link-field", () => {
 		it("shows an email without its prefix", () => {
 			const wrapper = mount({ value: "mailto:mail@getkirby.com" });
 			expect(toggle(wrapper).props()).toMatchObject({ icon: "email" });
-			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
 				value: "mail@getkirby.com"
+			});
+		});
+
+		it("checks an email with the pattern of its type", () => {
+			const wrapper = mount({
+				value: "mailto:mail@getkirby.com?subject=Hello"
+			});
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
+				pattern: "[^\\s,?]+@[^\\s,?]+\\.[^\\s,?]+(\\?.*)?",
+				value: "mail@getkirby.com?subject=Hello"
 			});
 		});
 
@@ -154,7 +164,7 @@ describe("k-link-field", () => {
 
 		it("starts with the first link type without value", () => {
 			const wrapper = mount({ options: ["email", "url"] });
-			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
 				value: ""
 			});
 		});
@@ -176,7 +186,7 @@ describe("k-link-field", () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			types(wrapper)[3].click();
 			await wrapper.vm.$nextTick();
-			expect(wrapper.findComponent(EmailInput).exists()).toBe(true);
+			expect(wrapper.findComponent(TextInput).exists()).toBe(true);
 			expect(wrapper.emitted("input")).toStrictEqual([[""]]);
 		});
 	});
@@ -193,7 +203,7 @@ describe("k-link-field", () => {
 		it("shows a new value from outside", async () => {
 			const wrapper = mount({ value: "https://getkirby.com" });
 			await wrapper.setProps({ value: "mailto:mail@getkirby.com" } as never);
-			expect(wrapper.findComponent(EmailInput).props()).toMatchObject({
+			expect(wrapper.findComponent(TextInput).props()).toMatchObject({
 				value: "mail@getkirby.com"
 			});
 		});
@@ -343,7 +353,7 @@ describe("k-link-field", () => {
 			const wrapper = mount();
 			await wrapper.vm.switchType("email");
 			expect(document.activeElement).toBe(
-				wrapper.findComponent(EmailInput).element
+				wrapper.findComponent(TextInput).element
 			);
 		});
 

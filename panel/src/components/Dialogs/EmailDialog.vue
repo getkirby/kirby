@@ -3,12 +3,13 @@
 		v-bind="$props"
 		:value="values"
 		@cancel="$emit('cancel')"
-		@input="values = $event"
+		@input="input"
 		@submit="submit"
 	/>
 </template>
 
 <script>
+import { types } from "@/helpers/link";
 import Dialog from "@/mixins/dialog.js";
 import { props as FieldsProps } from "./Elements/Fields.vue";
 
@@ -23,8 +24,10 @@ export default {
 			default: () => ({
 				href: {
 					label: window.panel.t("email"),
-					type: "email",
-					icon: "email"
+					type: "text",
+					icon: "email",
+					pattern: types().email.pattern,
+					placeholder: types().email.placeholder
 				},
 				title: {
 					label: window.panel.t("title"),
@@ -54,6 +57,12 @@ export default {
 		};
 	},
 	methods: {
+		/**
+		 * @since 6.1.0
+		 */
+		input(values) {
+			this.values = { ...values, href: values.href?.trim() };
+		},
 		submit() {
 			this.$emit("submit", this.values);
 		}

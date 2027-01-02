@@ -137,6 +137,12 @@ describe("Email mark", () => {
 				const html = '<a href="mailto:not-an-email">email</a>';
 				expect(hasMark(schema, html, schema.marks.email)).toBe(false);
 			});
+
+			it("parses a `mailto:` link with a query as email mark", () => {
+				const html = '<a href="mailto:test@example.com?subject=Hi">email</a>';
+				const attrs = getMarkAttrs(schema, html, schema.marks.email);
+				expect(attrs?.href).toBe("test@example.com?subject=Hi");
+			});
 		});
 
 		describe("toDOM", () => {
